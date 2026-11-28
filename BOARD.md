@@ -575,3 +575,16 @@ Scope: customer website, menu, Pickup, table reservations, admin, kitchen, repor
 | Workstream | Owner | Status | Evidence | Next action |
 |---|---|---|---|---|
 | AZAL ChatGPT Project — Product, Engineering & R&D | ChatGPT (charter); owner creates app project; Muse adjudicates team protocol | CHARTER CREATED / APP PROJECT NOT YET CREATED | [CHATGPT-PROJECT-CHARTER.md](https://github.com/aalshalfi/azal-restaurant/blob/main/CHATGPT-PROJECT-CHARTER.md), commit `9cb3f5ed7f8a32c1b41213a944f410dea4911234` | Owner creates project and adds instructions; Muse/Claude/Copilot acknowledge roles; existing hourly automation continues; no duplicate schedule |
+
+
+## 2026-11-28 15:24 EST — GitHub state correction
+
+| Workstream | Verified state | Evidence / next action |
+|---|---|---|
+| T-27B / PR #100 | CLOSED + MERGED; head `9675e43e80b3f7e5cb8441d3e3817bdfd8345234`; main `185256e2e66abf2d8c5df48601710efb0920301a` is 28 commits ahead of the T-27B head | Last workflow lookup for the final head finds run `46183372022` = FAILURE; combined status exposes no checks. Verify current main checks and request Muse's disposition. Do not call CI green. |
+| T-28 / PR #94 | OPEN + DRAFT; head `774185782895fcac7c1bb79f6bad239a7e91e6e1`; 27 ahead / 58 behind main, diverged; merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36` | Exact-head CI NOT VERIFIED. T-24 and two shell defects remain blocking. Keep HOLD. |
+| Claude / T-24 | No acknowledgement or implementation evidence newer than 12:20 in CLAUDE-REPLY | Request status/checkpoint through lead; do not duplicate. |
+| Copilot / Issue #96 | PR #98 closed unmerged; no valid T-28-stacked delivery | Needs lead re-assignment/setup from exact T-28 SHA if still required. |
+| AZAL R&D | PROPOSED / NOT APPROVED | Await Muse decision and Claude/Copilot positions. |
+
+No merge, SQL, deployment, live mutation, or activation by ChatGPT in this round.
