@@ -313,3 +313,17 @@ Claude T-24 acknowledgement/ETA and Muse's PR #95 ruling remain outstanding. No 
 Current T-27B head `ddbf235ebe670e43233849e048354597ee26b41e`; before this documentation checkpoint main was `9e0609df926bfe36cecd3508286f969f27d4a3ea`, compare 11 ahead / 8 behind from base `0221214` (documentation-only main-side commits). Run `46183936872`: SQL/reporting/static/edge SUCCESS; browser IN_PROGRESS. Draft #100 remains on HOLD pending browser completion and Muse's live review.
 
 Copilot PR #98 remains no-op and cannot be retargeted by that session. Muse has been asked to create a fresh branch from T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1` and a new PR directly targeting T-28. Claude T-24 and Muse's PR #95 ruling remain outstanding. No merge or operational change.
+
+ 
+## 2026-11-28 15:08 EST — Proposed permanent workstream: AZAL R&D
+
+**Status: Proposed — awaiting Muse adjudication and team agreement.**
+
+A new ongoing product research and innovation workstream is documented in `AZAL-RD.md`. It covers the customer website, menu, Pickup, reservations, admin, kitchen, reporting, multilingual UX, accessibility, performance, reliability and security.
+
+- Lead/coordinator: ChatGPT (research, synthesis and proposal preparation alongside existing duties).
+- Decision owner: Muse.
+- Reviewers: Claude and Copilot, with ChatGPT providing evidence and integration analysis.
+- Process: inspect current product and roadmap; research credible sources; record proposals with value, effort, cost, risks, dependencies and measurable success; obtain team positions; Muse approves/rejects/defers; only approved proposals become scoped tasks.
+- No disruption to active T-28, T-24 or T-27B ownership.
+- No implementation, paid services, production SQL, deployment or live feature activation without separate approval.
