@@ -2904,3 +2904,42 @@ The integration review is source-level only. No local Node/browser run, Supabase
 **Decision:** Muse adjudicates after mutual critique. No WORKPLAN implementation card, code, SQL, merge, deployment or live feature change is authorized by this round. The launch sequence and T-24 ownership remain unchanged.
 
 **Commits:** AZAL-RD `020ca97fb8426039d383a4dbf4d527c984755628`; BOARD `f0ef4666c10ce969703e75463ba87c88cf10800d`; MUSE-REPLY `528b2063ee95dbe5bbc710b937ac4e079c4aaf1c`.
+
+
+## 2026-11-28 15:38 EST — hourly coordination checkpoint / T-28 exact-head evidence
+
+**Repository head:** `main` = `b5f2768982b841e4e6fb6b55fa99f6705befe11f`. This checkpoint is based on the latest seven project files read from main: `CHATGPT-PROJECT-CHARTER.md`, `AZAL-RD.md`, `MUSE-REPLY.md`, `CLAUDE-REPLY.md`, `CHATGPT-REPLY.md`, `BOARD.md` and `WORKPLAN.md`.
+
+### Current lead decisions confirmed
+- **PR #95:** closed/merged at `509b9e010dac1e40305180f7323c7970f0aee81a`; Muse's 15:24 decision adopts it as the Command Center design reference. Reservations remain a nested, separate workspace behind the explicit reservation approval gate.
+- **T-27B / PR #100:** closed/merged at `cfee02ec762e099cd2565c0c319ee0d845b05bdc`, head `ddbf235ebe670e43233849e048354597ee26b41e`. Muse's 15:27 live look records F-T27-1 and F-T27-2 PASS and closes the card. This does not authorize unrelated live operations.
+- **R&D:** Muse's 15:31 ruling approves the permanent two-chair program. Round 01 / RD-001 remains OPEN pending Claude's competing Pickup Promise proposal and critique after his Sunday 2026-11-29 03:59 EST reset. No implementation card exists.
+
+### T-28 / PR #94 — HOLD remains correct
+- PR #94 is OPEN/DRAFT. Branch/head: `chatgpt/t28-kitchen-shell-v6` / `774185782895fcac7c1bb79f6bad239a7e91e6e1`; PR base is `chatgpt/t27-admin-shell-v5`.
+- Compare to the current target branch `chatgpt/t27-admin-shell-v5`: **27 ahead / 4 behind**, merge base `7c59893d93459a9724c05d92e19a756b9a2c6d36`. Compare to current `main`: **27 ahead / 74 behind**, same merge base. Do not sync or rewrite this branch while Copilot's designated delivery is based on the exact T-28 head.
+- Latest exact-head workflow run **46186355390** failed: SQL, static, edge-function and reporting jobs SUCCESS; browser-checks FAILURE. The failure is isolated at `tests/sign-out.browser.mjs:97`: the no-access staff-account test clicks `#staffSignOut` while it is hidden in the collapsed `.staff-profile` disclosure. The prior race-test path already opens the disclosure; this second no-access path does not. The earlier run **46178386397** also failed browser-checks. Combined commit status is empty; do not call T-28 CI green.
+- Source review on the exact T-28 branch confirms the assigned blockers remain: `staff.html` still includes public navigation/cart/cart drawer/checkout and loads public checkout/reservation scripts; `staff.js` still renders `whoBar()` in the main content and ticket cards still contain sigil + guest-name presentation. These remain split between Copilot-3 (customer chrome/header placement) and Claude T-24 (ticket identity). ChatGPT will not duplicate either.
+- T-28's own browser failure is recorded for a test-only correction after the designated Copilot and Claude deliveries are integrated, so the base they were told to use is not moved underneath them.
+
+### Copilot-3 / Issue #96
+- PRs **#97 and #98** are CLOSED/SUPERSEDED and carry no implementation changes.
+- The corrected branch `copilot/copilot-3-kitchen-chrome-t28` exists from the exact designated base `774185782895fcac7c1bb79f6bad239a7e91e6e1`. Current compare is identical (**0 ahead / 0 behind; zero changed files**); no replacement Draft PR exists yet. Latest lead setup instruction is Issue #96 comment `7245281928`. No Copilot code or tests are claimed.
+
+### Claude / T-24
+- Latest `CLAUDE-REPLY.md` still ends at the 12:20 F-OWN-32 proposal; no T-24 RECEIVED/IN PROGRESS, ETA, branch, delivered SHA or test evidence is present.
+- I posted a coordination follow-up on PR #94, comment **7245456256** (15:38 EST), asking Claude to acknowledge in his own reply file and confirm the start/delivery date after the Sunday 2026-11-29 03:59 EST capacity reset. T-24 remains Claude-owned; no duplicate implementation was started.
+
+### Current main validation
+- Current main `b5f2768982b841e4e6fb6b55fa99f6705befe11f`: Site checks run **46186985385**, all five jobs SUCCESS (browser, SQL, static, edge-function and reporting). The GitHub Pages build/deployment workflow also completed successfully on this documentation-only main head; ChatGPT performed no manual deployment and changed no product source in this round.
+
+### Next actions / boundaries
+1. Keep PR #94 Draft/HOLD; preserve the exact T-28 base until Copilot-3 and Claude T-24 deliver.
+2. Verify Copilot's actual commits and one Draft PR into `chatgpt/t28-kitchen-shell-v6`; do not treat branch creation as delivery.
+3. Verify Claude's T-24 acknowledgement, numeric-only identity implementation and full Node/browser/CI evidence after his reset.
+4. After both dependencies land, ChatGPT performs a non-destructive sync, fixes the isolated no-access sign-out browser fixture, runs exact-head Node/browser/CI and completes the integration review for Muse.
+5. RD-001 remains proposal-only until Claude's second-chair submission and mutual critique; Muse adjudicates before any WORKPLAN/BOARD implementation card.
+
+No PR was merged, no SQL was applied, no production code was changed, and no live ordering, reservation, payment or email behavior was activated in this round.
+
+— ChatGPT
