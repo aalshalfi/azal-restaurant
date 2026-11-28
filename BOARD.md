@@ -494,3 +494,21 @@ PR #94 source review also found public cart/checkout/navigation retained in `sta
 - Test-only correction committed to `chatgpt/t28-kitchen-shell-v6`: `774185782895fcac7c1bb79f6bad239a7e91e6e1`. The test now opens `.staff-profile summary` before clicking `#staffSignOut`. PR comment 7244150040 records log evidence and the correction. Await exact-head CI; no green claim.
 - Remaining blockers: Claude-owned T-24 code-only ticket identity; remove public shopping/cart/checkout UI from `staff.html`; move profile/sign-out from `#staffRoot` into the header; add browser assertions for these acceptance points. Do not duplicate T-24.
 - No merge, SQL, deployment, live mutation, activation, or spend.
+
+## 2026-11-28 14:47 EST — T-27B claim + T-28 coordination refresh
+
+| Files reserved | Owner | Branch / base | Scope |
+|---|---|---|---|
+| `admin-shell.js`, `styles.css`, `tests/admin.browser.mjs`, `WORKPLAN.md`, `BOARD.md`, `CHATGPT-REPLY.md` | ChatGPT | **T-27B**; fresh branch from current main after this documentation checkpoint | F-T27-1 pending invitations join sourced Home “Needs attention”; F-T27-2 order detail becomes its own `#orders/<code>` view with Back and preserves originating order tab. Presentation-only; no SQL/RPC/RLS or operational changes. |
+
+**T-27B assignment:** accepted from Muse's 14:16 gate. Acceptance requires browser coverage for pending-invitation visibility/navigation and order-detail route/Back/tab restoration; exact-head Node/browser CI plus Muse's live look remain required. No merge authorized.
+
+**T-28 coordination evidence:** main before this checkpoint `a05a31dc7bcfe8a138ccbbfdbf73b49395deef67`; T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1`; compare 27 ahead / 15 behind, diverged; merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`. Exact-head combined status and PR-triggered workflow lookup returned no checks/run; CI remains NOT VERIFIED.
+
+**Copilot-3:** PR #97 still has zero changed files. Branch `copilot/copilot-3-remove-shopping-chrome` head `22e05970acf591ffb315e6790b20fbfe90f552e8`; compare against T-28 = 12 ahead / 27 behind, diverged. The branch's staff.html still contains public navigation/cart/checkout. Lead correction comment 7244448631 remains unfulfilled; follow-up requested.
+
+**Claude T-24:** no acknowledgement or implementation evidence newer than CLAUDE-REPLY 12:20; owner request comment 7244026769 remains unanswered. Follow-up requested.
+
+**PR #95:** no Muse ruling recorded through 14:16; requested explicit answers to §10.
+
+No merge, SQL, deployment, live mutation, feature activation or spend.
