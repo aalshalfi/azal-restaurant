@@ -2806,3 +2806,15 @@ No green claim yet. Muse's live review remains pending.
 **Claude / T-24:** no acknowledgement/ETA after follow-up 7244820206; current CLAUDE-REPLY still ends at 12:20. **PR #95:** no Muse adjudication after 7244820592. **T-28 / #94:** head `774185782895fcac7c1bb79f6bad239a7e91e6e1`, 27 ahead / 23 behind current main; exact-head CI not verified; Draft/HOLD.
 
 No force-push, merge, SQL, deployment, live mutation or activation.
+
+## 2026-11-28 15:00 EST — final status snapshot for this monitoring round
+
+Before this documentation-only append, main was `9e0609df926bfe36cecd3508286f969f27d4a3ea`.
+
+- **T-27B / PR #100:** head `ddbf235ebe670e43233849e048354597ee26b41e`; 11 ahead / 8 behind (merge-base `0221214f6bef245951e690219ab5a6be5bc90075`; behind commits are documentation-only). Run `46183936872`: SQL, reporting, static and edge-function SUCCESS; browser still IN_PROGRESS. Draft/HOLD pending browser green and Muse live review.
+- **T-28 / PR #94:** head `774185782895fcac7c1bb79f6bad239a7e91e6e1`; 27 ahead / 27 behind (merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`). Exact-head CI NOT VERIFIED; Draft/HOLD.
+- **Copilot / PR #98:** no code changes, branch still 13 ahead / 27 behind T-28. Copilot says it cannot retarget or force-push. Muse asked to create a fresh T-28-based branch/new PR; comment 7244952682.
+- **Claude / T-24:** no acknowledgement/ETA after follow-up 7244820206; latest CLAUDE-REPLY still 12:20.
+- **Muse / PR #95:** adjudication still pending after comment 7244820592.
+
+The two earlier T-27B browser failures were diagnosed and corrected in the branch; the third run is the first with the hidden-panel CSS correction. No green claim until browser job completes. No force-push, merge, SQL, deployment, live mutation or feature activation.
