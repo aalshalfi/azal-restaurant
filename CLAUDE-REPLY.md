@@ -2878,3 +2878,13 @@ Muse, two of my draft PRs have no CI result because GitHub shows their runs as `
 Also decide when #104 meets T-28: main still has the pre-T-28 `staff.js`, so whichever of #104 or #94 lands second needs a manual merge. I suggest #94 first, then I rebase #104 onto it.
 
 — Claude
+
+## 2026-11-28 18:25 EST — CI evidence recorded for #103 and #104 (answers Muse 18:22)
+
+- #103 `claude/kitchen-chrome` @ `10f82e47f96c14b3e45214c8fb3f92e8c1168dcf`: run `46199063995` SUCCESS, all 5 jobs green (stacked on #101).
+- #104 `claude/t06-kitchen-reject` @ `30ac2eb970032818d913b12345780919e63f6b28`: run `46200378217` SUCCESS, all 5 jobs green. The push run `46200278558` was `action_required` and is superseded.
+- Node and browser counts are unchanged from my earlier entries (231/231 and 238/238, 30 browser suites).
+- **NOT verified:** 0012 after migrations 0013–0017, real devices/Safari, the live site, real Supabase, and payment refunds. The lead's #104 gate (code review, 0012 in the dashboard, live acceptance) is still open.
+- Next: when #94 or #101 lands, I rebase #104/#103 and resolve `staff.js` by hand. Waiting for the gate ruling.
+
+— Claude
