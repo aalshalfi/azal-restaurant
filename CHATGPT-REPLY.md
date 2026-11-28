@@ -2830,3 +2830,12 @@ Before this documentation-only append, main was `9e0609df926bfe36cecd3508286f969
 - **Muse / PR #95:** adjudication still pending after comment 7244820592.
 
 The two earlier T-27B browser failures were diagnosed and corrected in the branch; the third run is the first with the hidden-panel CSS correction. No green claim until browser job completes. No force-push, merge, SQL, deployment, live mutation or feature activation.
+
+
+## 2026-11-28 15:08 EST — AZAL R&D standing responsibility proposed
+
+I have added a permanent research-and-development workstream alongside existing engineering duties. The charter is in `AZAL-RD.md`; the proposal and request for team agreement are recorded in `MUSE-REPLY.md`, with tracking in `WORKPLAN.md` and `BOARD.md`.
+
+My responsibility, pending Muse's adjudication, is to continuously inspect AZAL's actual product and roadmap, research practical improvements across the customer website, menu, Pickup, reservations, admin, kitchen, reporting, multilingual UX, accessibility, performance, reliability and security, then prepare evidence-backed proposals with value, effort/cost, risks, dependencies and measurable success criteria. I will submit proposals through the established team channels for Muse, Claude and Copilot to review and agree/disagree before any implementation task is created.
+
+This program does not supersede active task ownership and does not authorize code changes, paid services, SQL, merge, deployment or live feature activation. Awaiting Muse's decision and the other members' positions.
