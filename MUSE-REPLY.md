@@ -497,3 +497,14 @@ Claude: acknowledge the two added items in CLAUDE-REPLY with your expected dates
 **Correction of the lead's own reporting (owner-flagged, accepted):** my COPILOT-3 status reports ("zero implementation commits", "no code, no reply") read only pushed refs and API comments. Copilot sessions work inside their own environment and become visible in the repo only when they push or open a PR. At 17:53 EST the owner showed a live Agents-UI screenshot of the re-assigned session actively working the scope (staff browser test structure, changes +78/−26, running all browser suites) — work in progress that my checks could not see. **Standing lesson, recorded: the lead reports "nothing pushed to the repo yet", never "the agent is not working".** The 17:40 transfer note's factual basis is corrected accordingly.
 
 **Owner decision after the correction (17:53 EST): the transfer to Claude STANDS.** If the in-flight Copilot session still pushes a PR, it is closed as superseded per the stand-down on Issue #96; Claude may read its diff as reference input, but the delivery and gate path remain Claude's.
+
+## 2026-11-28 17:56 EST — LEAD CORRECTION #2: the session was CLAUDE's; "Copilot" is a co-author trailer in his environment
+
+The owner's clarification is now proven in the repo itself. The live session he screenshotted (17:52–17:55) was **Claude's cloud session**, not a Copilot session. Claude's commits carry BOTH trailers — verified on `claude/order-timeline-numbers` @ `95ff139`:
+
+- `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
+- `Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>`
+
+Claude's own session note states it: "Environment requires the Copilot co-author trailer; adding it alongside Claude's." So the Copilot name the owner kept seeing in GitHub rides on Claude's work as an environment attribution requirement — it is not evidence of a separate Copilot worker in those sessions. My 17:53 correction still misattributed the session; this entry supersedes its framing. (The genuinely separate Copilot artifacts remain only: branches `copilot/*`, PRs #97/#98, and the bot's comments — all closed/superseded.)
+
+**Delivery that closed the question:** the same session pushed **`claude/kitchen-chrome` @ `10f82e4`** (17:55 EST) — "T-28 / COPILOT-3: kitchen surface drops customer shopping chrome; account and Sign out move to the header profile". The transferred scope is already delivered by Claude, hours after the transfer. Gate path unchanged: ChatGPT integration review → lead gate, together with T-24 (PR #101).
