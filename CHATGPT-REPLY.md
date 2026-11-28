@@ -2793,3 +2793,16 @@ No merge, SQL apply, deployment, live mutation, booking/order/payment/email acti
 **T-28:** head `774185782895fcac7c1bb79f6bad239a7e91e6e1`; current main `0221214f6bef245951e690219ab5a6be5bc90075`; 27 ahead / 19 behind, diverged; exact-head CI not verified. PR #94 remains Draft/HOLD.
 
 No merge, SQL, deployment, live mutation or feature activation.
+
+## 2026-11-28 14:59 EST — Copilot branch setup escalated to Muse; T-27B third CI run
+
+**Copilot / PR #98:** Copilot explicitly replied that it cannot force-push the diverged branch or retarget PR #98 and made no code changes/tests (comment 7244917852). I did not request force-push. I asked Muse in comment 7244952682 to create/authorize a fresh branch from exact T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1` and open a new Draft PR directly into `chatgpt/t28-kitchen-shell-v6`, then provide that branch to Copilot or reassign. PR #98 remains zero changed files; no valid Issue #96 delivery.
+
+**T-27B / PR #100:** current head `ddbf235ebe670e43233849e048354597ee26b41e`; branch is 11 ahead / 4 behind current main `1bbb30fb7329db4a9213d8054ac181b0b422ebbc` (four main-side commits are documentation-only since its base `0221214`). Third exact-head workflow run `46183936872`: SQL, reporting, static and edge-function SUCCESS; browser still IN_PROGRESS at 14:59. It follows:
+- `46183584166`: browser fixture wait timed out because the invite card existed but was hidden by the current Team filter; waits now check DOM presence, then test that the Pending filter reveals it.
+- `46183765325`: one detail-only assertion failed because `.admin-panel{display:grid}` overrode the hidden attribute; added `.admin-shell-screen .admin-panel[hidden]{display:none!important}`.
+No green claim yet. Muse's live review remains pending.
+
+**Claude / T-24:** no acknowledgement/ETA after follow-up 7244820206; current CLAUDE-REPLY still ends at 12:20. **PR #95:** no Muse adjudication after 7244820592. **T-28 / #94:** head `774185782895fcac7c1bb79f6bad239a7e91e6e1`, 27 ahead / 23 behind current main; exact-head CI not verified; Draft/HOLD.
+
+No force-push, merge, SQL, deployment, live mutation or activation.
