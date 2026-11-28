@@ -9,10 +9,11 @@ const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
+const ORDER_DETAIL_ID = "654321ab-cdef-1234-5678-abcdef123456";
 const ORDERS = [
-  { id: "1", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "paid", total_cents: 2824 },
-  { id: "2", branch_slug: "ottawa", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 2259 },
-  { id: "3", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "unpaid", total_cents: 677 }];
+  { id: "1", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "paid", total_cents: 2824, placed_at: "2026-11-28T12:00:00-05:00", scheduled_for: null },
+  { id: ORDER_DETAIL_ID, user_id: null, branch_slug: "ottawa", fulfilment_type: "pickup", fulfilment_status: "handed_over", payment_status: "paid", subtotal_cents: 2000, discount_cents: 0, redeemed_points: 0, tax_rate_bps: 1300, tax_cents: 259, total_cents: 2259, scheduled_for: null, pickup_slot: null, customer_note: null, guest_name: "Guest", guest_email: "guest@example.invalid", contact_phone: null, placed_at: "2026-11-28T11:00:00-05:00", updated_at: "2026-11-28T11:45:00-05:00", handed_over_at: "2026-11-28T11:45:00-05:00", order_items: [], order_events: [] },
+  { id: "3", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "unpaid", total_cents: 677, placed_at: "2026-11-28T13:00:00-05:00", scheduled_for: null }];
 
 async function open(pageName, { role = "admin", signedIn = true, lang = "en", w = 390 } = {}) {
   const p = await b.newPage({ viewport: { width: w, height: 900 } }); const sent = [];
@@ -22,9 +23,15 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
     if (u.includes("/rpc/azal_is_admin")) return r.fulfill({ json: role === "admin" });
     if (u.includes("/rest/v1/user_roles")) return r.fulfill({ json: role === "customer" ? [] : [{ role }] });
     if (u.includes("/rest/v1/staff_branch_access")) return r.fulfill({ json: role === "staff" ? [{ branch_slug: "ottawa" }] : [] });
-    if (u.includes("/rest/v1/orders")) return r.fulfill({ json: role === "admin" ? ORDERS : [] });
+    if (u.includes("/rest/v1/orders")) {
+      const detailMatch=u.match(/[?&]id=eq\\.([^&]+)/);
+      if(detailMatch)return r.fulfill({json:ORDERS.filter(o=>o.id===detailMatch[1])});
+      return r.fulfill({ json: role === "admin" ? ORDERS : [] });
+    }
     if (u.includes("/rpc/azal_admin_customer_directory_page")) return r.fulfill({ json: { rows: [], total: 0, limit: 50, offset: 0 } });
     if (u.includes("/rpc/azal_sales_report")) return r.fulfill({ json: { role:"admin", totals:{ order_count:3, collected_count:2, collected_cents:5075, refunds_cents:100, net_collected_cents:4975, subtotal_cents:4500, discount_cents:200, tax_cents:575 }, rows:[{ period_start:"2026-11-28", branch_slug:"ottawa", order_count:3, collected_count:2, collected_cents:5075, refunds_cents:100, net_collected_cents:4975, subtotal_cents:4500, discount_cents:200, tax_cents:575 }] } });
+    if (u.includes("/rpc/azal_admin_team_list")) return r.fulfill({ json: { branches:[{slug:"ottawa",name:"Ottawa"}], members:[], invites:[{id:"invite-1",email:"pending@example.invalid",role:"staff",branches:["ottawa"],expires_at:"2026-12-01T12:00:00Z"}], orders_accounts:[] } });
+    if (u.includes("/rpc/azal_admin_audit_recent")) return r.fulfill({ json: [] });
     if (u.includes("/rest/v1/memberships") && u.includes("status=eq.active")) return r.fulfill({ json: [{ user_id: "x" }], headers: { "content-range": "0-0/42", "access-control-expose-headers": "content-range" } });
     if (u.includes("/rest/v1/profiles")) return r.fulfill({ json: [{ id: "u1", display_name: "Owner" }] });
     if (u.includes("/rest/v1/memberships")) return r.fulfill({ json: [{ status: "active" }] });
@@ -62,8 +69,15 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   ok(["Home","Orders","Customers","Reports","More"].every(x => destinations.includes(x)), "T-27 Admin shell exposes exactly the five adjudicated destinations");
   ok(!/Menu|Availability/.test(destinations.join(" ")), "no dead Menu or Availability destination before T-21/T-29");
   const attentionDebug = await p.locator('#adminScreen-orders [data-order-card="1"]').evaluateAll(cards=>cards.map(c=>({status:c.dataset.status,payment:c.dataset.paymentStatus,code:c.dataset.orderCode})));
+  await p.waitForSelector("#adminTeamInvites .admin-record");
   console.log("T27 attention diagnostic", attentionDebug, "links", await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count());
-  ok(await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count() === 1, "Needs attention includes paid actionable orders only, not unpaid orders");
+  ok(await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count() === 2, "Needs attention includes paid actionable orders and pending invitations, not unpaid orders");
+  const inviteAlert=p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]');
+  ok(await inviteAlert.count()===1&&/pending@example\\.invalid/.test(await inviteAlert.textContent()), "pending invitation appears as a sourced Home attention item");
+  await inviteAlert.click();
+  await p.waitForFunction(()=>location.hash==="#more/pending-invitations");
+  ok(await p.locator("#adminScreen-more").isVisible()&&await p.locator("#adminTeamInvites").isVisible()&&await p.locator("#adminTeamStatus").inputValue()==="pending", "pending invitation alert opens More at the pending-invitations view");
+  await p.locator('.admin-shell-nav a[href="#home"]').click();
   const homeHidden = await p.locator("#adminScreen-home").getAttribute("hidden");
   const ordersHidden = await p.locator("#adminScreen-orders").getAttribute("hidden");
   const homeCurrent = await p.locator('.admin-shell-link[href="#home"]').getAttribute("aria-current");
@@ -83,6 +97,20 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   ok(/^\d{4}-01-01$/.test(await reportFrom.inputValue())&&/^\d{4}-\d{2}-\d{2}$/.test(await reportTo.inputValue()), "Yearly report defaults to the current Toronto year-to-date");
   await p.locator('#adminScreen-reports button[data-period="day"]').click();
   ok(await reportFrom.inputValue()===await reportTo.inputValue(), "Daily report defaults to one Toronto calendar day");
+  await p.locator('.admin-shell-nav a[href="#orders"]').click();
+  await p.locator('#adminScreen-orders [data-order-view="history"]').click();
+  ok(await p.evaluate(()=>location.hash)==="#orders/history", "Orders preserves the selected History route");
+  const historyCard=p.locator('#adminScreen-orders [data-order-card="1"][data-order-code="654321"]');
+  await historyCard.locator("button").click();
+  await p.waitForSelector("#adminScreen-orders .admin-order-detail");
+  ok(await p.evaluate(()=>location.hash)==="#orders/654321"&&await p.locator("#adminScreen-orders .admin-order-detail").isVisible(), "order opens as its own six-character #orders/<code> detail view");
+  ok(await p.locator("#adminScreen-orders .admin-order-tabs").isHidden()&&await historyCard.isHidden(), "order detail view hides the list, filters and tabs");
+  await p.locator("#adminScreen-orders .admin-order-detail > button").click();
+  await p.waitForFunction(()=>location.hash==="#orders/history");
+  ok(await p.locator('#adminScreen-orders [data-order-view="history"]').getAttribute("aria-pressed")==="true"&&await historyCard.isVisible(), "Back restores the exact originating History tab");
+  await p.evaluate(()=>{location.hash="#orders/654321";});
+  await p.waitForSelector("#adminScreen-orders .admin-order-detail");
+  ok(await p.locator("#adminScreen-orders .admin-order-detail").isVisible(), "direct order deep link reopens the same detail view");
   const postReads = ["/rpc/azal_is_admin", "/rpc/azal_admin_customer_directory_page", "/rpc/azal_admin_team_list", "/rpc/azal_admin_audit_recent", "/rpc/azal_admin_order_customer_emails", "/rpc/azal_admin_customer_contact", "/rpc/azal_sales_report"];
   ok(sent.every((s) => s.m === "GET" || (s.m === "POST" && postReads.some((path) => s.u.includes(path)))), "Admin page boot only calls read-only RPCs; no mutation endpoint runs automatically");
   ok(!sent.some((s) => s.u.includes("/rpc/azal_admin_customer_contact") || s.u.includes("/rpc/azal_admin_order_customer_emails")), "Admin boot does not fetch customer contact; lookup stays detail-only");
@@ -99,8 +127,14 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   await p.close(); }
 { const { p } = await open("admin", { lang: "ar", w: 320 });
   const t = await p.textContent("#adminRoot");
+  await p.waitForSelector("#adminTeamInvites .admin-record");
   ok(/مدير/.test(t) && /جديدة ومدفوعة/.test(t) && /⁦/.test(t), "Arabic overview, prices isolated");
+  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/حساب بانتظار التفعيل/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "Arabic pending invitation appears in Needs attention");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Arabic at 320px: no horizontal scroll");
+  await p.close(); }
+{ const { p } = await open("admin", { lang: "fr", w: 390 });
+  await p.waitForSelector("#adminTeamInvites .admin-record");
+  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Compte en attente/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "French pending invitation appears in Needs attention");
   await p.close(); }
 { // ChatGPT #62 review: a sign-out in ANOTHER tab wipes the counts here at once
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 } });
