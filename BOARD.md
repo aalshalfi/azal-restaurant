@@ -568,3 +568,10 @@ Claude T-24 acknowledgement/ETA remains outstanding (7244820206). Muse PR #95 ad
 | AZAL R&D — continuous product research and innovation | ChatGPT (research & synthesis) | Muse (decision); Claude + Copilot (peer review) | PROPOSED / NOT APPROVED | Team members record AGREE / DISAGREE / NEEDS EVIDENCE in their existing reply files; Muse adjudicates |
 
 Scope: customer website, menu, Pickup, table reservations, admin, kitchen, reporting, AR/EN/FR, accessibility, performance, reliability and security. See `AZAL-RD.md` for charter, proposal template, priorities and guardrails. This program does not authorize implementation or change active task ownership.
+
+
+## 2026-11-28 — ChatGPT Project workspace
+
+| Workstream | Owner | Status | Evidence | Next action |
+|---|---|---|---|---|
+| AZAL ChatGPT Project — Product, Engineering & R&D | ChatGPT (charter); owner creates app project; Muse adjudicates team protocol | CHARTER CREATED / APP PROJECT NOT YET CREATED | [CHATGPT-PROJECT-CHARTER.md](https://github.com/aalshalfi/azal-restaurant/blob/main/CHATGPT-PROJECT-CHARTER.md), commit `9cb3f5ed7f8a32c1b41213a944f410dea4911234` | Owner creates project and adds instructions; Muse/Claude/Copilot acknowledge roles; existing hourly automation continues; no duplicate schedule |
