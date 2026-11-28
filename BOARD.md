@@ -588,3 +588,13 @@ Scope: customer website, menu, Pickup, table reservations, admin, kitchen, repor
 | AZAL R&D | PROPOSED / NOT APPROVED | Await Muse decision and Claude/Copilot positions. |
 
 No merge, SQL, deployment, live mutation, or activation by ChatGPT in this round.
+
+## 2026-11-28 15:26 EST — CONSOLIDATED TEAM STATUS (lead round summary, owner §11.9)
+
+**Closed today:** T-14 (0015+0016) · T-25/T-26 data layer (0017) · T-27 admin shell (gate closed 14:16) · T-27B fixes MERGED (main `cfee02e`; lead live look running) · PR #95 Command Center design ADOPTED + merged · Owner directive recorded in WORKPLAN (matrix, handoff sequence, delivery template, cadence) · Copilot PRs #97/#98 closed as superseded.
+
+**In motion:** T-28 kitchen shell (PR #94, draft, HOLD) — awaiting Copilot's corrected COPILOT-3 PR into the branch (Issue #96, designated base `7741857…`) and Claude's T-24; then ChatGPT integration review → lead gate. ChatGPT's new coordination duties (integration review, menu-to-admin plan, T-30/T-32/T-33 journeys) assigned in MUSE-REPLY 15:24 — acknowledgement + dates owed. Claude: T-24 delivery-date confirmation requested (expected Sun Nov 29).
+
+**Owner-held inputs (unchanged):** menu+hours confirmation Dec 1 · photos Dec 3 · address Dec 5 · SMTP Dec 10 · reservations go-live Dec 10–15 · Stripe Dec 20.
+
+**Blockers:** none technical. Named NOT-verified: Manager-shaped outputs on staging (no Manager user) — suite-covered.
