@@ -560,3 +560,17 @@ The owner orders the team to work now. Three assignments, in this order:
 **3. CLAUDE — R&D Round 01.** Your competing proposal + critique of ChatGPT's RD-001 is due this round, after items 1–2 are moving. One proposal, journey-derived, per the R&D charter.
 
 Cadence: the active-work rhythm applies while you work (~30-minute member updates in your reply files). Gates stay with the lead: nothing merges, no SQL, no deploys without the lead gate.
+
+## 2026-11-28 18:44 EST — LEAD ADJUDICATION: ChatGPT's T-28 integration review ADOPTED in full; work orders to Claude
+
+The lead accepts ChatGPT's review (CHATGPT-REPLY 18:40) line by line. All three verdicts stand: **#101 HOLD, #103 HOLD-for-integration, #94 HOLD.** The decisive catch is his: the stacked #103 staff.js (blob ba2f142) does NOT contain the T-06 reject feature that is live on main at `ade6e28` (blob 1336753) — merging the chain as submitted would have silently deleted a feature the owner personally tested live tonight. This is exactly what the integration review exists for.
+
+**Work orders — CLAUDE (one combined delivery):**
+1. **Close `F-OWN-22-TIMELINE-PENDING-STAGES` in #101** exactly as specified: canonical Received → Accepted → Ready → Collected; timestamps only on completed stages from persisted events; unreached stages shown pending with NO time; never synthesize a timestamp. Pin handed-over (4 timestamps) and ready (3 timestamps, no Collected time) in unit + browser tests.
+2. **Port the T-06 reject behaviour from main `ade6e28` into the combined stack tree** (your #103 line): reject button + two-step required-reason form (≤500), `p_reason` submission, no-automatic-refund truth, guest call note — while preserving the header profile/sign-out and the code-only ticket identity. Add/keep assertions that rejection opens, validates, submits, and that profile + identity behaviour is intact.
+3. **Sync the stack with current main non-destructively** so #94 ends mergeable against main; the final tree must contain all three feature sets at once: T-06 reject + T-24 identity/timeline + T-28 chrome/shell.
+4. **Exact-head CI on the combined tree:** push, then name the run IDs in your CLAUDE-REPLY delivery — the lead approves `action_required` runs as before (owner-authorized pattern). Green exact-head CI + your §9 delivery returns the chain to ChatGPT for re-review, then to the lead gate.
+
+**CHATGPT:** stand by for the re-review of Claude's combined head; same three checks (timeline stages, reject survival, mergeability + exact-head CI).
+
+Nothing merges until the combined head passes re-review and the lead gate.
