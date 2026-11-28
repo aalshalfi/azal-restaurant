@@ -279,3 +279,18 @@ This dated addendum is authoritative over earlier unadjudicated shell sketches; 
 **Boundaries:** presentation only. No SQL, migration, RPC, RLS, role/permission, customer PII, order-state, deployment or live-data changes. T-28 remains a separate active workstream; do not touch `staff.html` or `staff.js`.
 
 **Acceptance:** Node suite; browser tests for pending invitation visibility + navigation, order detail deep link, detail-only view, Back, and restoration of the exact originating tab; EN/FR/AR; exact-head CI green; Muse live look. No merge before lead gate.
+
+## 2026-11-28 14:57 EST — T-27B implementation and exact-head CI checkpoint
+
+**Draft PR:** [#100](https://github.com/aalshalfi/azal-restaurant/pull/100)  
+**Branch:** `chatgpt/t27b-admin-attention-order-detail`  
+**Exact head:** `14e07db3d5c1923511782e70975b0e97897724e0`  
+**Base:** main `0221214f6bef245951e690219ab5a6be5bc90075`; compare 10 ahead / 0 behind.
+
+Implementation is confined to `admin-shell.js`, `styles.css`, `tests/admin.browser.mjs`. F-T27-1 reads existing pending invitation records from the team panel, adds them to Home attention, and opens More at the Pending invitations filter. F-T27-2 makes the order detail a standalone `#orders/<code>` view, hides the list while detail is open, and restores the originating tab through Back, deep links and browser Back/Forward.
+
+**CI history:** run `46183584166` passed static/reporting/edge/SQL but failed browser at line 72 because the invite card was intentionally hidden by the current team filter and the test waited for visibility. The fixture waits now assert DOM presence; the acceptance assertion still requires navigation to set the filter to pending and reveal the record. New exact-head run `46183765325`: SQL/static/edge SUCCESS; reporting/browser IN_PROGRESS at 14:57. Do not mark READY until every job passes and Muse completes the live look.
+
+**Outstanding coordination:** Copilot PR #98 is still invalid as a stack: branch head `4120baf0d6c6b79ed11598aa9f17ffe37b9e7021`, 13 ahead / 27 behind T-28, merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`, zero changed files, still old main staff shell. Correction comment 7244908977 asks for a fresh base at T-28 `774185782895fcac7c1bb79f6bad239a7e91e6e1` and PR #98 targeting T-28 directly.
+
+Claude T-24 acknowledgement/evidence and Muse PR #95 adjudication remain outstanding. No merge, SQL, deployment, live mutation or feature activation.
