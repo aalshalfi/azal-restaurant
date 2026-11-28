@@ -43,7 +43,10 @@ test("signed out and server errors surface as codes", async () => {
 test("staff page is not indexed, not in the nav, inert with shipped config", () => {
   const h = readFileSync(new URL("../staff.html", import.meta.url), "utf8");
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(h, /auth\.js\?v=([\w-]+)" defer><\/script><script src="checkout\.js\?v=\1" defer><\/script><script src="staff\.js\?v=\1" defer><\/script>/);
+  assert.match(h, /auth\.js\?v=([\w-]+)" defer><\/script><script src="staff\.js\?v=\1" defer><\/script>/);
+  // T-28 / Copilot-3 scope: the kitchen surface carries no customer shopping chrome and no checkout script
+  for (const bad of [/id="cartOpen"/, /id="cartDrawer"/, /id="checkoutModal"/, /id="cartStatus"/, /id="primary-navigation"/, /class="nav"/, /menu-toggle/, /href="(index|menu|story|reserve|member)\.html/, /checkout\.js/]) assert.doesNotMatch(h, bad);
+  assert.match(h, /id="staffHeaderProfile"/);
   for (const p of ["index", "menu", "member", "reserve", "story", "404"]) assert.doesNotMatch(readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8"), /href="staff\.html"/);
   assert.equal(T.createStaff({ config: { url: null, anonKey: null }, fetch: async () => {} }).enabled, false);
 });

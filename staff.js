@@ -95,16 +95,41 @@
 
   let rows = [], state = "loading", flash = "", busyId = null, lastAt = null, timer = null, email = "", signingOut = false, gen = 0, branchOptions = [];
   let today = null, historyRows = [], historyError = "", historyLoading = false, historyPromise = null, historyBranch = null, activeView = "queue", stageFilter = "all";
-  const whoBar = () => '<details class="staff-profile"><summary>' + esc(L("signedAs", { email })) + '</summary><button type="button" class="button staff-signout" id="staffSignOut"' + (signingOut ? " disabled" : "") + '>' + esc(L(signingOut ? "signingOut" : "signOut")) + '</button></details>';
+  // T-28: identity + Sign out live behind the header profile control. It is repainted only when its own inputs change,
+  // so the 20 s queue refresh never closes an open disclosure.
+  const profileHost = document.getElementById("staffHeaderProfile");
+  let profileKey = "";
+  function paintProfile() {
+    if (!profileHost) return;
+    const show = Boolean(email) && (state === "ready" || state === "not_staff");
+    const key = show ? [email, lang(), signingOut].join("|") : "";
+    if (key === profileKey) return;
+    profileKey = key;
+    if (!show) { profileHost.innerHTML = ""; return; }
+    profileHost.innerHTML = '<details class="staff-profile"><summary aria-label="' + esc(L("signedAs", { email })) + '"><svg class="hq-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.2 4.4-6 8-6s6.5 1.8 8 6"/></svg></summary><div class="staff-profile-panel"><p class="staff-profile-email">' + esc(L("signedAs", { email })) + '</p><button type="button" class="button staff-signout" id="staffSignOut"' + (signingOut ? " disabled" : "") + '>' + esc(L(signingOut ? "signingOut" : "signOut")) + '</button></div></details>';
+  }
+  async function signOut() {
+    if (signingOut) return;
+    signingOut = true; gen++; clearInterval(timer); timer = null; rows = []; branchOptions = []; paint(); // the queue disappears at once; in-flight loads are void
+    try { if (auth) await auth.signOut(); } catch {}
+    state = "signed_out"; paint();
+    try { root.location.replace("member.html"); } catch {}
+  }
+  if (profileHost) {
+    profileHost.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#staffSignOut")) signOut(); });
+    document.addEventListener("click", (e) => { const d = profileHost.querySelector("details[open]"); if (d && !d.contains(e.target)) d.open = false; });
+    document.addEventListener("keydown", (e) => { const d = profileHost.querySelector("details[open]"); if (e.key === "Escape" && d) { d.open = false; d.querySelector("summary").focus(); } });
+  }
 
   function paint() {
     document.title = L("title") + " · AZAL";
+    paintProfile();
     const h = '<h1 class="staff-title">' + esc(L("title")) + '</h1>';
     if (state === "inert") { box.innerHTML = h + '<p class="staff-note">' + esc(L("inert")) + '</p>'; return; }
     if (state === "signed_out") { box.innerHTML = h + '<p class="staff-note">' + esc(L("signIn")) + '</p><p><a class="button button-gold" href="member.html">' + esc(L("signInLink")) + '</a></p>'; return; }
-    if (state === "not_staff") { box.innerHTML = h + whoBar() + '<p class="staff-note">' + esc(L("notStaff")) + '</p>'; return; }
+    if (state === "not_staff") { box.innerHTML = h + '<p class="staff-note">' + esc(L("notStaff")) + '</p>'; return; }
     const branchPicker = branchOptions.length > 1 ? '<label class="staff-branch-picker"><span>' + esc(L("branch")) + '</span><select id="staffBranch">' + branchOptions.map(b => '<option value="' + esc(b) + '"' + (b === st.currentBranch() ? " selected" : "") + '>' + esc(b) + '</option>').join("") + '</select></label>' : "";
-    const head = h + whoBar() + branchPicker + '<div class="staff-bar"><span class="staff-updated" aria-live="polite">' + (lastAt ? esc(L("updated", { time: tf(lastAt, { second: "2-digit" }) })) : "") + '</span><button type="button" class="text-link dark-link" id="staffRefresh">' + esc(L("refresh")) + '</button></div><p class="staff-flash" role="status">' + esc(flash) + '</p>';
+    const head = h + branchPicker + '<div class="staff-bar"><span class="staff-updated" aria-live="polite">' + (lastAt ? esc(L("updated", { time: tf(lastAt, { second: "2-digit" }) })) : "") + '</span><button type="button" class="text-link dark-link" id="staffRefresh">' + esc(L("refresh")) + '</button></div><p class="staff-flash" role="status">' + esc(flash) + '</p>';
     const scheduledRows = rows.filter(r => r.scheduled_for && new Date(r.scheduled_for).getTime() > Date.now());
     const queueRows = rows.filter(r => !scheduledRows.includes(r));
     if (!["queue","history","scheduled"].includes(activeView) || (activeView === "scheduled" && !scheduledRows.length)) activeView = "queue";
@@ -241,14 +266,6 @@
       paint(); return;
     }
     if (b.id === "staffRefresh") { flash = ""; return load(); }
-    if (b.id === "staffSignOut") {
-      if (signingOut) return;
-      signingOut = true; gen++; clearInterval(timer); timer = null; rows = []; branchOptions = []; paint(); // the queue disappears at once; in-flight loads are void
-      try { if (auth) await auth.signOut(); } catch {}
-      state = "signed_out"; paint();
-      try { root.location.replace("member.html"); } catch {}
-      return;
-    }
     if (b.classList.contains("staff-act") && !busyId) {
       busyId = b.dataset.id; flash = ""; paint();
       try { await st.act(b.dataset.id, b.dataset.action); }

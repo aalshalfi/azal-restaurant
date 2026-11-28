@@ -104,4 +104,26 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   await page.close();
 }
 
+{ // T-28 / Copilot-3: no customer shopping chrome; account + Sign out live in the header, never in the main content
+  for (const [label, opts] of [["queue", {}], ["not staff", { staff: false }]]) {
+    const { page } = await open(opts); await page.waitForSelector(label === "queue" ? ".staff-order" : "#staffRoot .staff-note + *, #staffRoot .staff-note"); await page.waitForTimeout(200);
+    ok(await page.locator("#cartOpen, .cart-open, #cartDrawer, #cartBackdrop, #checkoutModal, #cartCount, .nav, .menu-toggle, header a[href], .majlis-quick").count() === 0, `T-28 ${label}: no cart, checkout or customer navigation anywhere on the kitchen surface`);
+    ok(await page.locator("main #staffSignOut, main .staff-profile").count() === 0 && await page.locator("header.site-header .staff-profile").count() === 1, `T-28 ${label}: the profile control is in the header, with no copy in main`);
+    await page.close();
+  }
+  const { page } = await open({}); await page.waitForSelector(".staff-order");
+  const summary = page.locator("header .staff-profile > summary");
+  ok(await page.locator("#staffSignOut").isVisible() === false && /staff@example\.invalid/.test(await summary.getAttribute("aria-label")), "T-28: Sign out stays behind the header profile until it is opened");
+  await summary.click(); await page.evaluate(() => { document.documentElement.setAttribute("lang", "en"); }); await page.waitForTimeout(400); // observer-driven repaint, as a poll's would be
+  ok(await page.locator("header .staff-profile").evaluate((d) => d.open) && await page.locator("#staffSignOut").isVisible(), "T-28: an open profile survives a queue refresh");
+  await page.keyboard.press("Escape");
+  ok(!(await page.locator("header .staff-profile").evaluate((d) => d.open)) , "T-28: Escape closes the profile");
+  await page.click("[data-lang-quick]"); await page.waitForTimeout(300);
+  ok(/Connecté/.test(await summary.getAttribute("aria-label")) && /Commandes cuisine/.test(await page.textContent("#staffRoot")), "T-28: the header language control switches the kitchen to French and the profile follows");
+  await page.click("[data-lang-quick]"); await page.waitForTimeout(300);
+  await summary.click();
+  ok(/مسجّل/.test(await page.textContent(".staff-profile-panel")) && /تسجيل الخروج/.test(await page.textContent("#staffSignOut")) && await page.evaluate(() => { const r = document.querySelector(".staff-profile-panel").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), "T-28: Arabic profile panel is labelled and fully on screen");
+  await page.close();
+}
+
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);
