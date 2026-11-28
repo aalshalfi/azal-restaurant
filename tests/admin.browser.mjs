@@ -11,7 +11,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); 
 const b = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
 const ORDER_DETAIL_ID = "654321ab-cdef-1234-5678-abcdef123456";
 const ORDERS = [
-  { id: "1", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "paid", total_cents: 2824, placed_at: "2026-11-28T12:00:00-05:00", scheduled_for: null },
+  { id: "12345678-1234-1234-1234-123456789012", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "paid", total_cents: 2824, placed_at: "2026-11-28T12:00:00-05:00", scheduled_for: null },
   { id: ORDER_DETAIL_ID, user_id: null, branch_slug: "ottawa", fulfilment_type: "pickup", fulfilment_status: "handed_over", payment_status: "paid", subtotal_cents: 2000, discount_cents: 0, redeemed_points: 0, tax_rate_bps: 1300, tax_cents: 259, total_cents: 2259, scheduled_for: null, pickup_slot: null, customer_note: null, guest_name: "Guest", guest_email: "guest@example.invalid", contact_phone: null, placed_at: "2026-11-28T11:00:00-05:00", updated_at: "2026-11-28T11:45:00-05:00", handed_over_at: "2026-11-28T11:45:00-05:00", order_items: [], order_events: [] },
   { id: "3", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "unpaid", total_cents: 677, placed_at: "2026-11-28T13:00:00-05:00", scheduled_for: null }];
 
@@ -24,7 +24,7 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
     if (u.includes("/rest/v1/user_roles")) return r.fulfill({ json: role === "customer" ? [] : [{ role }] });
     if (u.includes("/rest/v1/staff_branch_access")) return r.fulfill({ json: role === "staff" ? [{ branch_slug: "ottawa" }] : [] });
     if (u.includes("/rest/v1/orders")) {
-      const detailMatch=u.match(/[?&]id=eq\\.([^&]+)/);
+      const detailMatch=u.match(/[?&]id=eq\.([^&]+)/);
       if(detailMatch)return r.fulfill({json:ORDERS.filter(o=>o.id===detailMatch[1])});
       return r.fulfill({ json: role === "admin" ? ORDERS : [] });
     }
@@ -73,7 +73,7 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   console.log("T27 attention diagnostic", attentionDebug, "links", await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count());
   ok(await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count() === 2, "Needs attention includes paid actionable orders and pending invitations, not unpaid orders");
   const inviteAlert=p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]');
-  ok(await inviteAlert.count()===1&&/pending@example\\.invalid/.test(await inviteAlert.textContent()), "pending invitation appears as a sourced Home attention item");
+  ok(await inviteAlert.count()===1&&/pending@example\.invalid/.test(await inviteAlert.textContent()), "pending invitation appears as a sourced Home attention item");
   await inviteAlert.click();
   await p.waitForFunction(()=>location.hash==="#more/pending-invitations");
   ok(await p.locator("#adminScreen-more").isVisible()&&await p.locator("#adminTeamInvites").isVisible()&&await p.locator("#adminTeamStatus").inputValue()==="pending", "pending invitation alert opens More at the pending-invitations view");
