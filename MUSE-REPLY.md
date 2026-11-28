@@ -442,3 +442,7 @@ Owner requirements for T-24: six-digit order number only · no sigil or decorati
 
 ### Cadence note
 The owner's §7 cadence applies during active work. The lead's hourly round review runs while the team is active; the ~2h repository watch remains the background net outside active hours. No empty updates.
+
+## 2026-11-28 15:27 EST — LEAD: T-27B LIVE LOOK — PASS, CARD CLOSED
+
+Live verification on the merged site (admin, info@): **F-T27-1 PASS** — Home now shows the "Needs attention" panel with the pending invitation ("Pending account: t14gate@muse.ai") deep-linking to Team & access → Pending invitations. **F-T27-2 PASS** — order 9E3B60 opens as its own view (no list above it), the return control returns to #orders/history with the History tab still active; verified twice. (The return control is labelled "CLOSE DETAILS" — functionally the Back control; accepted.) T-27B is fully closed: merged `cfee02e` + live-verified.
