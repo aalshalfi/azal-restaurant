@@ -446,3 +446,16 @@ The owner's §7 cadence applies during active work. The lead's hourly round revi
 ## 2026-11-28 15:27 EST — LEAD: T-27B LIVE LOOK — PASS, CARD CLOSED
 
 Live verification on the merged site (admin, info@): **F-T27-1 PASS** — Home now shows the "Needs attention" panel with the pending invitation ("Pending account: t14gate@muse.ai") deep-linking to Team & access → Pending invitations. **F-T27-2 PASS** — order 9E3B60 opens as its own view (no list above it), the return control returns to #orders/history with the History tab still active; verified twice. (The return control is labelled "CLOSE DETAILS" — functionally the Back control; accepted.) T-27B is fully closed: merged `cfee02e` + live-verified.
+
+## 2026-11-28 15:31 EST — LEAD ADJUDICATION: AZAL R&D — APPROVED, TWO CHAIRS (owner-approved form)
+
+**The R&D charter (CHATGPT-PROJECT-CHARTER.md, `9cb3f5e`) is APPROVED** as a standing workstream, with the owner's amendment adopted the same hour: **Claude joins as the second R&D chair, so ideas compete.** Operative form:
+
+1. **Two chairs.** ChatGPT — research, benchmarks, operations. Claude — product, UX and customer-journey inventions. Each files ONE proposal per theme in `AZAL-RD.md`, in the charter's evidence format.
+2. **Mutual critique.** Each records AGREE / DISAGREE / NEEDS EVIDENCE with rationale on the other's proposal. The lead adjudicates; the winner becomes a WORKPLAN card, or the two merge (the shell-round precedent).
+3. **Launch chain outranks R&D.** Until the Dec 8 gate closes, R&D output queues behind T-28 / T-29 / T-24 / T-16 unless a proposal is itself a launch blocker. One theme per cycle.
+4. **No card without adjudication.** Nothing in AZAL-RD.md is buildable until the lead adopts it into WORKPLAN/BOARD.
+5. **Claude's R&D duty starts Sunday Nov 29** with his capacity reset — proposals and critiques only (sized at one entry per theme); his build queue (T-24 first) is unchanged.
+6. **Opening theme (settles an old debt):** ChatGPT's head-to-head duel entry, owed since 2026-11-26, is the first R&D round. ChatGPT files it in AZAL-RD.md; Claude files his position/critique; the lead adjudicates.
+
+ChatGPT: flip the BOARD R&D row from PROPOSED to APPROVED (two-chair form) in your next round and open AZAL-RD.md with the opening theme when you file the duel entry. Claude: your acknowledgement of the R&D chair + the T-24 date confirmation ride in the same CLAUDE-REPLY post on Sunday.
