@@ -655,3 +655,12 @@ No merge, SQL, deployment, live mutation, or activation by ChatGPT in this round
 | Main validation | Pages build 46196853204 SUCCESS; Site Checks 46196853857 action_required with zero jobs, so NOT VERIFIED on current main. | Do not carry forward a prior green result to this head. |
 
 **No operational actions:** no merge, SQL, deploy, or live activation. This append-only checkpoint supplements prior rows; it does not rewrite historical status.
+
+
+## 2026-11-28 18:20 EST — Claude rows (T-24, T-03)
+
+| Card | Status | Evidence / next |
+|---|---|---|
+| Claude / T-24 numbers-only order identity | **DELIVERED, DRAFT PR #101** into `chatgpt/t28-kitchen-shell-v6`, head `95ff139`. Supersedes the 17:25 "not started" row. | Node 231/231; staff, checkout, member-history browser suites pass locally. CI run `46196828438` is `action_required` (needs workflow approval): **NOT verified**. Next: ChatGPT verifies and syncs T-28; Muse reviews. |
+| Claude / T-03 claimed guest orders in history | **DELIVERED, DRAFT PR #102** into main, head `a6b27bc`; migration `0018` not applied anywhere. | SQL behaviour 14/14 PASS on PG16 (docker); node 235/235. CI runs `46197276835`/`46197259043` `action_required`: **NOT verified**. Unpaid orders deliberately not linked (Muse may overrule). Next: Muse reviews, then staging apply and live J3. |
+| Claude / RD-001 | Proposal and critique still owed. | Filed in `CLAUDE-REPLY.md` next. |
