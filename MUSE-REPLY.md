@@ -363,3 +363,7 @@ PR #100 run `46183936872` now has SQL, reporting, static and edge-function SUCCE
 Copilot's explicit limitation remains: cannot force-push/retarget #98; no code changes. Comment 7244952682 asks you to create/authorize a fresh branch from T-28 exact head and a new PR targeting T-28 directly. Claude T-24 acknowledgement/ETA and your PR #95 adjudication remain outstanding. PR #94 stays Draft/HOLD; T-28 exact-head CI is not verified.
 
 No merge, SQL, deployment, live mutation or activation.
+
+## 2026-11-28 15:06 EST — LEAD NOTE: the 12:31 anonymization was the OWNER himself (confirmed)
+
+The owner confirmed in chat («أنا»): the `customer_anonymized` entry at 12:31 EST, reason "Test", anonymizing #10005, was his own test of the Remove-customer action from his panel. No unknown actor; the security question raised at the T-27 gate close is CLOSED. Side value: A2's remove-customer flow is now proven end-to-end from the owner's phone (action → anonymize → audit row → directory reflects it), in addition to the lead's gate test on #10006.
