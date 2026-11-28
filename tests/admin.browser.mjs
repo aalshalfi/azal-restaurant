@@ -69,14 +69,14 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   ok(["Home","Orders","Customers","Reports","More"].every(x => destinations.includes(x)), "T-27 Admin shell exposes exactly the five adjudicated destinations");
   ok(!/Menu|Availability/.test(destinations.join(" ")), "no dead Menu or Availability destination before T-21/T-29");
   const attentionDebug = await p.locator('#adminScreen-orders [data-order-card="1"]').evaluateAll(cards=>cards.map(c=>({status:c.dataset.status,payment:c.dataset.paymentStatus,code:c.dataset.orderCode})));
-  await p.waitForSelector("#adminTeamInvites .admin-record");
+  await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
   console.log("T27 attention diagnostic", attentionDebug, "links", await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count());
   ok(await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count() === 2, "Needs attention includes paid actionable orders and pending invitations, not unpaid orders");
   const inviteAlert=p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]');
   ok(await inviteAlert.count()===1&&/pending@example\.invalid/.test(await inviteAlert.textContent()), "pending invitation appears as a sourced Home attention item");
   await inviteAlert.click();
   await p.waitForFunction(()=>location.hash==="#more/pending-invitations");
-  ok(await p.locator("#adminScreen-more").isVisible()&&await p.locator("#adminTeamInvites").isVisible()&&await p.locator("#adminTeamStatus").inputValue()==="pending", "pending invitation alert opens More at the pending-invitations view");
+  ok(await p.locator("#adminScreen-more").isVisible()&&await p.locator("#adminTeamInvites").isVisible()&&await p.locator("#adminTeamStatus").inputValue()==="pending"&&await p.locator("#adminTeamInvites .admin-record").isVisible(), "pending invitation alert opens More at the visible pending-invitations view");
   await p.locator('.admin-shell-nav a[href="#home"]').click();
   const homeHidden = await p.locator("#adminScreen-home").getAttribute("hidden");
   const ordersHidden = await p.locator("#adminScreen-orders").getAttribute("hidden");
@@ -134,13 +134,13 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   await p.close(); }
 { const { p } = await open("admin", { lang: "ar", w: 320 });
   const t = await p.textContent("#adminRoot");
-  await p.waitForSelector("#adminTeamInvites .admin-record");
+  await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
   ok(/مدير/.test(t) && /جديدة ومدفوعة/.test(t) && /⁦/.test(t), "Arabic overview, prices isolated");
   ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/حساب بانتظار التفعيل/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "Arabic pending invitation appears in Needs attention");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Arabic at 320px: no horizontal scroll");
   await p.close(); }
 { const { p } = await open("admin", { lang: "fr", w: 390 });
-  await p.waitForSelector("#adminTeamInvites .admin-record");
+  await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
   ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Compte en attente/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "French pending invitation appears in Needs attention");
   await p.close(); }
 { // ChatGPT #62 review: a sign-out in ANOTHER tab wipes the counts here at once
