@@ -104,6 +104,7 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   await historyCard.locator("button").click();
   await p.waitForSelector("#adminScreen-orders .admin-order-detail");
   ok(await p.evaluate(()=>location.hash)==="#orders/654321"&&await p.locator("#adminScreen-orders .admin-order-detail").isVisible(), "order opens as its own six-character #orders/<code> detail view");
+  ok(/Order 654321/.test(await p.textContent("#adminScreen-orders .admin-order-detail")), "detail data matches the requested order code");
   ok(await p.locator("#adminScreen-orders .admin-order-tabs").isHidden()&&await historyCard.isHidden(), "order detail view hides the list, filters and tabs");
   await p.locator("#adminScreen-orders .admin-order-detail > button").click();
   await p.waitForFunction(()=>location.hash==="#orders/history");
@@ -111,6 +112,12 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   await p.evaluate(()=>{location.hash="#orders/654321";});
   await p.waitForSelector("#adminScreen-orders .admin-order-detail");
   ok(await p.locator("#adminScreen-orders .admin-order-detail").isVisible(), "direct order deep link reopens the same detail view");
+  await p.goBack();
+  await p.waitForFunction(()=>location.hash==="#orders/history");
+  ok(await p.locator('#adminScreen-orders [data-order-view="history"]').getAttribute("aria-pressed")==="true"&&await historyCard.isVisible(), "browser Back closes detail and restores History");
+  await p.goForward();
+  await p.waitForFunction(()=>location.hash==="#orders/654321");
+  await p.waitForSelector("#adminScreen-orders .admin-order-detail");
   const postReads = ["/rpc/azal_is_admin", "/rpc/azal_admin_customer_directory_page", "/rpc/azal_admin_team_list", "/rpc/azal_admin_audit_recent", "/rpc/azal_admin_order_customer_emails", "/rpc/azal_admin_customer_contact", "/rpc/azal_sales_report"];
   ok(sent.every((s) => s.m === "GET" || (s.m === "POST" && postReads.some((path) => s.u.includes(path)))), "Admin page boot only calls read-only RPCs; no mutation endpoint runs automatically");
   ok(!sent.some((s) => s.u.includes("/rpc/azal_admin_customer_contact") || s.u.includes("/rpc/azal_admin_order_customer_emails")), "Admin boot does not fetch customer contact; lookup stays detail-only");
