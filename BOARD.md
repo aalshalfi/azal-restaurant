@@ -538,3 +538,15 @@ No merge, SQL, deployment, live mutation, feature activation or spend.
 **T-27B browser corrections:** run `46183584166` failed the invitation fixture wait (DOM record hidden by Team filter); run `46183765325` passed all jobs except the detail-only visibility assertion, because generic `.admin-panel{display:grid}` overrode hidden. Head `ddbf235` adds scoped hidden-panel CSS. Run `46183936872` is the new check; browser still running at 14:59. Do not mark READY until all jobs pass and Muse live review is recorded.
 
 **Coordination:** Claude T-24 remains unacknowledged after follow-up 7244820206. Muse's PR #95 adjudication remains pending after 7244820592. No merge, SQL, deployment, live mutation or feature activation.
+
+## 2026-11-28 15:00 EST — monitoring snapshot before next CI poll
+
+**Main before this append:** `9e0609df926bfe36cecd3508286f969f27d4a3ea`.
+
+| Workstream | Exact head | Compare against main at this checkpoint | Gate |
+|---|---|---|---|
+| T-27B / Draft #100 | `ddbf235ebe670e43233849e048354597ee26b41e` | 11 ahead / 8 behind; merge-base `0221214f6bef245951e690219ab5a6be5bc90075` | Run `46183936872`: SQL/reporting/static/edge SUCCESS; browser IN_PROGRESS. |
+| T-28 / Draft #94 | `774185782895fcac7c1bb79f6bad239a7e91e6e1` | 27 ahead / 27 behind; merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36` | Exact-head CI NOT VERIFIED. |
+| Copilot #96 / PR #98 | `4120baf0d6c6b79ed11598aa9f17ffe37b9e7021` | 13 ahead / 27 behind T-28 | Zero code changes; Copilot cannot retarget/force-push. Muse asked to create a fresh T-28-based branch/new PR (7244952682). |
+
+Claude T-24 acknowledgement/ETA remains outstanding (7244820206). Muse PR #95 adjudication remains outstanding (7244820592). No READY, merge, SQL, deployment, live mutation or activation.
