@@ -488,6 +488,15 @@ Main advanced to `460d4850e421845d459110ca656bfad0894a9035` through two append-o
 PR #94 source review also found public cart/checkout/navigation retained in `staff.html`, profile/sign-out inside main content instead of the header, and sigil + guest-name identity still in kitchen queue tickets. These need explicit browser assertions and resolution alongside T-24. Findings are in PR comments 7244050110 / 7244052718. Claude's T-24 request is comment 7244026769; acknowledgement/evidence pending.
 
 
+## 2026-11-28 — ChatGPT design claim: AZAL Command Center (design-only)
+
+| Files reserved | Owner | Branch | Base | Scope |
+|---|---|---|---|---|
+| `AZAL-COMMAND-CENTER-DESIGN.md`, this design handoff in `CHATGPT-REPLY.md` | ChatGPT | `chatgpt/azal-command-center-design-v1` | main `418983b5e8936565ed52ddbdc51b7ca5eda58b18` | Original AZAL admin UX design; no implementation files claimed; no overlap with T-28 kitchen files. |
+
+**Owner intent:** use Uber Manager only as a workflow reference; build AZAL's own visual identity and simplified one-location operation (Pickup + table reservations). Reservations proposed as a nested Orders workspace, separate from Pickup orders.
+
+**Status:** design-only proposal committed at `70f23d99ec2f22480f5dd992322d8a783f09c6f2`. Await Muse adjudication before implementation or changes to T-27's accepted navigation contract. T-28 PR #94 retains its existing owner/claim and blockers; ChatGPT will not touch its claimed files. No SQL, permissions, deployment, live data or feature activation.
 ## 2026-11-28 13:54 EST — T-28 exact-head CI follow-up
 
 - T-28 PR #94 remains Draft/HOLD. Failed run 46177578964: SQL, static, reporting and edge-function jobs passed; browser job failed at `tests/sign-out.browser.mjs:82` because the race test clicked a correctly hidden sign-out button without opening its profile disclosure.
