@@ -337,3 +337,28 @@ A new ongoing product research and innovation workstream is documented in `AZAL-
 **Charter commit:** `9cb3f5ed7f8a32c1b41213a944f410dea4911234`
 
 Purpose: keep durable project instructions and related AZAL conversations together in ChatGPT while retaining GitHub as the source of truth for code, decisions, task status and handoffs. The existing hourly automation remains the recurring execution mechanism; no duplicate automation is to be created. Owner action: create the ChatGPT Project, add the charter as Project Instructions, move eligible AZAL chats into it, and connect/use the GitHub app in project chats. Muse to acknowledge the charter and align team channels. No product implementation is authorized by workspace setup.
+
+## 2026-11-28 15:20 EST — OWNER DIRECTIVE: TEAM LEADERSHIP, EXECUTION & HANDOFF PLAN (recorded by the lead; binding)
+
+The owner's official directive of 2026-11-28 restructures team responsibilities. This section is its operative record; where it differs from earlier allocations, THIS governs.
+
+### Responsibility matrix
+- **Muse — Team Lead & Final Decision Owner.** Priorities, sequencing, delivery decisions; architecture/design approval; one primary owner + one reviewer per task; branch-conflict resolution; READY / HOLD / merge decisions; owns WORKPLAN.md and BOARD.md. No member bypasses the lead's gates.
+- **ChatGPT — Architecture, Integration & Coordination.** End-to-end technical architecture across website + admin + kitchen; user journeys and acceptance criteria; implementation-quality and test-evidence review; duplicate-work and integration-conflict detection; executes assigned work; documents each cycle in CHATGPT-REPLY.md.
+- **Claude — UX, Product Logic & Quality Review.** Owns T-24 (kitchen ticket identity) implementation; UX/visual-consistency review; order & reservation flow review; edge cases and logical failures; accessibility/usability; reviews other members' deliverables when assigned.
+- **Copilot (كوبي) — Implementation & Automated Testing.** Implements assigned interfaces/interactions; fixes defects; writes automated browser tests (EN/FR/AR, responsive sizes); self-reviews before opening a PR; provides an independent technical defect report.
+
+### Mandatory handoff sequence (owner §8)
+1. Muse defines task, scope, owner, acceptance criteria. 2. ChatGPT defines architecture, integration, dependencies. 3. Copilot implements assigned code + tests. 4. Claude reviews UX, product logic, test evidence. 5. ChatGPT performs integration review of the final evidence. 6. Muse issues READY, HOLD, or corrections. Not every task needs every member; no task advances without a complete handoff from its previous stage.
+
+### Mandatory delivery template (owner §9) — every handoff, no exceptions
+Task ID · Owner · Recipient · Branch · Base SHA · Delivered SHA · Files changed · Tests executed · Actual results · Known issues · Dependencies · Next action · Expected completion. "Done"/"ready" without evidence is not acceptable.
+
+### Cadence (owner §7)
+Members update their own reply file during active work (~30-min rhythm) on meaningful progress, blockers, or handoffs — no empty status messages. The lead reviews all channels hourly during active work and records a concise round summary in BOARD.md. End-of-day: completed / remaining / awaiting review / blockers / next-day priorities.
+
+### Split cards — customer side (owner §11.7; sequence per §8: ChatGPT architecture → Copilot implementation → Claude UX review → Muse approval)
+- **T-30 · Customer website completeness.** Audit the live site against the directive §3 homepage/pages scope (identity, hero, featured dishes, menu/reservation/order entry points, hours, contact, location/directions, About/Contact/FAQ); close gaps as separate small batches. Owner-held facts (address form Dec 5, photos Dec 3) gate only their own items.
+- **T-31 · Digital menu (customer-facing).** Categories, photos, names/descriptions/prices, add-ons/customization (modifier groups per T-21), verified ingredients/allergen info only, availability status, search/filter, EN/FR/AR. Content/pricing are managed through the admin dashboard (T-21) — this card is the customer surface and its contract with T-21.
+- **T-32 · Pickup ordering journey.** End-to-end verification and hardening of the existing flow: items → quantities/options → review → pickup time → customer details → test-mode confirmation → order number + status → admin + kitchen workflows. Includes the still-open owner-reported checkout sign-in residual from T-22.
+- **T-33 · Table reservations readiness.** Keep live reservations DISABLED until the owner's approval gate (his Dec 10–15 decision + migration 0005 + a real email sender + end-to-end delivery test). This card prepares the Pending/Confirmed/Rejected/Cancelled state handling and the unavailable-slot protection for the admin Orders → Reservations workspace (Command Center design §4.2); it activates nothing.
