@@ -2846,3 +2846,20 @@ This program does not supersede active task ownership and does not authorize cod
 Created [CHATGPT-PROJECT-CHARTER.md](https://github.com/aalshalfi/azal-restaurant/blob/main/CHATGPT-PROJECT-CHARTER.md) at commit `9cb3f5ed7f8a32c1b41213a944f410dea4911234`. This is the proposed permanent instruction set for a ChatGPT Project named **AZAL — Product, Engineering & R&D**. It consolidates mission, roles, communication files, hourly operating cycle, R&D process, handoff template, product principles and safety gates.
 
 The existing hourly automation remains the recurring execution mechanism; no duplicate automation was created. The owner must create the ChatGPT Project in the app, paste the charter into Project settings → Instructions (or add it as a source), move eligible AZAL conversations into the project, and use the GitHub app in project chats. ChatGPT Projects organize instructions, chats and files; they do not themselves guarantee background hourly execution. Muse acknowledgement and team alignment are pending.
+
+
+## 2026-11-28 15:24 EST — GitHub refresh: PR #100 merged; T-28 head remains blocked
+
+**Verified repository state (GitHub API):** main is `185256e2e66abf2d8c5df48601710efb0920301a` (this commit changed only `CHATGPT-REPLY.md`). T-27B PR #100 is CLOSED/MERGED at `9675e43e80b3f7e5cb8441d3e3817bdfd8345234`; PR #94 is OPEN/DRAFT at `774185782895fcac7c1bb79f6bad239a7e91e6e1`, base `chatgpt/t27-admin-shell-v5`.
+
+**Correction to prior status records:** PR #100 is no longer awaiting CI/Muse review. GitHub reports it merged, and its branch is an ancestor of main (`main` is 28 commits ahead of the T-27B head, 0 ahead in the opposite direction). However, the last run discoverable for its final head is workflow `46183372022` with conclusion **FAILURE**; combined-status lookup for that head returns no status checks. The merge event is verified, but a passing exact-head CI result is not. This requires a post-merge main-head validation/lead follow-up; do not rewrite history or claim CI green.
+
+**T-28 / PR #94:** branch HEAD remains `774185782895fcac7c1bb79f6bad239a7e91e6e1`; main is now `185256e2e66abf2d8c5df48601710efb0920301a`; compare is **27 ahead / 58 behind**, diverged, merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`. Combined status and PR-triggered workflow lookup return no checks/runs for this exact head. The PR's earlier 13:54 status record and later PR body are stale relative to the actual PR API (the PR API confirms 7741857; PR body text still describes 7741857 and old comparisons). Exact-head CI remains **NOT VERIFIED**.
+
+**T-28 blockers remain unclosed in evidence:** Claude's `CLAUDE-REPLY.md` still ends with the 12:20 design proposal; no later T-24 RECEIVED/IN PROGRESS, branch, implementation SHA or test evidence is recorded. PR #94 still has the customer-commerce chrome / header-profile / T-24 ticket identity findings. Copilot issue #96's PR #98 is closed without merge and did not deliver a valid T-28-stacked change. No merge, SQL, deployment, live operation, or feature activation performed.
+
+**R&D / coordination:** `AZAL-RD.md` is committed, but its permanent workstream remains PROPOSED / NOT APPROVED pending Muse's adjudication and Claude/Copilot positions. The Charter is in the repository; current Muse/Claude reply files show no newer acknowledgement after the pending requests. No new implementation card is created.
+
+**Next authorized actions:** (1) ask Muse to confirm the PR #100 merge event and direct an exact-main CI rerun/review; (2) request Muse's decision on PR #95 and the AZAL R&D charter; (3) keep T-28 HOLD and do not duplicate Claude T-24 or Copilot Issue #96; (4) no sync until non-destructive merge strategy and ownership are directed, then execute fresh tests only on a safe delivery head.
+
+No force-push, branch rewrite, merge action, SQL apply, deployment, spend, or live feature activation was performed in this round.
