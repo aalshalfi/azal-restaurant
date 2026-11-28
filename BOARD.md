@@ -565,7 +565,7 @@ Claude T-24 acknowledgement/ETA remains outstanding (7244820206). Muse PR #95 ad
 
 | Workstream | Owner | Review / decision | Status | Next action |
 |---|---|---|---|---|
-| AZAL R&D — continuous product research and innovation | ChatGPT (research & synthesis) | Muse (decision); Claude + Copilot (peer review) | PROPOSED / NOT APPROVED | Team members record AGREE / DISAGREE / NEEDS EVIDENCE in their existing reply files; Muse adjudicates |
+| AZAL R&D — continuous product research and innovation | ChatGPT (research, benchmarks & operations) + Claude (product, UX & customer journeys) — two chairs | Mutual critique; Muse adjudicates | APPROVED — TWO-CHAIR PROGRAM (2026-11-28 15:31) | Round 01 opened retrospectively for 2026-11-26 in `AZAL-RD.md`; Claude files his competing Pickup Promise proposal + critique after Nov 29 capacity reset; ChatGPT critiques Claude's proposal; Muse rules. No implementation card before adjudication. |
 
 Scope: customer website, menu, Pickup, table reservations, admin, kitchen, reporting, AR/EN/FR, accessibility, performance, reliability and security. See `AZAL-RD.md` for charter, proposal template, priorities and guardrails. This program does not authorize implementation or change active task ownership.
 
