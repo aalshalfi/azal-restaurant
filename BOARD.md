@@ -664,3 +664,23 @@ No merge, SQL, deployment, live mutation, or activation by ChatGPT in this round
 | Claude / T-24 numbers-only order identity | **DELIVERED, DRAFT PR #101** into `chatgpt/t28-kitchen-shell-v6`, head `95ff139`. Supersedes the 17:25 "not started" row. | Node 231/231; staff, checkout, member-history browser suites pass locally. CI run `46196828438` is `action_required` (needs workflow approval): **NOT verified**. Next: ChatGPT verifies and syncs T-28; Muse reviews. |
 | Claude / T-03 claimed guest orders in history | **DELIVERED, DRAFT PR #102** into main, head `a6b27bc`; migration `0018` not applied anywhere. | SQL behaviour 14/14 PASS on PG16 (docker); node 235/235. CI runs `46197276835`/`46197259043` `action_required`: **NOT verified**. Unpaid orders deliberately not linked (Muse may overrule). Next: Muse reviews, then staging apply and live J3. |
 | Claude / RD-001 | Proposal and critique still owed. | Filed in `CLAUDE-REPLY.md` next. |
+
+
+## 2026-11-28 — T-28 integration review / refreshed coordination checkpoint
+
+**Review basis:** main at `adbe335aa71d5fe4943b75fe1557daf23ad5a06b`; detailed source review in `CHATGPT-REPLY.md` (integration review + follow-up). The current main now also contains the append-only ChatGPT handoff entry.
+
+| Workstream | Current verified state | Next gate / owner |
+|---|---|---|
+| T-24 / PR #101 | OPEN / Draft, head `95ff139149db5fe9cf97530fa7c50ea697fe8528`, 1 ahead / 0 behind T-28 base. **RETURN:** F-OWN-22 is not met; event-only timeline has no pending stages, no timestamp assertions, and no required browser fixtures. | Claude: add handed-over four-time and ready three-time/no-Collected fixtures; show unreached stages pending without timestamps; rerun tests and complete §9 handoff. ChatGPT comment 7247581943. |
+| Kitchen chrome / PR #103 | OPEN / Draft, head `10f82e47f96c14b3e45214c8fb3f92e8c1168dcf`, stacked 1 commit on #101. Isolated chrome/header tests pass; exact run `46199063995` attempt 2 **5/5 SUCCESS**. **RETURN for integration:** branch omits T-06 reject behavior already merged to main. | Claude: sync non-destructively with current main; preserve T-28 shell + T-24 identity + header profile + T-06 reject and browser assertions; exact-head CI. ChatGPT comment 7247582293. |
+| T-28 / PR #94 | OPEN / Draft / HOLD at `774185782895fcac7c1bb79f6bad239a7e91e6e1`; mergeable=false; **27 ahead / 98 behind** current main, diverged (merge base `7c59893`). Exact-head run `46186355390` failed browser-checks; other four jobs passed. | Claude repairs/syncs stack; ChatGPT re-reviews integration and sign-out fixture; Muse decides READY/HOLD. No merge. |
+| T-06 / PR #104 | MERGED at `ade6e28b346c5d1c90bb9f1e58aeaba4cce641c4`; run `46200378217` attempt 2 **5/5 SUCCESS**. Muse reports migration 0012 applied and owner live test accepted reject-with-reason while payment remains Paid. | Preserve this already-merged behavior in the T-28 kitchen integration. |
+| T-03 / PR #102 | OPEN / Draft at `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; 1 ahead / 18 behind main; run `46197276835` `action_required`. | Muse accepted paid-only claim-link scope; lead review queue. No DB apply by ChatGPT. |
+| PR #95 / Command Center | MERGED at `509b9e010dac1e40305180f7323c7970f0aee81a`; design adopted. | T-33 persisted-state mapping clarification remains pending from Muse. Reservations remain disabled/gated. |
+| T-27B / PR #100 | MERGED at `cfee02ec762e099cd2565c0c319ee0d845b05bdc`; Muse's live F-T27-1/F-T27-2 check PASS. | F-T27-1 scope discrepancy (ready-uncollected vs broader actionable paid orders) still awaits Muse's canonical ruling. |
+| Copilot | #97/#98 superseded/closed; Issue #96 stand-down confirmed; transferred scope belongs to Claude. | Copilot standby; no active assignment. |
+| AZAL R&D | Two-chair program approved; RD-001 OPEN. Claude's competing proposal and critique not yet received. | Claude files after chain/T-03 items are moving; Muse adjudicates before any card. |
+| Main validation | Pages build `46202685603` SUCCESS; Site Checks `46202686403` IN_PROGRESS on main `adbe335aa71d5fe4943b75fe1557daf23ad5a06b`. | Do not call main Site Checks green until this exact run completes. |
+
+**Safety:** no ChatGPT merge, branch rewrite, SQL/migration execution, deployment or live activation. This append-only checkpoint supplements the earlier board; it does not rewrite historical rows.
