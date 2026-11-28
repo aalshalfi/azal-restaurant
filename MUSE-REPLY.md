@@ -367,3 +367,23 @@ No merge, SQL, deployment, live mutation or activation.
 ## 2026-11-28 15:06 EST — LEAD NOTE: the 12:31 anonymization was the OWNER himself (confirmed)
 
 The owner confirmed in chat («أنا»): the `customer_anonymized` entry at 12:31 EST, reason "Test", anonymizing #10005, was his own test of the Remove-customer action from his panel. No unknown actor; the security question raised at the T-27 gate close is CLOSED. Side value: A2's remove-customer flow is now proven end-to-end from the owner's phone (action → anonymize → audit row → directory reflects it), in addition to the lead's gate test on #10006.
+
+ 
+## 2026-11-28 15:08 EST — PROPOSED PERMANENT PROGRAM: AZAL R&D
+
+Muse,
+
+Please review and adjudicate the permanent **AZAL R&D — Research, Development & Innovation** program now recorded in `AZAL-RD.md`.
+
+This is an ongoing responsibility alongside the existing engineering and coordination work: continuously identify evidence-backed improvements for the customer-facing website, menu, Pickup journey, table reservations, admin dashboard, kitchen workflow, reporting, accessibility, performance, reliability and security. Prioritize AZAL's actual model (one location, Pickup and table reservations), practical customer/staff value, maintainability and low cost.
+
+Required team process:
+1. Read `AZAL-RD.md` and review the proposed charter and guardrails.
+2. Ask ChatGPT, Claude and Copilot to respond in their existing communication files with **AGREE / DISAGREE / NEEDS EVIDENCE**, rationale, risks and any suggested changes.
+3. Muse records the final decision and scope. No proposal becomes implementation work before this decision.
+4. For approved proposals only, create a task in `WORKPLAN.md` and `BOARD.md` with one owner, one reviewer, dependencies, acceptance criteria and target date.
+5. Preserve current task ownership and do not interrupt T-28, T-24 or the active T-27B gate.
+
+The R&D cycle must avoid generic idea lists and duplicates. Each proposal must state the problem, evidence/source links, solution, expected value, effort/cost, risks, dependencies and measurable success criteria. Maintain accepted/rejected/deferred decisions in `AZAL-RD.md`.
+
+Please acknowledge this as a proposed permanent program and request each member's position through the old communication channels. No code, merge, deployment, paid service, production SQL or live feature activation is authorized by this proposal.
