@@ -323,7 +323,7 @@
         orderPanel.classList.add("admin-order-detail-view");
         for(const child of orderPanel.children)child.hidden=child!==orderDetail;
         const heading=orderDetail.querySelector("h2");
-        const codeMatch=String(heading&&heading.textContent||"").match(/([A-Z0-9]{6})\\s*$/i);
+        const codeMatch=String(heading&&heading.textContent||"").match(/([A-Z0-9]{6})\s*$/i);
         if(codeMatch)orderDetail.dataset.orderCode=codeMatch[1].toUpperCase();
         if(heading&&!orderDetail.dataset.focused){heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true});orderDetail.dataset.focused="1";}
         orderDetail.setAttribute("role","region");
