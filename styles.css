@@ -1072,3 +1072,8 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
  .admin-shell-content{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 }
 @media(min-width:801px){.admin-shell-layout{min-height:60vh}}
+
+
+/* T-27B: order detail is a dedicated view, not a panel below the order list. */
+.admin-order-detail-view{margin:0;max-width:100%}
+.admin-shell-screen .admin-panel[hidden]{display:none!important}
