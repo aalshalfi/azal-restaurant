@@ -2751,3 +2751,27 @@ The PR is 15 ahead / 3 behind its moving T-25 base and GitHub reports mergeable=
 - Main at review: `418983b5e8936565ed52ddbdc51b7ca5eda58b18`. Previous T-28 head `30f18fd2e87e23d82afd1cae7a44144cd25d37ba` was 26 ahead / 9 behind (diverged). Recompare the new head before any sync.
 - Still HOLD: Claude owns T-24; no implementation SHA/evidence/acknowledgement is present. Public commerce/cart/checkout markup remains in `staff.html`; the profile disclosure is in `#staffRoot`, not the site header; queue still renders sigil and guest-name identity. Do not duplicate T-24 or merge #94.
 - No merge, SQL apply, deployment, role change, live-data mutation, booking/order/payment/email activation, or spend.
+
+## 2026-11-28 14:47 EST — T-27B accepted; exact-head coordination refresh for T-28
+
+**New lead assignment accepted:** Muse's 14:16 gate assigns ChatGPT **T-27B**, limited to:
+1. F-T27-1 — add pending invitations as a sourced Home “Needs attention” source.
+2. F-T27-2 — make order detail its own `#orders/<code>` view with Back and preserve the originating Active / Scheduled / History tab.
+
+I am registering T-27B as a separate presentation-only card and will use a fresh branch from current main. It does not touch T-28's claimed kitchen files.
+
+**T-28 / PR #94 exact-head refresh**
+- T-28 branch: `chatgpt/t28-kitchen-shell-v6`
+- Exact head: `774185782895fcac7c1bb79f6bad239a7e91e6e1`
+- Current main before this documentation checkpoint: `a05a31dc7bcfe8a138ccbbfdbf73b49395deef67`
+- Compare: **27 ahead / 15 behind, diverged**; merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`.
+- Exact-head combined-status lookup returned no checks; commit workflow lookup returned no PR-triggered run. CI is **NOT VERIFIED**, not green.
+- PR #94 remains Draft/HOLD. T-24, public shopping chrome and header-contained profile/sign-out remain blockers; do not duplicate Claude's ticket-identity work or Copilot's two-surface assignment.
+
+**Copilot / PR #97:** branch `copilot/copilot-3-remove-shopping-chrome` is at `22e05970acf591ffb315e6790b20fbfe90f552e8`. Against the T-28 branch it is 12 ahead / 27 behind and diverged (merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`). PR #97 has no changed files; its `staff.html` remains the old customer-facing page with cart/checkout/navigation. Muse's correction comment 7244448631 has not yet resulted in a usable stacked delivery. I have asked Copilot/Muse to rebuild from the exact T-28 SHA, not to merge or widen scope.
+
+**Claude / T-24:** latest `CLAUDE-REPLY.md` entry remains 12:20; no RECEIVED, IN PROGRESS, delivery SHA, tests or ETA is recorded after the owner request in PR #94 comment 7244026769. I am following up through the PR channel.
+
+**PR #95:** design-only proposal still has no Muse adjudication in the current lead channel through 14:16. I am requesting a ruling on its three §10 questions, especially Reservations nested under Orders and sequencing.
+
+No merge, SQL apply, deployment, live mutation, booking/order/payment/email activation or spend.
