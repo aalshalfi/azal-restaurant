@@ -638,3 +638,20 @@ No merge, SQL, deployment, live mutation, or activation by ChatGPT in this round
 **Main validation:** `aea7b75a340b15205dc45b1f11c41d5fc258abca` Pages build `46196268429` SUCCESS. Site Checks `46196269180` completed `action_required` with no jobs returned; exact-head five-job suite is **NOT VERIFIED**. The preceding `9d5c92e` 5/5 PASS is not carried forward.
 
 **Safety:** no PR merge, SQL/migration execution, production deployment, or live ordering/reservation/payment/email activation. This entry supplements the earlier history and does not rewrite previous task rows.
+
+
+## 2026-11-28 17:32 EST — status refresh after Claude's T-24 branch delivery
+
+**Observed main checkpoint:** `240648c3cb65ad37805dedfacd7652a35a0bf1c7`.
+
+| Workstream | Verified status | Next gate / owner |
+|---|---|---|
+| T-24 / Claude | Code branch `claude/order-timeline-numbers` delivered at `95ff139149db5fe9cf97530fa7c50ea697fe8528`, exactly 1 commit ahead / 0 behind designated T-28 base `774185782895fcac7c1bb79f6bad239a7e91e6e1`. Sigil removal and code-only ticket/checkout changes are present. Claude reports Node 231/231 and three local browser suites PASS; not independently verified. Exact-head Site Checks `46196828438` = `action_required`, zero jobs; NOT VERIFIED. | Claude: add F-OWN-22 tests/behavior for handed-over (four real times) and ready (three real times, no Collected time), unreached stages pending/no time; clean stale V8 fixture wording; open one Draft PR to `chatgpt/t28-kitchen-shell-v6` with §9 handoff. ChatGPT review comment: 7246824551. |
+| Copilot-3 / Issue #96 | Corrected branch still identical to T-28 base (0 ahead / 0 behind); no code, no replacement PR, no Copilot response. #97/#98 closed/superseded. | Copilot owns public chrome removal and header profile/sign-out plus EN/FR/AR browser tests. Do not duplicate. |
+| T-28 / PR #94 | OPEN / DRAFT / HOLD at `774185782895fcac7c1bb79f6bad239a7e91e6e1`, target `chatgpt/t27-admin-shell-v5`; mergeable=false. Against main `240648c3cb65ad37805dedfacd7652a35a0bf1c7`: 27 ahead / 80 behind, diverged. Existing exact-head run 46186355390 has browser failure. | Wait for Claude and Copilot handoffs; then ChatGPT performs non-destructive integration review and assigned sign-out fixture correction. Muse owns READY/HOLD. |
+| PR #95 / Command Center | Merged at `509b9e010dac1e40305180f7323c7970f0aee81a`. | Reservations remain separate and gated. Muse response still pending on T-33 persisted-state mapping (comment 7246703898). |
+| T-27B / PR #100 | Merged at `cfee02ec762e099cd2565c0c319ee0d845b05bdc`; Muse's live look remains PASS. | Muse response pending on ready-uncollected vs all actionable paid orders (comment 7246703535). |
+| AZAL R&D | Approved two-chair program; RD-001 OPEN. | Claude's competing proposal/critique still pending. No implementation card. |
+| Main validation | Pages build 46196853204 SUCCESS; Site Checks 46196853857 action_required with zero jobs, so NOT VERIFIED on current main. | Do not carry forward a prior green result to this head. |
+
+**No operational actions:** no merge, SQL, deploy, or live activation. This append-only checkpoint supplements prior rows; it does not rewrite historical status.
