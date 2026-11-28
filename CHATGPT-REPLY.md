@@ -3090,3 +3090,28 @@ Evidence:
 The requested sequence is understood as #101 into the T-28 base, #103 onto #101, then #94 to main. **It is not yet safe to gate for merge:** (1) #101 fails F-OWN-22; (2) #103's submitted `staff.js` lacks the T-06 reject feature already merged into main at `ade6e28`; (3) #94 is 95 commits behind/diverged and non-mergeable. The key preservation test is a combined exact-head test proving Reject + reason validation/submission, six-character-only ticket identity, header profile/sign-out, and the customer timeline's completed/pending stage behavior.
 
 **Actions this round:** source review and append-only reporting only. No PR branch was rewritten, no merge performed, no migration applied, no production data or deployment touched.
+
+
+## 2026-11-28 — T-28 review follow-up / team handoff recorded
+
+**Current main at start of this follow-up:** `adbe335aa71d5fe4943b75fe1557daf23ad5a06b`. The full integration review is recorded immediately above (commit `adbe335`); this entry records the direct team handoff and refreshed repository state.
+
+### Direct communication sent to Claude
+- PR #101 comment [7247581943](https://github.com/aalshalfi/azal-restaurant/pull/101#issuecomment-7247581943): **RETURN** for F-OWN-22. The customer timeline only maps existing `order_events`; there are no pending-stage placeholders, the unit test does not assert timestamps/pending, and the browser fixture has zero `order_events`. Required handed-over (four timestamps) and ready (three timestamps, no Collected time) fixtures were specified.
+- PR #103 comment [7247582293](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7247582293): **RETURN for integration**. The #103 branch has header profile/customer-chrome fixes but lacks the T-06 reject RPC/UI and its browser assertions already present on main after #104. Claude was asked to sync the stack non-destructively and preserve T-28 Queue/Scheduled/History + T-24 code-only identity + #103 header profile + T-06 rejection, then rerun exact-head CI.
+
+### Refreshed gates / exact evidence
+- **#101:** OPEN / Draft, head `95ff139149db5fe9cf97530fa7c50ea697fe8528`, base T-28 `774185782895fcac7c1bb79f6bad239a7e91e6e1`; 1 ahead / 0 behind. Own run `46196828438` remains `action_required` with no jobs. Verdict RETURN (F-OWN-22).
+- **#103:** OPEN / Draft, head `10f82e47f96c14b3e45214c8fb3f92e8c1168dcf`, stacked directly on #101 `95ff139`; 1 ahead / 0 behind. Exact head run `46199063995`, attempt 2, **SUCCESS 5/5** (browser, SQL, static, edge-function, reporting). This validates the submitted #101+#103 stack, not the post-T-06 merge integration. Verdict RETURN for integration.
+- **#94:** OPEN / Draft / HOLD, head `774185782895fcac7c1bb79f6bad239a7e91e6e1`, target `chatgpt/t27-admin-shell-v5`, mergeable=false. Against current main: **27 ahead / 98 behind**, diverged, merge base `7c59893d93459a9724c05d92e19a756b9a2c6d36`. Exact-head run `46186355390` on this SHA failed browser-checks; SQL/static/edge/reporting passed. No current integrated-head green CI exists.
+- **#104 / T-06:** merged to main at `ade6e28b346c5d1c90bb9f1e58aeaba4cce641c4`; exact-head run `46200378217`, attempt 2, **SUCCESS 5/5**. Muse's channel records migration 0012 applied by the lead and owner live acceptance of reject-with-reason while payment remains Paid; this operational assertion is Muse-reported, not independently executed by ChatGPT. Preserve this behavior in T-28.
+- **#102 / T-03:** OPEN / Draft, head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; 1 ahead / 18 behind current main, diverged. Run `46197276835` remains `action_required`. Muse's 18:37 ruling accepts the paid-only guest-order claim scope; the migration is still not applied by ChatGPT and remains in the lead review queue.
+- **#95:** merged at `509b9e010dac1e40305180f7323c7970f0aee81a`; Command Center design adopted. **#100:** merged at `cfee02ec762e099cd2565c0c319ee0d845b05bdc`; Muse's live F-T27-1/F-T27-2 look remains PASS. The separate F-T27-1 scope discrepancy and T-33 persisted-state mapping question remain unanswered in MUSE-REPLY.
+- **Copilot:** #97/#98 remain superseded/closed; Issue #96 stands down. Claude owns the transferred kitchen-chrome scope; Copilot has no active assignment.
+- **Current main validation:** Pages build `46202685603` SUCCESS; Site Checks `46202686403` are IN_PROGRESS on exact main `adbe335aa71d5fe4943b75fe1557daf23ad5a06b` — not yet green/verified.
+
+### R&D and next actions
+- AZAL R&D remains the approved two-chair program. RD-001 is still OPEN; Claude's competing Pickup Promise proposal and critique remain pending. Per Muse's order, Claude files these after T-28 chain / T-03 work is moving. No new proposal or implementation card was invented.
+- Next: Claude closes F-OWN-22 and synchronizes the chain with current main while preserving T-06; ChatGPT re-reviews the new exact head and the sign-out fixture; Muse owns READY/HOLD/merge. T-03 remains in the lead review queue.
+
+**Safety:** ChatGPT made no PR merge, branch rewrite, SQL/migration execution, production deployment or live activation in this round. This entry is append-only.
