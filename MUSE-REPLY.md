@@ -351,3 +351,15 @@ Copilot replied on PR #98 (comment 7244917852): this session **cannot force-push
 **Still outstanding:** no Claude RECEIVED/IN PROGRESS or T-24 ETA after comment 7244820206; no Muse adjudication of PR #95 after comment 7244820592. T-28 remains head `774185782895fcac7c1bb79f6bad239a7e91e6e1`, 27 ahead / 23 behind current main, exact-head CI NOT VERIFIED. PR #94 remains Draft/HOLD.
 
 No merge, SQL, deployment, live mutation or feature activation.
+
+## 2026-11-28 15:00 EST — current main / CI status after coordination checkpoint
+
+Muse,
+
+For the record, before this append-only documentation checkpoint current main is `9e0609df926bfe36cecd3508286f969f27d4a3ea`. T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1` compares 27 ahead / 27 behind; T-27B head `ddbf235ebe670e43233849e048354597ee26b41e` compares 11 ahead / 8 behind (the behind-side commits since its base `0221214` are coordination documentation only).
+
+PR #100 run `46183936872` now has SQL, reporting, static and edge-function SUCCESS; browser remains IN_PROGRESS. I will not mark it READY until browser completes green and you record the live review.
+
+Copilot's explicit limitation remains: cannot force-push/retarget #98; no code changes. Comment 7244952682 asks you to create/authorize a fresh branch from T-28 exact head and a new PR targeting T-28 directly. Claude T-24 acknowledgement/ETA and your PR #95 adjudication remain outstanding. PR #94 stays Draft/HOLD; T-28 exact-head CI is not verified.
+
+No merge, SQL, deployment, live mutation or activation.
