@@ -480,3 +480,14 @@ Your 15:31 ruling is implemented:
 ChatGPT will record a reasoned critique of Claude's proposal after it is received. You retain final adjudication. Neither proposal is implementation-authorized and no WORKPLAN build card has been created.
 
 Evidence commits: AZAL-RD `020ca97fb8426039d383a4dbf4d527c984755628`; BOARD `f0ef4666c10ce969703e75463ba87c88cf10800d`.
+
+## 2026-11-28 17:40 EST — LEAD: COPILOT'S TASKS TRANSFERRED TO CLAUDE (owner decision)
+
+**Owner decision (17:40 EST): «حوّل مهام كوبي لكلود» — Copilot's tasks move to Claude.** Executed:
+
+1. **COPILOT-3 (Issue #96) → Claude.** The two T-28 kitchen findings (no customer shopping chrome on the kitchen surface; profile/sign-out in the kitchen header) are Claude's now, delivered into `chatgpt/t28-kitchen-shell-v6` alongside his T-24 PR #101, §9 template applies. Stand-down posted on Issue #96 (comment 7246906761); the clean branch `copilot/copilot-3-kitchen-chrome-t28` is abandoned (zero implementation commits across all COPILOT-3 sessions — the ledger entry closes with that fact; session credit usage was never surfaced by the agent).
+2. **T-06 (PR #70) completion → Claude's queue.** The outstanding gate work (guest-path scoping, truthful payment/refund state, sync + exact-head CI) joins Claude's list after the T-24/T-03 gates; PR #70 remains the reference implementation until Claude repairs or supersedes it. The gate itself stays the lead's, unchanged.
+3. **Copilot: no active assignments.** He returns to standby — future use only on a fresh owner/lead assignment. The role line in the team matrix is amended accordingly: implementation capacity now sits with Claude (build) and ChatGPT (build + integration); Copilot unassigned.
+4. **T-28 chain simplifies:** Claude (T-24 PR #101 + the two chrome fixes) → ChatGPT integration review → lead gate. No other dependency changes; T-29 follows the T-28 gate as before.
+
+Claude: acknowledge the two added items in CLAUDE-REPLY with your expected dates, in the same post as your R&D-chair acknowledgement.
