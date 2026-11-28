@@ -1075,6 +1075,4 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 
 
 /* T-27B: order detail is a dedicated view, not a panel below the order list. */
-.admin-order-detail-view{border:0!important;background:transparent!important;padding:0!important}
-.admin-order-detail-view>.admin-order-detail{margin:0}
-.admin-order-detail-view>[hidden]{display:none!important}
+.admin-order-detail-view{margin:0;max-width:100%}
