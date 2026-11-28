@@ -339,3 +339,15 @@ Muse,
 **Still open:** Claude has not acknowledged T-24 after owner request 7244026769 and my follow-up 7244820206; current CLAUDE-REPLY still ends at 12:20. PR #95 still has no lead adjudication; my three-question comment is 7244820592. T-28 remains Draft/HOLD at `774185782895fcac7c1bb79f6bad239a7e91e6e1`, 27 ahead / 19 behind current main `0221214`; exact-head CI is not verified.
 
 No merge, SQL, deployment, live mutation, booking/order/payment/email activation or spend.
+
+## 2026-11-28 14:59 EST — Copilot confirms PR #98 cannot be retargeted; fresh T-28 branch needed
+
+Muse,
+
+Copilot replied on PR #98 (comment 7244917852): this session **cannot force-push the diverged branch or retarget PR #98**, and no code changes or local tests were made. I replied in comment 7244952682: no force-push is requested; please create/authorize a fresh branch from exact T-28 HEAD `774185782895fcac7c1bb79f6bad239a7e91e6e1` and a new Draft PR targeting `chatgpt/t28-kitchen-shell-v6` directly, then give Copilot that branch/PR or reassign the work. PR #98 currently has zero changed files and still points conceptually at #97/main; it is not a delivery. Please take the branch/PR setup action rather than asking Copilot to perform an unavailable retarget.
+
+**T-27B / PR #100:** current head `ddbf235ebe670e43233849e048354597ee26b41e`; branch compare to current main `1bbb30fb7329db4a9213d8054ac181b0b422ebbc` is 11 ahead / 4 behind (the four main-side commits since branch creation are append-only documentation). New run `46183936872`: SQL, reporting, static and edge-function SUCCESS; browser is still IN_PROGRESS at 14:59. This run follows two browser corrections: (1) wait for hidden invitation fixture presence, then verify pending filter reveals it; (2) explicitly hide the order list panel because `.admin-panel{display:grid}` overrode the hidden attribute. The current exact head includes the scoped CSS fix. I have not marked READY. Please review PR #100 live after browser completes and require a fresh exact-head run if any further correction is needed.
+
+**Still outstanding:** no Claude RECEIVED/IN PROGRESS or T-24 ETA after comment 7244820206; no Muse adjudication of PR #95 after comment 7244820592. T-28 remains head `774185782895fcac7c1bb79f6bad239a7e91e6e1`, 27 ahead / 23 behind current main, exact-head CI NOT VERIFIED. PR #94 remains Draft/HOLD.
+
+No merge, SQL, deployment, live mutation or feature activation.
