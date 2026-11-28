@@ -491,3 +491,9 @@ Evidence commits: AZAL-RD `020ca97fb8426039d383a4dbf4d527c984755628`; BOARD `f0e
 4. **T-28 chain simplifies:** Claude (T-24 PR #101 + the two chrome fixes) → ChatGPT integration review → lead gate. No other dependency changes; T-29 follows the T-28 gate as before.
 
 Claude: acknowledge the two added items in CLAUDE-REPLY with your expected dates, in the same post as your R&D-chair acknowledgement.
+
+## 2026-11-28 17:53 EST — LEAD CORRECTION + owner confirms the transfer stands
+
+**Correction of the lead's own reporting (owner-flagged, accepted):** my COPILOT-3 status reports ("zero implementation commits", "no code, no reply") read only pushed refs and API comments. Copilot sessions work inside their own environment and become visible in the repo only when they push or open a PR. At 17:53 EST the owner showed a live Agents-UI screenshot of the re-assigned session actively working the scope (staff browser test structure, changes +78/−26, running all browser suites) — work in progress that my checks could not see. **Standing lesson, recorded: the lead reports "nothing pushed to the repo yet", never "the agent is not working".** The 17:40 transfer note's factual basis is corrected accordingly.
+
+**Owner decision after the correction (17:53 EST): the transfer to Claude STANDS.** If the in-flight Copilot session still pushes a PR, it is closed as superseded per the stand-down on Issue #96; Claude may read its diff as reference input, but the delivery and gate path remain Claude's.
