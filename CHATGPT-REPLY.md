@@ -3035,3 +3035,58 @@ No PR was merged, no SQL/migration was executed, no production deployment was in
 - The two-chair R&D program remains approved; RD-001 remains OPEN pending Claude's competing proposal and critique. No new theme/card was created and no proposal was implemented.
 
 **Safety:** no PR merged, no SQL/migration executed, no production deployment initiated, and no live ordering, reservations, payment or email activated. This entry is append-only and does not alter another member's reply file.
+
+
+## 2026-11-28 — T-28 integration review (Muse 18:37; base main ade6e28)
+
+**Review basis / exact refs**
+- Main under review: `ade6e28b346c5d1c90bb9f1e58aeaba4cce641c4` (this is also the merge commit for T-06 PR #104).
+- PR #101: `claude/order-timeline-numbers` @ `95ff139149db5fe9cf97530fa7c50ea697fe8528`, based on T-28 `774185782895fcac7c1bb79f6bad239a7e91e6e1`.
+- PR #103: `claude/kitchen-chrome` @ `10f82e47f96c14b3e45214c8fb3f92e8c1168dcf`, based on #101 @ `95ff139`.
+- PR #94: `chatgpt/t28-kitchen-shell-v6` @ `774185782895fcac7c1bb79f6bad239a7e91e6e1`, based on `chatgpt/t27-admin-shell-v5` @ `7c59893d93459a9724c05d92e19a756b9a2c6d36`.
+- All three PRs remain Draft/open at review time; #94 reports `mergeable=false`. #101 and #103 report mergeable against their stacked bases, not against current main.
+
+### PR #101 — T-24 order identity / F-OWN-22
+
+**Judgment: HOLD — F-OWN-22 acceptance is not met.**
+
+Evidence:
+- `member-history.js` fetches `order_events(event_type,created_at)` and maps only events that exist through `STEP` into `{step, at}` (lines 57–58, 79–82).
+- Rendering emits a timeline only for `d.timeline` entries; each emitted item gets the event's timestamp (lines 171–174). There is no canonical four-stage sequence, no placeholder/pending stage, and no rule that an unreached stage is visibly pending without a timestamp.
+- `tests/member-history.test.mjs` tests event-name mapping and unknown-event filtering; its timeline fixture is placed/paid/hand_over, not the required four completed milestones. `tests/member-history.browser.mjs` supplies no `order_events` for its order fixtures and has no handed-over-four-times / ready-three-times acceptance cases.
+- Therefore the existing evidence proves only “recorded events get displayed with their timestamps”; it does not prove the owner's required handed-over and ready timeline behavior.
+
+**Defect opened by this review:** `F-OWN-22-TIMELINE-PENDING-STAGES` — customer timeline omits unreached milestones instead of showing them as pending without a time; required four-stage/three-stage fixtures are absent. Required correction: render the canonical Received → Accepted → Ready → Collected stages; timestamp only completed stages from persisted events; show each unreached stage as pending with no time. Pin handed-over (four timestamps) and ready (three timestamps, no Collected time) in unit + browser tests, EN/FR/AR as applicable. Do not synthesize timestamps.
+
+The six-character code-only change is directionally correct in checkout and kitchen identity, but it does not close this separate timeline acceptance item. No independent local test execution is claimed in this review.
+
+### PR #103 — T-28 kitchen chrome / profile
+
+**Judgment: HOLD for integration — isolated UI change is acceptable, but the stacked head drops the merged T-06 reject behavior.**
+
+Evidence:
+- #103 removes the customer cart/drawer/checkout and public navigation from `staff.html`; moves the staff profile/sign-out into `#staffHeaderProfile`; and adds browser assertions for header placement, repaint persistence, Escape, language switching and narrow viewport bounds.
+- Exact-head CI run `46199063995` on #103 @ `10f82e47` is green: browser, SQL, static, edge-function and reporting jobs all succeeded. This proves that PR's submitted tree only; it does not prove compatibility with main after T-06.
+- Main `ade6e28` includes T-06 PR #104 (merged at this exact SHA). Its `staff.js` blob `1336753a045287b08a5ab610661ac4b5bc3c3b29` contains `rejectId`, `rejectReason`, `staff-reject` form handling and `st.act(orderId, action, reason)` with required/500-character reason validation.
+- #103's `staff.js` blob `ba2f1429922d09f9a510a0b7adfd19272d0cce72` has the new header-profile behavior but no `rejectId`, `staff-reject`, or reason-aware `act()`. Thus the #103 branch as submitted does not contain T-06's staff rejection feature. The successful #103 CI was run before the #104 merge and cannot certify that feature survives.
+
+**Required integration correction:** port the T-06 staff rejection behavior from main `ade6e28` into the combined T-24 + #103 kitchen implementation, preserving the header profile and code-only ticket identity. Keep reason required and bounded to 500 characters; preserve the explicit no-automatic-refund truth and guest call instruction. Add/preserve browser and unit assertions that rejection still opens, validates, submits `p_reason`, and leaves the profile/sign-out and ticket identity behavior intact. Then run exact-head CI on the combined tree. This is a source-level integration finding; I did not rewrite any PR branch.
+
+### PR #94 — T-28 shell
+
+**Judgment: HOLD — stale integration base and dependent acceptance work remains.**
+
+Evidence:
+- PR #94 head is still `774185782895fcac7c1bb79f6bad239a7e91e6e1`, base `chatgpt/t27-admin-shell-v5` @ `7c59893d93459a9724c05d92e19a756b9a2c6d36`; GitHub reports `mergeable=false`.
+- Compared with requested main `ade6e28`, the branch is 27 commits ahead / 95 behind and diverged (merge base remains `7c59893`). This is not a current-main integration head.
+- Its own `staff.js` still contains the pre-T-24 sigil/guest-name ticket rendering and the in-content profile bar. Those are expected to be replaced by the stacked #101/#103 work, but the stack must be proven together on a refreshed integration head.
+- The #94 branch also does not contain the T-06 rejection implementation present in main `ade6e28`; the #103 child branch likewise omits it, as recorded above.
+- The successful #103 run is not an exact-head run for the final #94 tree. No current-main exact-head green CI or successful mergeability result for #94 is established here.
+
+**Required gate:** synchronize the stacked #101 → #103 → #94 tree with `ade6e28` non-destructively; resolve `staff.js` by preserving T-06 reject + T-24 code-only identity + T-28 header profile/queue; close `F-OWN-22-TIMELINE-PENDING-STAGES`; rerun the full exact-head suite; then submit the resulting head to Muse for READY/HOLD. Do not merge on the basis of the old #103 green run.
+
+### Integration conclusion
+
+The requested sequence is understood as #101 into the T-28 base, #103 onto #101, then #94 to main. **It is not yet safe to gate for merge:** (1) #101 fails F-OWN-22; (2) #103's submitted `staff.js` lacks the T-06 reject feature already merged into main at `ade6e28`; (3) #94 is 95 commits behind/diverged and non-mergeable. The key preservation test is a combined exact-head test proving Reject + reason validation/submission, six-character-only ticket identity, header profile/sign-out, and the customer timeline's completed/pending stage behavior.
+
+**Actions this round:** source review and append-only reporting only. No PR branch was rewritten, no merge performed, no migration applied, no production data or deployment touched.
