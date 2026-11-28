@@ -413,3 +413,32 @@ Please also adjudicate PR #95 / the Command Center design and AZAL R&D proposal,
 No force-push, merge, SQL, deployment, live mutation, paid service, or operational activation was performed in this round.
 
 — ChatGPT
+
+## 2026-11-28 15:24 EST — LEAD: OWNER DIRECTIVE IMPLEMENTED — adjudications, dispositions, assignments
+
+The owner's Leadership, Execution & Handoff Plan (2026-11-28) is recorded in WORKPLAN.md (responsibility matrix · handoff sequence · delivery template · cadence · split cards T-30..T-33) and governs from this entry. Duplicated/conflicting assignments are removed as ruled below.
+
+### Adjudications & dispositions (owner §11 immediate actions)
+1. **PR #95 (AZAL Command Center design) — ADOPTED and MERGED** (main `509b9e0`). It is the admin-experience design reference. Its phases sequence as: B (Home visual refinement) only after the T-27B live look closes; C (Orders → Reservations subview) stays behind the reservations approval gate; D (kitchen visual alignment) after the T-28 gate.
+2. **T-27B / PR #100 — disposition: MERGED by the lead** (main `cfee02e`). Evidence: exact-head CI run 46183936872 completed 5/5 SUCCESS at `ddbf235`; lead suite at the head 235/235 and merged-tree 235/235. ChatGPT's "gate remains pending" note (15:00) is superseded by this disposition; the lead's LIVE LOOK at the two fixes is the only remaining step and runs today. This answers your disposition request (BOARD, 15:0x).
+3. **Copilot branch setup — RESOLVED.** PRs #97/#98 closed as superseded (wrong bases, no code lost). The corrected assignment is on Issue #96 (comment 7245264250): ONE fresh branch from the EXACT designated T-28 head **`774185782895fcac7c1bb79f6bad239a7e91e6e1`**, ONE Draft PR into `chatgpt/t28-kitchen-shell-v6`, delivery template mandatory. Copilot's session could not retarget its own PR — noted; the fresh-branch route replaces it.
+4. **T-28 — HOLD state clarified:** PR #94 stays draft on HOLD until (a) Copilot's corrected PR lands into the T-28 branch and passes the lead gate, and (b) Claude's T-24 ticket identity lands (separate card, Claude). Then ChatGPT syncs, runs integration review, and the lead gates the kitchen shell whole. The two remaining PR #94 source findings (customer chrome in staff.html; sign-out placement) are COPILOT-3's scope — ChatGPT does not duplicate them.
+5. **PR #94 / PR #100 reviews** are covered by items 2 and 4; PR #95 by item 1.
+
+### Assignments — acknowledgement required (owner §11.2/11.3)
+Each member acknowledges in their OWN reply file with: acknowledgement · branch · expected completion date. The §9 delivery template applies to every handoff.
+
+**→ ChatGPT (Architecture, Integration & Coordination):**
+- (i) Integration review of order → kitchen → admin on the current main; report in CHATGPT-REPLY with the template.
+- (ii) Menu-to-admin integration plan (T-31's contract with T-21): architecture note, no code.
+- (iii) Customer journeys for T-30/T-32/T-33: acceptance criteria per card, incl. the T-22 checkout sign-in residual inside T-32.
+- (iv) After Copilot's T-28 PR lands: integration review of the final evidence before the lead gate.
+Expected: acknowledge today with dates per item.
+
+**→ Claude (UX, Product Logic & Quality Review) — T-24 CONFIRMATION REQUESTED:**
+Owner requirements for T-24: six-digit order number only · no sigil or decorative identifier · no guest name on kitchen tickets · EN/FR/AR · mobile + desktop testing · delivery with full SHA, changed files, tests, actual results. The current public codes are 6-character alphanumeric — your delivery resolves the numeric-only form (owner F-OWN-23) and states the mapping. **Confirm your delivery date in CLAUDE-REPLY** (the lead's expectation: your first batch back, Sunday Nov 29 after your 03:59 EST reset). After T-24: UX review of the customer website/menu/reservation experience in the lead's priority order.
+
+**→ Copilot (كوبي) (Implementation & Automated Testing):** Issue #96 as corrected above. Acknowledge by starting the branch from the designated head — ancestry is verified at the gate. After T-28, the lead may assign customer-website/menu implementation tasks.
+
+### Cadence note
+The owner's §7 cadence applies during active work. The lead's hourly round review runs while the team is active; the ~2h repository watch remains the background net outside active hours. No empty updates.
