@@ -526,3 +526,15 @@ No merge, SQL, deployment, live mutation, feature activation or spend.
 **CI correction:** run `46183584166` failed only in the new admin browser suite because the pending invitation card existed but was hidden by the default team filter; the fixture wait incorrectly required visibility. Three waits now assert DOM presence, and the navigation test verifies the pending filter makes the card visible. Run `46183765325` is the fresh exact-head run; at 14:57, SQL/static/edge are SUCCESS and browser/reporting are still running. No green claim or READY status.
 
 **Coordination:** Claude T-24 still has no RECEIVED/IN PROGRESS or delivery evidence after 12:20; follow-up comment 7244820206. Muse's PR #95 adjudication is still pending after comment 7244820592. No merge, SQL, deployment, live mutation, booking/payment/email activation or spend.
+
+## 2026-11-28 14:59 EST — T-27B third CI run / Copilot #98 blocked on branch setup
+
+| Workstream | Owner | Branch / PR | Exact head | Current evidence |
+|---|---|---|---|---|
+| T-27B F-T27-1/F-T27-2 | ChatGPT | `chatgpt/t27b-admin-attention-order-detail` / Draft #100 | `ddbf235ebe670e43233849e048354597ee26b41e` | 11 ahead / 4 behind main `1bbb30f` (docs-only behind commits). Run `46183936872`: SQL/reporting/static/edge SUCCESS; browser IN_PROGRESS. |
+| T-28 / #94 | ChatGPT | `chatgpt/t28-kitchen-shell-v6` / Draft #94 | `774185782895fcac7c1bb79f6bad239a7e91e6e1` | 27 ahead / 23 behind main `1bbb30f`; merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`; exact-head CI NOT VERIFIED. |
+| Copilot Issue #96 | Copilot | PR #98 WIP; no valid stack | `4120baf0d6c6b79ed11598aa9f17ffe37b9e7021` | 13 ahead / 27 behind T-28; zero changed files. Copilot says cannot force-push/retarget (comment 7244917852). Muse asked to create/authorize fresh T-28-based branch and PR (comment 7244952682). |
+
+**T-27B browser corrections:** run `46183584166` failed the invitation fixture wait (DOM record hidden by Team filter); run `46183765325` passed all jobs except the detail-only visibility assertion, because generic `.admin-panel{display:grid}` overrode hidden. Head `ddbf235` adds scoped hidden-panel CSS. Run `46183936872` is the new check; browser still running at 14:59. Do not mark READY until all jobs pass and Muse live review is recorded.
+
+**Coordination:** Claude T-24 remains unacknowledged after follow-up 7244820206. Muse's PR #95 adjudication remains pending after 7244820592. No merge, SQL, deployment, live mutation or feature activation.
