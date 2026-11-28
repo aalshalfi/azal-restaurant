@@ -43,7 +43,7 @@ test("signed out and server errors surface as codes", async () => {
 test("staff page is not indexed, not in the nav, inert with shipped config", () => {
   const h = readFileSync(new URL("../staff.html", import.meta.url), "utf8");
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(h, /auth\.js\?v=([\w-]+)" defer><\/script><script src="sigil\.js\?v=\1" defer><\/script><script src="checkout\.js\?v=\1" defer><\/script><script src="staff\.js\?v=\1" defer><\/script>/);
+  assert.match(h, /auth\.js\?v=([\w-]+)" defer><\/script><script src="checkout\.js\?v=\1" defer><\/script><script src="staff\.js\?v=\1" defer><\/script>/);
   for (const p of ["index", "menu", "member", "reserve", "story", "404"]) assert.doesNotMatch(readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8"), /href="staff\.html"/);
   assert.equal(T.createStaff({ config: { url: null, anonKey: null }, fetch: async () => {} }).enabled, false);
 });
@@ -100,4 +100,13 @@ test("T-28 History query is limited to today's completed branch orders and omits
   const start = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("gte.")).slice(4));
   const end = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("lt.")).slice(3));
   assert.ok([23,24,25].includes((end-start)/3600000), "Toronto day range handles daylight-saving boundaries");
+});
+
+test("T-24: ticket identity is the code alone; collisions key on the code", () => {
+  const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /sigil|Sigil|guest_name/i);
+  const a = "aaaaaa11-0000-4000-8000-000000000001", b = "aaaaaa11-9999-4000-8000-000000000003", c = "bbbbbb22-0000-4000-8000-000000000002";
+  assert.deepEqual([...T.collisions([a, b, c])].sort(), [a, b].sort());
+  assert.equal(T.collisions([a, c]).size, 0);
+  for (const f of ["404", "index", "member", "menu", "story", "staff"]) assert.ok(!readFileSync(new URL(`../${f}.html`, import.meta.url), "utf8").includes("sigil.js"), f);
 });

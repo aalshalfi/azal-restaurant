@@ -43,10 +43,10 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   });
   if (session) await page.addInitScript(() => localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "STAFF", refresh_token: "R", expires_at: 4e12, user: { id: "s1", email: "staff@example.invalid" } })));
   await page.goto(`http://localhost:${port}/staff.html`);
-  return { page, acts, requests };
+  return { page, acts, requests, summaryCalls };
 }
 {
-  const { page, acts } = await open({});
+  const { page, acts, summaryCalls, requests } = await open({});
   await page.waitForSelector(".staff-order");
   ok(await page.locator(".staff-slot").count() === 1 && await page.locator(".staff-order").count() === 2, "two paid orders grouped under one pickup slot");
   ok(await page.locator(".staff-shell-nav a").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "T-28 shows Queue and History, with no dead Availability or Settings destination");
@@ -64,13 +64,9 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   ok(summaryCalls.length===1&&requests.some(u=>u.includes("fulfilment_status=in.")&&u.includes("placed_at=gte.")&&u.includes("placed_at=lt.")), "History loads its summary and Toronto-day terminal orders only on entry");
   ok(!/HST|Tax|TVH|ضريبة/.test(await page.textContent("#staffScreen-history")), "Staff summary contains no tax breakdown");
   await page.locator(".staff-shell-nav a[href='#queue']").click();
-  ok(/AAAAAA/.test(await page.textContent(".staff-order.is-placed .staff-code")) && /Less spice/.test(await page.textContent(".staff-order.is-placed")), "code, guest name and kitchen note shown");
-  const Sig = require(join(root, "sigil.js")), sg = Sig.sigil("aaaaaa11-0000-4000-8000-000000000001");
-  ok((await page.textContent(".staff-order.is-placed .staff-sigil")) === sg.icon + " " + sg.num && (await page.textContent(".staff-order.is-placed .staff-sigil-words")) === ["en", "fr", "ar"].map(sg.word).join(" · "), "V8: ticket leads with the sigil, words in EN/FR/AR");
-  ok(await page.locator(".staff-order.is-clash").count() === 0, "V8: no clash flag when sigils differ");
-  const fs2 = await page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector(".staff-order.is-placed .staff-sigil")).fontSize), parseFloat(getComputedStyle(document.querySelector(".staff-order.is-placed .staff-who")).fontSize)]);
-  ok(fs2[0] >= 2 * fs2[1], "V8: the guest name is secondary (sigil at least twice its size)");
-  ok(/Member/.test(await page.textContent(".staff-order.is-ready .staff-who")), "member order without guest name says Member");
+  ok(/AAAAAA/.test(await page.textContent(".staff-order.is-placed .staff-code")) && /Less spice/.test(await page.textContent(".staff-order.is-placed")), "code and kitchen note shown");
+  ok(!/Sara|Moon|Rose|🌙/.test(await page.textContent(".staff-order.is-placed")) && await page.locator(".staff-sigil, .staff-who").count() === 0, "T-24: ticket carries the code only: no sigil, no guest name");
+  ok(await page.locator(".staff-order.is-clash").count() === 0, "no clash flag when codes differ");
   await page.click(".staff-order.is-placed .staff-act"); await page.waitForFunction(() => /Ready/.test(document.querySelector(".staff-order.is-accepted .staff-act")?.textContent || ""));
   await page.click(".staff-order.is-accepted .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order.is-ready").length === 2);
   await page.click(".staff-order.is-ready >> nth=0 >> .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order").length === 1);
@@ -84,7 +80,7 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   ok(/طلبات المطبخ/.test(await page.textContent("#staffRoot")) && /قبول/.test(await page.textContent("#staffRoot")), "Arabic kitchen screen"); await page.close(); }
 { const page = await b.newPage(); await page.goto(`http://localhost:${port}/staff.html`); await page.waitForTimeout(300); ok(/turns on when the site is connected/.test(await page.textContent("#staffRoot")), "inert with null config (demo mode)"); await page.close(); }
 { const { page } = await open({ clash: true }); await page.waitForSelector(".staff-order");
-  ok(await page.locator(".staff-order.is-clash").count() === 2 && /check the code/.test(await page.textContent(".staff-order.is-clash .staff-clash")), "V8: two active orders sharing a sigil are both flagged");
+  ok(await page.locator(".staff-order.is-clash").count() === 2 && /check the pickup time/.test(await page.textContent(".staff-order.is-clash .staff-clash")), "V8: two active orders sharing a sigil are both flagged");
   await page.close(); }
 
 {
