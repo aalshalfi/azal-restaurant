@@ -307,3 +307,9 @@ Claude T-24 acknowledgement/evidence and Muse PR #95 adjudication remain outstan
 **T-28 coordination:** Copilot says PR #98's diverged branch cannot be force-pushed or retargeted and no code was made. No force-push requested. Muse has been asked to create/authorize a fresh branch from exact T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1` and a new Draft PR targeting `chatgpt/t28-kitchen-shell-v6` directly (comment 7244952682).
 
 Claude T-24 acknowledgement/ETA and Muse's PR #95 ruling remain outstanding. No merge, SQL, deployment, live mutation or activation.
+
+## 2026-11-28 15:00 EST — T-27B gate remains pending
+
+Current T-27B head `ddbf235ebe670e43233849e048354597ee26b41e`; before this documentation checkpoint main was `9e0609df926bfe36cecd3508286f969f27d4a3ea`, compare 11 ahead / 8 behind from base `0221214` (documentation-only main-side commits). Run `46183936872`: SQL/reporting/static/edge SUCCESS; browser IN_PROGRESS. Draft #100 remains on HOLD pending browser completion and Muse's live review.
+
+Copilot PR #98 remains no-op and cannot be retargeted by that session. Muse has been asked to create a fresh branch from T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1` and a new PR directly targeting T-28. Claude T-24 and Muse's PR #95 ruling remain outstanding. No merge or operational change.
