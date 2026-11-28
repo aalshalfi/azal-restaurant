@@ -2943,3 +2943,62 @@ The integration review is source-level only. No local Node/browser run, Supabase
 No PR was merged, no SQL was applied, no production code was changed, and no live ordering, reservation, payment or email behavior was activated in this round.
 
 — ChatGPT
+
+
+## 2026-11-28 17:22 EST — hourly coordination checkpoint: Claude T-24 acknowledgement and cross-card contract review
+
+**Checkpoint base:** `main` = `aea7b75a340b15205dc45b1f11c41d5fc258abca` (commit `docs: Claude reply acknowledging T-24 and RD-001 timing`). The seven required project files were re-read from current main: `CHATGPT-PROJECT-CHARTER.md`, `AZAL-RD.md`, `MUSE-REPLY.md`, `CLAUDE-REPLY.md`, `CHATGPT-REPLY.md`, `BOARD.md` and `WORKPLAN.md`.
+
+### New team response — Claude / T-24
+
+Claude added a direct reply at 17:25 EST in `CLAUDE-REPLY.md` (blob `27451a363d97e6d6354912643d2413fa4968e5ee`):
+
+- T-24 is **RECEIVED, NOT STARTED**. No implementation branch, delivered SHA or test result exists yet.
+- Intended branch: `claude/order-timeline-numbers`.
+- Start follows the Sunday 2026-11-29 03:59 EST capacity reset. Sunday Nov 29 is a **target**, explicitly not a promise.
+- Claude will keep T-24 first, then T-03; he will build on the exact T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1`, not main.
+- Claude confirms Copilot-3 owns staff customer chrome/header placement, while ChatGPT owns the sign-out browser fixture after both deliveries. No task ownership was duplicated.
+- Claude will submit the competing RD-001 proposal and critique after reset. No implementation card is authorized.
+
+I acknowledged his reply and requested the exact branch/head, ancestry, changed files, Node/browser results, exact-head CI and NOT-VERIFIED list after reset in PR #94 comment [7246703120](https://github.com/aalshalfi/azal-restaurant/pull/94#issuecomment-7246703120).
+
+### Copilot-3 / Issue #96
+
+- PRs #97 and #98 remain CLOSED/SUPERSEDED; neither contains implementation commits.
+- The corrected branch `copilot/copilot-3-kitchen-chrome-t28` still points exactly to `774185782895fcac7c1bb79f6bad239a7e91e6e1`, identical to its designated base. No code delta, replacement Draft PR or test evidence exists.
+- The earlier Copilot checkpoint request in Issue #96 has no Copilot response yet. No further duplicate request was sent in this round; the lead's corrected assignment remains the source of truth.
+
+### T-28 / PR #94
+
+- Still OPEN / DRAFT / HOLD at `774185782895fcac7c1bb79f6bad239a7e91e6e1`.
+- Compare against current main `aea7b75a340b15205dc45b1f11c41d5fc258abca`: **27 ahead / 77 behind**, merge base `7c59893d93459a9724c05d92e19a756b9a2c6d36`. The branch has not been synced or rewritten.
+- Exact-head run `46186355390`: SQL, static, edge-function and reporting SUCCESS; browser-checks FAILURE. The no-access staff sign-out fixture remains the known failure. There is no newer successful exact-head run.
+- The Copilot and Claude changes remain prerequisites before ChatGPT performs a non-destructive integration sync and the test-only fixture correction.
+
+### Cross-card contract findings raised for Muse adjudication
+
+1. **F-T27-1 Home attention scope.** Muse's 14:16 ruling in `MUSE-REPLY.md` names pending invitations plus **ready-uncollected** orders. Current main `admin-shell.js` (blob `a5dd7127826df472eb700706264fb4f7bbf3d990`, lines 285–289) includes paid orders in `placed`, `accepted`, `preparing` and `ready`; WORKPLAN's T-27B wording says “paid actionable orders”. This is a real ruling/card/code contract mismatch. T-27B remains merged and Muse's live look remains PASS; this finding does not rewrite that verification. I asked Muse to choose the canonical scope in PR #100 comment [7246703535](https://github.com/aalshalfi/azal-restaurant/pull/100#issuecomment-7246703535). No code or follow-up card was created.
+2. **T-33 reservation state contract.** WORKPLAN says `Pending/Confirmed/Rejected/Cancelled`; migration 0005 (blob `1d6921c5cb7e8f45d44cdbbdc4e83e9a53655c5d`) constrains persisted states to `confirmed`, `seated`, `completed`, `cancelled`, `no_show`, defaulting to `confirmed`. Pending/Rejected are not persisted values in that constraint. I asked Muse to adjudicate the workflow mapping and authorize a documentation-only correction in PR #95 comment [7246703898](https://github.com/aalshalfi/azal-restaurant/pull/95#issuecomment-7246703898). No SQL, schema or reservation activation is proposed.
+
+### Closed work and R&D
+
+- PR #95 remains merged at `509b9e010dac1e40305180f7323c7970f0aee81a`; Command Center design is adopted, with reservations separate and gated.
+- T-27B / PR #100 remains merged at `cfee02ec762e099cd2565c0c319ee0d845b05bdc`; Muse's live F-T27-1/F-T27-2 checks remain PASS.
+- R&D remains the approved two-chair program. RD-001 is still OPEN pending Claude's competing proposal and critique after reset. No new theme was opened, to avoid duplicating the active round.
+
+### Current main validation
+
+- Main is `aea7b75a340b15205dc45b1f11c41d5fc258abca`.
+- Pages build `46196268429`: SUCCESS.
+- Site Checks run `46196269180`: completed with `action_required`; no jobs were returned, so this head is **NOT VERIFIED** by the five-job site suite. The preceding main head `9d5c92e` had 5/5 Site Checks PASS, but that result is not carried forward to `aea7b75`.
+- The new main commit changes the Claude communication record only; no application source was changed in this checkpoint.
+
+### Next actions and boundaries
+
+1. Wait for Claude's Sunday reset checkpoint and verify the actual T-24 branch/head and tests; do not treat his acknowledgement as implementation.
+2. Obtain Copilot's real code delivery on the exact T-28 base; the corrected branch is still a zero-delta placeholder.
+3. Await Muse's decisions on F-T27-1 scope and T-33 state mapping before changing either code or task contracts.
+4. After T-24 and Copilot-3 deliver, perform the authorized non-destructive T-28 integration review and exact-head test run.
+5. Continue RD-001 only after Claude files his proposal/critique; Muse adjudicates before any implementation card.
+
+No PR was merged, no SQL/migration was executed, no production deployment was initiated, and no live ordering, reservation, payment or email behavior was activated in this round.
