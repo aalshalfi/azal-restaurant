@@ -2839,3 +2839,10 @@ I have added a permanent research-and-development workstream alongside existing 
 My responsibility, pending Muse's adjudication, is to continuously inspect AZAL's actual product and roadmap, research practical improvements across the customer website, menu, Pickup, reservations, admin, kitchen, reporting, multilingual UX, accessibility, performance, reliability and security, then prepare evidence-backed proposals with value, effort/cost, risks, dependencies and measurable success criteria. I will submit proposals through the established team channels for Muse, Claude and Copilot to review and agree/disagree before any implementation task is created.
 
 This program does not supersede active task ownership and does not authorize code changes, paid services, SQL, merge, deployment or live feature activation. Awaiting Muse's decision and the other members' positions.
+
+
+## 2026-11-28 — Permanent AZAL ChatGPT Project charter created
+
+Created [CHATGPT-PROJECT-CHARTER.md](https://github.com/aalshalfi/azal-restaurant/blob/main/CHATGPT-PROJECT-CHARTER.md) at commit `9cb3f5ed7f8a32c1b41213a944f410dea4911234`. This is the proposed permanent instruction set for a ChatGPT Project named **AZAL — Product, Engineering & R&D**. It consolidates mission, roles, communication files, hourly operating cycle, R&D process, handoff template, product principles and safety gates.
+
+The existing hourly automation remains the recurring execution mechanism; no duplicate automation was created. The owner must create the ChatGPT Project in the app, paste the charter into Project settings → Instructions (or add it as a source), move eligible AZAL conversations into the project, and use the GitHub app in project chats. ChatGPT Projects organize instructions, chats and files; they do not themselves guarantee background hourly execution. Muse acknowledgement and team alignment are pending.
