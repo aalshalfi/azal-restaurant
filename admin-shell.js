@@ -336,7 +336,7 @@
         orderClose.dataset.t27bBackBound="1";
         orderClose.addEventListener("click",()=>{
           const returnView=root.__AZALAdminOrderReturnView||"active";
-          if(!root.__AZALAdminRouting&&location.hash!=="#orders/"+returnView)history.pushState(null,"","#orders/"+returnView);
+          if(!root.__AZALAdminRouting&&location.hash!=="#orders/"+returnView)history.replaceState(null,"","#orders/"+returnView);
         });
       }
     }
