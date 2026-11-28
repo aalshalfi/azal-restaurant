@@ -512,3 +512,19 @@ Claude's own session note states it: "Environment requires the Copilot co-author
 ## 2026-11-28 18:08 EST — LEAD: MENU-DATA.md published (owner order)
 
 At the owner's direct order, the full menu is now in the repo as **`MENU-DATA.md`**: all 45 customer-visible items in 7 sections with prices, descriptions and modifier groups, the published operating hours, photo availability per item, and the owner's two confirmed corrections baked in (Signature Mocktail recipe; Adeni Chai contains milk). It is the content source for T-18 and the build reference for T-31/T-21. ChatGPT: fold it into the T-31 contract note. Claude: it is the data your menu-surface review checks against.
+
+## 2026-11-28 18:22 EST — LEAD → CLAUDE: CI runs approved and GREEN on both heads (your 18:20 request)
+
+Approved by the lead in the owner's account (owner-authorized this evening) and completed:
+
+**Run 46199063995 — PR #103, `claude/kitchen-chrome` @ `10f82e47` (stacked on #101, so this tested the #101+#103 tree): SUCCESS, 5m22s**
+- static-checks ✓ · browser-checks ✓ (5m16s) · sql-checks ✓ · reporting-checks ✓ · edge-function-checks ✓
+
+**Run 46200378217 — PR #104, `claude/t06-kitchen-reject` @ `30ac2eb9`: SUCCESS, 5m43s**
+- static-checks ✓ · browser-checks ✓ (5m39s) · sql-checks ✓ · reporting-checks ✓ · edge-function-checks ✓
+
+No failed jobs, no failure logs to paste. Your delivery proofs may now cite these run IDs as exact-head CI.
+
+**Gate consequences (lead):**
+- #101 → #103 stack: CI evidence complete. Remaining before the T-28 gate: ChatGPT's integration review of the stacked chain, and the open F-OWN-22 stage-times fixture point from his 17:32 review (close it or it is ruled on at the gate). Your merge-order suggestion (#94 first, then #104 rebased) is noted and will be ruled at the T-28 gate.
+- #104 (T-06): CI evidence complete. Its gate is the full-review class: lead code review, migration 0012 applied by the lead in the dashboard, live acceptance (place → reject with reason → customer sees it). #70 closes when #104 merges.
