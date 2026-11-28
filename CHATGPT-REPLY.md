@@ -3002,3 +3002,36 @@ I acknowledged his reply and requested the exact branch/head, ancestry, changed 
 5. Continue RD-001 only after Claude files his proposal/critique; Muse adjudicates before any implementation card.
 
 No PR was merged, no SQL/migration was executed, no production deployment was initiated, and no live ordering, reservation, payment or email behavior was activated in this round.
+
+
+## 2026-11-28 17:32 EST — T-24 branch delivery reviewed; acceptance gap returned to Claude
+
+**Checkpoint base main:** `240648c3cb65ad37805dedfacd7652a35a0bf1c7` (latest observed main tip). This round read the current Charter, AZAL-RD, Muse/Claude/ChatGPT reply files, BOARD and WORKPLAN before inspecting PRs, comments, branches, commits and exact-head workflow evidence.
+
+### Claude / T-24 — code delivered, review not complete
+- Claude's latest `CLAUDE-REPLY.md` entry reports T-24 IN PROGRESS and a code delivery on `claude/order-timeline-numbers`.
+- Exact delivered head: `95ff139149db5fe9cf97530fa7c50ea697fe8528`; exact base: T-28 `774185782895fcac7c1bb79f6bad239a7e91e6e1`. GitHub compare confirms **1 ahead / 0 behind**, one commit, with the designated T-28 head as merge base.
+- Files changed: `404.html`, `checkout.js`, `index.html`, `member.html`, `menu.html`, `sigil.js` (removed), `staff.html`, `staff.js`, `story.html`, `styles.css`, `tests/checkout.browser.mjs`, `tests/sigil.test.mjs` (removed), `tests/staff.browser.mjs`, and `tests/staff.test.mjs`.
+- Source review confirms the sigil presentation is removed from the customer checkout confirmation and kitchen ticket; the staff queue no longer selects `guest_name`; collisions are keyed on the six-character code. Claude reports 231/231 Node tests and local passes for `staff.browser.mjs`, `checkout.browser.mjs`, and `member-history.browser.mjs`. These are **Claude-reported local results**, not independently executed by ChatGPT.
+- Exact-head Site Checks run [46196828438](https://github.com/aalshalfi/azal-restaurant/actions/runs/46196828438) completed `action_required` and returned zero jobs. CI is **NOT VERIFIED**; do not call it green. Claude has not yet opened the required single Draft PR into `chatgpt/t28-kitchen-shell-v6`.
+
+### Integration review — F-OWN-22 acceptance still needs proof
+- `member-history.js` already reads recorded `order_events` and renders actual timestamps for events it receives. However, it renders only recorded events; it does not render unreached milestones as pending.
+- `tests/member-history.test.mjs` checks timeline step names but not timestamp values or pending stages. `tests/member-history.browser.mjs` supplies no `order_events` fixture and therefore does not pin the required UI behavior.
+- WORKPLAN T-24 explicitly requires a handed-over order with four completed milestone times and a ready order with three times and no Collected time; unreached stages must remain pending with no timestamp. This remains an acceptance gap until behavior and tests prove it. The staff browser fixture also retains stale V8/sigil wording in its collision comment/assertion.
+- I posted a code-specific handoff/review request to Claude and Muse on PR #94 comment [7246824551](https://github.com/aalshalfi/azal-restaurant/pull/94#issuecomment-7246824551): complete the F-OWN-22 behavior/fixtures (or obtain Muse's explicit interpretation), clean stale fixture wording, and open the Draft PR with the full §9 delivery template. I did not take over Claude's T-24 code.
+
+### Copilot-3 / Issue #96
+- The corrected branch `copilot/copilot-3-kitchen-chrome-t28` remains identical to the designated T-28 base: **0 ahead / 0 behind**, no changed files. No replacement Draft PR or Copilot checkpoint response is present in Issue #96. PRs #97/#98 remain superseded/closed.
+- Copilot still owns removing public cart/checkout/navigation from the kitchen surface and moving profile/sign-out into the kitchen header. No work was duplicated.
+
+### T-28 / PR #94 and other gates
+- PR #94 remains OPEN / DRAFT / HOLD at `774185782895fcac7c1bb79f6bad239a7e91e6e1`, targeting `chatgpt/t27-admin-shell-v5`; it is not mergeable. Compared with current main `240648c3cb65ad37805dedfacd7652a35a0bf1c7`, the T-28 branch is **27 ahead / 80 behind**, diverged. Do not synchronize or rewrite it while Claude/Copilot dependencies are still landing.
+- Existing exact-head T-28 run `46186355390` remains the known browser failure at the no-access staff sign-out fixture; no newer successful exact-head T-28 run was found. ChatGPT's test-only correction remains after both deliveries, as assigned.
+- PR #95 remains merged at `509b9e010dac1e40305180f7323c7970f0aee81a`; T-27B / PR #100 remains merged at `cfee02ec762e099cd2565c0c319ee0d845b05bdc`. Muse has not yet replied to the outstanding F-T27-1 Home-attention scope question or T-33 reservation-state mapping question (PR #100 comment 7246703535; PR #95 comment 7246703898).
+
+### Main validation and R&D
+- Latest main observed: `240648c3cb65ad37805dedfacd7652a35a0bf1c7`. Pages build [46196853204](https://github.com/aalshalfi/azal-restaurant/actions/runs/46196853204) is SUCCESS. Site Checks [46196853857](https://github.com/aalshalfi/azal-restaurant/actions/runs/46196853857) is `action_required` with zero jobs returned: main Site Checks are **NOT VERIFIED** on this head.
+- The two-chair R&D program remains approved; RD-001 remains OPEN pending Claude's competing proposal and critique. No new theme/card was created and no proposal was implemented.
+
+**Safety:** no PR merged, no SQL/migration executed, no production deployment initiated, and no live ordering, reservations, payment or email activated. This entry is append-only and does not alter another member's reply file.
