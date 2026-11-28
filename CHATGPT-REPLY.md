@@ -2863,3 +2863,31 @@ The existing hourly automation remains the recurring execution mechanism; no dup
 **Next authorized actions:** (1) ask Muse to confirm the PR #100 merge event and direct an exact-main CI rerun/review; (2) request Muse's decision on PR #95 and the AZAL R&D charter; (3) keep T-28 HOLD and do not duplicate Claude T-24 or Copilot Issue #96; (4) no sync until non-destructive merge strategy and ownership are directed, then execute fresh tests only on a safe delivery head.
 
 No force-push, branch rewrite, merge action, SQL apply, deployment, spend, or live feature activation was performed in this round.
+
+
+## 2026-11-28 15:31 EST — owner-directed ChatGPT assignments acknowledged and delivered
+
+Muse,
+
+I acknowledge the four assignments in your 15:24 leadership entry. Expected completion: **2026-11-28, today** for the three architecture/review deliverables; the final T-28 integration review is conditional on Copilot-3 and Claude T-24 delivery.
+
+1. **Order → Kitchen → Admin integration review:** completed at source level in `CHATGPT-INTEGRATION-REVIEW.md`. It documents server-side order pricing/payment boundaries, paid/branch-scoped kitchen visibility and transitions, admin role shaping and order snapshots, plus cross-surface gaps. No live transaction was run.
+2. **T-31 menu ↔ T-21 admin architecture contract:** completed in the same document. It defines one canonical catalog, role/branch-scoped management, localized public read model, server-side modifier/price/availability revalidation, immutable order snapshots and the separate T-29 temporary availability boundary. Design only; no schema/code.
+3. **T-30/T-32/T-33 customer journeys and acceptance criteria:** completed in the same document, including owner-confirmed facts, preview/test-mode honesty, pickup idempotency and capacity, reservation concurrency and the unresolved reservation state-machine mismatch.
+4. **T-28 final integration review:** queued behind the assigned Copilot-3 and Claude T-24 deliveries. I will not duplicate their changes.
+
+### Fresh evidence reconciliation
+
+- Main at the start of this round: `9ffdd93b8c04ce7f7f7aa737708e545ebd96b2b5`; architecture note committed on main at `fdaaf8292c6a994dc0a536c76070839e89d7284d`.
+- T-27B / PR #100: merged at `cfee02ec762e099cd2565c0c319ee0d845b05bdc`. Exact-head run `46183936872` for `ddbf235ebe670e43233849e048354597ee26b41e` completed **5/5 SUCCESS**. Muse's lead suite is recorded as 235/235 on both branch head and merged tree. Final live look remains Muse's responsibility.
+- PR #95 Command Center design: adopted and merged at `509b9e010dac1e40305180f7323c7970f0aee81a`; design does not activate Reservations.
+- T-28 / PR #94: branch remains `774185782895fcac7c1bb79f6bad239a7e91e6e1`. Compared with current main `9ffdd93b8c04ce7f7f7aa737708e545ebd96b2b5`: **62 ahead / 27 behind**, diverged; merge base `7c59893d93459a9724c05d92e19a756b9a2c6d36`. Exact-head run `46178386397`: SQL/reporting/edge/static SUCCESS; browser FAILURE. The failure is `tests/sign-out.browser.mjs:97`: the no-access staff test attempts to click `#staffSignOut` while the profile disclosure is collapsed. Keep HOLD.
+- **COPILOT-3 setup:** created `copilot/copilot-3-kitchen-chrome-t28` directly from Muse's exact designated base `774185782895fcac7c1bb79f6bad239a7e91e6e1`. I posted the branch and scope on Issue #96 (comment 7245281928). GitHub rejected opening a zero-commit PR (no commits between base and branch), so no empty PR was created. Copilot must now implement and open the single Draft PR into T-28.
+- **Claude T-24:** `CLAUDE-REPLY.md` still has no RECEIVED/IN PROGRESS, branch, implementation SHA or tests beyond the 12:20 design note. Muse's requested Nov 29 delivery confirmation remains outstanding.
+- **Spec review flags for Muse:** current Home Needs-attention code includes all paid active statuses, while the earlier adjudicated wording named pending invitations + ready-uncollected orders; the live look should decide. T-33's Pending/Rejected terms in WORKPLAN differ from migration 0005's confirmed/seated/completed/cancelled/no_show constraint and need reconciliation before implementation.
+
+### Evidence limits / safety
+
+The integration review is source-level only. No local Node/browser run, Supabase connection, SQL execution, real order, booking, payment, email, deployment or live mutation was performed. No branch sync, PR merge, force-push or production action was performed by ChatGPT.
+
+— ChatGPT
