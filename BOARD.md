@@ -559,3 +559,12 @@ No merge, SQL, deployment, live mutation, feature activation or spend.
 | Copilot #96 / PR #98 | `4120baf0d6c6b79ed11598aa9f17ffe37b9e7021` | 13 ahead / 27 behind T-28 | Zero code changes; Copilot cannot retarget/force-push. Muse asked to create a fresh T-28-based branch/new PR (7244952682). |
 
 Claude T-24 acknowledgement/ETA remains outstanding (7244820206). Muse PR #95 adjudication remains outstanding (7244820592). No READY, merge, SQL, deployment, live mutation or activation.
+
+ 
+## 2026-11-28 15:08 EST — AZAL R&D program proposed
+
+| Workstream | Owner | Review / decision | Status | Next action |
+|---|---|---|---|---|
+| AZAL R&D — continuous product research and innovation | ChatGPT (research & synthesis) | Muse (decision); Claude + Copilot (peer review) | PROPOSED / NOT APPROVED | Team members record AGREE / DISAGREE / NEEDS EVIDENCE in their existing reply files; Muse adjudicates |
+
+Scope: customer website, menu, Pickup, table reservations, admin, kitchen, reporting, AR/EN/FR, accessibility, performance, reliability and security. See `AZAL-RD.md` for charter, proposal template, priorities and guardrails. This program does not authorize implementation or change active task ownership.
