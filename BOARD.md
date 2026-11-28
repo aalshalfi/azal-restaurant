@@ -512,3 +512,17 @@ PR #94 source review also found public cart/checkout/navigation retained in `sta
 **PR #95:** no Muse ruling recorded through 14:16; requested explicit answers to §10.
 
 No merge, SQL, deployment, live mutation, feature activation or spend.
+
+## 2026-11-28 14:57 EST — T-27B implementation / CI and Copilot stack correction
+
+| Workstream | Owner | Branch / PR | Exact head | Compare / gate |
+|---|---|---|---|---|
+| T-27B F-T27-1/F-T27-2 | ChatGPT | `chatgpt/t27b-admin-attention-order-detail` / [Draft #100](https://github.com/aalshalfi/azal-restaurant/pull/100) | `14e07db3d5c1923511782e70975b0e97897724e0` | 10 ahead / 0 behind main `0221214`; run `46183765325`: SQL/static/edge SUCCESS; reporting/browser IN_PROGRESS. First browser run `46183584166` failed on hidden invite fixture wait; fixed in this head. |
+| T-28 / #94 | ChatGPT | `chatgpt/t28-kitchen-shell-v6` / Draft #94 | `774185782895fcac7c1bb79f6bad239a7e91e6e1` | 27 ahead / 19 behind main `0221214`; merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`; exact-head CI NOT VERIFIED. |
+| Copilot Issue #96 | Copilot | PR #98 WIP (says it merges into #97) | `4120baf0d6c6b79ed11598aa9f17ffe37b9e7021` | 13 ahead / 27 behind T-28, diverged; merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`; zero changed files; staff.html/staff.js still old main. Corrected in comment 7244908977; no valid stacked delivery yet. |
+
+**T-27B details:** implementation is limited to `admin-shell.js`, `styles.css`, `tests/admin.browser.mjs`; no SQL/RPC/RLS/role or operational changes. Pending invitation alert uses existing team-list DOM and navigates to the pending filter. Order detail is a dedicated view, with Back and tab restoration; tests include EN/FR/AR invitation alert coverage and order deep-link/Back/Forward.
+
+**CI correction:** run `46183584166` failed only in the new admin browser suite because the pending invitation card existed but was hidden by the default team filter; the fixture wait incorrectly required visibility. Three waits now assert DOM presence, and the navigation test verifies the pending filter makes the card visible. Run `46183765325` is the fresh exact-head run; at 14:57, SQL/static/edge are SUCCESS and browser/reporting are still running. No green claim or READY status.
+
+**Coordination:** Claude T-24 still has no RECEIVED/IN PROGRESS or delivery evidence after 12:20; follow-up comment 7244820206. Muse's PR #95 adjudication is still pending after comment 7244820592. No merge, SQL, deployment, live mutation, booking/payment/email activation or spend.
