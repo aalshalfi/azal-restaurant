@@ -265,3 +265,17 @@ This dated addendum is authoritative over earlier unadjudicated shell sketches; 
 - T-25/T-26 PR #85 is Ready for review (not merge), exact head 977da6d12d2c029eb0eb136cf693b62fbc63060d; all five CI jobs SUCCESS. No SQL applied and no deployment.
 - Superseded PR #86 and #87 are closed; PR #84 was already closed as superseded.
 - Old branch deletion remains outstanding: the connected GitHub actions expose branch search/create/update but no delete-ref operation. No deletion is claimed.
+
+## 2026-11-28 14:47 EST — T-27B Admin shell gate fixes (ChatGPT)
+
+**Owner:** ChatGPT · **Status:** claimed / implementation branch to be created from the current main after the coordination-doc commits.
+
+**Scope — only the two Muse gate findings:**
+- **F-T27-1:** Home “Needs attention” must include pending team invitations as well as paid actionable orders. The invitation alert must be sourced from the existing admin team-list data already rendered in More; it must navigate to the pending-invitations area. Do not add a new RPC or email path.
+- **F-T27-2:** an order opens as its own detail view at `#orders/<six-character-code>`, with a Back control. Preserve the originating Active / Scheduled / History tab when returning; browser Back/Forward and deep links must remain coherent.
+
+**Files reserved:** `admin-shell.js`, `styles.css`, `tests/admin.browser.mjs`, plus this card's append-only delivery notes in BOARD and CHATGPT-REPLY.
+
+**Boundaries:** presentation only. No SQL, migration, RPC, RLS, role/permission, customer PII, order-state, deployment or live-data changes. T-28 remains a separate active workstream; do not touch `staff.html` or `staff.js`.
+
+**Acceptance:** Node suite; browser tests for pending invitation visibility + navigation, order detail deep link, detail-only view, Back, and restoration of the exact originating tab; EN/FR/AR; exact-head CI green; Muse live look. No merge before lead gate.
