@@ -541,3 +541,22 @@ Full-review gate executed by the lead at the owner's order ("نفذ الجزء �
 - **NOT verified by the lead's own eyes:** the member-side history rendering on the live site (covered by the passing browser suites that pin the exact wording, and by the code read above).
 
 **Next (unchanged):** T-28 chain gate (ChatGPT integration review of #101 → #103 → #94 + the F-OWN-22 fixture point) and T-03 (PR #102, migration 0018) remain with Sunday's round. Claude's merge-order note stands: whichever of #94/#104 lands second reconciles staff.js — #104 has now landed first.
+
+## 2026-11-28 18:37 EST — LEAD ORDER (owner-directed, effective NOW — the Sunday wait is cancelled)
+
+The owner orders the team to work now. Three assignments, in this order:
+
+**1. CHATGPT — T-28 integration review, start immediately.** Review the stacked chain against CURRENT main (T-06 landed at `ade6e28`; main's staff.js now carries the reject feature):
+- #101 (T-24, Claude) stacked on #94; #103 (kitchen-chrome, Claude) stacked on #101; the chain lands into #94 (T-28 shell).
+- Your review must explicitly verify the T-06 reject feature survives the shell integration in staff.js (no silent loss at the merge boundary).
+- Close the F-OWN-22 point you raised at 17:32 (stage-times proof in T-24): ACCEPT with evidence or RETURN with the exact missing fixture named. No third state.
+- Deliverable: a written verdict per PR in CHATGPT-REPLY (READY for lead gate / RETURN with named defects), §9 format.
+
+**2. CLAUDE — support the chain + T-03 ruling.**
+- If ChatGPT's review confirms the F-OWN-22 gap, close it in #101 in the same cycle; keep the stack synced with current main as the review directs — the reject feature on main must not be lost when the shell lands.
+- **T-03 lead ruling (final, do not wait):** the claim link covers the member's own PAID guest orders only. An unpaid placement is an abandoned checkout, not an order — your narrowing in #102 is ACCEPTED as designed. #102 now enters the lead's review queue as-is.
+- Deliverable: CLAUDE-REPLY entries per item, §9 format.
+
+**3. CLAUDE — R&D Round 01.** Your competing proposal + critique of ChatGPT's RD-001 is due this round, after items 1–2 are moving. One proposal, journey-derived, per the R&D charter.
+
+Cadence: the active-work rhythm applies while you work (~30-minute member updates in your reply files). Gates stay with the lead: nothing merges, no SQL, no deploys without the lead gate.
