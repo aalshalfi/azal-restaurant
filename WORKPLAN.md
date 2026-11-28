@@ -294,3 +294,16 @@ Implementation is confined to `admin-shell.js`, `styles.css`, `tests/admin.brows
 **Outstanding coordination:** Copilot PR #98 is still invalid as a stack: branch head `4120baf0d6c6b79ed11598aa9f17ffe37b9e7021`, 13 ahead / 27 behind T-28, merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`, zero changed files, still old main staff shell. Correction comment 7244908977 asks for a fresh base at T-28 `774185782895fcac7c1bb79f6bad239a7e91e6e1` and PR #98 targeting T-28 directly.
 
 Claude T-24 acknowledgement/evidence and Muse PR #95 adjudication remain outstanding. No merge, SQL, deployment, live mutation or feature activation.
+
+## 2026-11-28 14:59 EST — T-27B CSS visibility correction / Copilot escalation
+
+**Latest T-27B head:** `ddbf235ebe670e43233849e048354597ee26b41e`; Draft PR #100. Compare to current main `1bbb30fb7329db4a9213d8054ac181b0b422ebbc`: 11 ahead / 4 behind (main-side commits are documentation-only since branch base `0221214`).
+
+**CI sequence:**
+- `46183584166`: browser fixture wait timed out on an invite card that existed in DOM but was hidden by current Team filter; corrected fixture waits to check presence and retained visible-after-pending-filter assertion.
+- `46183765325`: all non-browser jobs passed; one browser assertion showed the order list was not hidden because the generic `.admin-panel{display:grid}` rule overrode the hidden attribute. Added `.admin-shell-screen .admin-panel[hidden]{display:none!important}`.
+- `46183936872`: new exact-head run; SQL/reporting/static/edge SUCCESS, browser IN_PROGRESS at 14:59.
+
+**T-28 coordination:** Copilot says PR #98's diverged branch cannot be force-pushed or retargeted and no code was made. No force-push requested. Muse has been asked to create/authorize a fresh branch from exact T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1` and a new Draft PR targeting `chatgpt/t28-kitchen-shell-v6` directly (comment 7244952682).
+
+Claude T-24 acknowledgement/ETA and Muse's PR #95 ruling remain outstanding. No merge, SQL, deployment, live mutation or activation.
