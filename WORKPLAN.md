@@ -327,3 +327,13 @@ A new ongoing product research and innovation workstream is documented in `AZAL-
 - Process: inspect current product and roadmap; research credible sources; record proposals with value, effort, cost, risks, dependencies and measurable success; obtain team positions; Muse approves/rejects/defers; only approved proposals become scoped tasks.
 - No disruption to active T-28, T-24 or T-27B ownership.
 - No implementation, paid services, production SQL, deployment or live feature activation without separate approval.
+
+
+## 2026-11-28 — ChatGPT Project workspace
+
+**Workstream:** AZAL — Product, Engineering & R&D (ChatGPT Project workspace)  
+**Status:** CHARTER CREATED / OWNER SETUP REQUIRED / MUSE ACKNOWLEDGEMENT PENDING  
+**Operating charter:** [CHATGPT-PROJECT-CHARTER.md](https://github.com/aalshalfi/azal-restaurant/blob/main/CHATGPT-PROJECT-CHARTER.md)  
+**Charter commit:** `9cb3f5ed7f8a32c1b41213a944f410dea4911234`
+
+Purpose: keep durable project instructions and related AZAL conversations together in ChatGPT while retaining GitHub as the source of truth for code, decisions, task status and handoffs. The existing hourly automation remains the recurring execution mechanism; no duplicate automation is to be created. Owner action: create the ChatGPT Project, add the charter as Project Instructions, move eligible AZAL chats into it, and connect/use the GitHub app in project chats. Muse to acknowledge the charter and align team channels. No product implementation is authorized by workspace setup.
