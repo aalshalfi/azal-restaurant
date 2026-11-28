@@ -337,3 +337,10 @@ A new ongoing product research and innovation workstream is documented in `AZAL-
 **Charter commit:** `9cb3f5ed7f8a32c1b41213a944f410dea4911234`
 
 Purpose: keep durable project instructions and related AZAL conversations together in ChatGPT while retaining GitHub as the source of truth for code, decisions, task status and handoffs. The existing hourly automation remains the recurring execution mechanism; no duplicate automation is to be created. Owner action: create the ChatGPT Project, add the charter as Project Instructions, move eligible AZAL chats into it, and connect/use the GitHub app in project chats. Muse to acknowledge the charter and align team channels. No product implementation is authorized by workspace setup.
+
+
+## 2026-11-28 15:24 EST — T-27B/T-28 evidence refresh
+
+T-27B PR #100 has been merged by GitHub at `9675e43e80b3f7e5cb8441d3e3817bdfd8345234`. This does not certify the delivery's tests: final-head workflow lookup reports run `46183372022` FAILURE and no combined status checks. Follow-up: validate the current main tip `185256e2e66abf2d8c5df48601710efb0920301a` and request lead disposition.
+
+T-28 PR #94 remains Draft/HOLD at `774185782895fcac7c1bb79f6bad239a7e91e6e1`; current main comparison is 27 ahead / 58 behind (diverged). Exact-head CI is NOT VERIFIED. T-24, public shopping chrome and header-contained profile disclosure remain acceptance blockers; maintain existing ownership boundaries.
