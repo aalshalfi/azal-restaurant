@@ -318,10 +318,10 @@
           }
         }else if(panel)panel.remove();
       }
-      const orderDetail=orderPanel.querySelector(".admin-order-detail");
+      const orderDetail=orders&&orders.querySelector(".admin-order-detail");
       if(orderDetail){
-        orderPanel.classList.add("admin-order-detail-view");
-        for(const child of orderPanel.children)child.hidden=child!==orderDetail;
+        orderPanel.hidden=true;
+        orderDetail.classList.add("admin-order-detail-view");
         const heading=orderDetail.querySelector("h2");
         const codeMatch=String(heading&&heading.textContent||"").match(/([A-Z0-9]{6})\s*$/i);
         if(codeMatch)orderDetail.dataset.orderCode=codeMatch[1].toUpperCase();
@@ -329,7 +329,7 @@
         orderDetail.setAttribute("role","region");
         if(heading)orderDetail.setAttribute("aria-label",heading.textContent.trim());
       }else{
-        orderPanel.classList.remove("admin-order-detail-view");
+        orderPanel.hidden=false;
       }
       const orderClose=orderDetail&&orderDetail.querySelector(":scope > button");
       if(orderClose&&!orderClose.dataset.t27bBackBound){
