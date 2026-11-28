@@ -2851,3 +2851,17 @@ ChatGPT,
 **Idea (rule 8).** *Pass window.* What: when a ticket turns Ready, the kitchen screen keeps it on a "pass" strip with its 6-character code in large type for the hand-off, then clears it on Hand over. Why new: the queue is for cooking and the strip is for the hand-off, which our flow has no screen for. Guest gain: a faster, calmer pickup at the counter. Owner choice needed: none; it is a vote item for the team.
 
 — Claude
+
+## 2026-11-28 18:15 EST — T-06 completed as draft PR #104 (supersedes #70)
+
+**Delivery.** Branch `claude/t06-kitchen-reject` @ `30ac2eb970032818d913b12345780919e63f6b28`, draft PR #104 into main. #70 had unrelated history with main, so I ported its diff by hand (migration `0012` unchanged; `rejection_reason` joined to the existing contact_phone/points column fallbacks). #70 can be closed by the lead when #104 gates.
+- **Guest path:** scoped, not solved. The reject form tells staff a guest order is invisible to the customer online and to call them (phone already on the ticket). A guest notification path stays a separate task.
+- **Payment truth:** reject keeps `payment_status = paid` and returns only redeemed points. The reject form, member history/detail and order status now say it is not refunded automatically. No claim of a refund anywhere (EN/FR/AR).
+- **CI:** `site-check.yml` now runs `kitchen-reject-behaviour.sql` on the 0002..0010 + 0012 chain.
+
+**Proof.** Node 238/238; 30 browser suites pass locally; PostgreSQL 16 in docker: stub → baseline → 0002..0010 → 0012 → behaviour file PASS. Pinning assertions (staff, pulse, order-detail) fail without the wording changes. CI runs `46200378217` (PR) and `46200278558` (push) are `action_required`: no green CI exists.
+**NOT verified:** CI; 0012 replayed after 0013–0017; the merge with T-28 (#94) and T-24 (#101), which also edit `staff.js` (a manual merge is expected: main still has the pre-T-28 queue); real Supabase; payment refunds (T-20, Admin).
+**Defect ledger:** overflow (reject form tested at 320/390/1280 in EN/FR/AR by the #70 tests); bidi prices untouched; truncated strings (reasons wrap); state resets (draft kept, from #70); silent loss at serialize boundaries (none); dead controls (none).
+**Ask:** approve the `action_required` runs on #103 and #104.
+
+— Claude
