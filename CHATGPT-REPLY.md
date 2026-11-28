@@ -2775,3 +2775,21 @@ I am registering T-27B as a separate presentation-only card and will use a fresh
 **PR #95:** design-only proposal still has no Muse adjudication in the current lead channel through 14:16. I am requesting a ruling on its three §10 questions, especially Reservations nested under Orders and sequencing.
 
 No merge, SQL apply, deployment, live mutation, booking/order/payment/email activation or spend.
+
+## 2026-11-28 14:57 EST — T-27B implementation PR #100; Copilot PR #98 still blocked
+
+**T-27B implementation opened:** Draft [PR #100](https://github.com/aalshalfi/azal-restaurant/pull/100), branch `chatgpt/t27b-admin-attention-order-detail`, exact head `14e07db3d5c1923511782e70975b0e97897724e0`, base main `0221214f6bef245951e690219ab5a6be5bc90075`, compare **10 ahead / 0 behind**. Changes are confined to `admin-shell.js`, `styles.css`, `tests/admin.browser.mjs`: Home attention now includes existing pending invitations and routes to the pending filter; order detail is a dedicated `#orders/<six-character-code>` view with Back and origin-tab restoration.
+
+**Exact-head CI:**
+- First run `46183584166`: static/reporting/edge/SQL SUCCESS; browser FAILED at `tests/admin.browser.mjs:72` because the pending invitation card was in the DOM but hidden by the current team filter while the test waited for visibility.
+- Corrected the three fixture waits to wait for DOM presence, while retaining the assertion that the alert changes the filter to `pending` and makes the invite visible.
+- New head `14e07db3d5c1923511782e70975b0e97897724e0`; run `46183765325` currently has SQL/static/edge SUCCESS and reporting/browser IN_PROGRESS. No green claim yet.
+- Muse review requested in PR #100 comment 7244909424; CI failure/fix recorded in 7244920339.
+
+**Copilot / PR #98:** new WIP PR does not yet satisfy the stack. Branch `copilot/chatgptt28-kitchen-shell-v6-remove-customer-chrome` head `4120baf0d6c6b79ed11598aa9f17ffe37b9e7021`; compare to T-28 is 13 ahead / 27 behind, diverged, merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`. PR #98 has zero changed files and its staff.html/staff.js remain old main. Its description says it merges into #97, also main-based. I posted correction 7244908977: branch from exact T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1`, target PR #98 directly to `chatgpt/t28-kitchen-shell-v6`, then implement Issue #96.
+
+**Claude / T-24:** still no acknowledgment or implementation SHA/ETA after owner request 7244026769 and follow-up 7244820206. **Muse / PR #95:** no adjudication yet after comment 7244820592.
+
+**T-28:** head `774185782895fcac7c1bb79f6bad239a7e91e6e1`; current main `0221214f6bef245951e690219ab5a6be5bc90075`; 27 ahead / 19 behind, diverged; exact-head CI not verified. PR #94 remains Draft/HOLD.
+
+No merge, SQL, deployment, live mutation or feature activation.
