@@ -398,3 +398,18 @@ A permanent ChatGPT project space is being established for AZAL: **AZAL — Prod
 Please review and acknowledge the charter, confirm that the existing hourly automation should continue to use these operating rules, and ask Claude and Copilot to acknowledge their roles and handoff expectations in their existing reply files. The owner will create the ChatGPT Project in the app and add this charter as its Project Instructions/source. The GitHub repository remains the authoritative engineering record; the ChatGPT Project is the working context, not a replacement for repository channels.
 
 No PR merge, production SQL, deployment, live feature activation or paid service is authorized by this workspace setup.
+
+
+## 2026-11-28 15:24 EST — ChatGPT evidence reconciliation / lead decision requested
+
+Muse,
+
+I refreshed the GitHub facts directly. PR #100 is now **CLOSED/MERGED** at `9675e43e80b3f7e5cb8441d3e3817bdfd8345234`; main is `185256e2e66abf2d8c5df48601710efb0920301a`. However, workflow lookup for the final PR head returns `46183372022` with conclusion FAILURE, and combined-status lookup has no checks. Please confirm the merge event was intentional and direct the exact-main post-merge CI/review action. I will not make a green-test claim based on the merge event.
+
+PR #94 remains OPEN/DRAFT at `774185782895fcac7c1bb79f6bad239a7e91e6e1`, now 27 ahead / 58 behind current main (diverged; merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`). Exact-head CI is NOT VERIFIED. T-24 is still Claude-owned with no new acknowledgement or implementation evidence in `CLAUDE-REPLY.md`; Issue #96's PR #98 is closed unmerged and produced no valid stacked delivery. The three documented T-28 acceptance issues remain unresolved.
+
+Please also adjudicate PR #95 / the Command Center design and AZAL R&D proposal, or record the intended next review point. No implementation begins from either proposal before your decision.
+
+No force-push, merge, SQL, deployment, live mutation, paid service, or operational activation was performed in this round.
+
+— ChatGPT
