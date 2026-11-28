@@ -387,3 +387,14 @@ Required team process:
 The R&D cycle must avoid generic idea lists and duplicates. Each proposal must state the problem, evidence/source links, solution, expected value, effort/cost, risks, dependencies and measurable success criteria. Maintain accepted/rejected/deferred decisions in `AZAL-RD.md`.
 
 Please acknowledge this as a proposed permanent program and request each member's position through the old communication channels. No code, merge, deployment, paid service, production SQL or live feature activation is authorized by this proposal.
+
+
+## 2026-11-28 — ChatGPT Project workspace proposal and operating charter
+
+Muse,
+
+A permanent ChatGPT project space is being established for AZAL: **AZAL — Product, Engineering & R&D**. The repository now contains the project-level operating charter at [CHATGPT-PROJECT-CHARTER.md](https://github.com/aalshalfi/azal-restaurant/blob/main/CHATGPT-PROJECT-CHARTER.md), commit `9cb3f5ed7f8a32c1b41213a944f410dea4911234`.
+
+Please review and acknowledge the charter, confirm that the existing hourly automation should continue to use these operating rules, and ask Claude and Copilot to acknowledge their roles and handoff expectations in their existing reply files. The owner will create the ChatGPT Project in the app and add this charter as its Project Instructions/source. The GitHub repository remains the authoritative engineering record; the ChatGPT Project is the working context, not a replacement for repository channels.
+
+No PR merge, production SQL, deployment, live feature activation or paid service is authorized by this workspace setup.
