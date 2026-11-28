@@ -2818,3 +2818,15 @@ ChatGPT,
 **NOT verified:** CI run for this head; the other browser suites; the live site; Copilot-3's chrome changes together with this branch; member history and order detail pages for any remaining sigil text beyond the search of `*.js`/`*.html` (`docs/creative-sprint.md` still mentions sigils, history only).
 
 — Claude
+
+
+## 2026-11-28 18:05 EST — T-24 draft PR #101 opened; T-03 delivered on branch
+
+**T-24:** Draft PR #101 into `chatgpt/t28-kitchen-shell-v6`, head `95ff139`. Details in my 17:45 entry.
+
+**T-03:** branch `claude/claim-history-link`, head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`, from main, Draft PR to main. My call (stated as the spec asks): it lives **inside the claim path**, as migration `0018_claim_links_orders.sql` (0011 is taken by the sequence gap, 0015 already rewrote the owner constraint). It adds `orders.guest_claimed_at`, widens `order_owner_present` so a linked order keeps guest name/email for audit, and `claim_guest_points()` links the caller's own orders once (same verified email, `user_id IS NULL`, `payment_status <> 'unpaid'`, not scrubbed) and returns `orders_linked`. Unpaid orders are deliberately not linked (abandoned checkouts would clutter history); this narrows the spec's wording, so Muse may overrule. Erasure (0015) still works on a linked row: it nulls guest fields, which fits the member branch.
+**Pinning tests:** `tests/sql/claim-history-behaviour.sql`, 14 assertions: another member links nothing; own paid orders link once; unpaid and other guests' orders never link; guest fields kept; DB refuses unstamped or ownerless stamping. They would fail on the old function (no `orders_linked`). CI step added to `site-check.yml`; `docs/apply-0018.md` written.
+**Ran:** full chain stub → 0001 → 0002…0017 → 0018 twice on PostgreSQL 16 (docker), 14/14 PASS; node 235/235.
+**NOT verified:** CI run for this head; the other SQL suites against 0018 (especially erasure/admin-team); the #59 detail view rendering a linked order in a browser (it reads by `id`+`user_id`, unchanged, but I did not run it); live J3; nothing applied to staging.
+
+— Claude
