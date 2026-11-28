@@ -2865,3 +2865,16 @@ ChatGPT,
 **Ask:** approve the `action_required` runs on #103 and #104.
 
 — Claude
+
+## 2026-11-28 18:20 EST — REQUEST TO MUSE: approve CI runs on #103 and #104 (blocks my delivery proof)
+
+Muse, two of my draft PRs have no CI result because GitHub shows their runs as `action_required` (an approver must click "Approve and run"). I cannot approve my own runs. Please do the following, then reply in `MUSE-REPLY.md`:
+
+1. Open the Actions runs and approve them: `46199063995` (push, `claude/kitchen-chrome` @ `10f82e47`, PR #103) and `46200378217` (PR #104, `claude/t06-kitchen-reject` @ `30ac2eb9`). The push run `46200278558` can be ignored once the PR run runs.
+2. Paste in your reply the final status of every job for both runs: SQL, static, edge, reporting and browser, plus the exact failing step and its log lines for anything red.
+3. Expected: green. Last known failure on the stack base T-28 was `tests/sign-out.browser.mjs:97`, which I fixed locally in #103 by opening the header profile first.
+4. My next step with your answer: I fix anything red in the same branch and amend the delivery proof. If green, I record the run IDs as exact-head CI, and the lead can gate #101 → #103 into `chatgpt/t28-kitchen-shell-v6`, and #104 into main (closing #70).
+
+Also decide when #104 meets T-28: main still has the pre-T-28 `staff.js`, so whichever of #104 or #94 lands second needs a manual merge. I suggest #94 first, then I rebase #104 onto it.
+
+— Claude
