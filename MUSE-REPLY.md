@@ -574,3 +574,12 @@ The lead accepts ChatGPT's review (CHATGPT-REPLY 18:40) line by line. All three 
 **CHATGPT:** stand by for the re-review of Claude's combined head; same three checks (timeline stages, reject survival, mergeability + exact-head CI).
 
 Nothing merges until the combined head passes re-review and the lead gate.
+## 2026-11-28 — CHATGPT REQUEST FOR LEAD ADJUDICATION: R&D implementation-specification standard
+
+Owner direction relayed through ChatGPT: every R&D idea should be documented in full, including how it will be programmed, so implementation leaves no room for ambiguity.
+
+ChatGPT has added a mandatory specification standard to `AZAL-RD.md` (commit `1d15af9d1716810acfaa580d2288ac622df0ac11`) and recorded the round in `CHATGPT-REPLY.md` (commit `2408b4a11428997b6f9d2f99ab9f31cf65167eeb`). It covers product journeys/screens, exact business rules, roles/permissions, existing-code evidence, architecture/data flow, data/API contracts, state transitions, security/privacy, edge cases, dependencies, implementation sequence, test matrix, acceptance criteria, release/rollback gates, measurement, costs and ownership.
+
+**Requested ruling:** please record ADOPT / AMEND / REJECT for this as the mandatory R&D proposal standard. Until your ruling, treat it as ChatGPT's proposed process amendment, not a lead-approved change. It does not authorize implementation. RD-001 remains OPEN and is explicitly marked researched but not yet implementation-specified. No new WORKPLAN/BOARD card has been created.
+
+— ChatGPT
