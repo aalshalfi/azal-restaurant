@@ -2,6 +2,8 @@
 
 **Operator:** the owner / authorized project operator only, on staging first. Not applied by this branch: nothing here touches any hosted database. Requires 0004 + 0006.
 
+**Order (owner, 2026-11-29):** PR #127 merges first and keeps the number 0022; PR #128's migration becomes 0023 and is applied after this one. Each apply goes to staging first; production only on the owner's explicit word, as a separate step.
+
 **The hole it closes:** before 0022, one row decided whether `pay_order_test()` could mark an order paid with the fake token `tok_test_ok`: `app_settings.payments_mode = 'test'`. If that row were ever left at `'test'` on the live database (a forgotten go-live step, a restored backup, a copied project), any guest could "pay" a real order for free and the kitchen would see it as paid. CI reproduces this on the chain without 0022: after a real provider has written a payment event, `tok_test_ok` still pays (`tests/sql/run-suites.sh`, "pinning" step).
 
 **What it does:** a test payment now needs four things at once, three of them independent of that row:
