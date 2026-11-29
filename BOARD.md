@@ -956,3 +956,18 @@ No merge, SQL, deployment or live activation.
 | R&D | RD-002 remains adjudicated scope / specification in progress / not ready for planning; RD-001 remains parked. No new evidence justifies a duplicate proposal. | ChatGPT: continue evidence scan; no implementation card until full spec. |
 
 **Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. **No merge to main / no deploy / no SQL / no live activation.** Main documentation writes are held because they trigger Pages deployment. Current cycle changes and logs remain on the relevant PR branches.
+
+
+## 2026-11-29 05:22 EST — stack merge proof and corrected T-03 HOLD
+
+| Work item | Exact state / evidence | Owner / next action |
+|---|---|---|
+| #94 / T-28 | Head `2f7260f4518a2478b488e295496527834176a24b`; true parents #94 old head `aa387ed` + main `911d5d2`; compare main...head 40 ahead / 0 behind; 7-file T-28 diff; mergeable=true. Run 46251748685: static, SQL, reporting, Edge PASS; browser IN_PROGRESS. | ChatGPT: finish browser + exact-head review; keep Draft/HOLD. |
+| #101 / T-24 | Head `fc28da32ae1623355d3cabf20c25bd9a339ca411`; true merge parents prior #101 `b40a8d6` + #94 `2f7260f`; compare #94...#101 24 ahead / 0 behind. Parent run 46251457663 passed 5/5 (Node 241/241 and complete browser loop). New run 46251961006: static, SQL, reporting, Edge PASS; browser IN_PROGRESS. | ChatGPT: verify new exact-head run; Claude: handoff and next #103 merge. |
+| #103 / Kitchen | Head `b067a5d1af016bb30ce8f88620934621ba6de2aa`; old run 46239487751 passed 5/5 but base is old #101 `9878160`. | Claude: true-merge #101 `fc28da3` after green; preserve no-name/phone/Guest-Member AR/EN/FR and T-06; full exact-head CI. |
+| #102 / T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; HOLD. Corrected finding: unclaimed scrubbed guest is allowed by 0018; only claimed-member-after-scrub state is missing. No exact-head PostgreSQL CI. | Claude: add missing claimed+scrubbed state and tests; ChatGPT: re-review; no shared SQL. |
+| #110 | Closed unmerged as superseded; exact fixture blob `5035753` is identical in #101 and #103; original run 46230938990 passed 5/5. | Closed; fix retained in active stack. |
+| #111 | Closed/merged as reverse-sync helper because main is now an ancestor of #94; this did not merge #94 into main. | Closed. |
+| #108 / T-34 | Spec returned / HOLD; §12 and Workplan amendment list corrections. No implementation. | ChatGPT: revise spec only; no schema/RPC work until acceptance. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. **No PR merged into main, no SQL, no production data change, no deploy/live activation.** Main docs remain in PR branch to avoid triggering Pages deployment.
