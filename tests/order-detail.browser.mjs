@@ -58,7 +58,7 @@ const txt = (p, s) => p.evaluate((s) => document.querySelector(s)?.textContent.r
   ok(/Received.*Paid.*Accepted.*Ready.*Collected/.test(d) && await p.locator(".mh-timeline li").count() === 5, "timeline: received, paid, accepted, ready, collected");
   ok(await btn.getAttribute("aria-expanded") === "true" && /Hide details/.test(await btn.textContent()) && await btn.getAttribute("aria-controls") === "mhd-" + ID, "button says Hide details, aria-expanded true, controls the panel");
   const du = urls.find(isDetail);
-  ok(du && /user_id=eq\.u1/.test(du) && /select=id,subtotal_cents,/.test(du), "detail request filtered to the member's own user_id, explicit columns");
+  ok(du && /user_id=eq\.u1/.test(du) && /select=id,order_code,subtotal_cents,/.test(du), "detail request filtered to the member's own user_id, explicit columns");
   await p.evaluate(() => { localStorage.setItem("azal-language", "fr"); document.querySelector("[data-lang='fr'], #langToggle, .language-toggle, .language-quick")?.click(); });
   await p.waitForTimeout(300);
   if (await p.evaluate(() => document.documentElement.lang) === "fr") {
