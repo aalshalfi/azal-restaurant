@@ -209,7 +209,7 @@ jobs:
           DATABASE_URL="$DB" bash tests/sql/run-one.sh tests/sql/admin-team-access-behaviour.sql
       - uses: supabase/setup-cli@v3
         with:
-          version: v3.stable
+          version: 3.4.0
       - name: Run T-03 claimed-order history link on a fresh PostgreSQL 16 database
         env:
           PGPASSWORD: postgres
