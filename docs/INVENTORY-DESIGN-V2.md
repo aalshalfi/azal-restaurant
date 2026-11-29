@@ -55,8 +55,10 @@ Names below are proposed; before migration, verify naming collisions and actual 
 - `name_en/name_fr/name_ar text` (Arabic may be nullable until owner supplies approved translations)
 - `category text not null` (e.g. ingredient, packaging, beverage, other)
 - `base_unit text not null check in ('g','ml','each')`
-- `active boolean not null default true`
+- `active boolean not null default true` (operational state; only the retirement RPC may change true → false)
+- `retired_at timestamptz null`, `retired_by uuid null`, `retirement_reason text null`
 - `created_at/updated_at timestamptz`
+- Row check: active items have all retirement fields NULL; retired items have all three populated and a trimmed reason of 1–500 characters. Retirement is one-way in V1; reactivation requires a separately reviewed future contract.
 
 No stock, price or cost field is stored on the item row.
 
@@ -97,7 +99,7 @@ Movement columns:
 - `reverses_movement_id bigint null references inventory_movements(id)`
 - `reason_code text`, `note text`, `actor_user_id uuid not null`, `created_at timestamptz not null default clock_timestamp()`
 
-Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are through narrow SECURITY DEFINER functions. A trigger rejects UPDATE/DELETE even if a future grant is accidentally widened. Reversal must be equal-and-opposite, linked once, and cannot itself be edited.
+Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are through narrow SECURITY DEFINER functions. A trigger rejects UPDATE/DELETE even if a future grant is accidentally widened. Reversal must be equal-and-opposite, linked once, and cannot itself be edited. A reversal row must point to an original non-opening, non-reversal movement for the same branch and item; the target is locked `FOR UPDATE`, and a reversal-of-reversal is forbidden.
 
 
 ### 3.5 Usage and waste records
@@ -110,10 +112,11 @@ Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are throu
 ### 3.6 Physical counts and cutoff semantics
 - `inventory_counts`: id, branch, status (draft/counting/posted/cancelled), `cutoff_at`, counter, reviewer, created/posted timestamps, reason.
 - Only one active count session (`draft` or `counting`) is allowed per branch at a time, enforced by a partial unique index; this prevents overlapping snapshots from double-adjusting the same items.
-- `inventory_count_lines`: count, item, `snapshot_on_hand_base`, `counted_quantity_base`, variance, note.
+- `inventory_count_lines`: count, item, `snapshot_on_hand_base`, `entered_quantity`, `entered_unit_code_snapshot`, `unit_version_id` (always NULL in V1), `counted_quantity_base`, variance, note. `entered_quantity = counted_quantity_base`; `entered_unit_code_snapshot` is the item's immutable canonical `base_unit`.
 - Start-count RPC locks all selected item lock rows in deterministic order, calculates ledger on-hand, records `cutoff_at = clock_timestamp()` while locks are held, stores the snapshot, then releases locks. Staff can physically count after that.
 - At post-count, re-lock the same item rows. Compute `variance = counted_quantity_at_cutoff - snapshot_on_hand_at_cutoff`; post that signed adjustment against the *current* ledger balance. This preserves all legitimate movements made after the cutoff: current balance after posting = counted-at-cutoff quantity + post-cutoff movements.
 - If the count was started without a valid snapshot or any item/conversion changed in a way that invalidates the count, reject and require a new count. Never replace ledger history with the physical count value.
+- **V1 input contract is canonical-base-unit only.** The count screen displays the item's base unit and accepts a decimal quantity in that unit; it has no purchase-unit selector. `inventory_count_submit` accepts each line as exactly `{item_id, counted_quantity_base, note}` (note optional, bounded). It rejects unknown keys, duplicate item IDs, non-positive/negative values, items outside the count, and cross-branch count IDs. The server writes `entered_quantity = counted_quantity_base`, `entered_unit_code_snapshot = inventory_items.base_unit`, `unit_version_id = NULL`, and `counted_quantity_base` from the same validated value. Non-base count entry is out of V1; do not infer or select a conversion version.
 
 ### 3.7 Additional DDL-level integrity constraints (mandatory before T-34A)
 
@@ -121,12 +124,12 @@ The prose invariants above are not sufficient unless the database makes the cros
 
 - Add `UNIQUE (item_id, unit_code, id)` to `inventory_item_unit_versions`. Make `inventory_item_unit_current (item_id, unit_code, version_id)` reference that composite key, so the current pointer cannot accidentally select a version belonging to another item or unit.
 - Add the same composite foreign key from each movement's `(item_id, entered_unit_code_snapshot, unit_version_id)` to the immutable version table when `unit_version_id` is non-null. Add the corresponding composite FK to usage lines. This prevents a valid version UUID for a different item or unit from being paired with the current line. Canonical-unit entry rule: always preserve `entered_quantity` and `entered_unit_code_snapshot`; `item_id` is always non-null. When the entered unit equals the item's canonical `base_unit`, `unit_version_id` is NULL and the signed `quantity_base` equals the entered quantity with the movement's required sign. For any non-base unit, `unit_version_id` is required and the composite FK must match the same item and entered unit; `quantity_base` must equal the entered quantity multiplied by that immutable version's `base_quantity`, with the required movement sign. Never null the entered-unit snapshot. Add behavior tests for both paths and reject a missing version for a non-base unit or a version supplied for the base unit.
-- Add a partial unique index on `inventory_movements(reverses_movement_id) WHERE reverses_movement_id IS NOT NULL`, so one original movement can be reversed at most once even under concurrent RPC calls.
+- Add a partial unique index on `inventory_movements(reverses_movement_id) WHERE reverses_movement_id IS NOT NULL`, so one original movement can be reversed at most once even under concurrent RPC calls. Add a CHECK that `movement_type = 'reversal'` iff `reverses_movement_id IS NOT NULL`; the reversal RPC locks the target row, rejects targets whose type is `opening` or `reversal`, verifies the same branch/item, and writes exactly `-target.quantity_base`. The trigger repeats the target-type, branch/item and equal/opposite checks so the invariant is not solely a client/UI rule.
 - Enforce movement signs in SQL: `opening` must be non-negative (zero is a valid verified opening count); `receipt` must be positive; `usage` and `waste` must be negative; `count_adjustment` and `reversal` may be either sign but never zero. Add a partial unique index on `(branch_slug,item_id) WHERE movement_type='opening'` so each branch-item has exactly one opening event. Keep the equal-and-opposite reversal check in the RPC/transaction as well.
 - Install append-only guards on both `inventory_item_unit_versions` and `inventory_movements`: reject UPDATE and DELETE, and add a statement-level `BEFORE TRUNCATE` trigger. Privilege revocation remains the primary boundary; triggers are defense in depth.
 - Every stock RPC must verify that the `(branch_slug,item_id)` lock row exists, `inventory_items.active = true`, and the referenced `public.branches.active = true` before reading or writing the ledger. Every non-opening stock write must also verify that the unique opening event exists; otherwise reject with `opening_balance_unverified`. The lock row has no `active` column: its existence represents branch-item activation. Do not rely only on the independent branch and item foreign keys.
 
-The `inventory_idempotency` receipt itself is mutable only for the single in-transaction completion transition (`result_json`, `completed_at`); callers cannot directly write it. Add no-TRUNCATE protection and revoke all direct table privileges. A failed transaction must leave neither an incomplete receipt nor a movement.
+The `inventory_idempotency` receipt has a strict two-state lifecycle. Its composite identity, `request_hash` and `created_at` are immutable. The only permitted UPDATE is one transition from `(result_json IS NULL, completed_at IS NULL)` to `(result_json IS NOT NULL, completed_at IS NOT NULL)`; a BEFORE UPDATE guard rejects any identity/hash change, partial completion, second completion or mutation of a completed result. Only the narrow SECURITY DEFINER operation-finalizer may perform that transition. Add a `DEFERRABLE INITIALLY DEFERRED` constraint trigger after INSERT/UPDATE that re-reads the row at transaction end and rejects commit unless the receipt is complete. This permits insert-then-complete inside one RPC transaction but makes a committed incomplete receipt impossible. Revoke direct table privileges and reject DELETE/TRUNCATE. A failed transaction rolls back both receipt and business writes. Concurrent identical keys serialize on the primary key; the loser reads the winner's completed result after the winner commits.
 
 ## 4. Role and RLS contract
 
@@ -185,7 +188,8 @@ All RPCs below return `jsonb` unless a read-only table result is explicitly docu
 | T-34A | `inventory_catalogue_list(p_search text default null, p_category text default null, p_cursor text default null, p_limit integer default 50) returns jsonb` | Owner-gated Admin can see all catalogue items and activation state; assigned Manager/Staff see only items activated for their branch; returns names, SKU, category, base unit, active state and current unit conversions; no balance/cost fields in this slice |
 | T-34A | `inventory_item_create(p_sku text, p_name_en text, p_name_fr text, p_name_ar text, p_category text, p_base_unit text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; creates catalogue metadata only; no branch lock or opening quantity is created |
 | T-34A | `inventory_item_branch_activate(p_item_id uuid, p_confirmed_branch_slug text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; the function independently resolves the sole active branch and requires the supplied slug to match as an explicit human confirmation; creates the immutable branch/item activation lock row only after operational-branch verification |
-| T-34A | `inventory_item_update(p_item_id uuid, p_name_en text, p_name_fr text, p_name_ar text, p_category text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; changes descriptive metadata only; SKU and canonical base unit are immutable after creation |
+| T-34A | `inventory_item_update(p_item_id uuid, p_name_en text, p_name_fr text, p_name_ar text, p_category text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; changes descriptive metadata only; SKU, canonical base unit and retirement state are not writable here |
+| T-34A | `inventory_item_retire(p_item_id uuid, p_reason text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; one-way retirement after locking the branch/item row; rejects non-zero tracked on-hand with `item_has_stock` and any open count/usage draft containing the item with `item_has_open_work`; sets `active=false`, `retired_at`, `retired_by`, and `retirement_reason` atomically |
 | T-34A | `inventory_unit_version_create(p_item_id uuid, p_unit_code text, p_base_quantity numeric(18,6), p_idempotency_key text) returns jsonb` | Owner-gated Admin only; requires an existing branch/item activation row; creates the next immutable version and moves the current pointer atomically while holding the same item lock used by stock writes; base unit itself is not versioned |
 | T-34D | `inventory_list(p_search text default null, p_category text default null, p_cursor text default null, p_limit integer default 50) returns jsonb` | Admin, assigned Manager, assigned Staff; keyset-paged item projection includes `tracking_status`; `on_hand_base` is NULL until verified opening exists, otherwise current ledger sum; Staff receives quantity-only fields |
 | T-34B | `inventory_opening_balance_record(p_item_id uuid, p_entered_quantity numeric(18,6), p_unit_version_id uuid, p_verification_note text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; one-time physical verification for this branch/item; accepts quantity >= 0, including a zero baseline; this is the only operation that can establish tracked status |
@@ -195,7 +199,7 @@ All RPCs below return `jsonb` unless a read-only table result is explicitly docu
 | T-34C | `inventory_usage_post(p_run_id uuid, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; requires a verified opening event for every line item, locks all item rows in sorted UUID order and posts all usage movements atomically |
 | T-34C | `inventory_waste_record(p_item_id uuid, p_entered_quantity numeric(18,6), p_unit_version_id uuid, p_reason text, p_note text, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; requires verified opening event; reason required; waste record and negative movement commit atomically |
 | T-34C | `inventory_count_start(p_item_ids uuid[], p_idempotency_key text) returns jsonb` | Admin/assigned Manager only; tracked items only; creates one active count for the branch and captures cutoff snapshots under sorted item locks |
-| T-34C | `inventory_count_submit(p_count_id uuid, p_lines jsonb, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; branch is resolved from count ID; records physical quantities only, no ledger mutation |
+| T-34C | `inventory_count_submit(p_count_id uuid, p_lines jsonb, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; branch is resolved from count ID; exact line keys are `{item_id, counted_quantity_base, note}`; canonical base unit only, server snapshots entered quantity/unit and NULL conversion version; records physical quantities only, no ledger mutation |
 | T-34C | `inventory_count_post(p_count_id uuid, p_idempotency_key text) returns jsonb` | Admin/assigned Manager reviewer only; recomputes cutoff variance and posts all adjustments atomically; count must have started from verified tracked items |
 | T-34B | `inventory_movement_reverse(p_movement_id bigint, p_reason text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; equal/opposite linked movement, one reversal maximum; opening events cannot be reversed (use reviewed count adjustment) |
 
@@ -223,7 +227,10 @@ Staff chooses item → quantity/unit → required reason → optional non-PII no
 For an already tracked item, Manager opens a count → system snapshots expected on-hand at cutoff under item locks → Staff enters physical counts → Manager reviews variance and reason → post creates signed adjustments while preserving movements recorded after the cutoff. The first physical verification is recorded as the opening event, not as a count adjustment session.
 
 ### Reports
-Quantity-only daily usage by item/shift, current on-hand, low-stock if a threshold was explicitly set, waste quantity by reason, and physical-count variance. Every report shows date range, branch, sample/completeness status and the time zone. No cost/margin valuation in V1.
+Quantity-only daily usage by item/shift, current on-hand, low-stock if a threshold was explicitly set, waste quantity by reason, and physical-count variance. Every report shows date range, branch, sample/completeness status and the time zone. Retired items remain available in historical movement/report queries for periods in which they had activity; retirement must not filter away ledger history. No cost/margin valuation in V1.
+
+### Retire an item
+Admin opens the item record → requests retirement with a required reason → the server locks its branch/item row and checks the current ledger balance plus open count/usage drafts. If tracked on-hand is not exactly zero, return `item_has_stock` and leave the item active; staff must reconcile through normal usage/waste/count flows first. If an open count or usage draft references the item, return `item_has_open_work`; complete or cancel that work before retrying. On success, the server records the actor/time/reason and sets the item inactive in one transaction. Retired items disappear from active operational pickers and reject new receipts, usage, waste and counts, but remain visible to Admin in the catalogue and remain in historical reports/ledger queries. V1 does not reactivate retired items.
 
 ## 7. Future transfers (not V1)
 
@@ -295,6 +302,17 @@ Start count and capture snapshot S at cutoff. In a second session, post a receip
 | INV-37 | Admin activation confirmation does not match the sole server-resolved active branch | Rejected; client cannot redirect item activation to another branch |
 | INV-38 | Admin creates a catalogue item but does not activate it for the verified branch | No branch lock row exists; Manager/Staff cannot see or mutate it; no conversion or stock RPC can use it |
 | INV-39 | Admin creates a conversion version before branch/item activation | Rejected; conversion changes require the same existing item lock row used by stock posting |
+| INV-40 | Attempt to commit an incomplete idempotency receipt | Deferred constraint trigger aborts commit; no receipt or business write remains |
+| INV-41 | Change receipt identity/request hash, partially complete, complete twice, or mutate completed result | BEFORE trigger rejects every transition except one atomic incomplete→complete update; DELETE/TRUNCATE denied |
+| INV-42 | Concurrent identical idempotency key + payload | One operation commits; the other returns the same stored result with `replayed=true`; exactly one business write exists |
+| INV-43 | Reverse an opening movement, a reversal movement, or a movement from another branch/item | Rejected; no new movement; original and prior reversal remain unchanged |
+| INV-44 | Two concurrent reversals target the same original movement | Target row lock + partial unique index permit exactly one equal-and-opposite reversal |
+| INV-45 | Submit physical count in canonical base unit | UI displays base unit; server stores entered quantity/unit snapshot and NULL version; counted base equals entered quantity |
+| INV-46 | Submit non-base unit, conversion version, unknown JSON key or duplicate item in a count line | Rejected; no count line or receipt; caller cannot smuggle a unit conversion into V1 |
+| INV-47 | Retire a tracked item with non-zero on-hand | `item_has_stock`; item stays active and ledger/report totals remain unchanged |
+| INV-48 | Retire an item referenced by an open count or usage draft | `item_has_open_work`; draft/count remains usable and item stays active |
+| INV-49 | Retire an untracked or zero-on-hand item with no open work | One-way retirement records actor/time/reason; item leaves operational pickers but remains in Admin history/reports; new writes are denied |
+| INV-50 | Attempt to reactivate a retired item | Denied; a future reactivation flow requires a separately reviewed contract |
 
 ## 9. Delivery and rollout
 
