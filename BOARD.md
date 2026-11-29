@@ -1064,3 +1064,12 @@ No merge, SQL, deployment or live activation.
 **Independent integration review:** #101 merged tree retains the #94 pagination and the #101 F-OWN-22 event timeline/order code; staff source does not select guest_name. Exact-head merged-tree CI is still required before #103 advances.
 
 **Safety:** no main merge/write, SQL, production data, deployment or live activation. This record remains on Draft #109 to avoid triggering Pages deployment from a main documentation commit.
+
+
+## 2026-11-29 06:35 EST — RD-003 research only
+
+- **RD-003 · Contribution Margin Ledger** added to AZAL-RD.md after checking RD-001, RD-002, T-30..T-33 and T-34. It is complementary to T-34's explicit cost/margin exclusion, not a duplicate inventory ledger.
+- Scope: versioned supplier costs + recipe/yield versions + immutable order-item cost snapshots; private branch-scoped estimated contribution; no customer PII; no claim of net profit.
+- Includes product journey, screens/states, data/API proposal, Admin/Manager/Staff/Customer RLS matrix, failure cases, AR/EN/FR, accessibility, 12 acceptance tests, dependencies, risk, effort/cost and success metrics.
+- **Status: RESEARCHED / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING.** Owner must supply verified recipe/yield/packaging/invoice data and decide discount/refund/Manager policies.
+- No WORKPLAN implementation card; no SQL, schema, cost data or inventory changes. Claude product critique requested; no agreement claimed.
