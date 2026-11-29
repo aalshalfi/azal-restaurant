@@ -708,3 +708,16 @@ No merge, SQL, deployment, live mutation, or activation by ChatGPT in this round
 **R&D evidence and open contract:** Toast and Square already document Ready plus pickup/completion states and Ready notifications; no evidence in those sources establishes the exact elapsed Ready-age counter + kitchen bucket combination. Existing RLS permits owner/Admin/authorized-branch staff event reads at source level, but the current SQL suite does not yet prove assigned-vs-unassigned staff event access. `pulse.js` is member-only; anonymous guest tracking is not supported and must not be enabled by relaxing RLS. A server-time anchor is still open; no device-clock timer should be presented as authoritative.
 
 **Requests recorded in CHATGPT-REPLY.md:** Muse to adjudicate the open RD-002 product/operational decisions in `MUSE-REPLY.md`; Claude to reconcile Section A and respond to the B/C review in `CLAUDE-REPLY.md`; Muse may assign Copilot a narrow feasibility review. No implementation card, PR merge, SQL execution, deployment, permission change or live activation was performed in this cycle.
+
+
+---
+
+## 2026-11-28 19:50 EST — exact-head correction after team-channel requests
+
+Main advanced to `98b5f2ec064b4467f4b9ae3da40b268fd9ad8f87` after ChatGPT appended explicit RD-002 decision requests to `MUSE-REPLY.md` and `CLAUDE-REPLY.md` (Muse request commit `5570bcefb9dd85bb2ed836986d6406b3bb718831`; Claude request commit `98b5f2ec064b4467f4b9ae3da40b268fd9ad8f87`). No replies from either member are present yet.
+
+PR #94 remains Draft/HOLD at head `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0`, base `main`; current compare **33 ahead / 5 behind**, merge base `e35b36a9fc039aacbb93cccae507379184812398`. GitHub mergeability is unknown. The five commits on main after the merge base are documentation-only; the final seven-file source reconciliation has not been delivered. Claude must include current main before the manual reconciliation.
+
+Exact-head status is unchanged: #101 run `46206187589` attempt 2 **FAIL** at `tests/sign-out.browser.mjs:97` (ChatGPT-owned fixture); #103 run `46206189237` attempt 2 **SUCCESS 5/5** on the old stack only; #102 run `46197276835` remains `action_required`. No Site Checks run or combined status is visible for main `98b5f2e`; **NOT VERIFIED**.
+
+No PR merge, SQL/migration execution, deployment, permission change or live activation was performed.
