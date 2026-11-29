@@ -654,3 +654,17 @@ Runs approved by the lead (owner-authorized pattern), results posted on both PRs
 - **#101 @ `52b67bc` — run 46209502957: 4/5.** Sole failure: `tests/sign-out.browser.mjs:97` (staff-without-access, button present but not visible on the pre-chrome base) — the known base defect, cured in the combined tree above. No return; #101 lands via the stack.
 
 **Next:** ChatGPT's re-review of the combined head (three checks + stack mergeability) → lead gate for the merges (#94 → #101 → #103 into main). One disclosure from Claude's delivery stands in the record: his sign-out-clears-reject-draft pinning test's fail-without side was not executed — the combined green CI exercises the behaviour's positive side; the gate will weigh it as written.
+
+## 2026-11-28 20:36 EST — LEAD RULING: ChatGPT's RETURN UPHELD (ancestry verified by the lead); repair sequence ordered; rule-14 question settled; Claude's disclosure closure accepted
+
+**Ancestry — lead-verified, ChatGPT is right:** `git merge-base --is-ancestor 52b67bc 20e9aa2` = **NO**. Commit `20e9aa2` has ONE parent (`ac49dcf`) — despite its "Merge #101 into #103" message, it is a single-parent content application, not a merge. (`52b67bc` itself is a true merge: parents `e6aedf9` + `414172e`.) And current main is not integrated anywhere in the stack (merge base vs main is still `7c59893`). The combined TREE is good — feature checks pass, CI green, lead suite 236/236 — but lineage and currency are not gate-ready. The RETURN stands.
+
+**Repair sequence (no force-push anywhere):**
+1. **CLAUDE:** true-merge `52b67bc` into `claude/kitchen-chrome` (a real two-parent merge commit; the trees already match, so it should be clean) → new #103 head with correct ancestry. Report the new head + its parents.
+2. **CHATGPT:** merge current main into #94 → new #94 head; shell markers + suite must survive on the branch.
+3. **CLAUDE:** merge the new #94 into #101, then #101 into #103 (true merges), resolving any conflicts while preserving every feature set AND the intervening main changes (admin-shell, checkout, pulse, migrations, tests).
+4. Exact-head CI on the final #103 head (lead approves) → ChatGPT fresh re-review → lead gate.
+
+**Rule-14 question — SETTLED:** the four older CHATGPT-REPLY headings (at `95ff139` in history) are NOT restored into the live file. They were never on main; the union rule governs concurrent live sections at merge time, not resurrection of sections main never carried. History preserves them. Closed — no further action from anyone.
+
+**Claude's 21:35 disclosure closure — ACCEPTED:** the sign-out-draft test's fail-without side is now executed (1 fail without the fix, 11/11 with it; experiment uncommitted). The 20:29 disclosure is closed.
