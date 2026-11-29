@@ -3,7 +3,7 @@
    Inert while window.AZAL_SUPABASE is null or nobody is signed in. */
 (function (root) {
   "use strict";
-  const code = (id) => String(id || "").slice(0, 6).toUpperCase();
+  const code = (order) => { const value = String(order && order.order_code != null ? order.order_code : ""); return /^\d{6}$/.test(value) ? value : ""; };
 
   const cupsFrom = (ledger) => Math.max(0, (ledger || []).filter((r) => r.entry_type === "earn").length - (ledger || []).filter((r) => r.entry_type === "earn_reversal").length);
   function createHistory({ config, fetch: fetchFn, getSession, pageSize }) {
@@ -38,10 +38,10 @@
           }
         }
         const [orders, ledgerAll] = await Promise.all([
-          get("/rest/v1/orders?select=id,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,rejection_reason,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
+          get("/rest/v1/orders?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,rejection_reason,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
             "&user_id=eq." + u + "&order=placed_at.desc&limit=20", s.access_token).catch((e) => {
               if (e.status !== 400) throw e;
-              return get("/rest/v1/orders?select=id,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
+              return get("/rest/v1/orders?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
                 "&user_id=eq." + u + "&order=placed_at.desc&limit=20", s.access_token);
             }),
           allLedger()
@@ -75,7 +75,7 @@
   }
 
   // F-OWN-3: everything the guest needs to check an order, from the server's own snapshot (never recomputed here).
-  const DETAIL_COLS = "id,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status";
+  const DETAIL_COLS = "id,order_code,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status";
   // A Map, not an object literal: "constructor", "toString", "__proto__" are never steps (ChatGPT #59 review).
   // F-OWN-22: the stages a guest still waits for are listed with no time, never as done. Cancelled/rejected orders end where they ended.
   const RANK = ["placed", "paid", "accepted", "preparing", "ready", "handed_over"];
@@ -94,7 +94,7 @@
     const lines = (r.order_items || []).map((i) => ({ q: Number(i.quantity), en: i.item_name_en_snapshot, fr: i.item_name_fr_snapshot || i.item_name_en_snapshot, unit: Number(i.unit_price_cents), line: Number(i.line_total_cents) }));
     const timeline = (r.order_events || []).filter((e) => STEP.has(e.event_type)).map((e) => ({ step: STEP.get(e.event_type), at: e.created_at }));
     const stages = withPending(timeline);
-    return { id: r.id, lines, subtotal: Number(r.subtotal_cents), discount: Number(r.discount_cents || 0), points: Number(r.redeemed_points || 0),
+    return { id: r.id, code: code(r), lines, subtotal: Number(r.subtotal_cents), discount: Number(r.discount_cents || 0), points: Number(r.redeemed_points || 0),
       tax: Number(r.tax_cents), rateBps: Number(r.tax_rate_bps), total: Number(r.total_cents), pickup: r.scheduled_for || r.pickup_slot || null,
       note: r.customer_note || null, phone: r.contact_phone || null, reason: r.rejection_reason || null, status: r.fulfilment_status, payment: r.payment_status, timeline, stages };
   }
@@ -172,6 +172,7 @@
     if (errIds.has(id)) { panel.append(el("p", "member-history-error", L("detailError"))); return panel; }
     const d = cache.get(id);
     if (!d) { panel.append(el("p", "mh-empty", L("loading"))); return panel; }
+    if (d.code) panel.append(el("p", "mh-detail-code", L("code", { code: d.code })));
     const ul = el("ul", "mh-lines");
     for (const l of d.lines) { const li = el("li", "mh-line"); li.append(el("span", "mh-line-name", l.q + "× " + name(l)), el("span", "mh-line-each", L("each", { price: money(l.unit) })), el("strong", "mh-line-total", money(l.line))); ul.append(li); }
     const sums = el("dl", "mh-sums");
@@ -225,7 +226,7 @@
       for (const r of data.orders) {
         const li = el("li", "mh-order");
         const top = el("div", "mh-top");
-        top.append(el("strong", "mh-code", L("code", { code: code(r.id) })), el("span", "mh-date", when(r.placed_at, { dateStyle: "medium" })), el("span", "mh-total", money(r.total_cents)));
+        top.append(el("strong", "mh-code", L("code", { code: code(r) })), el("span", "mh-date", when(r.placed_at, { dateStyle: "medium" })), el("span", "mh-total", money(r.total_cents)));
         const items = (r.order_items || []).map((i) => i.quantity + "× " + (lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot));
         const shown = items.slice(0, 3).join(", ") + (items.length > 3 ? " " + L("more", { n: items.length - 3 }) : "");
         const status = [L("st_" + (r.rejection_reason ? "rejected" : r.fulfilment_status)), L("pay_" + r.payment_status)];
@@ -255,12 +256,12 @@
     }
     if (!data.ledger.length) p.append(el("p", "mh-empty", L("noPoints")));
     else {
-      const ids = new Map(data.orders.map((r) => [r.id, code(r.id)]));
+      const ids = new Map(data.orders.map((r) => [r.id, code(r)]));
       const ul = el("ul", "mh-ledger");
       for (const r of data.ledger) {
         const li = el("li", "mh-entry");
         const n = Number(r.delta_points || 0);
-        li.append(el("span", "mh-when", when(r.created_at, { dateStyle: "medium" })), el("span", "mh-what", L("e_" + r.entry_type) + (r.order_id ? " · " + L("forOrder", { code: ids.get(r.order_id) || code(r.order_id) }) : "")), el("strong", n >= 0 ? "mh-plus" : "mh-minus", (n >= 0 ? "+" : "−") + pts(Math.abs(n))));
+        li.append(el("span", "mh-when", when(r.created_at, { dateStyle: "medium" })), el("span", "mh-what", L("e_" + r.entry_type) + (r.order_id ? " · " + L("forOrder", { code: ids.get(r.order_id) || "" }) : "")), el("strong", n >= 0 ? "mh-plus" : "mh-minus", (n >= 0 ? "+" : "−") + pts(Math.abs(n))));
         ul.append(li);
       }
       p.append(ul);

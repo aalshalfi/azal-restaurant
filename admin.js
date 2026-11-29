@@ -7,7 +7,7 @@
 (function (root) {
   "use strict";
   const TZ = "America/Toronto";
-  const publicCode = (id) => String(id || "").slice(0, 6).toUpperCase();
+  const publicCode = (o) => (o && o.order_code != null ? String(o.order_code) : "");
 
   // Start of "today" in Toronto as an ISO instant (DST-safe, no library).
   function torontoMidnight(nowMs) {
@@ -86,7 +86,7 @@
         const s = await getSession();
         const since = torontoMidnight(now());
         const [orders, members] = await Promise.all([
-          call("/rest/v1/orders?select=id,branch_slug,fulfilment_status,payment_status,total_cents,placed_at&placed_at=gte." + encodeURIComponent(since) + "&order=placed_at.desc&limit=1000", s.access_token),
+          call("/rest/v1/orders?select=id,order_code,branch_slug,fulfilment_status,payment_status,total_cents,placed_at&placed_at=gte." + encodeURIComponent(since) + "&order=placed_at.desc&limit=1000", s.access_token),
           call("/rest/v1/memberships?select=user_id&status=eq.active&limit=1", s.access_token, { count: true })
         ]);
         return Object.assign(summarise(orders), { members, since, truncated: (orders || []).length >= 1000 });
@@ -113,20 +113,20 @@
         const rows = [];
         for (let offset = 0; ; offset += 500) {
           // Order-list reads deliberately exclude every customer contact field.
-          const page = await call("/rest/v1/orders?select=id,branch_slug,fulfilment_status,payment_status,subtotal_cents,discount_cents,redeemed_points,tax_rate_bps,tax_cents,total_cents,placed_at,scheduled_for,pickup_slot&order=placed_at.desc,id.desc&limit=500&offset=" + offset, s.access_token);
+          const page = await call("/rest/v1/orders?select=id,order_code,branch_slug,fulfilment_status,payment_status,subtotal_cents,discount_cents,redeemed_points,tax_rate_bps,tax_cents,total_cents,placed_at,scheduled_for,pickup_slot&order=placed_at.desc,id.desc&limit=500&offset=" + offset, s.access_token);
           rows.push(...(page || []));
           if (!page || page.length < 500) break;
           if (rows.length >= 100000) throw Object.assign(new Error("result_too_large"), { code: "error" });
         }
         const term = String(search || "").trim().toLocaleLowerCase();
         return rows.filter(o => (status === "all" || o.fulfilment_status === status) &&
-          (!term || [o.id, publicCode(o.id), o.branch_slug].some(v => String(v || "").toLocaleLowerCase().includes(term))));
+          (!term || [o.id, publicCode(o), o.branch_slug].some(v => String(v || "").toLocaleLowerCase().includes(term))));
       },
       async orderDetail(orderId) {
         const s = await getSession();
         if (!s || !s.access_token) throw Object.assign(new Error("signed_out"), { code: "signed_out" });
         if (!/^[0-9a-f-]{36}$/i.test(String(orderId))) throw Object.assign(new Error("not_found"), { code: "not_found" });
-        const rows = await call("/rest/v1/orders?select=id,user_id,branch_slug,fulfilment_type,fulfilment_status,payment_status,subtotal_cents,discount_cents,redeemed_points,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,guest_name,guest_email,contact_phone,placed_at,updated_at,handed_over_at,order_items(id,quantity,unit_price_cents,line_total_cents,item_name_en_snapshot,item_name_fr_snapshot,order_item_options(id,option_name_en_snapshot,option_name_fr_snapshot,quantity,unit_delta_cents,line_delta_cents)),order_events(id,actor_user_id,event_type,from_status,to_status,details,created_at)&id=eq." + encodeURIComponent(orderId) + "&order_events.order=created_at.asc,id.asc&limit=1", s.access_token);
+        const rows = await call("/rest/v1/orders?select=id,order_code,user_id,branch_slug,fulfilment_type,fulfilment_status,payment_status,subtotal_cents,discount_cents,redeemed_points,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,guest_name,guest_email,contact_phone,placed_at,updated_at,handed_over_at,order_items(id,quantity,unit_price_cents,line_total_cents,item_name_en_snapshot,item_name_fr_snapshot,order_item_options(id,option_name_en_snapshot,option_name_fr_snapshot,quantity,unit_delta_cents,line_delta_cents)),order_events(id,actor_user_id,event_type,from_status,to_status,details,created_at)&id=eq." + encodeURIComponent(orderId) + "&order_events.order=created_at.asc,id.asc&limit=1", s.access_token);
         if (!rows || !rows.length) throw Object.assign(new Error("not_found"), { code: "not_found" });
         const order = rows[0];
         const customer = order.user_id ? await call("/rest/v1/rpc/azal_admin_customer_contact", s.access_token, {
@@ -211,8 +211,8 @@
     if(!orderRows.length) orders.append(el("p","admin-note",L("noOrders")));
     for(const o of orderRows.slice(0,orderVisible)){
       const card=el("article","admin-record");
-      card.dataset.orderCard="1"; card.dataset.orderId=o.id; card.dataset.orderCode=publicCode(o.id); card.dataset.status=o.fulfilment_status; card.dataset.paymentStatus=o.payment_status; card.dataset.scheduled=String(Boolean(o.scheduled_for && new Date(o.scheduled_for).getTime()>Date.now()));
-      card.append(el("strong",null,L("order")+" "+publicCode(o.id)),
+      card.dataset.orderCard="1"; card.dataset.orderId=o.id; card.dataset.orderCode=publicCode(o); card.dataset.status=o.fulfilment_status; card.dataset.paymentStatus=o.payment_status; card.dataset.scheduled=String(Boolean(o.scheduled_for && new Date(o.scheduled_for).getTime()>Date.now()));
+      card.append(el("strong",null,L("order")+" "+publicCode(o)),
         el("span","admin-record-meta",o.branch_slug+" · "+L(o.fulfilment_status)+" / "+L(o.payment_status)),
         el("span","admin-record-meta",money(o.total_cents)+" · "+new Date(o.placed_at).toLocaleString(loc())));
       const view=el("button","button admin-detail-button",L("view"));view.type="button";view.addEventListener("click",async()=>{view.disabled=true;const requestSeq=seq;try{const row=await adm.orderDetail(o.id);if(requestSeq!==seq||!acc||acc.status!=="signed_in"||acc.role!=="admin"||signingOut)return;detailRow=row;workspaceError=false;}catch{if(requestSeq!==seq||!acc||acc.role!=="admin"||signingOut)return;workspaceError=true;}paint();});
@@ -220,7 +220,7 @@
     }
     if(orderRows.length>orderVisible){const more=el("button","button admin-detail-button",L("more"));more.type="button";more.addEventListener("click",()=>{orderVisible+=100;paint();});orders.append(more);}
     if(detailRow){
-      const d=el("section","admin-panel admin-order-detail");d.append(el("h2",null,L("order")+" "+publicCode(detailRow.id)));
+      const d=el("section","admin-panel admin-order-detail");d.append(el("h2",null,L("order")+" "+publicCode(detailRow)));
       const cust=detailRow.customer;
       for(const [k,v] of [["customer",cust?((cust.display_name||"—")+" · "+(cust.phone||"—")+" · "+(cust.email||"—")+" · #"+(cust.member_number||"—")):(detailRow.guest_name||L("guest")+" · "+(detailRow.guest_email||"")+" · "+(detailRow.contact_phone||""))],["branchLabel",detailRow.branch_slug],["fulfilment",L(detailRow.fulfilment_status)],["payment",L(detailRow.payment_status)],["subtotal",money(detailRow.subtotal_cents)],["discount",money(detailRow.discount_cents)],["tax",money(detailRow.tax_cents)+" ("+(Number(detailRow.tax_rate_bps||0)/100)+"%)"],["total",money(detailRow.total_cents)],["note",detailRow.customer_note||"—"]])d.append(el("p","admin-line",L(k)+": "+v));
       d.append(el("h3",null,L("items")));

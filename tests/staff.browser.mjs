@@ -30,8 +30,8 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
       if (u.includes("fulfilment_status=in.")) {
         const now = new Date();
         const history = [
-          { id:"eeeeee55-0000-4000-8000-000000000005", placed_at:new Date(now.getTime()-3600000).toISOString(), fulfilment_status:"handed_over", branch_slug:"ottawa", order_items:[{quantity:1,item_name_en_snapshot:"Completed Mandi",item_name_fr_snapshot:"Mandi terminée"}] },
-          { id:"ffffff66-0000-4000-8000-000000000006", placed_at:new Date(now.getTime()-7200000).toISOString(), fulfilment_status:"cancelled", branch_slug:"ottawa", order_items:[{quantity:1,item_name_en_snapshot:"Cancelled Chai",item_name_fr_snapshot:"Thé annulé"}] }
+          { id:"eeeeee55-0000-4000-8000-000000000005", order_code:"500005", placed_at:new Date(now.getTime()-3600000).toISOString(), fulfilment_status:"handed_over", branch_slug:"ottawa", order_items:[{quantity:1,item_name_en_snapshot:"Completed Mandi",item_name_fr_snapshot:"Mandi terminée"}] },
+          { id:"ffffff66-0000-4000-8000-000000000006", order_code:"600006", placed_at:new Date(now.getTime()-7200000).toISOString(), fulfilment_status:"cancelled", branch_slug:"ottawa", order_items:[{quantity:1,item_name_en_snapshot:"Cancelled Chai",item_name_fr_snapshot:"Thé annulé"}] }
         ];
         return r.fulfill({ json: history.filter(o=>!selected||o.branch_slug===selected) });
       }
@@ -46,7 +46,7 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   return { page, acts, requests, summaryCalls, orders };
 }
 {
-  const { page, acts, summaryCalls, requests } = await open({});
+  const { page, acts, requests, summaryCalls } = await open({});
   await page.waitForSelector(".staff-order");
   ok(await page.locator(".staff-slot").count() === 1 && await page.locator(".staff-order").count() === 2, "two paid orders grouped under one pickup slot");
   ok(await page.locator(".staff-shell-nav a").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "T-28 shows Queue and History, with no dead Availability or Settings destination");
@@ -62,10 +62,12 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   ok(/Completed Mandi/.test(await page.textContent("#staffScreen-history"))&&/Cancelled Chai/.test(await page.textContent("#staffScreen-history"))&&/Handed over/.test(await page.textContent("#staffScreen-history"))&&/Cancelled/.test(await page.textContent("#staffScreen-history")), "History lists today's completed and cancelled branch tickets");
   ok(!/Sara|Future pickup|contact_phone/.test(await page.textContent("#staffScreen-history")), "History omits guest identity and contact details");
   ok(summaryCalls.length===1&&requests.some(u=>u.includes("fulfilment_status=in.")&&u.includes("placed_at=gte.")&&u.includes("placed_at=lt.")), "History loads its summary and Toronto-day terminal orders only on entry");
+  ok((await page.locator("#staffScreen-history .staff-history-order .staff-code").allTextContents()).map(t=>t.trim()).sort().join(",") === "500005,600006", "T-24: every History ticket shows its own persisted pickup code, never an empty chip");
   ok(!/HST|Tax|TVH|ضريبة/.test(await page.textContent("#staffScreen-history")), "Staff summary contains no tax breakdown");
   await page.locator(".staff-shell-nav a[href='#queue']").click();
-  ok(/123456/.test(await page.textContent(".staff-order.is-placed .staff-code")) && /Less spice/.test(await page.textContent(".staff-order.is-placed")), "code and kitchen note shown");
-  ok(!/Sara|Moon|Rose|🌙/.test(await page.textContent(".staff-order.is-placed")) && await page.locator(".staff-sigil").count() === 0 && await page.locator(".staff-order.is-placed .staff-who").textContent() === "Guest", "T-24: ticket carries the code only: no sigil, no guest name");
+  ok(/^123456$/.test((await page.textContent(".staff-order.is-placed .staff-code")).trim()) && /Less spice/.test(await page.textContent(".staff-order.is-placed")), "the persisted numeric code and the kitchen note are shown");
+  ok(!/Sara|Moon|Rose|🌙/.test(await page.textContent(".staff-order.is-placed")) && await page.locator(".staff-sigil").count() === 0 && (await page.textContent(".staff-order.is-placed .staff-who")).trim() === "Guest", "T-24: no sigil and no personal name; the guest ticket carries a neutral Guest label");
+  ok((await page.textContent(".staff-order.is-ready .staff-who")).trim() === "Member", "a signed-in member's ticket says Member, still with no personal name");
   ok(await page.locator(".staff-order.is-placed .staff-phone").getAttribute("href") === "tel:+16135550101" && await page.locator(".staff-order.is-placed .staff-phone").isVisible(), "T-02/T-24: guest name is omitted while the required customer call link remains");
   ok(await page.locator(".staff-order.is-clash").count() === 0, "no clash flag when codes differ");
   await page.click(".staff-order.is-placed .staff-act"); await page.waitForFunction(() => /Ready/.test(document.querySelector(".staff-order.is-accepted .staff-act")?.textContent || ""));

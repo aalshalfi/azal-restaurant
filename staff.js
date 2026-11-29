@@ -51,7 +51,7 @@
           return new Date(naive - (wall - (naive + 12 * 60 * 60 * 1000))).toISOString();
         };
         const start = midnight(today), end = midnight(nextDate);
-        const q = "select=id,placed_at,fulfilment_status,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
+        const q = "select=id,order_code,placed_at,fulfilment_status,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
           "&branch_slug=eq." + encodeURIComponent(branch) + "&payment_status=in.(paid,refunded)" +
           "&fulfilment_status=in.(handed_over,cancelled)&placed_at=gte." + encodeURIComponent(start) +
           "&placed_at=lt." + encodeURIComponent(end) + "&order=placed_at.desc&limit=100";
@@ -62,7 +62,7 @@
         const q = (extra) => "select=id,order_code,user_id,pickup_slot,scheduled_for,customer_note,fulfilment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
           "&branch_slug=eq." + encodeURIComponent(branch) + "&payment_status=eq.paid&fulfilment_status=not.in.(handed_over,cancelled)&order=pickup_slot.asc.nullslast,placed_at.asc";
         try { return (await call("/rest/v1/orders?" + q(",contact_phone"))) || []; }
-        catch (e) { if (e.status !== 400) throw e; return (await call("/rest/v1/orders?" + q(""))) || []; }
+        catch (e) { if (e.status !== 400) throw e; return (await call("/rest/v1/orders?" + q("").replace("order_code,", ""))) || []; }
       },
       async act(orderId, action, reason) {
         if (action !== "reject" && !Object.values(NEXT).includes(action)) throw Object.assign(new Error("bad_transition"), { code: "bad_transition" });

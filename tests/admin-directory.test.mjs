@@ -35,7 +35,7 @@ function fixture() {
       { user_id: "u1", delta_points: 120 }, { user_id: "u1", delta_points: -20 }, { user_id: "u2", delta_points: 55 }
     ],
     "/rest/v1/orders": [
-      { id: "4d9d36ab-1111-4111-8111-111111111111", user_id: "u1", branch_slug: "ottawa", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 2499, placed_at: "2026-11-20T10:00:00Z", contact_phone: null },
+      { id: "4d9d36ab-1111-4111-8111-111111111111", order_code: 402913, user_id: "u1", branch_slug: "ottawa", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 2499, placed_at: "2026-11-20T10:00:00Z", contact_phone: null },
       { id: "22222222-2222-4222-8222-222222222222", user_id: "u2", branch_slug: "second", fulfilment_status: "cancelled", payment_status: "refunded", total_cents: 599, placed_at: "2026-11-21T10:00:00Z", contact_phone: null },
       { id: "33333333-3333-4333-8333-333333333333", user_id: null, branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "unpaid", total_cents: 677, placed_at: "2026-11-22T10:00:00Z", guest_name: "Guest Amal", guest_email: "guest@example.invalid", contact_phone: "+16135550103" }
     ]
@@ -91,7 +91,7 @@ test("order history has no date/status exclusion and preserves handed_over, canc
   const rows = await api.orders();
   assert.deepEqual(rows.map(x => x.fulfilment_status), ["handed_over","cancelled","placed"]);
   assert.deepEqual(rows.map(x => x.payment_status), ["paid","refunded","unpaid"]);
-  const q = calls.find(x => x.url.includes("/rest/v1/orders?select=id,branch_slug"));
+  const q = calls.find(x => x.url.includes("/rest/v1/orders?select=id,order_code,branch_slug"));
   assert.ok(q);
   assert.ok(!calls.some(x => x.url.includes("/rest/v1/profiles?") || x.url.includes("/rest/v1/rpc/azal_admin_order_customer_emails")), "order list must not fetch customer profiles or emails");
   assert.ok(!calls.some(x => x.url.includes("/rest/v1/rpc/azal_admin_customer_directory")), "order list must not download the whole customer directory");
@@ -103,13 +103,13 @@ test("order history has no date/status exclusion and preserves handed_over, canc
   assert.equal(rows[0].customerEmail, undefined);
   assert.equal((await api.orders({ search: "Sara" })).length, 0, "order list does not search customer names");
   assert.equal((await api.orders({ search: "amal@example.invalid" })).length, 0, "order list does not search customer email");
-  assert.equal((await api.orders({ search: "4D9D36" })).length, 1, "public six-character order code is searchable");
-  assert.equal((await api.orders({ search: "4D9D36" }))[0].id, "4d9d36ab-1111-4111-8111-111111111111");
+  assert.equal((await api.orders({ search: "402913" })).length, 1, "public six-digit order code is searchable");
+  assert.equal((await api.orders({ search: "402913" }))[0].id, "4d9d36ab-1111-4111-8111-111111111111");
   assert.equal((await api.orders({ status: "cancelled" })).length, 1);
 });
 
-test("public order code is the first six characters, uppercased", () => {
-  assert.equal(A.publicCode("4d9d36ab-1111-4111-8111-111111111111"), "4D9D36");
+test("public order code is the persisted six-digit code", () => {
+  assert.equal(A.publicCode({ id: "4d9d36ab-1111-4111-8111-111111111111", order_code: 402913 }), "402913");
 });
 
 test("order detail includes immutable item snapshots, options, events, totals and member contact profile", async () => {

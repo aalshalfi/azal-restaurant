@@ -9,8 +9,9 @@ const CFG = { url: "https://x.supabase.co", anonKey: "anon" };
 test("next action per status: accept -> ready -> hand over; closed orders have none", () => {
   assert.deepEqual(T.NEXT, { placed: "accept", accepted: "ready", preparing: "ready", ready: "hand_over" });
   assert.equal(T.code({ order_code: "123456" }), "123456");
-  assert.equal(T.code({ id: "9f3c2a10-0000" }), "");
   assert.deepEqual([...T.collisions([{id:"a",order_code:"123456"},{id:"b",order_code:"123456"},{id:"c",order_code:"654321"}])].sort(), ["a","b"]);
+  assert.equal(T.code({ id: "9f3c2a10-0000", order_code: 482913 }), "482913");
+  assert.equal(T.code({ id: "9f3c2a10-0000" }), "", "no persisted code: show nothing, never a UUID prefix");
 });
 
 test("list asks only for PAID, open orders of the branch, by pickup slot, with items", async () => {
@@ -113,15 +114,19 @@ test("T-28 History query is limited to today's completed branch orders and omits
   assert.ok(u.searchParams.getAll("placed_at").some(v => v.startsWith("lt.")));
   assert.equal(u.searchParams.get("limit"), "100");
   assert.doesNotMatch(u.searchParams.get("select"), /guest_name|contact_phone|total_cents/);
+  // T-24: a History ticket is identified by its pickup code too, so the projection must ask for it.
+  assert.match(u.searchParams.get("select"), /(^|,)order_code(,|$)/, "History must select order_code or its ticket shows an empty code");
   const start = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("gte.")).slice(4));
   const end = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("lt.")).slice(3));
   assert.ok([23,24,25].includes((end-start)/3600000), "Toronto day range handles daylight-saving boundaries");
 });
 
-test("T-24: ticket identity is the code alone; collisions key on the code", () => {
+test("T-24: ticket identity is the persisted numeric code alone; collisions key on that code", () => {
   const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /sigil|Sigil|guest_name/i);
   const a = { id: "a", order_code: "123456" }, b = { id: "b", order_code: "123456" }, c = { id: "c", order_code: "654321" };
+  assert.equal(T.code(a), "123456");
+  assert.equal(T.code({ id: "9f3c2a10-0000" }), "");
   assert.deepEqual([...T.collisions([a, b, c])].sort(), ["a", "b"]);
   assert.equal(T.collisions([a, c]).size, 0);
   for (const f of ["404", "index", "member", "menu", "story", "staff"]) assert.ok(!readFileSync(new URL(`../${f}.html`, import.meta.url), "utf8").includes("sigil.js"), f);
