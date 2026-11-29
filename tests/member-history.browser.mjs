@@ -12,8 +12,8 @@ async function open({ lang = "en", signedIn = true, failOrders = false, extraEar
   await page.route("https://fake.supabase.co/**", (r) => {
     const u = decodeURIComponent(r.request().url()); urls.push(u);
     if (u.includes("/rest/v1/orders")) return failOrders ? r.fulfill({ status: 500, json: {} }) : r.fulfill({ json: [
-      { id: "abc12300-0000-4000-8000-000000000001", order_code: 482913, placed_at: "2026-11-25T17:00:00Z", pickup_slot: "2026-11-25T17:30:00Z", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }, { quantity: 1, item_name_en_snapshot: "<img src=x onerror=window.__xss=1>", item_name_fr_snapshot: null }] },
-      { id: "def45600-0000-4000-8000-000000000002", order_code: 482914, placed_at: "2026-11-26T15:00:00Z", pickup_slot: null, fulfilment_status: "placed", payment_status: "unpaid", total_cents: 451, order_items: [] } ] });
+      { id: "abc12300-0000-4000-8000-000000000001", order_code: "123456", placed_at: "2026-11-25T17:00:00Z", pickup_slot: "2026-11-25T17:30:00Z", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }, { quantity: 1, item_name_en_snapshot: "<img src=x onerror=window.__xss=1>", item_name_fr_snapshot: null }] },
+      { id: "def45600-0000-4000-8000-000000000002", placed_at: "2026-11-26T15:00:00Z", pickup_slot: null, fulfilment_status: "placed", payment_status: "unpaid", total_cents: 451, order_items: [] } ] });
     if (u.includes("/rest/v1/points_ledger?select=id,entry_type")) return /offset=0/.test(u) ? r.fulfill({ json: [{ entry_type: "earn", delta_points: 559, created_at: "2026-11-25T18:00:00Z", order_id: "abc12300-0000-4000-8000-000000000001" }, ...Array.from({ length: extraEarns }, (_, i) => ({ entry_type: "earn", delta_points: 10, created_at: "2026-11-20T18:00:00Z", order_id: null }))] }) : r.fulfill({ json: [] });
     if (u.includes("/rest/v1/points_ledger")) return r.fulfill({ json: [{ delta_points: 559 }] });
     if (u.includes("/profiles")) return r.fulfill({ json: [{ id: "u1", display_name: null }] });
@@ -29,9 +29,10 @@ async function open({ lang = "en", signedIn = true, failOrders = false, extraEar
   const { page, urls } = await open();
   await page.waitForSelector("#memberHistory:not([hidden]) .mh-order");
   const t = await page.textContent("#memberHistory");
-  ok(await page.locator(".mh-order").count() === 2 && /Code 482913/.test(t) && /2× Lamb Mandi/.test(t), "orders listed newest-first data with code and items");
+  ok(await page.locator(".mh-order").count() === 2 && /Code 123456/.test(t) && /2× Lamb Mandi/.test(t), "orders listed newest-first data with code and items");
+  ok(!/ABC123|DEF456/.test(t), "UUID-only order never falls back to a six-character UUID prefix");
   ok(/Collected · Paid · Pickup/.test(t) && /Received · Not paid/.test(t), "status, payment and pickup time shown");
-  ok(/Balance: 559 points/.test(t) && /Earned · order 482913/.test(t) && /\+559/.test(t), "points balance and ledger row linked to the order code");
+  ok(/Balance: 559 points/.test(t) && /Earned · order 123456/.test(t) && /\+559/.test(t), "points balance and ledger row linked to the order code");
   ok(await page.evaluate(() => !window.__xss && !document.querySelector("#memberHistory img")) && /<img src=x/.test(t), "item name with markup rendered as text, no element, no script");
   ok(urls.filter((u) => /\/rest\/v1\/(orders|points_ledger\?select=entry_type)/.test(u)).every((u) => /user_id=eq\.u1/.test(u)), "every history request filtered to the member's own user_id");
   ok(await page.locator(".mh-cup").count() === 1 && /1 cup of qahwa poured for you/.test(t) && /Balance: 559 points/.test(t), "V3: one cup for one collected order, and the exact number still shown");

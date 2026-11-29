@@ -93,8 +93,14 @@ test("ChatGPT #59 review 3: inherited names are never timeline steps", () => {
 });
 
 test("ChatGPT #59 review 2: the detail projection is an explicit allow-list", () => {
-  assert.equal(H.DETAIL_COLS, "id,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status");
+  assert.equal(H.DETAIL_COLS, "id,order_code,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status");
   assert.doesNotMatch(readFileSync(new URL("../member-history.js", import.meta.url), "utf8"), /select=\*/);
+});
+
+test("T-24: member codes come only from the persisted six-digit numeric field", () => {
+  assert.equal(H.code({ order_code: "123456" }), "123456");
+  assert.equal(H.code({ id: "9f3c2a10-0000" }), "");
+  assert.equal(H.detailView({ id: "x", order_code: "123456" }).code, "123456");
 });
 
 test("T-02: the order's mobile is part of the detail, and asked for explicitly", () => {
@@ -107,4 +113,19 @@ test("rejection reason and event survive the customer detail projection", () => 
   const v = H.detailView({ rejection_reason: "Sold out", order_events: [{ event_type: "reject", created_at: "2026-11-25T17:05:00Z" }] });
   assert.equal(v.reason, "Sold out");
   assert.equal(v.timeline[0].step, "rejected");
+});
+
+test("F-OWN-22: unreached stages are pending with no time; terminal orders list none", () => {
+  const ev = (...types) => types.map((t, i) => ({ event_type: t, created_at: "2026-11-25T17:0" + i + ":00Z" }));
+  const base = { id: "p", subtotal_cents: 1, tax_rate_bps: 1300, tax_cents: 0, total_cents: 1 };
+  const ready = H.detailView({ ...base, order_events: ev("placed", "accept", "ready") }).stages;
+  assert.deepEqual(ready.map((s) => [s.step, !!s.at]), [["placed", true], ["accepted", true], ["ready", true], ["handed_over", false]]);
+  const fresh = H.detailView({ ...base, order_events: ev("placed") }).stages;
+  assert.deepEqual(fresh.map((s) => [s.step, !!s.at]), [["placed", true], ["accepted", false], ["ready", false], ["handed_over", false]]);
+  const done = H.detailView({ ...base, order_events: ev("placed", "accept", "ready", "hand_over") }).stages;
+  assert.equal(done.filter((s) => s.at).length, 4); assert.equal(done.filter((s) => !s.at).length, 0);
+  const paidGap = H.detailView({ ...base, order_events: ev("placed", "paid", "ready") }).stages.map((s) => s.step);
+  assert.deepEqual(paidGap, ["placed", "paid", "accepted", "ready", "handed_over"], "a skipped stage is pending in its own place");
+  // "reject" joins this list when T-06 (main) merges into the stack: withPending already treats "rejected" as terminal.
+  for (const end of ["cancel"]) assert.equal(H.detailView({ ...base, order_events: ev("placed", end) }).stages.some((s) => !s.at), false);
 });

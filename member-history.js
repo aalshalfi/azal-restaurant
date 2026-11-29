@@ -3,7 +3,7 @@
    Inert while window.AZAL_SUPABASE is null or nobody is signed in. */
 (function (root) {
   "use strict";
-  const code = (o) => (o && o.order_code != null ? String(o.order_code) : "");
+  const code = (order) => { const value = String(order && order.order_code != null ? order.order_code : ""); return /^\d{6}$/.test(value) ? value : ""; };
 
   const cupsFrom = (ledger) => Math.max(0, (ledger || []).filter((r) => r.entry_type === "earn").length - (ledger || []).filter((r) => r.entry_type === "earn_reversal").length);
   function createHistory({ config, fetch: fetchFn, getSession, pageSize }) {
@@ -75,20 +75,33 @@
   }
 
   // F-OWN-3: everything the guest needs to check an order, from the server's own snapshot (never recomputed here).
-  const DETAIL_COLS = "id,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status";
+  const DETAIL_COLS = "id,order_code,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status";
   // A Map, not an object literal: "constructor", "toString", "__proto__" are never steps (ChatGPT #59 review).
+  // F-OWN-22: the stages a guest still waits for are listed with no time, never as done. Cancelled/rejected orders end where they ended.
+  const RANK = ["placed", "paid", "accepted", "preparing", "ready", "handed_over"];
+  function withPending(done) {
+    if (done.some((t) => t.step === "cancelled" || t.step === "rejected")) return done;
+    const out = done.slice();
+    for (const step of ["accepted", "ready", "handed_over"]) {
+      if (out.some((t) => t.step === step)) continue;
+      const at = out.findIndex((t) => RANK.indexOf(t.step) > RANK.indexOf(step));
+      out.splice(at < 0 ? out.length : at, 0, { step, at: null });
+    }
+    return out;
+  }
   const STEP = new Map([["placed", "placed"], ["paid", "paid"], ["accept", "accepted"], ["prepare", "preparing"], ["ready", "ready"], ["hand_over", "handed_over"], ["cancel", "cancelled"], ["reject", "rejected"]]);
   function detailView(r) {
     const lines = (r.order_items || []).map((i) => ({ q: Number(i.quantity), en: i.item_name_en_snapshot, fr: i.item_name_fr_snapshot || i.item_name_en_snapshot, unit: Number(i.unit_price_cents), line: Number(i.line_total_cents) }));
     const timeline = (r.order_events || []).filter((e) => STEP.has(e.event_type)).map((e) => ({ step: STEP.get(e.event_type), at: e.created_at }));
-    return { id: r.id, lines, subtotal: Number(r.subtotal_cents), discount: Number(r.discount_cents || 0), points: Number(r.redeemed_points || 0),
+    const stages = withPending(timeline);
+    return { id: r.id, code: code(r), lines, subtotal: Number(r.subtotal_cents), discount: Number(r.discount_cents || 0), points: Number(r.redeemed_points || 0),
       tax: Number(r.tax_cents), rateBps: Number(r.tax_rate_bps), total: Number(r.total_cents), pickup: r.scheduled_for || r.pickup_slot || null,
-      note: r.customer_note || null, phone: r.contact_phone || null, reason: r.rejection_reason || null, status: r.fulfilment_status, payment: r.payment_status, timeline };
+      note: r.customer_note || null, phone: r.contact_phone || null, reason: r.rejection_reason || null, status: r.fulfilment_status, payment: r.payment_status, timeline, stages };
   }
 
   // V3 "Majlis as hospitality": one qahwa cup per collected paid order (earn rows minus reversals). The exact
   // points number is always shown next to it; the cups never replace or hide it.
-  const api = { createHistory, code, cupsFrom, detailView, DETAIL_COLS };
+  const api = { withPending, createHistory, code, cupsFrom, detailView, DETAIL_COLS };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   /* ---------- browser wiring ---------- */
@@ -100,7 +113,7 @@
   const S = {
     en: { orders: "Your orders", none: "No orders yet. Your pickups will appear here.", points: "Your points", noPoints: "No points yet. Points are added when a paid order is collected.",
       total: "Balance: {n} points", code: "Code {code}", pickup: "Pickup {time}", more: "and {n} more",
-      st_placed: "Received", st_accepted: "Accepted", st_preparing: "Preparing", st_ready: "Ready for pickup", st_handed_over: "Collected", st_cancelled: "Cancelled", st_rejected: "Rejected by the kitchen", rejectionReason: "Reason: {reason}", rejectionPaid: "This rejection does not refund your payment automatically; a refund is handled separately.", t_rejected: "Rejected by the kitchen",
+      st_placed: "Received", st_accepted: "Accepted", st_preparing: "Preparing", st_ready: "Ready for pickup", st_handed_over: "Collected", st_cancelled: "Cancelled", notYet: "not yet", st_rejected: "Rejected by the kitchen", rejectionReason: "Reason: {reason}", rejectionPaid: "This rejection does not refund your payment automatically; a refund is handled separately.", t_rejected: "Rejected by the kitchen",
       pay_unpaid: "Not paid", pay_paid: "Paid", pay_refunded: "Refunded", pay_voided: "Voided",
       e_earn: "Earned", e_redeem: "Used", e_earn_reversal: "Reversed", e_redeem_refund: "Returned",
       forOrder: "order {code}", error: "We couldn’t load your history. Refresh to try again.",
@@ -110,7 +123,7 @@
       loading: "Loading…", checked: "Checked at {time}. Close and reopen to check again.", detailError: "We couldn’t load this order. Try again." },
     fr: { orders: "Vos commandes", none: "Aucune commande pour l’instant. Vos retraits apparaîtront ici.", points: "Vos points", noPoints: "Pas encore de points. Ils sont ajoutés quand une commande payée est récupérée.",
       total: "Solde : {n} points", code: "Code {code}", pickup: "Retrait {time}", more: "et {n} de plus",
-      st_placed: "Reçue", st_accepted: "Acceptée", st_preparing: "En préparation", st_ready: "Prête à emporter", st_handed_over: "Récupérée", st_cancelled: "Annulée", st_rejected: "Refusée par la cuisine",       rejectionReason: "Motif : {reason}", rejectionPaid: "Ce refus ne rembourse pas automatiquement votre paiement\u00a0; le remboursement est traité séparément.", t_rejected: "Refusée par la cuisine",
+      st_placed: "Reçue", st_accepted: "Acceptée", st_preparing: "En préparation", st_ready: "Prête à emporter", st_handed_over: "Récupérée", st_cancelled: "Annulée", notYet: "pas encore", st_rejected: "Refusée par la cuisine",       rejectionReason: "Motif : {reason}", rejectionPaid: "Ce refus ne rembourse pas automatiquement votre paiement\u00a0; le remboursement est traité séparément.", t_rejected: "Refusée par la cuisine",
       pay_unpaid: "Non payée", pay_paid: "Payée", pay_refunded: "Remboursée", pay_voided: "Annulée",
       e_earn: "Gagnés", e_redeem: "Utilisés", e_earn_reversal: "Retirés", e_redeem_refund: "Rendus",
       forOrder: "commande {code}", error: "Impossible de charger votre historique. Actualisez pour réessayer.",
@@ -120,7 +133,7 @@
       loading: "Chargement…", checked: "Vérifié à {time}. Fermez et rouvrez pour vérifier de nouveau.", detailError: "Impossible de charger cette commande. Réessayez." },
     ar: { orders: "طلباتك", none: "لا طلبات بعد. ستظهر هنا طلباتك للاستلام.", points: "نقاطك", noPoints: "لا نقاط بعد. تُضاف النقاط عند استلام طلب مدفوع.",
       total: "الرصيد: {n} نقطة", code: "الرمز {code}", pickup: "الاستلام {time}", more: "و{n} أخرى",
-      st_placed: "وصلنا طلبك", st_accepted: "قُبل", st_preparing: "قيد التحضير", st_ready: "جاهز للاستلام", st_handed_over: "تم الاستلام", st_cancelled: "أُلغي", st_rejected: "اعتذر المطبخ عن الطلب", rejectionReason: "السبب: {reason}", rejectionPaid: "هذا الرفض لا يُعيد مبلغك تلقائياً؛ يُعالَج الاسترداد بشكل منفصل.", t_rejected: "اعتذر المطبخ عن الطلب",
+      st_placed: "وصلنا طلبك", st_accepted: "قُبل", st_preparing: "قيد التحضير", st_ready: "جاهز للاستلام", st_handed_over: "تم الاستلام", st_cancelled: "أُلغي", notYet: "لم يحدث بعد", st_rejected: "اعتذر المطبخ عن الطلب", rejectionReason: "السبب: {reason}", rejectionPaid: "هذا الرفض لا يُعيد مبلغك تلقائياً؛ يُعالَج الاسترداد بشكل منفصل.", t_rejected: "اعتذر المطبخ عن الطلب",
       pay_unpaid: "غير مدفوع", pay_paid: "مدفوع", pay_refunded: "مُسترد", pay_voided: "مُلغى",
       e_earn: "مكتسبة", e_redeem: "مستخدمة", e_earn_reversal: "مسحوبة", e_redeem_refund: "مُعادة",
       forOrder: "الطلب {code}", error: "تعذّر تحميل سجلّك. حدّث الصفحة وحاول مرة أخرى.",
@@ -159,6 +172,7 @@
     if (errIds.has(id)) { panel.append(el("p", "member-history-error", L("detailError"))); return panel; }
     const d = cache.get(id);
     if (!d) { panel.append(el("p", "mh-empty", L("loading"))); return panel; }
+    if (d.code) panel.append(el("p", "mh-detail-code", L("code", { code: d.code })));
     const ul = el("ul", "mh-lines");
     for (const l of d.lines) { const li = el("li", "mh-line"); li.append(el("span", "mh-line-name", l.q + "× " + name(l)), el("span", "mh-line-each", L("each", { price: money(l.unit) })), el("strong", "mh-line-total", money(l.line))); ul.append(li); }
     const sums = el("dl", "mh-sums");
@@ -175,7 +189,12 @@
     if (d.reason) { const reason = el("p", "mh-detail-meta mh-rejection-reason", L("rejectionReason", { reason: d.reason })); reason.style.overflowWrap = "anywhere"; panel.append(reason); if (d.payment === "paid") panel.append(el("p", "mh-detail-meta mh-rejection-paid", L("rejectionPaid"))); }
     if (d.timeline.length) {
       const tl = el("ol", "mh-timeline"); tl.setAttribute("aria-label", L("timeline"));
-      for (const t of d.timeline) { const li = el("li"); li.append(el("span", null, L("t_" + t.step)), el("time", null, when(t.at, { hour: "numeric", minute: "2-digit" }))); li.lastChild.dateTime = t.at; tl.append(li); }
+      for (const t of d.stages) {
+        const li = el("li", t.at ? "mh-done" : "mh-pending");
+        if (t.at) { li.append(el("span", null, L("t_" + t.step)), el("time", null, when(t.at, { hour: "numeric", minute: "2-digit" }))); li.lastChild.dateTime = t.at; }
+        else li.append(el("span", null, L("t_" + t.step)), el("em", null, L("notYet")));
+        tl.append(li);
+      }
       panel.append(el("p", "mh-timeline-title", L("timeline")), tl);
     }
     return panel;

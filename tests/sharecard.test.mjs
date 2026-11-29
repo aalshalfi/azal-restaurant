@@ -31,23 +31,31 @@ test("every language says the tray is a draft, not ordered (ChatGPT #44: FR lack
   assert.ok(src.includes("not ordered yet") && src.includes("pas encore commandé") && src.includes("لم تُطلب بعد"));
 });
 
-test("v2 tray link: EXACT round trip; nothing clamped, sliced or merged in silence (ChatGPT #48 review)", () => {
-  const known = (id) => id >= 1 && id <= 40;
-  const rt = (entries) => C.parseTray("#tray=" + C.encodeTray(entries), known);
-  assert.equal(C.encodeTray([[1, 2], [6, 1], [8, 2]]), "v1.1x2.6x1.8x2");
+test("v2 tray link: slugs, EXACT round trip; nothing clamped, sliced or merged in silence", () => {
+  // A share link carries dish slugs. A database uuid would make the URL unusable, and the old small
+  // integers stopped naming anything when the menu moved into the database.
+  const slugs = Array.from({ length: 40 }, (_, i) => `dish-${i + 1}`);
+  const slugOf = (id) => (slugs.includes(String(id)) ? String(id) : "");
+  const idOf = (slug) => (slugs.includes(slug) ? slug : "");
+  const rt = (entries) => C.parseTray("#tray=" + C.encodeTray(entries, slugOf), idOf);
+  assert.equal(C.encodeTray([["dish-1", 2], ["dish-6", 1], ["dish-8", 2]], slugOf), "v2.dish-1x2.dish-6x1.dish-8x2");
   // 13 lines, qty 21 and 50: exact
-  const thirteen = Array.from({ length: 13 }, (_, i) => [i + 1, i === 0 ? 21 : i === 1 ? 50 : 1]);
+  const thirteen = Array.from({ length: 13 }, (_, i) => [`dish-${i + 1}`, i === 0 ? 21 : i === 1 ? 50 : 1]);
   assert.deepEqual(rt(thirteen), { ok: true, lines: thirteen.map(([id, qty]) => ({ id, qty })), retired: 0 }, "13 lines, qty 21/50 survive exactly");
-  const thirty = Array.from({ length: 30 }, (_, i) => [i + 1, 50]);
+  const thirty = Array.from({ length: 30 }, (_, i) => [`dish-${i + 1}`, 50]);
   assert.equal(rt(thirty).lines.length, 30, "30 lines at qty 50 is the ceiling and still exact");
   // beyond the limits: NO link (never a truncated one)
-  assert.equal(C.encodeTray([[1, 51]]), "", "qty 51: no link");
-  assert.equal(C.encodeTray(Array.from({ length: 31 }, (_, i) => [i + 1, 1])), "", "31 lines: no link");
-  assert.equal(C.encodeTray([[1, 2], [1, 3]]), "", "the same dish twice: no link");
-  assert.equal(C.encodeTray([]), "");
+  assert.equal(C.encodeTray([["dish-1", 51]], slugOf), "", "qty 51: no link");
+  assert.equal(C.encodeTray(Array.from({ length: 31 }, (_, i) => [`dish-${i + 1}`, 1]), slugOf), "", "31 lines: no link");
+  assert.equal(C.encodeTray([["dish-1", 2], ["dish-1", 3]], slugOf), "", "the same dish twice: no link");
+  assert.equal(C.encodeTray([], slugOf), "");
+  assert.equal(C.encodeTray([["a7a10000-0000-4000-8000-000000000001", 2]], (id) => id), "", "a raw uuid is refused: links carry slugs");
   // links outside the format are refused, never repaired
-  for (const bad of ["#tray=", "#tray=v2.1x1", "#tray=v1.1x0", "#tray=v1.1x51", "#tray=v1.1x15.1x15", "#tray=v1.1x2.<script>", "#tray=v1.-1x2", "#tray=v1.0x1", "#tray=v1.1x2.", "#tray=v1." + Array.from({ length: 31 }, (_, i) => (i + 1) + "x1").join(".")])
-    assert.deepEqual(C.parseTray(bad, known), { ok: false }, bad.slice(0, 40));
-  assert.equal(C.parseTray("#menu", known), null, "other fragments are not trays");
-  assert.deepEqual(C.parseTray("#tray=v1.1x2.999x1", (id) => id === 1), { ok: true, lines: [{ id: 1, qty: 2 }], retired: 1 }, "retired dish disclosed, not dropped silently");
+  for (const bad of ["#tray=", "#tray=v2.dish-1x0", "#tray=v2.dish-1x51", "#tray=v2.dish-1x15.dish-1x15", "#tray=v2.dish-1x2.<script>", "#tray=v2.DISH-1x2", "#tray=v2.dish-1x2.", "#tray=v3.dish-1x1", "#tray=v2." + Array.from({ length: 31 }, (_, i) => `dish-${i + 1}x1`).join(".")])
+    assert.deepEqual(C.parseTray(bad, idOf), { ok: false }, bad.slice(0, 40));
+  assert.equal(C.parseTray("#menu", idOf), null, "other fragments are not trays");
+  assert.deepEqual(C.parseTray("#tray=v2.dish-1x2.gone-dishx1", idOf), { ok: true, lines: [{ id: "dish-1", qty: 2 }], retired: 1 }, "retired dish disclosed, not dropped silently");
+  // A link made before the menu moved into the database names nothing now: every line is reported as
+  // retired, so the guest is told rather than shown a wrong tray or a bare "not valid".
+  assert.deepEqual(C.parseTray("#tray=v1.1x2.6x1", idOf), { ok: true, lines: [], retired: 2 }, "a pre-database link degrades to retired lines");
 });
