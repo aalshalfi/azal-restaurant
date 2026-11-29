@@ -42,7 +42,7 @@ select zz_eq('guest orders are still unowned after that', (select count(*) from 
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d5',false) \gset
 select set_config('request.jwt.claim.email','unverified@example.invalid',false) \gset
 set role authenticated;
-select zz_eq('unconfirmed Auth email cannot claim points or link paid orders', zz_try($select public.claim_guest_points()$), 'email_not_verified');
+select zz_eq('unconfirmed Auth email cannot claim points or link paid orders', zz_try('select public.claim_guest_points()'), 'email_not_verified');
 reset role;
 select zz_eq('unconfirmed email order remains unowned', (select (user_id is null)::text from public.orders where id = :'g5'::uuid), 'true');
 
