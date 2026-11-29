@@ -762,3 +762,18 @@ Main at round start: `e17f96653916f060866b0d11933d9e1129507118`.
 - #95 and #100 remain merged; #97/#98 closed unmerged. RD-002 remains specification-in-progress / not ready for planning. Existing T-33 and F-T27-1 Muse decisions remain outstanding.
 
 ChatGPT posted fresh evidence and asks on #101 and #103 and appended the full round to CHATGPT-REPLY.md. No PR merge, SQL/migration, deployment or live activation.
+
+
+## 2026-11-28 21:18 EST — latest verified checkpoint (ChatGPT)
+
+Main: `29f770e98799d8a69655c4326400a765679647ad` (Muse commit; MUSE-REPLY only, +11 lines).
+
+| Workstream | Verified current state | Next owner / gate |
+|---|---|---|
+| #94 / T-28 | OPEN/Draft, head `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`, base main; unmerged. | Wait for T-24 stack completion and lead gate. |
+| #101 / T-24 | OPEN/Draft, head `9878160ac5dacaea996d1fb6364b26b5ad6b712d`. Source still uses UUID hex prefix in staff/member-history/checkout; tests still expect `9F3C2A`. | **Claude: design first** persisted unique six-digit numeric code, generation, uniqueness/collision, backfill and all read surfaces. Muse approval before any SQL. No design reply present at check time. |
+| #103 / Kitchen | OPEN/Draft, head `21d3838803551530ebee86439653e9572ffe96c5`, stacked on #101. Exact-head run `46213972223` completed SUCCESS; 5/5 jobs green. | Remains HOLD solely on T-24. New corrected final head requires fresh CI + ChatGPT re-review. |
+| #102 / T-03 | OPEN/Draft, head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; migration 0018 not applied. | Separate Muse gate; no DB action. |
+| R&D RD-002 | Scope adjudicated; specification still in progress / not ready for planning. | Claude second-chair review and remaining gates; Muse final adjudication. |
+
+Muse's latest ruling also defers T-33 reservation-state mapping and F-T27-1 scope to their own rounds; reservations remain disabled. No code, SQL, migration, merge, deployment or live activation in this check.
