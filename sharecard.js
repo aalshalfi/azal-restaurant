@@ -10,7 +10,7 @@
   function cardLines(cartEntries, productsById, lang) {
     const out = [];
     for (const [id, q] of cartEntries) {
-      const p = productsById(Number(id));
+      const p = productsById(String(id));
       if (p && q > 0) out.push({ qty: Number(q), name: p.name });
     }
     return { shown: out.slice(0, MAX_LINES), more: Math.max(0, out.length - MAX_LINES), count: out.reduce((a, l) => a + l.qty, 0) };
@@ -32,30 +32,45 @@
   // EXACT round trip (ChatGPT #48 review): the limits match the cart (qty 1-50 per dish, loadCart's own cap) and are never
   // clamped or sliced in silence. A tray outside them gets NO link (encodeTray -> ""), and the guest is told so; a link
   // outside them, or naming a dish twice, is refused as "not valid". Nothing is merged, capped or dropped quietly.
-  const TRAY_MAX_LINES = 30, TRAY_MAX_QTY = 50, TRAY_MAX_LEN = 4 + TRAY_MAX_LINES * 8;
-  function encodeTray(entries) {
+  // v2 segments are "<slug>x<qty>", so the ceiling is sized for a 40-character slug plus "x50" and
+  // the separator. Still a short URL, and the cap is a refusal, never a silent truncation.
+  const TRAY_MAX_LINES = 30, TRAY_MAX_QTY = 50, TRAY_MAX_SLUG = 40, TRAY_MAX_LEN = 4 + TRAY_MAX_LINES * (TRAY_MAX_SLUG + 5);
+  // v2 carries the dish slug. v1 carried the storefront's own small integers, which stopped meaning
+  // anything when the menu moved into the database; a uuid would make the link unusable, and a
+  // position would silently point at a different dish the first time the menu is reordered.
+  function encodeTray(entries, slugOf) {
     const parts = [], seen = new Set();
     for (const [id, q] of entries) {
-      const i = Number(id), n = Number(q);
-      if (!Number.isInteger(i) || i < 1 || i > 9999 || !Number.isInteger(n) || n < 1 || n > TRAY_MAX_QTY || seen.has(i)) return "";
-      seen.add(i); parts.push(i + "x" + n);
+      const slug = slugOf ? slugOf(String(id)) : "", n = Number(q);
+      // A uuid matches the slug charset, so refuse one explicitly: if a future change ever handed
+      // database ids straight to the link, this gives no link rather than a long, fragile URL.
+      if (!/^[a-z0-9-]{1,40}$/.test(String(slug)) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(String(slug))
+          || !Number.isInteger(n) || n < 1 || n > TRAY_MAX_QTY || seen.has(slug)) return "";
+      seen.add(slug); parts.push(slug + "x" + n);
     }
-    return parts.length && parts.length <= TRAY_MAX_LINES ? "v1." + parts.join(".") : "";
+    return parts.length && parts.length <= TRAY_MAX_LINES ? "v2." + parts.join(".") : "";
   }
   // -> null (not a tray link) | { ok:false } (refused) | { ok:true, lines:[{id,qty}] on the menu, retired:n not on the menu }
-  function parseTray(hash, isKnown) {
+  function parseTray(hash, idOf) {
     const m = /^#tray=(.*)$/.exec(String(hash || ""));
     if (!m) return null;
     const raw = m[1];
-    if (raw.length > TRAY_MAX_LEN || !/^v1(\.\d{1,4}x\d{1,2})+$/.test(raw)) return { ok: false };
+    if (raw.length > TRAY_MAX_LEN) return { ok: false };
+    // A v1 link predates the menu living in the database: its numbers name nothing now, so every
+    // line is reported as retired rather than guessed at or silently dropped.
+    const v1 = /^v1(\.\d{1,4}x\d{1,2})+$/.exec(raw);
+    if (v1) { const n = raw.split(".").length - 1; return n <= TRAY_MAX_LINES ? { ok: true, lines: [], retired: n } : { ok: false }; }
+    if (!/^v2(\.[a-z0-9-]{1,40}x\d{1,2})+$/.test(raw)) return { ok: false };
     const segs = raw.split(".").slice(1);
     if (segs.length > TRAY_MAX_LINES) return { ok: false };
     const lines = [], seen = new Set(); let retired = 0;
     for (const seg of segs) {
-      const [id, q] = seg.split("x").map(Number);
-      if (id < 1 || q < 1 || q > TRAY_MAX_QTY || seen.has(id)) return { ok: false };
-      seen.add(id);
-      if (isKnown(id)) lines.push({ id, qty: q }); else retired++;
+      const cut = seg.lastIndexOf("x");
+      const slug = seg.slice(0, cut), q = Number(seg.slice(cut + 1));
+      if (!slug || q < 1 || q > TRAY_MAX_QTY || seen.has(slug)) return { ok: false };
+      seen.add(slug);
+      const id = idOf(slug);
+      if (id) lines.push({ id, qty: q }); else retired++;
     }
     return { ok: true, lines, retired };
   }
@@ -84,7 +99,9 @@
   document.addEventListener("click", (e) => { if (e.target && e.target.closest && e.target.closest("#placeDemoOrder")) tray = [...cart.entries()].filter(([, q]) => q > 0); }, true);
   function paint() { btn.textContent = L("btn"); btn.hidden = !(tray.length && msgBox.textContent.trim()); if (btn.hidden) status.textContent = ""; }
 
-  const trayLink = () => { const code = encodeTray(tray); if (!code) return ""; const u = new URL("menu.html", location.href); u.hash = "tray=" + code; return u.href; };
+  const slugOf = (id) => { try { const p = products.find((x) => String(x.id) === String(id)); return p ? p.slug : ""; } catch { return ""; } };
+  const idOf = (slug) => { try { const p = products.find((x) => x.slug === slug); return p ? p.id : ""; } catch { return ""; } };
+  const trayLink = () => { const code = encodeTray(tray, slugOf); if (!code) return ""; const u = new URL("menu.html", location.href); u.hash = "tray=" + code; return u.href; };
   function loadImage(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
   async function draw() {
     const ar = lang() === "ar";
@@ -139,7 +156,7 @@
   const menuTop = document.querySelector("#menu .menu-top");
   function openSharedTray() {
     if (!menuTop) return;
-    const got = parseTray(location.hash, (id) => Boolean(byId(id)));
+    const got = parseTray(location.hash, idOf);
     if (!got) return;
     const box = document.createElement("section"); box.className = "shared-tray"; box.setAttribute("aria-live", "polite");
     const drop = () => { try { history.replaceState(null, "", location.pathname + location.search); } catch {} };
