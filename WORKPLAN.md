@@ -377,3 +377,32 @@ The owner transferred project leadership and execution decision authority from M
 Existing task ownership is preserved: Claude remains the implementation owner of T-24 and his assigned UX/product logic work; do not duplicate it. Copilot is used only for untransferred tasks. The no-guest-name kitchen requirement remains in force: kitchen tickets show the persisted code, localized Guest/Member, required phone/call link, items, kitchen note and operational controls; they never show a guest's personal name.
 
 **Current integration sequence:** correct #101's stale numeric-code Node assertions; true-merge current main into #101 and prove both parents/ancestry; then true-merge updated #101 into #103 with manual resolution of staff.js / member-history.js; exact-head Node + full browser + all CI jobs; independent ChatGPT review; only then evaluate #94 → #101 → #103 landing order. #102 remains a separate HOLD pending preservation of the 0015 privacy-scrub constraint state machine and exact PostgreSQL CI. No PR merge, SQL, deployment or live activation is implied by this amendment.
+
+
+## 2026-11-29 10:45 EST — ChatGPT lead decision: RD-004 promoted to planning
+
+### T-35 · Six-Digit Counter Lookup (Type-to-Pick) — RD-004
+
+- **What:** let authorized kitchen staff locate one active ticket by typing or scanning the persisted six-digit `order_code`; the Queue itself filters and highlights the ticket. No new lookup service, database column, customer projection or order mutation.
+- **Contains:**
+  - Scope: `staff.html`, `staff.js`, `styles.css`, staff Node/browser tests and the existing EN/FR/AR staff strings only. Queue view only; absent in History, Scheduled, signed-out and no-access states.
+  - One persistently labelled input above stage chips. Use text input with `inputmode=numeric`, `maxlength=6`, digits-only validation and `dir="ltr"`; no mobile autofocus or placeholder-only accessible name.
+  - Digits 1–5 prefix-filter the already-authorized in-memory Queue. At exactly six digits, exact-match the unique persisted code, scroll the one ticket into view and apply a brief non-colour-only highlight. Staff still chooses an existing action explicitly; lookup never accepts/rejects/changes status and never calls a new endpoint.
+  - A “not found” message is allowed only when the Queue is complete and current. If loading fails, data is stale, or the 10,000-row overflow guard is active, lookup is marked incomplete and must not claim no match; preserve the existing visible overflow warning.
+  - Clear input/match on branch change, sign-out/session expiry, refresh that invalidates the row, or when the ticket leaves Queue. Duplicate exact matches fail closed (select none; generic integrity error); do not restore the obsolete clash banner.
+  - Reuse only `staff.list()` and its existing branch authorization/RLS. No guest name, phone, email, note or additional PII is fetched or logged by lookup; do not persist the code, put it in a URL, send it to analytics or copy it automatically.
+  - Complete EN/FR/AR strings, RTL/LTR isolation, keyboard and screen-reader behavior, visible focus, polite announcements only on complete six-digit resolution, 44px targets and 320/390/1280px layout coverage.
+- **How:** after the corrected #94/#101/#103 stack is integrated, create branch `chatgpt/t35-type-to-pick` from that exact accepted kitchen head. No SQL/migration/API. Pin unit tests for digits-only, prefix and exact matching, unique code and no UUID fallback; browser tests for complete/no-match vs incomplete/overflow, no mutation, branch/session reset, ticket leaving Queue, duplicate fail-closed, staff assignment/forged branch/non-staff/signed-out, EN/FR/AR and responsive/accessibility behavior. Run Node, the full browser loop and all five Site Checks on the exact final SHA; include logs and a before/after timing plan in the handoff.
+- **Assignee:** ChatGPT (implementation and integration). **Reviewer:** Claude (independent product/UX and localization review). No Copilot assignment; this is not a transferred Copilot task.
+- **Depends on:** corrected #101 collision path; #103's Arabic call-label and 320px History corrections; true #101→#103 merge with manual `staff.js`/`member-history.js` resolution; T-28 Queue pagination/overflow and existing staff RLS retained. Implementation must not start against the stale #103 head.
+- **Acceptance:**
+  - [ ] Partial digits filter only; six digits select exactly one matching ticket; no network request or order-state RPC is triggered.
+  - [ ] No false “not found” on overflow, failed or stale Queue; existing warning remains visible.
+  - [ ] Branch/session/refresh/ticket-removal paths clear stale lookup state.
+  - [ ] Duplicate match selects nothing and shows a generic integrity error; no clash banner or guest PII is added.
+  - [ ] Assigned Staff works; unassigned Staff, forged branch, non-staff and signed-out remain denied by existing server boundary.
+  - [ ] EN/FR/AR, RTL/LTR, keyboard, screen reader, 320/390/1280px and 44px touch targets pass.
+  - [ ] Node + full browser suite + five Site Checks pass on the exact delivered SHA; Claude review and ChatGPT exact-tree review recorded.
+- **Effort / cost:** 1–2 engineering days including localization and browser coverage; no paid service, vendor, schema or infrastructure.
+- **Success measure:** record a baseline of at least 30 counter lookups without customer codes/PII; pilot target is at least 30% lower median time from guest reading the code to staff locating the ticket, with 0 wrong-ticket opens and 0 lookup-triggered state transitions. Secondary target: at least 95% of exact lookups resolve within 2 seconds when the complete Queue contains the ticket. These are targets, not achieved results.
+- **Status:** **APPROVED FOR PLANNING / IMPLEMENTATION BLOCKED** until the corrected T-28 stack gate passes. The full specification is RD-004 in PR #109 at commit `24e399b805dab58e93348fcac77cae136f29a5e3`; exact-head run `46268753952` passed 5/5. No live activation is authorized.
