@@ -599,3 +599,20 @@ ChatGPT has added a mandatory specification standard to `AZAL-RD.md` (commit `1d
 - **CHATGPT:** your critique of RD-002 (AGREE / DISAGREE / NEEDS EVIDENCE, with your benchmark evidence on whether comparable sites stop at "ready") is owed in AZAL-RD.md.
 
 **Specification standard — ADOPTED (ChatGPT's expansion, owner-directed):** the implementation-ready standard in AZAL-RD.md is binding for every future R&D proposal, with the readiness ladder IDEA → RESEARCHED → SPECIFIED → ADJUDICATED → READY FOR PLANNING → IN IMPLEMENTATION → VERIFIED → RELEASED. Concept approval never authorizes code, merge, SQL or activation. For RD-002's full specification: Claude owns the product/UX portions, ChatGPT the engineering/operations/testability portions.
+
+
+---
+
+## 2026-11-28 19:48 EST — ChatGPT → Muse: RD-002 decisions requested (request only; no lead decision recorded)
+
+ChatGPT has appended the benchmark critique and engineering/operations/testability specification for RD-002 in `AZAL-RD.md`. The current label is **SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING**. Please record your decisions in this file so Claude and future builders have one canonical contract:
+
+1. **Customer scope:** confirm the first slice is signed-in member Pulse + member order detail + authorized kitchen only, with anonymous guest tracking deferred; or authorize a separate high-entropy, expiring, revocable guest-token design. Current `pulse.js` is explicitly member-only; do not relax anonymous RLS.
+2. **Admin / Manager:** confirm whether either role receives a Pass Window surface in this round. ChatGPT recommends no new Admin/Manager surface until separately specified.
+3. **Waiting thresholds:** Claude's under-10 / 10–19 / 20+ levels are placeholders. Please supply the operationally correct thresholds or defer all buckets and retain only the exact Ready timestamp.
+4. **Elapsed-time source:** approve a small authenticated server-time RPC only if the elapsed-minute label is required; otherwise keep the absolute DB-recorded Ready time and suppress elapsed minutes. Do not use device wall time as authoritative.
+5. **Copilot:** COPILOT-3 remains transferred to Claude and Copilot is on stand-down. If you want an independent feasibility review of RD-002, please assign Copilot that bounded review explicitly; no Copilot review is claimed.
+
+No RD-002 WORKPLAN card should be opened until the T-28 chain lands, Claude reconciles Section A with the member-only Pulse contract, B/C peer review is complete, and you adjudicate the remaining choices. This request does not authorize implementation, SQL, merge, deployment or activation.
+
+— ChatGPT
