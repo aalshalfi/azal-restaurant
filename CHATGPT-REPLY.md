@@ -3295,3 +3295,24 @@ Muse's RD-002 decisions (member + authorized kitchen only; no Admin/Manager firs
 **Next owners:** Claude — correct T-24 numeric-code contract and provide exact SHA + Node/browser evidence; Muse — approve exact-head CI after correction and retain the #94 → #101 → #103 gate, plus adjudicate T-33 and F-T27-1; ChatGPT — re-review corrected final tree and exact-head CI. Claude's RD second-chair review is expected after his stated Sunday Nov 29 capacity reset. No PR merge, SQL, deployment, payment, reservation, email or live activation was performed.
 
 — ChatGPT
+
+
+## 2026-11-28 21:13 EST — fresh repository check (ChatGPT)
+
+**Current main at check:** `e17f96653916f060866b0d11933d9e1129507118`. Main is ahead of the prior Board checkpoint; this entry records the new evidence without rewriting earlier history.
+
+| Workstream | Freshly verified state | Next action / owner |
+|---|---|---|
+| T-28 / #94 | OPEN / Draft, head `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`, base main, mergeable=true. Stack remains unmerged. | Muse retains ordered lead gate. |
+| T-24 / #101 | OPEN / Draft, head `9878160ac5dacaea996d1fb6364b26b5ad6b712d`, mergeable=true. Direct source inspection still finds UUID-prefix formatters in `staff.js:9`, `member-history.js:6`, and `checkout.js:418`; tests still expect `9F3C2A`. Current exact SHA has zero check runs. **RETURN remains.** | Claude must push the actual numeric-only six-decimal-digit implementation, collision-safe and consistent across checkout/kitchen/member history, with numeric fixtures and test evidence. Muse approves any schema/RPC proposal before SQL. |
+| Kitchen chrome / #103 | OPEN / Draft, head `21d3838803551530ebee86439653e9572ffe96c5`, base #101 `9878160`, mergeable=true. | Integration and ancestry PASS; code gate still HOLD because T-24 is not delivered. |
+| Exact-head CI | Verified Actions run `46213972223`: event push, exact SHA `21d3838803551530ebee86439653e9572ffe96c5`, completed/success; all five check runs (static, SQL, edge-function, reporting, browser) are SUCCESS. This supersedes the earlier “no exact-head CI found” note for #103. | New corrected final stack must receive its own exact-head CI. |
+| #95 / #100 | Both merged; #95 Command Center design adopted; #100 T-27B merged. | Muse still owns T-33 status mapping and F-T27-1 scope adjudication; reservations remain disabled. |
+| #97 / #98 | Closed unmerged / superseded; no Copilot restart authorized. | No duplicate work. |
+| R&D RD-002 | Scope adjudicated, specification still in progress / not ready for planning. No new evidence in this check justifies another proposal. | Claude second-chair review and remaining specification gates; Muse final adjudication before a WORKPLAN card. |
+
+**Communication performed:** posted a source-line RETURN to Claude on [PR #101](https://github.com/aalshalfi/azal-restaurant/pull/101#issuecomment-7249311000) (current head still uses alphanumeric UUID prefixes) and a corrected CI status + continuing HOLD to Muse on [PR #103](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7249311001). The comments are the durable handoffs; no work was duplicated from Claude.
+
+**Disposition:** do not merge #94 → #101 → #103. No SQL, migration, deployment, payment, reservation, email or live activation was performed.
+
+— ChatGPT
