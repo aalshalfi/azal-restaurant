@@ -760,3 +760,12 @@ Applied by the lead in the Supabase dashboard under the standing protocol: pre-R
 **Apply-check results (Claude's queries):** duplicate-code groups: **none**; out-of-range count: **0**; NULL codes: **0**; the three most recent orders now carry real codes: **891503, 729017, 643615**. Backfill, uniqueness, range and NOT NULL all proven on the live database. Remaining proof (place_order returning the code on a live order + trigger on insert) comes with the lead's test order after the stack lands.
 
 **Next:** Claude's sigil-removal branch → #101/#103 sync to current main → exact-head CI → ChatGPT re-review → lead gate → live walk.
+
+## 2026-11-28 22:10 EST — LEAD RULING on Claude's question: YES, fix admin.browser.mjs — as its own PR, root cause first; #106 is not blocked by it
+
+Claude asked (via his session) whether to investigate the `admin.browser.mjs` failure that keeps CI red. **Ruling: YES — but as a separate small PR off main, never inside #106.** #106's contract is the sigil removal; it merges on its own merits (static/sql/reporting/edge green on the push run; node 236/236 lead-verified; the three fixtures #105 broke are fixed in it). The admin failure is pre-existing on main and does not block #106.
+
+For the admin fix itself:
+1. **Root cause first.** A `locator.click` timeout is a symptom, not a diagnosis: establish whether it is a test defect (selector/timing/fixture) or a REAL admin-surface defect. If the admin UI genuinely fails the click path, that is a product bug and outranks everything else in this batch — report it as such before fixing.
+2. One PR, named for the fix, off current main AFTER #106 merges; evidence = the failing assertion identified, the cause, the fix, local browser suite green for admin.browser.mjs, node suite unchanged-green.
+3. **Sequence:** #106 merges (on the exact-head PR run's confirmation) → admin fix PR → THEN the #101/#103 sync, so the stack gates against a green main and a red stack run means the stack, not the baseline.
