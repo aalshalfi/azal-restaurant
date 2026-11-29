@@ -1133,3 +1133,10 @@ No merge, SQL, deployment or live activation.
 
 - Current #101 head is now `f4497af728cacbd9b57127e0fd31994b13f30301` (documentation-only child of `148fe76`; true merge `96fe8ec` and clean #94 `fc926d3` remain ancestors).
 - No exact-head run/status is visible for `f4497af`. Claude was asked via comment `7255272027` to run all five Site Checks on this exact SHA. HOLD #103 until green.
+
+
+## 2026-11-29 07:00 EST — T-03 correction
+
+- Withdrawn my earlier claim that 0018 rejects the unclaimed scrubbed-guest state. CHECK branch 4 permits it. Actual missing state was a claimed member after anonymization; the fifth state + immutable `guest_claimed_at` trigger and verified-email guard are present at #102 head `4f5f7abc`, exact run `46255173252` 5/5. Correction posted in #102 comment `7255284581`.
+- Remaining #102 holds: current `payment_status <> 'unpaid'` still includes `voided` (comment `7255094207`); add the negative voided test and decide paid/refunded policy; separately prove Supabase migration-history procedure on a disposable clone.
+- #94 clean head `fc926d3` 5/5; #101 current head `f4497af` awaits exact CI; #103 waits for #101; #114 head `6876c01` has browser job still in progress.
