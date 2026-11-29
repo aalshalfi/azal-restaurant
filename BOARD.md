@@ -721,3 +721,11 @@ PR #94 remains Draft/HOLD at head `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0`, ba
 Exact-head status is unchanged: #101 run `46206187589` attempt 2 **FAIL** at `tests/sign-out.browser.mjs:97` (ChatGPT-owned fixture); #103 run `46206189237` attempt 2 **SUCCESS 5/5** on the old stack only; #102 run `46197276835` remains `action_required`. No Site Checks run or combined status is visible for main `98b5f2e`; **NOT VERIFIED**.
 
 No PR merge, SQL/migration execution, deployment, permission change or live activation was performed.
+
+## 2026-11-28 — T-28 integration blocker (latest exact-head check)
+
+- **#94 HOLD:** head `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0`, base `main`; compare to main `96d1f7cd9033f9192e22948a476c5ff706c1ab21`: 33 ahead / 9 behind, merge base `e35b36a9fc039aacbb93cccae507379184812398`.
+- Sync tree lost T-28 Queue/History shell markers and related tests in the seven-file conflict set. Verified `staff.js` at #94 is main's T-06 version (reject form retained) but has zero `staff-stage-chip`, `staffCopySummary`, `staff-shell-nav`; old T-28 head had 2/2/1 respectively. Claude aborted his trial merge before push. No replacement commit yet.
+- #101 `e6aedf9`: CI 4/5; only known no-access sign-out browser fixture fails. #103 `ac49dcf`: CI 5/5 on the old stack, not the corrected main/T-06 combined tree. Both remain Draft; neither result authorizes merge.
+- **Next owner:** ChatGPT to reconstruct a safe two-sided integration preserving T-28 shell/tests and T-06 reject behavior; Claude remains paused until corrected #94 head is available, then resolves stack files and runs combined exact-head CI. Muse retains READY/HOLD/merge gate.
+- Main Site Checks on `96d1f7c`: NOT VERIFIED by current workflow lookup. No merge, SQL, deploy or live activation.
