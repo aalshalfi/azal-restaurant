@@ -14,7 +14,7 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?"ok   ":"FAIL ")+msg);if(!
 const U1="4d9d36ab-1111-4111-8111-111111111111",U2="22222222-2222-4222-8222-222222222222";
 const profiles=[{id:"u1",display_name:"Amal",phone:"+16135550101",member_number:10001,created_at:"2026-11-01T00:00:00Z"},{id:"u2",display_name:"Sara",phone:"+16135550102",member_number:10002,created_at:"2026-11-02T00:00:00Z"}];
 const allOrders=[
-{id:U1,user_id:"u1",branch_slug:"ottawa",fulfilment_status:"handed_over",payment_status:"paid",subtotal_cents:2499,discount_cents:0,redeemed_points:0,tax_rate_bps:1300,tax_cents:325,total_cents:2824,placed_at:"2026-11-20T10:00:00Z",contact_phone:null},
+{id:U1,order_code:402913,user_id:"u1",branch_slug:"ottawa",fulfilment_status:"handed_over",payment_status:"paid",subtotal_cents:2499,discount_cents:0,redeemed_points:0,tax_rate_bps:1300,tax_cents:325,total_cents:2824,placed_at:"2026-11-20T10:00:00Z",contact_phone:null},
 {id:U2,user_id:"u2",branch_slug:"second",fulfilment_status:"cancelled",payment_status:"refunded",subtotal_cents:599,discount_cents:0,redeemed_points:0,tax_rate_bps:1300,tax_cents:78,total_cents:677,placed_at:"2026-11-21T10:00:00Z",guest_name:null,guest_email:null,contact_phone:null},
 {id:"33333333-3333-4333-8333-333333333333",user_id:null,branch_slug:"ottawa",fulfilment_status:"placed",payment_status:"unpaid",subtotal_cents:599,discount_cents:0,redeemed_points:0,tax_rate_bps:1300,tax_cents:78,total_cents:677,placed_at:"2026-11-22T10:00:00Z",guest_name:"Guest",guest_email:"guest@example.invalid",contact_phone:"+16135550103"}
 ];

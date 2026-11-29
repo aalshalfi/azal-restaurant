@@ -14,7 +14,7 @@ async function open({ status = "accepted", lang = "en", w = 390, signedIn = true
   await page.route("https://fake.supabase.co/**", (r) => {
     const u = decodeURIComponent(r.request().url());
     if (u.includes("/rest/v1/orders?select=id,order_code,fulfilment_status")) { st.polls++; if (failAll) return r.fulfill({ status: 500, json: {} });
-      const row = { id: "abc12300-0000-4000-8000-000000000001", fulfilment_status: st.status, payment_status: st.pay, rejection_reason: st.reason, pickup_slot: "2026-11-27T17:30:00Z", updated_at: "2026-11-27T17:00:00Z" };
+      const row = { id: "abc12300-0000-4000-8000-000000000001", order_code: 482913, fulfilment_status: st.status, payment_status: st.pay, rejection_reason: st.reason, pickup_slot: "2026-11-27T17:30:00Z", updated_at: "2026-11-27T17:00:00Z" };
       if (u.includes("fulfilment_status=not.in") && ["handed_over", "cancelled"].includes(st.status)) return r.fulfill({ json: [] });
       if (u.includes("rejection_reason=not.is.null") && !st.reason) return r.fulfill({ json: [] });
       return r.fulfill({ json: [row] }); }
@@ -34,7 +34,7 @@ const labels = (page) => page.$$eval(".pulse-step", (ls) => ls.map((l) => l.clas
   const { page, st } = await open();
   await page.waitForSelector("#tablePulse:not([hidden]) .pulse-step");
   ok(/is-done:Received \| is-current:Accepted by the kitchen \| is-todo:Ready for pickup \| is-todo:Collected/.test(await labels(page)), "accepted: Received done, Accepted current; no Preparing invented");
-  ok(/Code ABC123/.test(await page.textContent("#tablePulse")) && /Pickup time: 12:30/.test(await page.textContent("#tablePulse")), "code and the chosen pickup time (labelled, not an ETA)");
+  ok(/Code 482913/.test(await page.textContent("#tablePulse")) && /Pickup time: 12:30/.test(await page.textContent("#tablePulse")), "code and the chosen pickup time (labelled, not an ETA)");
   ok(!/min|ETA|almost|%/i.test(await page.textContent("#tablePulse .pulse-steps")), "no countdown or estimate anywhere in the timeline");
   st.status = "ready"; await page.clock.runFor(26000); await page.waitForFunction(() => /is-current/.test(document.querySelectorAll(".pulse-step")[2].className));
   ok(/is-current:Ready for pickup/.test(await labels(page)), "advances only after the server reports ready (poll)");
