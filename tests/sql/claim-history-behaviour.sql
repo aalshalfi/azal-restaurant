@@ -87,8 +87,8 @@ insert into auth.users(id,email,email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000d3','noor@example.invalid',now()),
   ('00000000-0000-0000-0000-0000000000d4','solo@example.invalid',now());
 set role anon;
-select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'n-key-0000000000001','Noor','noor@example.invalid',0,'(343) 999-0004'))->>'order_id' as n1 \gset
-select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'u-key-0000000000001','Solo','solo@example.invalid',0,'(343) 999-0005'))->>'order_id' as u1 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '1 day') + interval '2 hours',null,'n-key-0000000000001','Noor','noor@example.invalid',0,'(343) 999-0004'))->>'order_id' as n1 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '1 day') + interval '3 hours',null,'u-key-0000000000001','Solo','solo@example.invalid',0,'(343) 999-0005'))->>'order_id' as u1 \gset
 select public.pay_order_test(:'n1'::uuid,'tok_test_ok','noor@example.invalid')->>'outcome' as pn \gset
 select public.pay_order_test(:'u1'::uuid,'tok_test_ok','solo@example.invalid')->>'outcome' as pu \gset
 reset role;
