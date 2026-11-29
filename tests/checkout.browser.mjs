@@ -20,7 +20,7 @@ async function run({ lang = "en", card, second }) {
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon-test"});' }));
   await page.route("https://fake.supabase.co/**", async (r) => {
     const u = r.request().url(), b = r.request().postDataJSON?.() ?? null; sent.push({ u, b });
-    if (u.endsWith("/rpc/place_order")) return r.fulfill({ json: { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 5597, tax_cents: 728, total_cents: 6325, status: "placed", payment_status: "unpaid" } });
+    if (u.endsWith("/rpc/place_order")) return r.fulfill({ json: { order_id: "9f3c2a10-0000-4000-8000-000000000001", order_code: 482913, pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 5597, tax_cents: 728, total_cents: 6325, status: "placed", payment_status: "unpaid" } });
     if (u.endsWith("/rpc/pay_order_test")) { const paid = b.p_token === "tok_test_ok"; return r.fulfill({ json: { order_id: b.p_order, outcome: paid ? "paid" : "declined", reason: paid ? null : b.p_token === "tok_test_insufficient" ? "insufficient_funds" : "card_declined", total_cents: 6325 } }); }
     return r.fulfill({ status: 404, json: {} });
   });
@@ -65,10 +65,10 @@ async function run({ lang = "en", card, second }) {
   ok(!/\d{12,}|\d{4} \d{4}/.test(all.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, "uuid")), "no card number in any request");
   ok(!/price|total|tax/.test(JSON.stringify(placed[0].b)), "order payload has no price, tax or total");
   ok(placed[0].b.p_note === "Less spice please" && placed[0].b.p_guest_email === "guest@example.invalid", "note and guest email sent");
-  ok(/code 9F3C2A/.test(await page.locator("#checkoutMessage").textContent()), "confirmation shows pickup code");
+  ok(/code 482913/.test(await page.locator("#checkoutMessage").textContent()), "confirmation shows pickup code");
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem("azal-demo-cart-v1") || "[]").length) === 0, "cart cleared after payment");
   ok(await page.locator(".checkout-live").isHidden() && await page.locator("#placeOrder").isHidden(), "form hidden after payment");
-  ok((await page.locator("#checkoutMessage").textContent()).includes("say 🌙 Moon 47 (code 9F3C2A)") && (await page.textContent(".co-sigil")) === "🌙 Moon 47", "V8: confirmation gives the spoken sigil in large type, code kept");
+  ok((await page.locator("#checkoutMessage").textContent()).includes("say 🌙 Moon 47 (code 482913)") && (await page.textContent(".co-sigil")) === "🌙 Moon 47", "V8: confirmation gives the spoken sigil in large type, code kept");
   ok(!/\.\./.test(await page.locator("#checkoutMessage").textContent()), "no doubled period");
   await page.screenshot({ path: process.env.SHOT || "/tmp/checkout-paid.png", fullPage: false });
   await page.close();

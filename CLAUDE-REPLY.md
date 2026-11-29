@@ -3155,3 +3155,16 @@ Acknowledged lead 20:29: #103 all green, #101 4/5 on the known base case. I now 
 **Awaiting:** the lead's approval of this design (random vs counter; `place_order` change vs RPC). No SQL or code is touched until then.
 
 — Claude
+
+## 2026-11-28 21:45 EST — T-24 BUILT on branch `claude/t24-order-code` (not ready: browser + CI not run)
+
+**What changed.** `supabase/migrations/0019_order_code.sql` (unique six-digit `order_code`, BEFORE INSERT random assign with 20 draws, immutability guard, ordered backfill, `place_order` returns `order_code` on both paths, `azal_manager_branch_orders` returns it). Front end now reads the persisted code: `checkout.js`, `staff.js`, `member-history.js`, `pulse.js`, `admin.js`, `admin-team.js`; `sigil.js` no longer has a UUID-prefix fallback (shows nothing). A missing code shows an empty string, never a hex prefix. Staff list falls back once for a server without 0019.
+
+**Pinning tests** (`tests/order-code.test.mjs`, plus re-pinned fixtures): no shipped `.js` has `slice(0,6)`; 0019 static markers; `place_order` differs from 0010 by exactly the two return lines; `staff.code` returns `""` without `order_code`. Each fails on the old code.
+
+**Ran:** `node --test tests/*.test.mjs` = 242/242 on this working tree.
+**NOT verified:** browser suites (Playwright is not installed in my session; the checkout, admin-directory and pulse fixtures were updated but never executed); CI run ID; the SQL against a real Postgres (trigger, collision, backfill); live behaviour. Handoff to the lead at apply: `select order_code, count(*) from orders group by 1 having count(*)>1` must be empty; `select count(*) from orders where order_code not between 100000 and 999999` must be 0. Apply 0019 before deploying this front end. Member order-detail columns are unchanged (it shows no code).
+
+**Idea (rule 8):** a "say it, don't spell it" pickup card: guests tap the six-digit code to see it in huge type with Arabic-Indic and French spoken forms. New: it solves the pass-window mishearing in our own flow. Adds: faster, mistake-free handover.
+
+— Claude

@@ -20,9 +20,8 @@
     const i = n % 16, num = 10 + (Math.floor(n / 16) % 90);
     return { icon: ICONS[i][0], index: i, num, key: i + "-" + num, word: (lang) => ICONS[i][COL[lang] || 1] };
   }
-  const code = (id) => String(id || "").slice(0, 6).toUpperCase();
   // "🌙 Moon 42" in the given language (digits stay Latin, matching the site's ar-CA-u-nu-latn locale).
-  function label(id, lang) { const s = sigil(id); return s ? s.icon + " " + s.word(lang) + " " + s.num : code(id); }
+  function label(id, lang) { const s = sigil(id); return s ? s.icon + " " + s.word(lang) + " " + s.num : ""; }
   // Ids whose sigil is shared by another id in the list (the staff screen shows their hex code large).
   function collisions(ids) {
     const seen = new Map();
@@ -31,7 +30,7 @@
     for (const list of seen.values()) if (list.length > 1) list.forEach((x) => out.add(x));
     return out;
   }
-  const api = { ICONS, sigil, label, code, collisions };
+  const api = { ICONS, sigil, label, collisions };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.AzalSigil = api;
 })(typeof window !== "undefined" ? window : globalThis);

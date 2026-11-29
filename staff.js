@@ -6,7 +6,7 @@
   "use strict";
 
   const NEXT = { placed: "accept", accepted: "ready", preparing: "ready", ready: "hand_over" };
-  const code = (id) => String(id || "").slice(0, 6).toUpperCase();
+  const code = (o) => (o && o.order_code != null ? String(o.order_code) : "");
   const Sig = root.AzalSigil || (typeof require === "function" ? require("./sigil.js") : null);
   // V8: the spoken sigil leads the ticket; all three words are shown because the guest may say it in any language.
   function sigilHtml(id, clash, esc, note) {
@@ -42,10 +42,10 @@
       },
       async list() {
         // T-02: contact_phone (0010) so the kitchen can call; one fallback for a server without 0010 (400, unknown column).
-        const q = (extra) => "select=id,pickup_slot,scheduled_for,guest_name,customer_note,fulfilment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
+        const q = (extra) => "select=id,order_code,pickup_slot,scheduled_for,guest_name,customer_note,fulfilment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
           "&branch_slug=eq." + encodeURIComponent(branch) + "&payment_status=eq.paid&fulfilment_status=not.in.(handed_over,cancelled)&order=pickup_slot.asc.nullslast,placed_at.asc";
         try { return (await call("/rest/v1/orders?" + q(",contact_phone"))) || []; }
-        catch (e) { if (e.status !== 400) throw e; return (await call("/rest/v1/orders?" + q(""))) || []; }
+        catch (e) { if (e.status !== 400) throw e; return (await call("/rest/v1/orders?" + q("").replace("order_code,", ""))) || []; }
       },
       async act(orderId, action, reason) {
         if (action !== "reject" && !Object.values(NEXT).includes(action)) throw Object.assign(new Error("bad_transition"), { code: "bad_transition" });
@@ -122,7 +122,7 @@
         const action = NEXT[r.fulfilment_status];
         const items = (r.order_items || []).map((i) => `<li><strong>${esc(i.quantity)}×</strong> ${esc(lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot)}</li>`).join("");
         const clash = clashes.has(r.id);
-        html += `<article class="staff-order is-${esc(r.fulfilment_status)}${clash ? " is-clash" : ""}"><header>${sigilHtml(r.id, clash, esc, L("clash"))}<span class="staff-code">${esc(code(r.id))}</span><span class="staff-who">${esc(r.guest_name || L("member"))}</span>${r.contact_phone ? `<a class="staff-phone" dir="ltr" href="tel:${esc(r.contact_phone)}" aria-label="${esc(L("call"))} ${esc(r.contact_phone)}">${esc(r.contact_phone)}</a>` : ""}<span class="staff-status">${esc(L("s_" + r.fulfilment_status))}</span></header>` +
+        html += `<article class="staff-order is-${esc(r.fulfilment_status)}${clash ? " is-clash" : ""}"><header>${sigilHtml(r.id, clash, esc, L("clash"))}<span class="staff-code">${esc(code(r))}</span><span class="staff-who">${esc(r.guest_name || L("member"))}</span>${r.contact_phone ? `<a class="staff-phone" dir="ltr" href="tel:${esc(r.contact_phone)}" aria-label="${esc(L("call"))} ${esc(r.contact_phone)}">${esc(r.contact_phone)}</a>` : ""}<span class="staff-status">${esc(L("s_" + r.fulfilment_status))}</span></header>` +
           `<ul class="staff-items">${items}</ul>` + (r.customer_note ? `<p class="staff-note-guest">“${esc(r.customer_note)}”</p>` : "") +
           `<footer style="flex-wrap:wrap"><span>${esc(money(r.total_cents))}</span>${action ? `<button type="button" class="button button-gold staff-act" data-id="${esc(r.id)}" data-action="${action}"${busyId || rejectId ? " disabled" : ""}>${esc(busyId === r.id ? L("working") : L(action))}</button><button type="button" class="button staff-reject" data-id="${esc(r.id)}"${busyId || rejectId ? " disabled" : ""}>${esc(L("reject"))}</button>` : ""}</footer>` +
           (rejectId === r.id ? `<form class="staff-reject-form" data-id="${esc(r.id)}"><label>${esc(L("reason"))}<textarea name="reason" required maxlength="500" style="display:block;max-width:100%">${esc(rejectReason)}</textarea></label><p class="staff-reject-note">${esc(L("rejectNoRefund"))}</p>${r.guest_name ? `<p class="staff-reject-note staff-reject-guest">${esc(L("rejectGuestNote"))}</p>` : ""}<button type="submit" class="button button-gold"${busyId ? " disabled" : ""}>${esc(L("confirmReject"))}</button><button type="button" class="button staff-reject-cancel"${busyId ? " disabled" : ""}>${esc(L("cancelReject"))}</button></form>` : "") + `</article>`;
