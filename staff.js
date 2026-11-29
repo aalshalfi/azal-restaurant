@@ -201,17 +201,17 @@
       if (!branchOptions.length) { branchOptions = await st.branches(); if (stale()) return; if (!branchOptions.length) { state = "not_staff"; return paint(); } st.setBranch(branchOptions[0]); }
       if (state !== "ready") { const ok = await st.isStaff(); if (stale()) return; if (!ok) { state = "not_staff"; return paint(); } }
       const r = await st.list(); if (stale()) return;
-      let summary = today, past = historyRows, historyFailed = false;
+      let summary = today, past = historyRows, historyFailed = false, historyFailureCode = "";
       if (activeView === "history") {
         const [summaryResult, historyResult] = await Promise.allSettled([st.todaySummary(), st.history()]);
         if (stale()) return;
         summary = summaryResult.status === "fulfilled" ? summaryResult.value : null;
         past = historyResult.status === "fulfilled" ? historyResult.value : [];
-        historyFailed = historyResult.status !== "fulfilled";
+        historyFailed = historyResult.status !== "fulfilled"; historyFailureCode = historyResult.status === "rejected" && historyResult.reason && historyResult.reason.code === "history_limit_reached" ? "history_limit" : historyFailed ? "load_failed" : "";
       }
       if (stale()) return;
       rows = r; if (rejectId && !rows.some((row) => row.id === rejectId)) { rejectId = null; rejectReason = ""; }
-      today = summary; historyRows = past; historyError = historyResult.status === "rejected" && historyResult.reason && historyResult.reason.code === "history_limit_reached" ? "history_limit" : historyFailed ? "load_failed" : ""; historyLoading = false; lastAt = new Date(); state = "ready";
+      today = summary; historyRows = past; historyError = historyFailureCode; historyLoading = false; lastAt = new Date(); state = "ready";
     } catch (e) {
       if (stale()) return;
       if (e.code === "signed_out") state = "signed_out"; else flash = e.code === "queue_limit_reached" ? L("queueTooMany") : L("e_network");
