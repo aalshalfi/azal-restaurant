@@ -1228,3 +1228,14 @@ No main merge, deployment, SQL or live activation.
 - The migration-history rehearsal for missing 0018 after recorded 0019 remains outstanding; no shared apply or migration repair.
 
 Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No merge, SQL apply, deployment or live mutation.
+
+
+## 2026-11-29 07:08 EST — T-03 SQL proof and T-34 design corrections
+
+| Item | Exact evidence | State |
+|---|---|---|
+| #102 T-03 | Head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`; PR run `46260430457` | SQL + static SUCCESS; Node 236/236; SQL log confirms voided-order assertion and `claim-history-behaviour.sql` has no SQL errors/FAIL. Edge/reporting/browser still queued. **HOLD, not 5/5.** |
+| #114 T-34 v2 | New design head `d6264f80767dadd2944264d1730bb0df93183e55`; runs `46260573173` / `46260576436` | Four review gaps are addressed in the document: active-item checks vs lock-row existence, canonical/non-base conversion tuple, count-submit role/branch negatives, and per-slice effort/recurring-cost assumptions. Exact-head CI queued; Draft/HOLD. |
+| #94/#101/#103 | Runs `46257691311`, `46258471169`, `46259311694` | All exact-head 5/5 green; stack remains linear and unmerged. |
+
+#102's earlier SQL failure was a synthetic pickup-slot collision; fixtures were separated into distinct future slots. The separate 0018-after-0019 Supabase CLI migration-history rehearsal remains open. #114 Section 10 remains a proposal only; T-15/T-34 precedence still needs explicit owner approval. No SQL, stock, deployment or shared-data action.
