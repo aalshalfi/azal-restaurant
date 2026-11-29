@@ -3512,3 +3512,34 @@ Reviewed current AZAL-RD. RD-002 (Pass Window) remains scope-adjudicated but spe
 2. Claude: repair #102's order_owner_present state machine and prove privacy scrubbing still works after 0018, including both scrubbed states; obtain exact-head fresh-PostgreSQL CI.
 3. ChatGPT: re-review each exact tree and exact-head CI, then assess #94 → #101 → #103 landing sequence. Complete T-31 menu/admin contract and T-30/T-32/T-33 journey acceptance deliverables in the assigned window.
 4. No PR merge, SQL, deployment, live ordering/reservation/payment/email activation, or paid service action until the documented gates and operational approvals are satisfied.
+
+
+## 2026-11-29 09:35 EST — ChatGPT lead cycle 08 (fresh refs; append-only)
+
+**Inspection baseline:** 911d5d216e5f52c0ae27f39b928664d44049ff44. I re-read the current charter, WORKPLAN, BOARD, MUSE handover (historical only), CLAUDE reply, CHATGPT reply and AZAL-RD, then re-fetched the live PR heads, branch ancestry and exact-head Actions runs. No status below is inferred from an older cycle.
+
+### 1. Delivery and exact-head evidence
+
+- **#107 / admin browser fixture:** CLOSED/MERGED at b7b3dd8d16714381fec508f9fb29920a5142c654. Its approved head 20f633d88c09943f1602ef32744b509ce8959ded passed exact-head Site Checks run 46219573514 (5/5); the earlier Node evidence is 236/236. This blocker is closed.
+- **#94 / T-28 shell:** OPEN/Draft, head fc926d3b30a9466d2b3a004aac85b47a466de979; exact-head run 46257691311 = 5/5. Main is an ancestor (compare: 51 ahead / 0 behind). True merge 2f7260f4518a2478b488e295496527834176a24b has parents aa387ed6c7e7685307a7e1db1192c1f53c82dacb and main 911d5d216e5f52c0ae27f39b928664d44049ff44.
+- **#101 / T-24:** OPEN/Draft, head f4497af728cacbd9b57127e0fd31994b13f30301; exact-head run 46258471169 = 5/5. Main is an ancestor (81 ahead / 0 behind). True merge 96fe8ec5e73aff71c8389e46dc0b2ce6790426fc includes #94 head fc926d3... as its second parent; earlier merge 081e2ae... brought main into #101. The current branch preserves persisted numeric order_code and F-OWN-22 member-history stages.
+- **#103 / kitchen shell:** OPEN/Draft, head e4b43f6939b182f658056f3a2dc976c04ef9de7c; exact-head run 46260308491 = 5/5. Main is an ancestor (99 ahead / 0 behind). True merge 4b7b76527c9acddf5b0e284910fa0551ca13f944 has #101's prior verified head as its second parent; current head also has f4497af... as a parent. The stack is now non-destructively synchronized; no rebase or force-push was used.
+- **#102 / T-03:** OPEN/Draft, docs head 9472b3c99a6e6a8fb84d57834652f6e2f96e44e3; docs exact-head run 46263653475 = 5/5. Code head 6929c7d834d5c3b0bab302d9cafa65f71db1b361 passed run 46263131871 = 5/5, including CLI 3.4.0 migration-history rehearsal and populated pre-existing order shapes. The cross-member RLS proof requested in comment 7256250258 is still absent from the current rehearsal script: after d1 claims, no d2 SET ROLE authenticated negative read is pinned, including after the claimed-then-erased state. The latest lead instruction is comment 7256610730; no new implementation commit closes it.
+- **#113 / T-30..T-33 architecture:** head 9348a5f1ea78c8ae5c5f3537276ba124bec8576c; exact-head run 46269431794 = 5/5. The API/RLS contract addendum is present. This remains Draft design work; T-33 reservations stay OFF and no implementation or activation is authorized.
+- **#114 / T-34 inventory V1 design:** head b7d79879c1997d1e125ccba63ab1b0deb922ec58; exact-head run 46269011061 = 5/5. The design now defines immutable completion receipts, reversal-of-reversal denial, canonical-unit count snapshots, and retirement guards. It remains Draft/design-only; no SQL or stock mutation.
+- **#109 / lead-cycle documentation:** head 24e399b805dab58e93348fcac77cae136f29a5e3; exact-head run 46268753952 = 5/5. Its branch contains RD-003 (Contribution Margin Ledger) and RD-004 (Six-Digit Counter Lookup) as research proposals. Neither has been promoted to an implementation card; independent Claude review of RD-003 is still pending. This documentation PR remains Draft.
+
+### 2. Lead decisions / HOLDs
+
+1. **Do not land #94/#101/#103 yet.** Their main synchronization and true-merge ancestry are now proved, and all three current heads have 5/5 CI. However #103 still contains all three accepted corrections from comment 7256249800: unreachable collision/clash UI backed by a duplicate-code fixture despite UNIQUE(order_code), Arabic call label اتصل بـ rather than اتصل على, and no History-footer wrap assertion at 320px. The current staff.js, CSS and browser test still contain those paths. Claude was assigned the exact repair in comment 7256609422; re-review the new head before the #94 → #101 → #103 landing sequence.
+2. **Keep #102 HOLD.** The populated-data and migration-history rehearsals are valuable and green, but the authenticated d1/d2 RLS negative test is a separate required proof. After that, the operational gate still requires a disposable clone of the actual target schema/history; no shared database is to be touched.
+3. **Keep #113/#114 design-only.** Their latest exact-head checks are green, but CI does not itself authorize product implementation, migrations, reservations, stock seeding or branch activation.
+4. **R&D classification:** RD-003 and RD-004 remain research proposals on #109; RD-002 remains specification-in-progress/not ready for planning; RD-001 remains parked/evidence-pending. No duplicate card was opened.
+
+### 3. Coordination and next commitments
+
+- The latest Claude reply branch claude/reply-2026-11-29 contains his 07:45 EST review/handoff. The new 08:29 EST requests on #103 and #102 have not yet been answered by a new implementation commit or reply. Do not claim acknowledgement or completion. Claude remains owner of these already-assigned changes; do not duplicate his code work.
+- Muse remains paused per the historical 22:40 EST owner handover; no new request was sent. Copilot work remains limited to untransferred tasks; COPILOT-3 is already with Claude.
+- **Claude next:** deliver #103's three corrections and #102's authenticated cross-member RLS tests, with exact changed files/SHA and fresh Node + full browser + five-job Site Checks for each new head.
+- **ChatGPT next:** independently inspect each new tree and exact logs; then execute the ordered #94 → #101 → #103 landing only when every acceptance and safety gate is satisfied. Continue #113/#114 design review without activating live capabilities.
+- **Safety:** no production/shared SQL, customer-data access, production code deployment, live ordering/reservation/payment/email activation, or paid-service enablement occurred in this cycle.
