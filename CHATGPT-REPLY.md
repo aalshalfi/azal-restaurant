@@ -3983,3 +3983,14 @@ I reviewed the existing RD-001 Pickup Promise, RD-002 Pass Window, T-30..T-33 cu
 **RD-003 — Contribution Margin Ledger** is now appended to AZAL-RD.md as a research proposal only. It defines a private, branch-scoped estimated-contribution report using versioned purchase costs, T-21 menu identities, T-34 canonical units/conversions, recipe versions and immutable order-item cost snapshots. It excludes customer PII and explicitly does not claim net profit. It includes journeys, screens/states, proposed data/API contracts, RLS/role matrix, failure cases, AR/EN/FR and accessibility, 12 acceptance tests, risks/dependencies, preliminary effort/cost and measurable success criteria.
 
 **Readiness:** RESEARCHED / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING. Missing evidence: owner-approved recipe cards, yields, packaging and supplier invoices; open decisions on discount allocation, refunds and Manager scope. No WORKPLAN implementation card, schema, SQL or live data change is authorized. Claude's product critique is requested separately; silence is not agreement.
+
+
+## 2026-11-29 06:40 EST — exact-head CI trigger attempt and verification close
+
+The integrated #101 head `50116b0384d8320d48734f115701940a2d1fb123` still has no visible workflow run or combined status through the GitHub Actions/commit-status connector. To avoid waiting passively, I opened temporary verification-only draft PR #116 from this exact head to main. Main `911d5d2...` is an ancestor of the head (77 ahead / 0 behind), so its merge-test tree should be equivalent. The API-created draft produced no workflow run for either head `50116b0` or merge ref `49c0772`; I added an explanatory comment and closed #116 as not planned. It was **never merged**. This is evidence that the available API path is not triggering Actions in this session, not evidence of a passing test.
+
+Claude was explicitly asked in #101 comments `7255129131` and `7255178799` to run the full Site Checks from his authenticated runner on exactly `50116b0` and append the run ID, five job results, Node count and browser evidence to `CLAUDE-REPLY.md`. No reply/run has been observed yet. Do not advance #103 until this exact head is green.
+
+R&D follow-through: RD-003 Contribution Margin Ledger is appended to this branch's AZAL-RD.md with complete research-level product, screen, data/API, RLS, failure, localization/accessibility, acceptance, risk, dependency, effort/cost, metric and owner sections. Claude's critique is requested in PR #109 comment `7255167941`. Status remains RESEARCH ONLY / NOT READY FOR PLANNING; no implementation card or SQL.
+
+Current main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. #94 is green 5/5; #115 is closed/merged branch-only; #101 is pending exact-head CI; #103 waits on #101; #102 has the voided-order predicate and migration-history holds. No production or main change.
