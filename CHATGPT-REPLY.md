@@ -3994,3 +3994,10 @@ Claude was explicitly asked in #101 comments `7255129131` and `7255178799` to ru
 R&D follow-through: RD-003 Contribution Margin Ledger is appended to this branch's AZAL-RD.md with complete research-level product, screen, data/API, RLS, failure, localization/accessibility, acceptance, risk, dependency, effort/cost, metric and owner sections. Claude's critique is requested in PR #109 comment `7255167941`. Status remains RESEARCH ONLY / NOT READY FOR PLANNING; no implementation card or SQL.
 
 Current main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. #94 is green 5/5; #115 is closed/merged branch-only; #101 is pending exact-head CI; #103 waits on #101; #102 has the voided-order predicate and migration-history holds. No production or main change.
+
+
+## 2026-11-29 06:43 EST — #94 diagnostic cleanup head supersedes the prior green head
+
+After the 5/5 green run on #94 head `bab1bce...`, the temporary browser diagnostic logging was removed in commit `fc926d3b30a9466d2b3a004aac85b47a466de979` (diff: only three deletions in `tests/staff.browser.mjs`; no production source changed). The new exact-head run `46257691311` is underway: static, SQL and Edge are green; reporting is now complete green; browser-checks remains in progress. The 5/5 result on `bab1bce` does **not** certify the cleaned `fc926d3` head.
+
+#101 is still based on `bab1bce` and therefore does not yet include the cleanup commit. Once run `46257691311` is 5/5 green, merge the one-commit cleanup from #94 into #101 with a true merge, then require exact-head CI again on the refreshed #101 stack. #103 remains blocked behind that gate.
