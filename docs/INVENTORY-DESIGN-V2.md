@@ -153,7 +153,7 @@ Every inventory SECURITY DEFINER RPC must apply the matching helper for the acti
 
 | Action | Admin | Manager (assigned branch) | Staff (assigned branch) |
 |---|---:|---:|---:|
-| Read item catalogue and on-hand | All | Yes | Quantity-only |
+| Read item catalogue and on-hand | All, including retired history | Active items in assigned branch | Active items in assigned branch, quantity-only |
 | Create/edit/retire inventory item | Yes | No | No |
 | Create new conversion version | Yes | No | No |
 | Receive stock | Yes | Yes | No |
@@ -186,13 +186,13 @@ All RPCs below return `jsonb` unless a read-only table result is explicitly docu
 
 | Slice | RPC signature (PostgreSQL types) | Authorization and result |
 |---|---|---|
-| T-34A | `inventory_catalogue_list(p_search text default null, p_category text default null, p_cursor text default null, p_limit integer default 50) returns jsonb` | Owner-gated Admin can see all catalogue items and activation state; assigned Manager/Staff see only items activated for their branch; returns names, SKU, category, base unit, active state and current unit conversions; no balance/cost fields in this slice |
+| T-34A | `inventory_catalogue_list(p_search text default null, p_category text default null, p_cursor text default null, p_limit integer default 50) returns jsonb` | Owner-gated Admin can see all catalogue items including retired state and activation history; assigned Manager/Staff see only active items activated for their branch; returns names, SKU, category, base unit, active state and current unit conversions; no balance/cost fields in this slice |
 | T-34A | `inventory_item_create(p_sku text, p_name_en text, p_name_fr text, p_name_ar text, p_category text, p_base_unit text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; creates catalogue metadata only; no branch lock or opening quantity is created |
 | T-34A | `inventory_item_branch_activate(p_item_id uuid, p_confirmed_branch_slug text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; the function independently resolves the sole active branch and requires the supplied slug to match as an explicit human confirmation; creates the immutable branch/item activation lock row only after operational-branch verification |
 | T-34A | `inventory_item_update(p_item_id uuid, p_name_en text, p_name_fr text, p_name_ar text, p_category text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; changes descriptive metadata only; SKU, canonical base unit and retirement state are not writable here |
 | T-34A | `inventory_item_retire(p_item_id uuid, p_reason text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; one-way retirement after locking the branch/item row; rejects non-zero tracked on-hand with `item_has_stock` and any open count/usage draft containing the item with `item_has_open_work`; sets `active=false`, `retired_at`, `retired_by`, and `retirement_reason` atomically |
 | T-34A | `inventory_unit_version_create(p_item_id uuid, p_unit_code text, p_base_quantity numeric(18,6), p_idempotency_key text) returns jsonb` | Owner-gated Admin only; requires an existing branch/item activation row; creates the next immutable version and moves the current pointer atomically while holding the same item lock used by stock writes; base unit itself is not versioned |
-| T-34D | `inventory_list(p_search text default null, p_category text default null, p_cursor text default null, p_limit integer default 50) returns jsonb` | Admin, assigned Manager, assigned Staff; keyset-paged item projection includes `tracking_status`; `on_hand_base` is NULL until verified opening exists, otherwise current ledger sum; Staff receives quantity-only fields |
+| T-34D | `inventory_list(p_search text default null, p_category text default null, p_cursor text default null, p_limit integer default 50) returns jsonb` | Operational picker returns active branch items only for Admin/assigned Manager/assigned Staff; keyset-paged projection includes `tracking_status`; `on_hand_base` is NULL until verified opening exists, otherwise current ledger sum; Staff receives quantity-only fields. Admin reads retired items through catalogue/history projections; authorized historical reports retain retired-item movements |
 | T-34B | `inventory_opening_balance_record(p_item_id uuid, p_entered_quantity numeric(18,6), p_unit_version_id uuid, p_verification_note text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; one-time physical verification for this branch/item; accepts quantity >= 0, including a zero baseline; this is the only operation that can establish tracked status |
 | T-34B | `inventory_receive(p_item_id uuid, p_entered_quantity numeric(18,6), p_unit_version_id uuid, p_idempotency_key text, p_note text default null) returns jsonb` | Admin/assigned Manager; requires the verified opening event; positive receipt; version may be NULL only for canonical base-unit entry |
 | T-34C | `inventory_usage_draft_create(p_business_date date, p_shift text, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; server validates Toronto business date and creates a draft run |
@@ -211,7 +211,7 @@ All RPCs below return `jsonb` unless a read-only table result is explicitly docu
 **T-34A/T-34B dependency:** T-34A creates the minimal `inventory_idempotency` receipt substrate needed to make its metadata writes safe to retry. T-34B extends the same table/protocol to movement, usage and waste writes; it must not create a competing idempotency system.
 
 
-All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity and negative quantities. Zero entered quantity is permitted only for the one-time verified opening event; all receipt/usage/waste/count quantities must be positive, with signed movement direction generated by the server. Reject unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must use the idempotency receipt protocol above; same key with a different request hash is a hard conflict.
+All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity and negative quantities. Zero is permitted for the one-time verified opening event and for a physical count (a real zero-on-shelf observation); receipt, usage and waste quantities must be strictly positive. The server generates signed movement direction and the count adjustment sign from the cutoff variance. Reject unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must use the idempotency receipt protocol above; same key with a different request hash is a hard conflict.
 
 ## 6. Operational journeys
 
@@ -308,7 +308,7 @@ Start count and capture snapshot S at cutoff. In a second session, post a receip
 | INV-42 | Concurrent identical idempotency key + payload | One operation commits; the other returns the same stored result with `replayed=true`; exactly one business write exists |
 | INV-43 | Reverse an opening movement, a reversal movement, or a movement from another branch/item | Rejected; no new movement; original and prior reversal remain unchanged |
 | INV-44 | Two concurrent reversals target the same original movement | Target row lock + partial unique index permit exactly one equal-and-opposite reversal |
-| INV-45 | Submit physical count in canonical base unit | UI displays base unit; server stores entered quantity/unit snapshot and NULL version; counted base equals entered quantity |
+| INV-45 | Submit physical count in canonical base unit, including zero | UI displays base unit; zero is valid; server stores entered quantity/unit snapshot and NULL version; counted base equals entered quantity; negative values reject |
 | INV-46 | Submit non-base unit, conversion version, unknown JSON key or duplicate item in a count line | Rejected; no count line or receipt; caller cannot smuggle a unit conversion into V1 |
 | INV-47 | Retire a tracked item with non-zero on-hand | `item_has_stock`; item stays active and ledger/report totals remain unchanged |
 | INV-48 | Retire an item referenced by an open count or usage draft | `item_has_open_work`; draft/count remains usable and item stays active |
