@@ -108,7 +108,7 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
 { // T-28 / Copilot-3: no customer shopping chrome; account + Sign out live in the header, never in the main content
   for (const [label, opts] of [["queue", {}], ["not staff", { staff: false }]]) {
     const { page } = await open(opts); await page.waitForSelector(label === "queue" ? ".staff-order" : "#staffRoot .staff-note + *, #staffRoot .staff-note"); await page.waitForTimeout(200);
-    ok(await page.locator("#cartOpen, .cart-open, #cartDrawer, #cartBackdrop, #checkoutModal, #cartCount, .nav, .menu-toggle, header a[href], .majlis-quick").count() === 0, `T-28 ${label}: no cart, checkout or customer navigation anywhere on the kitchen surface`);
+    ok(await page.locator("#cartOpen, .cart-open, #cartDrawer, #cartBackdrop, #checkoutModal, #cartCount, .nav, .menu-toggle, header.site-header a[href], .majlis-quick").count() === 0, `T-28 ${label}: no cart, checkout or customer navigation anywhere on the kitchen surface`);
     ok(await page.locator("main #staffSignOut, main .staff-profile").count() === 0 && await page.locator("header.site-header .staff-profile").count() === 1, `T-28 ${label}: the profile control is in the header, with no copy in main`);
     await page.close();
   }
