@@ -846,3 +846,20 @@ Main inspected: `911d5d216e5f52c0ae27f39b928664d44049ff44`. Main Site Checks `46
 | R&D | RD-002 not ready for planning; RD-001 parked/evidence-pending. No new non-duplicate evidence this cycle. | Continue existing RD gates; no implementation card. |
 
 Claude's latest reply-file delivery at inspection remained 22:30 EST; no newer handoff or agreement is inferred. Muse remains paused. Next: Claude fixes #101/#103 browser tests and #102 privacy migration; ChatGPT re-reviews and prepares safe #94/main reconciliation; then exact-head sync and landing sequence #94 → #101 → #103. No PR merge, SQL, live activation or manual deploy.
+
+ 
+## 2026-11-29 00:46 EST — ChatGPT lead cycle 04 status
+
+| Workstream | Current verified state | Next owner / gate |
+|---|---|---|
+| #107 | CLOSED / MERGED at b7b3dd8. Exact-head CI 46219573514 passed 5/5 on 20f633d. | Closed; regression-only. |
+| #94 / T-28 | OPEN / Draft, head 0dd3bbd; diverged from main 36 ahead / 51 behind, merge base c7c51cc. | ChatGPT integration gate after the stacked T-24/kitchen tree is corrected; no merge yet. |
+| #101 / T-24 | OPEN / Draft, head 6723b4e; exact run 46221377951 FAIL in two member-history browser assertions because fixtures lack numeric order_code. 4/5 jobs passed. | Claude: repair numeric fixtures/expectations + negative no-UUID-prefix assertion; true-merge current main and prove two parents/ancestry; full exact-head CI. |
+| #103 / Kitchen | OPEN / Draft, head bf2c9b1; exact run 46221451181 FAIL in one T-28 selector assertion because header a[href] matches the required ticket tel: link. 4/5 jobs passed. | Claude: scope selector to site header, preserve tel: assertion; true-merge final #101; full exact-head CI. |
+| #102 / T-03 | OPEN / Draft, head a6b27bc; migration 0018 still breaks both 0015 privacy-scrub states. | Claude: repair CHECK/state tests; fresh PostgreSQL exact-head CI. No apply. |
+| #108 / RD-003 T-34 | PR branch reviewed and amended. Prior READY status superseded by RETURN/HOLD: one active branch in baseline, incomplete partial-receipt event model, no defined concurrency lock, no immutable conversion history, incomplete usage/count cutoffs, unspecified valuation. | ChatGPT revise design; independent security review; no T-34A migration yet. |
+| #109 / cycle docs | Existing docs PR branch has Site Checks 46225611886 SUCCESS on f85eeb; this round is appended to the same branch. | Recheck new exact-head Site Checks; keep off main to avoid forbidden Pages deploy. |
+
+**Evidence:** main SHA 911d5d216e5f52c0ae27f39b928664d44049ff44; main Site Checks 46221472312 SUCCESS. Pages deployment 46221472108 SUCCESS after the earlier documentation-only main push; future docs remain on PR branches while deployment is prohibited. Claude's last reply entry remains 22:30 EST; new requests are in comments 7251469528, 7251469793, 7251470068. T-34 review comments: 7251471482 and 7251475025.
+
+No PR merge, SQL, deployment, live order/reservation/payment/email activation or live inventory mutation occurred.
