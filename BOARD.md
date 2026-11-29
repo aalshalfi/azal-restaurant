@@ -876,3 +876,20 @@ No PR merge, SQL, deployment, live order/reservation/payment/email activation or
 | #109 cycle docs | Head 56abf112ed5636bbc155a5ac557d8f29400c2021; run 46230824190. Static/SQL/edge PASS; reporting FAIL from shared fixture; browser IN_PROGRESS. | Draft; no main update because it would trigger Pages deployment. |
 
 Root cause of the common reporting failure: synthetic “today” payment timestamp used now() - 1 hour, which becomes yesterday in Toronto's first post-midnight hour. PR #110 pins it to current Toronto date at noon. No product SQL changed.
+
+
+## 2026-11-29 02:05 EST — ChatGPT hourly checkpoint 05
+
+| Workstream | Verified state | Owner / next gate |
+|---|---|---|
+| Main | `911d5d216e5f52c0ae27f39b928664d44049ff44`; main Site Checks run `46221472312` SUCCESS (5/5). Pages deployment `46221472108` completed SUCCESS after prior docs push; no further main writes while deployment is prohibited. | ChatGPT keeps cycle log on PR #109 branch until a non-deploy documentation path is agreed. |
+| #107 admin | CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`; exact-head run `46219573514` SUCCESS (5/5). | Closed. |
+| #101 T-24 | Head `00f5c1280dede650444106dfb456e3f43e628c11`; test syntax correction `90d6f9f` and reporting fixture patch `00f5c12`. Exact-head run `46236626453` IN_PROGRESS. | Claude: after green, true-merge main into #101, manual conflict resolution, parent/ancestor proof, Node + browser + CI. ChatGPT: independent review. |
+| #103 Kitchen | Head `f2387270586fc02538d40ce5621293f5d339c1e9`; browser PASS, reporting FAIL in `46230863524`; still based on old #101 head `9878160`. Privacy/phone/Guest labels are covered by test; no guest_name in staff.js. | Claude: wait for verified #101, then true-merge #101 into #103; ChatGPT re-review. |
+| #94 T-28 | Head `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`, Draft; diverged from main 36/51 since merge base `c7c51cc`; no fresh exact-head CI. | ChatGPT + Claude: manual two-sided integration, preserve shell and T-06, then full CI. |
+| #110 reporting fixture | Head `67747c14b657cc92d0c28429eab0d0acf5cd3a2a`; PR run `46230938990` SUCCESS (5/5). | Test-only fix carried into #101 and this docs branch; no main merge to avoid Pages deployment. |
+| #102 T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; migration 0018 still rejects two 0015 scrub states; no fresh exact-head PostgreSQL CI. | Claude: repair state machine + tests; ChatGPT: independent SQL review. HOLD. |
+| #108 T-34 | Returned for revision; one-location scope, partial receipt event model, concurrency lock, immutable unit conversion, count windows, CAD valuation and exact RLS need revision. | ChatGPT: review revised spec; no implementation card yet. |
+| #109 docs | Draft; new cycle log and same green #110 fixture carried on this branch. | ChatGPT: verify new exact-head CI; no main update/deploy. |
+
+**Next sequence:** #101 exact-head CI → main true-merge into #101 → exact-head Node/browser/CI → #101 true-merge into #103 → exact-head CI and independent review → evaluate landing order #94 → #101 → #103. No PR merge, production SQL, deployment or live activation occurred.
