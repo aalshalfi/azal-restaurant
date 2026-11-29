@@ -1239,3 +1239,16 @@ Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No merge, SQL apply, de
 | #94/#101/#103 | Runs `46257691311`, `46258471169`, `46259311694` | All exact-head 5/5 green; stack remains linear and unmerged. |
 
 #102's earlier SQL failure was a synthetic pickup-slot collision; fixtures were separated into distinct future slots. The separate 0018-after-0019 Supabase CLI migration-history rehearsal remains open. #114 Section 10 remains a proposal only; T-15/T-34 precedence still needs explicit owner approval. No SQL, stock, deployment or shared-data action.
+
+
+## 2026-11-29 07:27 EST — ChatGPT lead cycle 05 (verified exact heads)
+
+| Workstream | Current verified state | Lead disposition / next gate |
+|---|---|---|
+| #94 / T-28 | Head `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` 5/5 SUCCESS; Node 242/242 and browser suites pass. OPEN/Draft, base main. | Code/test gate PASS. Do not merge to main while Pages deployment is prohibited. |
+| #101 / T-24 | Head `f4497af728cacbd9b57127d0fd31994b13f30301`; base #94 head. No standalone workflow run returned for this SHA. | Included as second parent in #103's tested integration tree. Keep evidence distinction; do not claim standalone #101 CI. |
+| #103 / integrated T-24 + T-28 | Head `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; true merge parents previous #103 `4b7b765...` + #101 `f4497af...`; runs `46260308491` and `46259311694` both 5/5 SUCCESS. | Independent code review PASS; privacy, phone link, order_code, Guest/Member EN/FR/AR, pagination, T-06 reject and T-28 header/profile tests verified. Review comment 6102870646. Draft/HOLD for main landing due deployment boundary. |
+| #102 / T-03 | Head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`; run `46260430457` 5/5 SUCCESS; Node 236/236; PostgreSQL voided negative passes. | Code review PASS; review comment 6102871084. Operational HOLD: disposable clone must prove Supabase CLI history reconciliation (0019 recorded, 0018 missing). No db push/repair/apply. |
+| #109 / lead docs | Latest head `ce277699a24170b061dc44d26a79c97bedb1f136`; exact run `46260728781` 5/5 SUCCESS. | Corrected previous stale-run concern; latest head green. Draft/unmerged to avoid Pages deployment. |
+
+**Safety / next:** main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge, deployment, shared SQL, migration repair, production data, payment, reservation or email activation. Continue #102 disposable-history rehearsal and #113/#114 independent review; preserve Claude's assigned implementation ownership.
