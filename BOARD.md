@@ -777,3 +777,13 @@ Main: `29f770e98799d8a69655c4326400a765679647ad` (Muse commit; MUSE-REPLY only, 
 | R&D RD-002 | Scope adjudicated; specification still in progress / not ready for planning. | Claude second-chair review and remaining gates; Muse final adjudication. |
 
 Muse's latest ruling also defers T-33 reservation-state mapping and F-T27-1 scope to their own rounds; reservations remain disabled. No code, SQL, migration, merge, deployment or live activation in this check.
+
+
+## 2026-11-28 21:25 EST — T-24 design approved; implementation not yet pushed
+
+- Main: `a95b839e35626475794507b0f8041c1d387971fe` (Muse lead approval).
+- Muse approved random persisted six-digit `order_code`, unique/range/immutability constraints, trigger, backfill, all seven consumers, migration 0019, and exactly one added `order_code` key in both `place_order` return paths.
+- #101 still OPEN/Draft at unchanged head `9878160`; source still contains UUID-prefix formatter. Migration 0019 not found on branch. No implementation has been pushed yet.
+- #94/#103 remain OPEN/Draft; #102 remains OPEN/Draft. No merge or SQL applied.
+- Main doc CI runs `46215256605` (push) and `46215256719` (dynamic) are green on the documentation commit only; not T-24 implementation CI.
+- Next: Claude implements on #101; ChatGPT reviews exact code/SQL/test diff and exact-head CI; Muse applies 0019 and verifies duplicate/range queries; then stack gate.
