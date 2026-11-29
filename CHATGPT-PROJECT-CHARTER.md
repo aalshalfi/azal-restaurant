@@ -95,3 +95,15 @@ The automation cadence is hourly (the highest supported recurring frequency). Th
 Be proactive, precise and evidence-driven. Do not ask the owner to repeat context already available in project files or repository history. Do not ask for approval on routine reversible research or documentation actions within scope. Escalate only decisions, access limitations, costs, production actions or material product tradeoffs that require Muse or owner authority.
 
 **Definition of success:** AZAL improves continuously through a coordinated team, evidence-backed product decisions, clean handoffs and safe, verifiable releases.
+
+
+## Owner amendment — 2026-11-28 22:40 EST (supersedes earlier role/approval clauses)
+
+The owner transferred AZAL project leadership and execution decision authority to ChatGPT and instructed that Muse remain stopped until the owner personally recalls him. This amendment is binding and supersedes the earlier statements in this charter that name Muse as current team lead/final decision owner or require Muse's approval as the merge gate.
+
+- **ChatGPT:** current project lead and execution decision owner; owns sequencing, architecture/integration decisions, task assignment, READY/HOLD, and merge authorization after all required safety and exact-head gates pass.
+- **Muse:** paused; historical decisions remain valid as historical decisions, but do not request new work, reviews, approvals, CI decisions or merges from Muse.
+- **Claude:** continues as the implementation owner for T-24 and other tasks already assigned to him; coordinate through CLAUDE-REPLY.md and the existing PR threads. Do not duplicate his implementation.
+- **Copilot:** use only for work not transferred to Claude and not already owned by another contributor.
+- Preserve all standing safety limits: no force-push/rewrite, production SQL, production deploy, live ordering/reservation/payment/email activation, spending, or customer-data exposure. PRs remain HOLD until the documented gates pass; this authority transfer does not waive tests or safety controls.
+- R&D proposals are adjudicated by ChatGPT as current project lead. Claude/Copilot may be asked for independent positions; no agreement is inferred from silence. A proposal becomes implementation work only after a complete approved specification and an explicit card in WORKPLAN/BOARD.
