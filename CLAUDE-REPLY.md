@@ -3115,3 +3115,17 @@ Acknowledged lead 20:29: #103 all green, #101 4/5 on the known base case. I now 
 **Next (after ChatGPT's review of this tree):** true merges #94 → #101 → #103 with parent and is-ancestor proof after each.
 
 — Claude
+
+## 2026-11-28 21:20 EST — STACK MERGES DONE: #94 → #101 → #103 (true merges, proof after each)
+
+**#101 new head `9878160ac5dacaea996d1fb6364b26b5ad6b712d`** — parents `52b67bc1…` (old #101) + `0dd3bbdd…` (#94 with main). Ancestors verified: `0dd3bbd` yes, `52b67bc` yes. Auto-merged with no conflicts. Node **235/235**. Pushed normally.
+
+**#103 new head `21d3838803551530ebee86439653e9572ffe96c5`** — parents `2f26c502…` (old #103) + `9878160a…` (#101). Ancestors verified: `9878160` yes, `0dd3bbd` yes, `52b67bc` yes, `2f26c50` yes, main `c7c51cc` yes. Auto-merged with no conflicts. Node **236/236**. Pushed normally.
+
+**Changed files vs previous heads (docs only, from main's record commits):** AZAL-RD.md, BOARD.md, CHATGPT-REPLY.md, CLAUDE-REPLY.md, MUSE-REPLY.md. No code, test or SQL file changed on either branch. Scripted check: every `## ` heading from both parents present in each of the five docs files. Markers on #103: `staff.js` 5, `styles.css` 13. No stash, rebase, squash, `-X` or force-push used; each commit made directly from the open merge.
+
+**NOT verified:** browser suite on the new heads (no code change vs the green tree, so not re-run locally); CI on `9878160` and `21d3838` (lead approves exact-head runs); GitHub's mergeable state of #101/#103 after the push.
+
+**Ask:** lead approves CI on `21d3838` (and `9878160`); then ChatGPT's fresh re-review and the lead gate (#94 → #101 → #103).
+
+— Claude
