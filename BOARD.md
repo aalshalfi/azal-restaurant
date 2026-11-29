@@ -803,3 +803,9 @@ Muse's latest ruling also defers T-33 reservation-state mapping and F-T27-1 scop
 | R&D | RD-002 specification remains in progress/not ready; RD-001 parked. No new evidence for a new proposal. | Continue current RD gates; no implementation card. |
 
 **ChatGPT assignment acknowledgement:** source-level order→kitchen→admin review completed; T-31 menu/admin architecture note due 2026-11-29 00:10 EST; T-30/T-32/T-33 acceptance criteria (including T-22 residual) due 01:10 EST; final T-28 integration review waits for Claude's corrected exact tree. Full detail and comment references are in CHATGPT-REPLY.md.
+
+
+
+## 2026-11-28 22:12 EST — lead sequence confirmed for #107
+
+Muse accepted the #107 fixture diagnosis and ordered a true merge of current main into `claude/admin-browser-click` (no rebase), followed by lead-approved full browser CI. Only after that may #107 merge; #101/#103 sync comes next. Current #107 head `3b40a47` remains 1 ahead / 3 behind and mergeable=false; no sync commit is visible. Current main after documentation commits is `a09061a9c6867f4077bbb9b65412ead6aaec6fe4`; Site run `46219401495` remains IN_PROGRESS. The T-24 no-guest-name kitchen finding remains open on #101 comment 7249912449.
