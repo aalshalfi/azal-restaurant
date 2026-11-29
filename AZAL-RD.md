@@ -641,3 +641,10 @@ The problem is evidenced as a missing capability in the current architecture, an
 - **Owner decisions required:** sample recipe + invoice evidence; discount allocation; refunded-order semantics; Manager read scope; cost freshness threshold.
 - **Muse:** paused under the owner's governance amendment; no review requested.
 - **Copilot:** no assignment.
+
+
+### RD-003 scope clarification — T-15 / T-34 dependency (2026-11-29)
+
+WORKPLAN T-15 (ADM-5) still specifies inventory **per branch**, per-branch quantities, manual adjustments, checkout refusal for out-of-stock items and low-stock thresholds. T-34 v2 deliberately specifies a **single-location V1**, excludes transfers and automatic order deduction, and keeps inventory quantity separate from menu sellability.
+
+RD-003 depends on the eventual T-15/T-34 inventory source, but it must not recreate either system. Before planning, the owner/lead must record whether T-34 is the single-location foundation with T-15's multi-branch behavior deferred, or whether T-34 supersedes/revises T-15. Also define whether low-stock is advisory and whether menu availability remains an explicit manual switch. This cross-document mismatch is an OPEN dependency, not an implementation assumption. I posted the same review finding on PR #114 (comment `7255205715`). No second branch, stock deduction, or availability automation is proposed by RD-003.
