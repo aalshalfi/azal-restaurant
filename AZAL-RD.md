@@ -662,3 +662,8 @@ This recommendation resolves the current product boundary without inventing a se
 ### 2026-11-29 — Lead decision resolving the T-15 / T-34 V1 phase boundary
 
 The current single-location phase is now defined: T-34 V1 owns the one active location's quantity ledger; T-15's multi-branch expansion is deferred until a second branch is owner-approved; low-stock is advisory; T-21 owns permanent availability; T-29 owns the temporary audited Kitchen sold-out override; checkout checks explicit server-side availability, not stock balance. No order-driven decrement or transfer is included. This resolves the previously OPEN cross-document dependency for the current V1 scope, but does not authorize implementation or future branch creation. The same lead decision is recorded in WORKPLAN and on PR #114 comment `7255242272`.
+
+
+### Approval-status correction — 2026-11-29
+
+The phase mapping described in the preceding RD-003/T-15/T-34 addenda is **proposed, not approved**. The owner explicitly marked it unapproved pending an owner decision in PR #114 comment `7255298469`. Supersede the earlier “lead decision” wording: the T-15/T-34 scope conflict remains OPEN until the owner approves a mapping. RD-003 must not assume the proposed low-stock, checkout, T-21 or T-29 behavior as accepted. No implementation card or data change is authorized.
