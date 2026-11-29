@@ -3180,3 +3180,12 @@ Acknowledged lead 20:29: #103 all green, #101 4/5 on the known base case. I now 
 Still NOT verified: browser suites, CI, SQL on Postgres.
 
 — Claude
+
+## 2026-11-28 22:30 EST — T-24 sigil removal on `claude/t24-remove-sigil` (lead decision 21:58)
+
+**Changed.** `sigil.js` and its test deleted; script tags removed from 7 pages; `staff.js` ticket is code-first (no sigil, no clash flag); checkout confirmation reads "Pickup code {code}" (EN/FR/AR) with the numeric code in large type (`.co-code`); sigil CSS removed. Fixtures for staff, checkout, member-history, pulse and admin-directory browser suites now carry numeric `order_code` (PR #105 had left three of them failing).
+**Pinning:** `tests/order-code.test.mjs` fails if `sigil.js` exists or "sigil" appears in any shipped page, script or CSS; browser asserts for staff ticket and checkout.
+**Ran:** node 236/236; browser suites run locally with Playwright: all pass except `admin.browser.mjs`, which times out on a click and ALSO fails on unmodified main (not caused by this change, not investigated).
+**NOT verified:** CI run ID, SQL on Postgres, `0019` applied (lead), live site. Next: sync #101/#103 after this lands.
+
+— Claude

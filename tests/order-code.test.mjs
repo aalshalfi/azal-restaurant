@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 const sql = fs.readFileSync(new URL("../supabase/migrations/0019_order_code.sql", import.meta.url), "utf8");
-const shipped = ["checkout.js", "staff.js", "sigil.js", "member-history.js", "pulse.js", "admin.js", "admin-team.js"];
+const shipped = ["checkout.js", "staff.js", "member-history.js", "pulse.js", "admin.js", "admin-team.js"];
 
 test("T-24: no shipped script derives the guest order code from the UUID", () => {
   for (const f of shipped) {
@@ -37,4 +37,11 @@ test("T-24: 0019 place_order returns order_code on both paths and differs from 0
 
 test("T-24: manager branch list returns order_code", () => {
   assert.match(sql, /select o\.id,o\.order_code,o\.branch_slug/);
+});
+
+test("T-24: the sigil is gone; the numeric code alone is the order identity", () => {
+  assert.equal(fs.existsSync(new URL("../sigil.js", import.meta.url)), false);
+  for (const f of [...shipped, "styles.css", "staff.html", "index.html", "menu.html", "member.html", "story.html", "404.html"]) {
+    assert.doesNotMatch(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"), /sigil/i, f);
+  }
 });
