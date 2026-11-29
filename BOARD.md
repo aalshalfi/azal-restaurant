@@ -1201,3 +1201,19 @@ Main baseline remains `911d5d2...`; no main merge, SQL, production data or deplo
 
 No main merge, deployment, SQL or live activation.
 
+
+
+## 2026-11-29 07:03 EST — refreshed exact-head status
+
+| Stream | Exact head / evidence | State | Next gate |
+|---|---|---|---|
+| #94 T-28 shell | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` 5/5; Node 242/242 | Exact-head green; Draft | Preserve as stack base; no main landing before deployment window |
+| #101 T-24 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run `46258471169` 5/5; Node 244/244 | Exact-head green; Draft | Dependent #103 now verified |
+| #103 integrated kitchen | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; run `46259311694` 5/5; Node 245/245 | **READY FOR LEAD GATE**, Draft/unmerged; independent source review complete | Owner-controlled landing window; do not trigger Pages deployment in this cycle |
+| Stack ancestry | main→#94 51/0; #94→#101 30/0; #101→#103 18/0 | Linear; no divergence or history rewrite | Keep stack order #94 → #101 → #103 |
+| #102 T-03 | `43d963c4397a97947cefc367ae1edb20880f46ea`; runs `46260179345` / `46260183182` | Static + Edge green; SQL/reporting/browser in progress | Verify exact-head result; migration-history rehearsal still required |
+| #113 T-30..T-33 | `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run `46254540568` 5/5 | Planning baseline only | Add exact RPC/RLS/idempotency/capacity contracts; reservations OFF |
+| #114 T-34 v2 | `df652aa2c01cdc0e1f57f4958202a119b51325f5`; run `46258716547` 5/5 | Draft/HOLD; review corrections + owner scope decision | Resolve lock/unit/count-role/effort; T-15/T-34 mapping remains OPEN |
+| R&D | AZAL-RD cycle 04 | No new RD-004; RD-001..003 remain research/specification only | Continue evidence-led review; no duplicate card |
+
+#118 and #119 temporary CI-only PRs are closed without merge. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge, SQL, production data, deployment or live activation.
