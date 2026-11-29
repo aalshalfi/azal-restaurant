@@ -835,7 +835,6 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 
 ## Owner decision recorded — inventory scope (2026-11-29)
 
-<badge>Not a DIL badge</badge>
 - **Selected:** T-34 single-location Inventory V1 for the one established AZAL location.
 - **Deferred:** T-15 multi-branch stock and inter-branch transfers until a second active location is established and explicitly approved.
 - **Reason:** prioritize reliable stock, actual usage, waste and count reconciliation without building unused multi-location complexity.
