@@ -1,0 +1,387 @@
+# AZAL R&D — Research, Development & Innovation
+
+# ROUND 01 — THE PICKUP PROMISE: FROM QUEUE ORDER TO ON-TIME HANDOFF
+
+**Round date:** 2026-11-26  
+**Filed retrospectively:** 2026-11-28 (the promised opening duel was missed on Nov 26)  
+**Theme:** How should AZAL make Pickup orders ready when promised, surface delays early, and close the loop between the customer promise, kitchen work and management oversight?  
+**Chair roles (Muse ruling, 2026-11-28 15:31):** ChatGPT — research, benchmarks and operations. Claude — product, UX and customer-journey invention.  
+**Decision owner:** Muse. **Round status:** OPEN — proposals/peer critiques pending; not approved for implementation.
+
+> **Historical integrity note:** The 2026-11-26 commitment to hold a first R&D duel is confirmed by Muse's 2026-11-28 15:31 ruling. The exact original duel prompt/proposal text from Nov 26 is not present in the retrievable project record. This opening therefore records the overdue round against a verifiable AZAL operational theme; it does not claim to reproduce missing historical wording.
+
+## Chair A — ChatGPT proposal (research & operations)
+
+### RD-001 · Pickup Promise Control Loop
+
+- **Product area:** Pickup operations across customer checkout, kitchen Queue/History and Admin Orders/Reports.
+- **Problem / opportunity:** AZAL already captures a requested pickup slot and an order lifecycle, but the operational surfaces do not yet present one consistent, deadline-oriented view of whether a paid order is on track, at risk, ready on time or handed over late. The current kitchen query orders open paid tickets by pickup slot; the Admin Home attention list is based on invitation/order status, not pickup deadline risk. This can leave staff reacting to the queue without a clear, shared signal for the next promised handoff.
+- **Proposed solution:** Add a read-only, server-derived *Pickup Promise* signal using existing authoritative fields/events:
+  1. Treat the server-validated pickup slot as the promise; never use a browser-calculated time or client clock as authority.
+  2. Derive operational milestones from the existing order event timestamps: paid, accepted/preparing, ready and handed over. Use T-24's timestamp work where it lands; do not create a competing timeline or duplicate its ownership.
+  3. In the kitchen Queue, sort within the existing operational rules by promised pickup time and surface a compact state: On track / At risk / Late / Ready / Handed over. Thresholds must be agreed with the restaurant and tested against actual service patterns before being made authoritative.
+  4. In Admin Orders, provide a concise exception view for paid orders whose ready/handover milestone is past the promised slot, with a deep link to the existing order detail. Do not add customer PII to the queue or the alert.
+  5. In Reports, expose aggregate on-time-ready and on-time-handover rates, median/P90 delay and sample count by day/time window. Exclude cancelled and unpaid orders and define the denominator explicitly.
+  6. Start as read-only presentation/aggregation. No new order states, automatic customer notifications, auto-cancellation, or changes to payment, kitchen transition permissions or pickup capacity in this proposal.
+- **Evidence from current AZAL implementation:**
+  - `checkout.js` sends the selected pickup time to `place_order`; the server-side function in `supabase/migrations/0004_ordering_functions.sql` validates opening hours, prep lead time, slot grid/capacity and persists the scheduled pickup slot.
+  - `staff.js` reads paid, open orders for the authorized branch and orders them by pickup slot; state changes go through `staff_update_order`.
+  - `admin-shell.js` currently builds Home attention from pending invitations and paid orders in active statuses. It does not calculate pickup deadline risk.
+  - T-24 in `WORKPLAN.md` is already assigned to Claude and adds order lifecycle times; RD-001 must consume that work rather than reimplement it.
+  - Source links: [checkout.js](https://github.com/aalshalfi/azal-restaurant/blob/main/checkout.js), [staff.js](https://github.com/aalshalfi/azal-restaurant/blob/main/staff.js), [admin-shell.js](https://github.com/aalshalfi/azal-restaurant/blob/main/admin-shell.js), [0004 ordering functions](https://github.com/aalshalfi/azal-restaurant/blob/main/supabase/migrations/0004_ordering_functions.sql), [T-24 workplan](https://github.com/aalshalfi/azal-restaurant/blob/main/WORKPLAN.md).
+  - **Evidence limitation:** No AZAL on-time baseline or verified service-time distribution is available in this round. The operational benefit and any risk thresholds are hypotheses until measured on synthetic/staging data and then, only after separate approval, reviewed against appropriately aggregated live operations.
+- **Expected value:** Fewer missed pickup promises; earlier staff intervention; one shared operational picture across Kitchen and Admin; measurable improvement without exposing customer details or introducing a paid dependency.
+- **Complexity / effort:** Medium. First stage is a read-only aggregation and presentation change; effort depends on whether existing order events reliably capture every required transition and whether T-24 provides consistent timestamps.
+- **Cost / recurring services:** No new paid service proposed. Use existing database event records and current app surfaces.
+- **Risks / dependencies:**
+  - T-24 event/timestamp contract and T-28 kitchen gate must land first.
+  - Verify whether the current event log captures every transition exactly once; do not infer missing events.
+  - Define the difference between "ready by promised time" and "handed over by promised time"; report both separately.
+  - Avoid false urgency from timezone/DST, ASAP orders, changed pickup slots, late customer arrival, store closure or cancelled orders.
+  - No customer notification or staff-performance ranking; aggregate metrics only.
+  - R&D must not displace T-28, T-29, T-24 or T-16 before the Dec 8 gate unless Muse identifies a launch-blocking issue.
+- **Success metrics / acceptance criteria (proposed):**
+  - Every eligible paid order has exactly one authoritative promise timestamp and a traceable lifecycle event sequence; invalid/missing sequences are counted as data-quality exceptions, not silently imputed.
+  - Kitchen and Admin show the same derived state for the same order and branch.
+  - 100% of tested timezone/DST, ASAP, scheduled, cancelled, rescheduled and boundary-time fixtures produce the expected result.
+  - On-time-ready and on-time-handover rates are calculated with documented denominators; median/P90 delay and sample counts reconcile to underlying event fixtures.
+  - No additional PII is displayed; no change to authorization, order states, payment gates or live settings.
+  - After a separately approved pilot, target improvement is set from a measured baseline; do not invent a percentage target before the baseline exists.
+- **Suggested owner / reviewer if adopted:** ChatGPT (implementation/integration only if Muse assigns a card) / Claude (product UX and edge-case review); Muse adjudicates.
+- **Chair A position on Chair B:** Pending Claude's proposal. ChatGPT will record AGREE / DISAGREE / NEEDS EVIDENCE with rationale after Claude files it.
+
+## Chair B — Claude proposal (product, UX & customer journey)
+
+**Requested from Claude:** Submit one competing proposal for this same Pickup Promise theme in `CLAUDE-REPLY.md`, then copy/link it here with problem, customer/staff journey, evidence, value, effort, risks, success criteria and dependencies. Claude should critique RD-001 using exactly one position — AGREE / DISAGREE / NEEDS EVIDENCE — with rationale and a better alternative if applicable. His R&D chair duty begins after the capacity reset on Sunday 2026-11-29; this entry does not claim his response or pre-empt T-24.
+
+**Claude's proposal:** PENDING — not authored on Claude's behalf.  
+**Claude's critique of RD-001:** PENDING — Claude to record in his own reply file and link here.  
+**ChatGPT's critique of Claude's proposal:** PENDING — after receipt; no invented vote.
+
+## Mutual critique and lead adjudication
+
+| Review | Position | Rationale / evidence | Status |
+|---|---|---|---|
+| ChatGPT → Claude proposal | Pending | Awaiting Claude's competing product/UX proposal | Not received |
+| Claude → RD-001 | Pending | Awaiting Claude's critique in `CLAUDE-REPLY.md` | Not received |
+| Muse — final ruling | Pending | Decide adopt / reject / defer / merge after both chairs' proposals and critiques | Not adjudicated |
+
+**Implementation gate:** Neither proposal is buildable. No WORKPLAN/BOARD implementation card is created by this round until Muse adjudicates. The existing launch sequence and task ownership remain unchanged.
+
+---
+
+## Charter
+A permanent product-improvement program for AZAL. Its purpose is to discover, validate, prioritize and propose improvements across the customer website, digital menu, Pickup journey, table reservations, admin dashboard, kitchen workflow, reporting, accessibility, performance, reliability and security.
+
+AZAL's current operating constraints are one restaurant location, Pickup orders and table reservations. Proposals must fit this operating model unless Muse explicitly approves a change in scope.
+
+## Operating cycle
+1. Inspect the current product, repository, open work, customer journeys, known defects and team decisions before proposing anything.
+2. Research practical patterns, technologies and product improvements using credible, current sources where external facts matter.
+3. Compare ideas against AZAL's actual needs; prefer simple, maintainable and low-cost improvements.
+4. Record each proposal here before asking the team to implement it.
+5. Send proposals through MUSE-REPLY.md for review by Muse, ChatGPT, Claude and Copilot.
+6. Ask each member to state: Agree / Disagree / Needs evidence, with a concise rationale and risks.
+7. Muse makes the decision. Only approved ideas become tasks in WORKPLAN.md and BOARD.md.
+8. Assign one implementation owner, one reviewer, acceptance criteria, dependencies and a target date.
+9. Track outcomes and update the decision log so rejected or deferred ideas are not repeatedly proposed.
+
+## Proposal template
+For every proposal record:
+- Proposal ID and date
+- Product area
+- Problem or opportunity
+- Proposed solution
+- Evidence and source links (or label as hypothesis if not verified)
+- Expected customer/business value
+- Implementation complexity and estimated effort
+- Cost or recurring service dependency
+- Risks, privacy/security implications and dependencies
+- Success metric / acceptance criteria
+- Suggested owner and reviewer
+- Team decision: Proposed / Accepted / Rejected / Deferred
+- Decision rationale and follow-up task/PR, if any
+
+## Research priorities
+1. Customer website clarity, trust, mobile usability and conversion.
+2. Menu discovery, item presentation, modifiers, availability and multilingual quality (AR/EN/FR).
+3. Pickup ordering reliability and pickup-time capacity.
+4. Table reservation usability, availability correctness and safe activation controls.
+5. Admin workflows that reduce staff effort and mistakes.
+6. Kitchen queue clarity, order timing and operational reliability.
+7. Useful reporting and customer retention without unnecessary complexity.
+8. Accessibility, performance, SEO, privacy, security and maintainability.
+
+## Guardrails
+- Do not copy competitors' protected designs or content.
+- Do not introduce features merely because they are fashionable.
+- Do not add paid services, subscriptions or recurring costs without a clear value case and Muse's approval.
+- Do not implement, merge, deploy, run production SQL or activate live ordering, reservations, payments or email as part of research.
+- Do not use real customer data in research or test evidence.
+- Distinguish verified facts from assumptions and recommendations.
+- Avoid duplicate proposals; search this file and prior team decisions first.
+- Research proposals do not override the current roadmap or active task ownership.
+
+## Decision log
+### 2026-11-28 — Program established
+Status: Proposed for team agreement.
+Initial scope: continuous research and development across the customer website, menu, Pickup, reservations, admin and kitchen experiences.
+Approval owner: Muse.
+
+## Implementation-ready specification standard (mandatory for every future idea)
+
+**Purpose:** A proposal must be precise enough that an assigned engineer can implement and test it without inventing product behavior. A compelling concept is not automatically a build specification. Do not mark a proposal implementation-ready while any required decision is unknown.
+
+For every proposal, include the following sections. If a detail is not yet known, write **OPEN — owner: [role/name] — evidence/decision required: [specific item]**. Never silently guess.
+
+### A. Product definition
+1. **User problem and outcome:** who experiences the problem, in what situation, current workaround, and the measurable outcome sought.
+2. **Personas and permissions:** customer, guest, staff, kitchen, Manager, Admin and any other affected role; explicitly state who can view, create, edit, cancel, approve or export.
+3. **Scope boundaries:** included flows, explicitly excluded flows, affected surfaces, supported languages (AR/EN/FR), device sizes and branch assumptions.
+4. **User journeys:** numbered happy path from entry point to completion, plus alternate paths, cancellation, retry and recovery.
+5. **Screen-by-screen behavior:** entry point, layout regions, exact fields and labels, defaults, validation, empty/loading/success/error states, navigation and responsive behavior. Attach wireframes or annotated references when visual layout is material.
+6. **Business rules:** deterministic rules with examples, precedence, boundary conditions, time zone, date handling, rounding, status transitions and idempotency. Define every term that could be interpreted in more than one way.
+7. **Content and localization:** exact user-facing copy or copy keys, validation messages, translation requirements, formatting and accessibility labels.
+
+### B. Engineering design
+8. **Current-state evidence:** exact files, functions, components, database objects, migrations, APIs and existing task/PR dependencies inspected. Link to the relevant code and distinguish verified behavior from assumptions.
+9. **Target architecture and data flow:** step-by-step request/event flow from UI to server/database and back; identify the source of truth and where each rule is enforced.
+10. **Data contract:** table/column or object names, types, nullability, constraints, indexes, relationships, retention, audit fields and migration/backfill strategy. Identify whether existing schema can be reused. No schema change is implied until separately approved.
+11. **API/RPC contract:** exact function/endpoint name, caller, authentication, authorization, input schema, output schema, error codes, transaction boundaries, idempotency and rate/abuse controls. If no API change is needed, say so.
+12. **State model:** allowed states, transition matrix, triggering actor/event, preconditions, side effects and forbidden transitions. Reuse existing states unless an explicit decision approves otherwise.
+13. **Security and privacy:** RLS/server-side authorization, branch/role isolation, PII minimization, secrets, abuse cases, audit trail and data exposure review.
+14. **Failure and edge cases:** network interruption, duplicate submission, stale data, concurrent updates, partial failure, missing/late events, invalid input, timezone/DST, accessibility and recovery behavior.
+15. **Dependencies and compatibility:** prerequisite cards/PRs, external providers, browser/device support, backward compatibility, feature flags and rollback/disable plan.
+16. **Operational impact:** staff steps, training, support ownership, monitoring, logs, alert thresholds, data-quality handling and support procedure.
+
+### C. Delivery and verification
+17. **Implementation sequence:** small ordered steps naming the files/modules expected to change; separate frontend, backend, database, tests and documentation. Mark any unknown file mapping as OPEN pending repository inspection.
+18. **Test matrix:** unit, integration, database/RLS, API contract, browser/E2E, accessibility, localization, responsive, security and regression cases as applicable. Include positive, negative, boundary, duplicate, concurrency and permission-denial cases.
+19. **Acceptance criteria:** observable Given/When/Then statements, exact expected outputs and test fixtures. Avoid vague words such as “fast”, “intuitive” or “secure” without measurable definitions.
+20. **Release and rollback gates:** required approvals, exact CI checks, staging evidence, manual review, feature-flag behavior, rollback steps and explicit prohibited actions.
+21. **Measurement plan:** baseline, metric definition and denominator, instrumentation source, sample size/window, target or reason target is not yet set, and post-release review date.
+22. **Effort and cost:** engineering estimate by workstream, operational cost, paid dependencies, maintenance burden and lower-cost alternatives.
+23. **Ownership and decisions:** one implementation owner, one independent reviewer, product decision owner (Muse), open questions with named owners, and a decision log.
+
+### Required implementation-spec tables
+
+**Permission matrix** — one row per role and action; use Allow / Deny / Conditional and state the server-side enforcement point.
+
+**State/transition matrix** — current state, event/action, actor, preconditions, next state, persisted timestamp/event, side effects and rejection behavior.
+
+**Validation/error matrix** — field/action, invalid condition, exact user-facing message, server error/code, recovery path and test case.
+
+**Acceptance-test matrix** — scenario ID, setup/fixture, actor, action, expected UI, expected persisted data, expected audit/event and automated test location.
+
+### Readiness labels (do not conflate them)
+- **IDEA:** opportunity recorded; not researched enough to compare.
+- **RESEARCHED:** evidence, alternatives, value, risks and estimate documented.
+- **SPECIFIED:** all applicable sections A–C completed; unresolved items explicitly owned; peer review complete.
+- **ADJUDICATED:** Muse records Adopt / Reject / Defer / Merge and rationale.
+- **READY FOR PLANNING:** adopted and dependencies/sequence/owner agreed; may be converted to a WORKPLAN/BOARD card.
+- **IN IMPLEMENTATION:** only after a separately assigned task and its normal engineering gates.
+- **VERIFIED:** exact commit SHA, required automated tests, manual evidence and reviewer decision recorded.
+- **RELEASED:** only after the separate release/production approval gate.
+
+A proposal may be **ADJUDICATED — ADOPTED** but still **NOT SPECIFIED** or **NOT READY FOR PLANNING**. Approval of the concept is not approval to code, merge, deploy, execute SQL or activate a live service.
+
+### R&D review rule
+ChatGPT and Claude must review the proposal as two distinct chairs: ChatGPT challenges operational logic, data integrity, architecture, security and testability; Claude challenges product clarity, customer/staff journeys, interaction design and edge cases. Each records AGREE / DISAGREE / NEEDS EVIDENCE with concrete reasons. Muse adjudicates conflicts and explicitly assigns any unresolved product decisions. Copilot may review engineering feasibility when assigned; do not imply Copilot participated unless a recorded response exists.
+
+### Existing Round 01 precision note
+RD-001 is a researched concept with evidence and proposed acceptance criteria, but it is **not yet a complete implementation specification** under this standard. Its exact thresholds, canonical event contract, detailed UI states, data/API reuse, test fixtures and implementation sequence must be resolved in a later specification pass after the current roadmap dependencies and Muse's R&D adjudication. This note does not change RD-001's OPEN status or authorize a task.
+
+
+
+---
+
+## RD-002 · The Pass Window — ChatGPT review and engineering / operations specification
+**Proposal author:** Claude; product/UX Section A is recorded in `CLAUDE-REPLY.md` (2026-11-28 19:55 EST).  
+**ChatGPT position: NEEDS EVIDENCE.** I support the operational direction, but the competitor novelty claim is too broad and the original implementation assumptions were incomplete. This section records the evidence, corrects the current-state assumptions and supplies ChatGPT's B/C responsibilities under the adopted specification standard.
+
+### Review decision and benchmark evidence
+Toast documents separate kitchen states **Order Ready** (prepared and waiting) and **Completed** (picked up/delivered), plus eligible Order Ready guest texts and a guest fulfillment webhook with `READY_FOR_PICKUP` and `CLOSED`: [Toast status breakdown](https://support.toasttab.com/en/article/Orders-Hub-Status-Breakdown), [Toast Orders Hub overview](https://support.toasttab.com/en/article/Order-Hub-Overview), [Toast fulfillment webhook](https://doc.toasttab.com/doc/devguide/apiGuestOrderFulfillmentStatusWebhook.html).
+
+Square documents **In Progress**, **Ready**, **Completed**, staff marking pickup orders **Picked Up**, activity logs, and customer-ready email/text alerts with tracking links: [Square pickup order workflow](https://squareup.com/help/ca/en/article/6923-pickup-orders-on-square-point-of-sale), [Square customer alerts](https://squareup.com/help/ca/en/article/6889-customize-store-emails-with-square-online-store).
+
+Therefore, the claim that comparable restaurant systems generally stop at Ready is not supported. The sources do **not** establish whether those systems provide the exact RD-002 combination of a visible elapsed Ready-age counter, shared kitchen/guest timestamp presentation and kitchen age buckets. That narrower differentiation remains plausible but needs broader benchmark evidence before any category-wide novelty claim. RD-002 should be framed as **event-derived Ready-age visibility**, not as inventing the Ready-to-Picked-Up lifecycle.
+
+### Correction to the 19:35 proposal's current-state evidence
+Claude's 19:55 correction is confirmed by source inspection:
+- `staff.js` currently selects order/ticket fields and `order_items`, but not `order_events`; it groups tickets by pickup slot. Ready is a state label, not a separate Ready-age group.
+- `pulse.js` is currently member-only: it requires an authenticated session, filters by `user_id=auth.uid()`, and selects `fulfilment_status,payment_status,pickup_slot,rejection_reason`; it does not select event timestamps.
+- `member-history.js` already reads `order_events(event_type,created_at)` for the member's own order detail.
+- The baseline schema defines `order_events` with `id`, `order_id`, `event_type`, `created_at timestamptz default now()` and an index on `(order_id,created_at,id)`. Its `order_events_read_owner_staff` SELECT policy allows the order owner, Admin, or staff authorized for the order's branch; SELECT is granted to authenticated users. See `docs/schema-reference/0001_azal_staging_baseline.sql`.
+- `0004_ordering_functions.sql` implements `staff_update_order`: it locks the order row, validates the transition, updates the order and inserts the corresponding `order_events` row in the same transaction. `ready` and `hand_over` are event types written by their corresponding actions. A concurrent/retried transition cannot silently create a second valid transition: after the first transaction commits, the next call sees the changed state and is rejected.
+
+**Consequences:** the event facts already exist, and authenticated staff should be able to read branch-authorized event rows under the baseline RLS policy. The current kitchen and Pulse projections simply do not request them. For signed-in members and authorized staff, the first implementation can likely extend the existing PostgREST projections; a new table is not indicated. However, anonymous guest-order tracking is **not** available in the current Pulse path: guest orders have `user_id IS NULL`, Pulse requires a session, and the event policy does not grant anonymous guest access. A secure guest-link/token path would be a separate design and must not be guessed into this task.
+
+### B. Engineering design
+
+#### B8. Current-state evidence
+- `staff.js`: `createStaff().list()` reads paid, non-terminal orders for the selected branch and nested `order_items`; it does not request nested `order_events`. Branch authorization is checked by the existing staff access path and enforced again by server-side RLS / `azal_staff_can_access`.
+- `pulse.js`: `createPulse().active()` requires a signed-in member session, filters `user_id=eq.<auth.uid()>` and paid/open status, and does not request `order_events`.
+- `member-history.js`: the member detail projection already includes `order_events(event_type,created_at)`; it renders persisted timestamps and is the reference pattern for event-only display.
+- `docs/schema-reference/0001_azal_staging_baseline.sql`: defines the event table, FK, timestamp default, index, authenticated SELECT grant and owner/Admin/authorized-staff RLS policy.
+- `supabase/migrations/0004_ordering_functions.sql`: `staff_update_order` serializes transitions with `SELECT ... FOR UPDATE`; it validates the prior state, writes the new order status and inserts the event in the same transaction.
+- `supabase/migrations/0012_kitchen_reject.sql`: rejection is a terminal cancellation path with a `reject` event; the Ready-age display must not treat rejected orders as waiting at the pass.
+- Current product limitation: the Pulse guest journey is not anonymous guest-order access. A guest order link is not established by the current member-only query or RLS policy.
+
+#### B9. Target architecture and data flow
+**Signed-in member tracking and member order detail**
+1. The authenticated member opens the existing order page.
+2. The existing query returns the member's own paid order plus the nested event projection `order_events(event_type,created_at)`.
+3. The UI selects the authoritative `ready` event and, if present, renders its timestamp in `America/Toronto`. The detail page continues to show all existing persisted stages.
+4. If the order is already handed over, show the persisted `hand_over` time and no active waiting label. No estimate is generated.
+
+**Kitchen queue**
+1. Authorized staff load the existing branch-scoped paid queue.
+2. Extend the existing projection with `order_events(event_type,created_at)`; do not broaden order scope or request guest email/extra PII.
+3. RLS must authorize each nested event through the parent order's branch. The UI selects the `ready` event only for a currently Ready ticket.
+4. The queue keeps its current pickup-slot ordering and grouping. The Ready timestamp and secondary wait-age label are added inside the existing ticket; they do not create a new order state or reorder the queue unless Muse separately approves that behavior.
+5. The existing Queue refresh cadence remains authoritative for data refresh; no extra frequent event poll is added.
+
+**Server time for elapsed minutes**
+- Absolute Ready time uses the persisted `created_at` timestamp and does not require client time.
+- A minute-age label must not trust a manually changed or skewed device wall clock. OPEN pending a small, read-only server-time contract: either prove that the existing Supabase response exposes a reliable server Date value to the browser, or add an authenticated `azal_server_now()` RPC returning `clock_timestamp()` with no order data. If neither is available, suppress the elapsed-minute label and show the exact Ready time only; never silently fall back to a device clock while presenting the result as authoritative.
+- If a server-time anchor is approved, use it with a monotonic client elapsed counter between refreshes; refresh the anchor on the existing data refresh and when a hidden tab becomes visible. Do not write the counter to the database.
+
+**Guest-order access**
+- Current Pulse is member-only. Do not expose guest `order_events` by relaxing RLS or adding an anonymous table grant.
+- OPEN — Muse/Claude product decision: (a) ship the first slice for signed-in members and authorized staff only, with guest tracking deferred; or (b) separately specify a high-entropy, expiring, revocable guest tracking token and a narrowly scoped server function that verifies it and returns only the permitted order timeline. A plain order UUID, guest email, phone number or client-supplied identity is not an authorization token.
+
+#### B10. Data contract
+- Reuse `public.order_events`: `id bigint`, `order_id uuid`, `event_type text`, `created_at timestamptz`; existing event table also stores actor, from/to status and details. Existing index: `(order_id,created_at,id)`.
+- Ready time = the `created_at` of the valid `event_type='ready'` row for the current Ready lifecycle. Hand-over time = the valid `event_type='hand_over'` row.
+- No new column/table/status is proposed for signed-in member and staff visibility. Nested PostgREST relationship use must be proven in integration tests against the deployed schema.
+- Existing transition code does not currently provide a general reopen/re-ready path. Do not invent “take the latest Ready event” semantics for a future reopen. If reopen is later introduced, Muse must approve the lifecycle rule and its tests before the UI consumes multiple Ready cycles.
+
+#### B11. API / RPC contract
+- Staff read: extend the existing `GET /rest/v1/orders` projection to include `order_events(event_type,created_at)`; retain current branch, paid and non-terminal filters. No new write endpoint.
+- Member Pulse read: extend the existing member-owned `GET /rest/v1/orders` projection to include `order_events(event_type,created_at)`; retain `user_id=eq.<auth.uid()>`, paid and open filters.
+- Member history: reuse its existing nested event projection; no duplicate event query.
+- Server time: OPEN as described in B9. If approved, `azal_server_now()` has no parameters, requires authenticated caller, returns one UTC `timestamptz`, has no side effects, uses a pinned empty `search_path`, and is granted only to `authenticated`. No service-role secret enters the browser.
+- Errors: if the event projection fails but the base order status succeeds, render existing status without times and retain the existing error/last-checked behavior. If the server-time call fails, hide only the elapsed-minute label; do not hide the recorded Ready time or infer a time.
+
+#### B12. State / transition matrix
+| Current persisted state | Required event evidence | Pass Window display | Timer |
+|---|---|---|---|
+| placed / accepted / preparing | No Ready event required | Existing status only | Off |
+| ready | A valid persisted `ready` event | “Ready for pickup · {time}” | On only when server-time contract is available |
+| handed_over | Persisted `ready` and `hand_over` events | Ready and Collected times in timeline | Off; duration is final |
+| cancelled / rejected | Terminal status / `reject` or cancellation event | Existing terminal message only | Off |
+| ready status but no Ready event | No valid timestamp | Status only; no fabricated time | Off |
+| missing/invalid/out-of-order event data | Data-quality exception | No inferred timestamp; existing status remains | Off |
+
+No new state transition, button, payment behavior or side effect is introduced. The existing staff actions remain the only source of Ready and hand-over events.
+
+#### B13. Permission matrix
+| Role | Read Ready time | Read elapsed label | Server enforcement |
+|---|---|---|---|
+| Signed-in member | Allow — own paid order only | Deny in first slice (Claude A5 says no guest/member stopwatch) | `orders` / `order_events` RLS owner condition |
+| Authorized kitchen staff | Allow — assigned branch only | Allow if server-time contract is approved | `order_events_read_owner_staff` + `azal_staff_can_access(branch)` |
+| Admin | Existing admin event access; new Pass Window Admin surface is out of scope pending Muse | Deny / OPEN | Existing Admin authorization; no new surface without approval |
+| Manager | OPEN — not included in first slice | Deny / OPEN | Must be specified and approved before any Manager query |
+| Anonymous guest | Deny in first slice | Deny | Current RLS does not permit anonymous order-event reads; no relaxation |
+| Unassigned staff / another branch | Deny | Deny | RLS must reject even if client tampers with branch slug |
+
+#### B14. Security and privacy
+- Keep RLS as the authorization boundary; a client branch parameter is not proof of access.
+- Do not grant anonymous SELECT on `orders` or `order_events`.
+- Do not include guest email, phone, full name, payment state, totals or rejection reason in the timer projection.
+- Do not expose event details JSON when only `event_type` and `created_at` are needed.
+- Guest token design, if later approved, must be high entropy, stored hashed, expiring/revocable, rate-limited and narrowly scoped to one order's permitted fields. Token must not be logged or placed in analytics/referrer URLs.
+- Server-time RPC, if needed, must be read-only, side-effect free and contain no secret or service-role key.
+
+#### B15. Failure and edge cases
+- No Ready event: no timestamp and no timer, even if order status says Ready.
+- Event request failure: keep the base status; omit time.
+- Server-time failure or invalid server anchor: keep absolute Ready time; omit elapsed minutes.
+- Duplicate transition retry: existing row lock/state check must reject the second transition; no duplicate Ready event should be rendered as a new cycle.
+- Out-of-order or malformed timestamps: do not sort by browser arrival; use persisted event ordering and mark invalid sequence as a data-quality exception.
+- Hand-over: stop timer immediately when persisted hand-over is returned; do not continue counting on stale client state.
+- Cancel/reject: remove from active Ready-age display.
+- Hidden tab/resume: do not announce every minute; refresh authoritative data/clock anchor when visible.
+- DST: duration is computed between UTC instants; display uses `America/Toronto` formatter. Never manually add/subtract an hour.
+- Clock skew: no negative display; if server-time anchor unavailable, hide duration.
+- Reopen/re-ready: not supported by current transition path; leave OPEN for any future state-model change.
+- Localization: wrap time in bidi isolation; test long French/Arabic strings and narrow viewports. No colour-only severity.
+
+#### B16. Dependencies and compatibility
+- Hard dependency: T-24/#101 event timeline and T-28/#94 kitchen integration, including T-06 rejection survival in `staff.js`.
+- No new external provider or paid service.
+- Keep existing AR/FR/EN localization, member auth and staff branch authorization.
+- Guest tracking is excluded until its access contract is separately approved.
+- No database schema/table change is planned; a server-time RPC is the only possible SQL/API addition and remains OPEN.
+- Rollback is UI-only for the event labels; if the optional RPC is added, revoke its execute grant / remove the client call only through a reviewed migration and lead gate.
+
+#### B17. Implementation sequence
+1. Complete T-28 chain integration and exact-head tests first; verify T-06 rejection, T-24 code-only identity and event timeline survive.
+2. Add unit tests around a pure event selector: Ready timestamp, hand-over timestamp, terminal suppression and invalid sequence handling.
+3. Extend staff projection with nested `order_events(event_type,created_at)`; retain branch/payment/status filters; prove RLS on assigned and unassigned branches.
+4. Extend member Pulse projection with nested events for signed-in member-owned paid orders; preserve its current member-only scope.
+5. Resolve server-time source. If no safe server-time anchor is available, ship absolute Ready time only and keep minute counter disabled.
+6. Implement Ready timestamp and kitchen-only elapsed label in existing ticket and member tracking timeline; no new queue grouping/order or customer stopwatch.
+7. Add EN/FR/AR copy, time-zone formatting, bidi and responsive/accessibility behavior.
+8. Run Node, PostgreSQL/RLS, API contract and browser tests; inspect exact diff for accidental PII, status, payment, reject or T-28 shell regressions.
+9. Submit exact SHA and evidence to Muse. No merge, SQL apply, deploy or live activation without the separate lead gate.
+
+### C. Delivery and verification
+
+#### C18. Test matrix
+| ID | Setup / actor | Action | Expected result |
+|---|---|---|---|
+| PW-01 | Paid member order with persisted Ready event | Open Pulse | Exact Ready time shown in Toronto time |
+| PW-02 | Paid member order without Ready event | Open Pulse | No Ready time; no fallback timestamp |
+| PW-03 | Assigned staff, Ready order with event | Load queue | Ready time shown on that ticket only |
+| PW-04 | Staff assigned to another branch | Tamper branch / request order events | RLS denies; no event data returned |
+| PW-05 | Anonymous guest order | Attempt current Pulse/event read | Denied; no anonymous data exposure |
+| PW-06 | Ready then hand_over events | Refresh member detail / kitchen queue | Collected time shown; elapsed label stops |
+| PW-07 | Cancelled/rejected order | Refresh queue | No active Ready-age label |
+| PW-08 | Duplicate/retried Ready transition | Submit concurrent/repeated action fixture | One accepted state transition/event; later action rejected |
+| PW-09 | Device clock ±10 minutes; server-time RPC unavailable | Render queue | Absolute Ready time remains; elapsed label hidden |
+| PW-10 | Server-time anchor succeeds | Render 9:59, 10:00, 19:59, 20:00 fixtures | Exact approved bucket boundary; no negative minutes |
+| PW-11 | Toronto DST spring/fall fixtures | Render timestamps and durations | Correct local wall time; duration remains elapsed UTC difference |
+| PW-12 | AR/FR/EN, 320/390/768/1280 px | Render all labels | No overflow, bidi corruption, colour-only meaning or repeated live announcements |
+| PW-13 | Base order request succeeds; nested event query fails | Render page | Existing order status remains; timestamps omitted |
+| PW-14 | Rejected order with T-06 reason/no-refund behavior | Render kitchen and guest details | Rejection and payment truth remain intact; no Ready timer |
+| PW-15 | T-24 timeline fixtures: ready / handed-over / skipped stage | Render member history | Existing pending-stage and real-time behavior unchanged |
+
+#### C19. Acceptance criteria (Given / When / Then)
+- **PW-A:** Given an authenticated member's own paid order has a persisted Ready event, when Pulse loads, then the page displays exactly that event's timestamp in the branch time zone and no estimated time.
+- **PW-B:** Given the order has no Ready event, when Pulse loads, then no Ready timestamp or elapsed label appears, even if the current order status is Ready.
+- **PW-C:** Given authorized staff load their assigned branch, when a Ready ticket is returned with its event, then only that ticket displays the recorded Ready time and (only with a verified server-time anchor) the elapsed label.
+- **PW-D:** Given a user is not authorized for the order's branch or ownership, when they request the event projection, then server-side RLS denies the event data regardless of client filters.
+- **PW-E:** Given a persisted hand-over event exists, when the queue refreshes, then the elapsed label is removed and the final Ready/Collected timestamps remain factual.
+- **PW-F:** Given the server-time anchor is missing or invalid, when the queue renders, then the absolute Ready time remains and the elapsed-minute label is suppressed.
+- **PW-G:** Given an order is cancelled or rejected, when the queue refreshes, then it is absent from the active Ready-age presentation and no timer runs.
+- **PW-H:** Given AR/FR/EN and supported viewports, when all labels render, then no overflow, bidi error, colour-only signal or unrequested screen-reader announcement occurs.
+
+#### C20. Validation / error matrix
+| Condition | UI behavior | Server behavior / recovery | Test |
+|---|---|---|---|
+| No Ready event | No time or timer | No fallback to status/slot/updated_at | PW-02 |
+| Nested event read denied/fails | Keep status; omit time | Existing RLS/error path; refresh | PW-04/PW-13 |
+| Server-time source unavailable | Show Ready time only | No client-clock substitution | PW-09 |
+| Invalid event sequence | Omit derived duration; log data-quality count without PII | No event mutation | PW-15 |
+| Unauthorized branch/order | No event details | RLS 42501/empty according to current PostgREST policy | PW-04 |
+| Cancelled/rejected | No active timer | Existing terminal state/event remains unchanged | PW-07/PW-14 |
+
+#### C21. Measurement plan
+- Primary metric: elapsed seconds from the valid persisted `ready` event to the valid persisted `hand_over` event.
+- Denominator: paid orders in the selected period with both valid events and `hand_over.created_at >= ready.created_at`.
+- Exclude: unpaid, cancelled, rejected, missing Ready, missing hand-over, invalid/out-of-order sequences and duplicate ambiguous cycles. Count exclusions separately as data-quality exceptions; never impute.
+- Report: sample count, median and P90 Ready→Collected duration, segmented by date/time window and branch only where sample size is adequate. No guest identity or staff ranking.
+- Baseline: OPEN — collect only after separately approved staging/live pilot and verified event quality. Do not set a percentage improvement target before the baseline exists.
+- Interpretation limit: the interval measures Ready-to-handover elapsed time; it does not prove that the guest was late, that food quality declined, or which staff member caused delay.
+
+#### C22. Effort and cost
+- No paid dependency.
+- **Effort estimate: OPEN — owner ChatGPT.** The earlier “about one day” estimate is withdrawn because staff and Pulse currently omit event projections, guest order-link access is unresolved, and a reliable server-time source for the elapsed counter is not yet established. Re-estimate after Muse chooses member-only first slice vs secure guest-link scope and the server-time approach.
+- Maintenance burden: keep event projection narrow, use existing RLS, add no client-side source of truth, and monitor data-quality exceptions.
+
+#### C23. Ownership and readiness
+- Claude: product journey, screen states, AR/EN/FR copy, guest-vs-member scope recommendation and product acceptance.
+- ChatGPT: event/RLS/API contract, server-time design, operational semantics, test matrix, measurement and engineering review.
+- Muse: resolve guest scope, Admin/Manager inclusion and threshold policy; adjudicate final specification and authorize any implementation card.
+- **Current label: RESEARCHED / SPECIFICATION IN PROGRESS. NOT READY FOR PLANNING; NOT AUTHORIZED FOR IMPLEMENTATION.** Claude's Section A is received; ChatGPT Sections B/C are now recorded, but the OPEN product decisions, server-time choice, final peer review and Muse adjudication remain gates. Winner selection does not authorize code, SQL, merge, deployment or activation.

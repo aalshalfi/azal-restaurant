@@ -20,6 +20,7 @@ test("list asks only for PAID, open orders of the branch, by pickup slot, with i
   assert.match(u, /payment_status=eq\.paid/);
   assert.match(u, /fulfilment_status=not\.in\.\(handed_over,cancelled\)/);
   assert.match(u, /branch_slug=eq\.ottawa/);
+  assert.match(u, /select=id,user_id,/, "user_id marks a guest order (null) for the reject call-note; the guest's name is never selected");
   assert.match(u, /order_items\(quantity,item_name_en_snapshot,item_name_fr_snapshot\)/);
   assert.equal(calls[0][1].headers.Authorization, "Bearer STAFF");
 });
@@ -31,6 +32,16 @@ test("act goes only through staff_update_order with a known action", async () =>
   assert.deepEqual(calls[0], ["https://x.supabase.co/rest/v1/rpc/staff_update_order", { p_order: "o1", p_action: "hand_over" }]);
   await assert.rejects(s.act("o1", "mark_paid"), { code: "bad_transition" });
   assert.equal(calls.length, 1);
+});
+
+test("reject requires a nonblank reason and sends the trimmed reason to the guarded RPC", async () => {
+  const calls = [];
+  const s = T.createStaff({ config: CFG, getToken: async () => "STAFF", fetch: async (u, o) => { calls.push(JSON.parse(o.body)); return { ok: true, json: async () => ({}) }; } });
+  for (const reason of [undefined, "", " \t\n "]) await assert.rejects(s.act("o1", "reject", reason), { code: "reason_required" });
+  await assert.rejects(s.act("o1", "reject", "x".repeat(501)), { code: "reason_too_long" });
+  assert.equal(calls.length, 0);
+  await s.act("o1", "reject", "  Sold out  ");
+  assert.deepEqual(calls, [{ p_order: "o1", p_action: "reject", p_reason: "Sold out" }]);
 });
 
 test("signed out and server errors surface as codes", async () => {
@@ -112,4 +123,10 @@ test("T-24: ticket identity is the code alone; collisions key on the code", () =
   assert.deepEqual([...T.collisions([a, b, c])].sort(), [a, b].sort());
   assert.equal(T.collisions([a, c]).size, 0);
   for (const f of ["404", "index", "member", "menu", "story", "staff"]) assert.ok(!readFileSync(new URL(`../${f}.html`, import.meta.url), "utf8").includes("sigil.js"), f);
+});
+
+test("T-06 x header sign-out: signing out drops an open rejection draft (no reason text survives to the next account)", () => {
+  const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
+  const body = src.slice(src.indexOf("async function signOut()"), src.indexOf("async function signOut()") + 400);
+  assert.match(body, /rejectId = null; rejectReason = ""/);
 });

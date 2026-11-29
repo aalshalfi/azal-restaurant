@@ -1117,3 +1117,8 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .staff-history-order>header{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .staff-history-order>header time{margin-inline-start:auto;color:var(--muted);font-size:13px}
 .staff-history-order .staff-items{margin:0}
+
+
+/* T-27B: retain main order-detail layout rules with the T-28 kitchen shell. */
+.admin-order-detail-view{margin:0;max-width:100%}
+.admin-shell-screen .admin-panel[hidden]{display:none!important}
