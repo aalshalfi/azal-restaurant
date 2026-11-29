@@ -415,7 +415,7 @@
       $("coCard").value = "";
       if (r.outcome === "paid") {
         const o = co.order;
-        if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: String(o.order_id).slice(0, 6).toUpperCase() }) + (guest ? " " + L("paidGuest", { email: guest.email }) : "");
+        if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: String(o.order_code || "") }) + (guest ? " " + L("paidGuest", { email: guest.email }) : "");
         // T-02 / F-OWN-16: the join line is a real action for guests: the join form with this order's email, locked.
         // T-22: it opens the join form right here, with that email locked (no page change).
         if (msg && guest) { const a = document.createElement("button"); a.type = "button"; a.className = "button button-gold co-join"; a.id = "coJoin"; a.textContent = L("joinBtn"); const em = guest.email, nm = guest.name, ph = phone; a.addEventListener("click", () => { a.hidden = true; openAuth("join", "paid", em, { name: nm, phone: ph }); }); msg.append(a); }
