@@ -13,7 +13,7 @@ async function open({ status = "accepted", lang = "en", w = 390, signedIn = true
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
   await page.route("https://fake.supabase.co/**", (r) => {
     const u = decodeURIComponent(r.request().url());
-    if (u.includes("/rest/v1/orders?select=id,fulfilment_status")) { st.polls++; if (failAll) return r.fulfill({ status: 500, json: {} });
+    if (u.includes("/rest/v1/orders?select=id,order_code,fulfilment_status")) { st.polls++; if (failAll) return r.fulfill({ status: 500, json: {} });
       const row = { id: "abc12300-0000-4000-8000-000000000001", fulfilment_status: st.status, payment_status: st.pay, rejection_reason: st.reason, pickup_slot: "2026-11-27T17:30:00Z", updated_at: "2026-11-27T17:00:00Z" };
       if (u.includes("fulfilment_status=not.in") && ["handed_over", "cancelled"].includes(st.status)) return r.fulfill({ json: [] });
       if (u.includes("rejection_reason=not.is.null") && !st.reason) return r.fulfill({ json: [] });

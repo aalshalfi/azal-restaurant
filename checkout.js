@@ -415,7 +415,7 @@
       $("coCard").value = "";
       if (r.outcome === "paid") {
         const o = co.order;
-        if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: String(o.order_id).slice(0, 6).toUpperCase(), sigil: root.AzalSigil ? root.AzalSigil.label(o.order_id, lang()) : String(o.order_id).slice(0, 6).toUpperCase() }) + (guest ? " " + L("paidGuest", { email: guest.email }) : "");
+        if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: o.order_code != null ? String(o.order_code) : "", sigil: root.AzalSigil ? root.AzalSigil.label(o.order_id, lang()) : "" }) + (guest ? " " + L("paidGuest", { email: guest.email }) : "");
         // V8: the sigil in large type, so the guest can just show the phone at the counter.
         const sg = root.AzalSigil && root.AzalSigil.sigil(o.order_id);
         if (msg && sg) { const big = document.createElement("span"); big.className = "co-sigil"; big.textContent = root.AzalSigil.label(o.order_id, lang()); msg.append(big); }

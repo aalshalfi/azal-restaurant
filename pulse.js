@@ -20,12 +20,12 @@
     const at = steps.indexOf(status);
     return steps.map((key, i) => ({ key, state: i < at ? "done" : i === at ? (status === "handed_over" ? "done" : "current") : "todo" }));
   }
-  const code = (id) => String(id || "").slice(0, 6).toUpperCase();
+  const code = (o) => (o && o.order_code != null ? String(o.order_code) : "");
 
   function createPulse({ config, fetch: fetchFn, getSession }) {
     const enabled = Boolean(config && config.url && config.anonKey && fetchFn);
     const base = enabled ? String(config.url).replace(/\/+$/, "") : "";
-    const cols = "select=id,fulfilment_status,payment_status,pickup_slot,rejection_reason"; // "Last checked" is the client poll time, labelled as such
+    const cols = "select=id,order_code,fulfilment_status,payment_status,pickup_slot,rejection_reason"; // "Last checked" is the client poll time, labelled as such
     async function get(q, fallback = true) {
       const s = getSession ? await getSession() : null;
       const uid = s && s.user && s.user.id;
@@ -84,7 +84,7 @@
     box.hidden = false;
     const head = el("div", "pulse-head");
     head.append(el("h2", null, L("title")));
-    if (order) head.append(el("span", "pulse-code", L("code", { code: code(order.id) })));
+    if (order) head.append(el("span", "pulse-code", L("code", { code: code(order) })));
     const out = [head];
     const steps = order && !isClosedPayment(order) && timeline(order.fulfilment_status);
     if (order && order.rejection_reason) { const reason = el("p", "pulse-reason", L("reason", { reason: order.rejection_reason })); reason.style.overflowWrap = "anywhere"; out.push(el("p", "pulse-rejected", L("rejected")), reason); if (order.payment_status === "paid") out.push(el("p", "pulse-paid-note", L("paidNote"))); }

@@ -25,7 +25,7 @@ test("spreads over all 1,440 sigils", () => {
 });
 test("bad ids fall back to the hex code, never throw", () => {
   for (const bad of [null, undefined, "", "zz", "order-1"]) assert.equal(S.sigil(bad), null);
-  assert.equal(S.label("zzzzzz", "en"), "ZZZZZZ");
+  assert.equal(S.label("zzzzzz", "en"), "");
 });
 test("collisions() flags exactly the ids that share a sigil", () => {
   const a = "00000010-0000-4000-8000-000000000001", b = "00000010-ffff-4000-8000-000000000002", c = "00000020-0000-4000-8000-000000000003";
