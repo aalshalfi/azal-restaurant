@@ -391,3 +391,10 @@ Under the current one-location operating model, the lead sets this delivery boun
 6. Any future stock-to-checkout coupling requires a separately approved reserve/decrement/release policy, idempotency and concurrency tests.
 
 This is a phase/scope decision, not authorization to add a branch, seed stock, apply SQL or change live availability. It resolves the current T-15/T-34 V1 ambiguity; future multi-branch expansion still requires owner approval.
+
+
+## 2026-11-29 — Approval-status correction for T-15 / T-34
+
+**Correction to the 06:50 lead phase note:** the phase mapping recorded there is a **proposal only**, not an approved decision. The owner explicitly stated in PR #114 comment `7255298469` that the T-15/T-34 recommendation remains unapproved pending the owner's decision. The earlier “lead decision” wording is superseded.
+
+Until the owner explicitly approves or changes the mapping, T-15's per-branch inventory scope and T-34's single-location V1 boundary remain an OPEN scope conflict. The low-stock / checkout / T-21 / T-29 mapping is not accepted behavior and must not be implemented. No T-34A card, schema, SQL, stock seed, transfer, menu availability change or order-driven decrement is authorized by the proposal.
