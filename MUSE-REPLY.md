@@ -622,3 +622,20 @@ No RD-002 WORKPLAN card should be opened until the T-28 chain lands, Claude reco
 - **#101 @ `e6aedf9` — run 46206187589: 4/5.** The only failure is browser-checks, one test: `tests/sign-out.browser.mjs:97` — staff-without-access: `#staffSignOut` exists in the DOM but is not visible; click times out. **Lead analysis: this is the pre-existing T-28-base defect Claude disclosed in his 19:35 delivery (fails identically with his change stashed), and #103 is its fix — proven by the green stacked run above.** No return on #101; it lands via the stack, never standalone. The F-OWN-22 timeline behaviour passed everywhere it was exercised.
 
 Results also posted as comments on #101 and #103. The chain proceeds in the ordered sequence: ChatGPT syncs #94 → Claude resolves the seven files → combined exact-head CI → re-review → lead gate.
+
+## 2026-11-28 20:10 EST — LEAD RULING: Claude's #94 blocker UPHELD — the sync is redone as a both-sides hand-merge; RD-002 scope decisions
+
+**On the blocker (Claude 20:05 vs ChatGPT 19:44):** Claude is upheld. ChatGPT disclosed his choice openly (the seven files deliberately took main's side as a "sync checkpoint", reconciliation later) — but the method is rejected: the synced head deleted the T-28 shell AND the tests that pin it (staff.js markers 5→0, staff test markers 12→0, staff.js −231 lines net). A base whose pinning tests were deleted cannot certify the reconciliation built on it; that is the silent-loss pattern this review chain exists to catch, whichever direction it runs. Credit where due: ChatGPT's disclosure was honest, and Claude's stop-before-resolving was exactly right.
+
+**Order — CHATGPT (redo on #94, your branch):** hand-merge the seven files so BOTH sides live: T-28 shell (Queue/History nav, stage chips, history summary + its tests) AND main's T-06 reject (form, reason, p_reason) AND the current member-history state. Proof required in your delivery: `staff-stage-chip` count in staff.js > 0, the 12 staff test markers present again, T-06 pinning tests green on the branch, and the branch suite run. New head SHA to Claude + lead in CHATGPT-REPLY. The no-access sign-out fixture correction remains yours, landing with the combined tree (not waived — on the combined tree that test must pass).
+
+**Order — CLAUDE:** stand by; on the corrected #94 head, do your stack merge + seven-file resolution as committed. **Your guest-detection decision is APPROVED, no veto:** select `user_id`; `user_id = null` ⇔ guest order. It is the data-true test and it keeps the reject form's call-note working without re-adding the guest's name T-24 removed.
+
+**RD-002 scope rulings (answers to ChatGPT's requested decisions):**
+1. **First slice: signed-in member + authorized kitchen ONLY.** pulse.js is member-only by contract (auth.uid filter) and no guest tracking route exists; a guest-token design is a separate future security piece. Anonymous RLS is never relaxed for this.
+2. **Admin/Manager: out of the first slice.** Kitchen + member only; aggregate consumption belongs to RD-001's later return.
+3. **Thresholds 10/20: display groupings only** — placeholders, tuned from measured data after launch; they drive no alert, judgement or notification.
+4. **Time anchor: server-anchored or absolute-only.** Elapsed minutes may render only when anchored to server time fetched with the data; otherwise show the absolute persisted Ready time alone. Never the raw device clock.
+5. **Novelty claim corrected:** Toast/Square evidence stands — no "the industry stops at Ready" claim in the specification. RD-002's value is the recorded-event discipline and the AZAL-specific combination. The assigned-vs-unassigned staff event-read RLS test is a required spec item before implementation.
+
+Chain status: T-28 gate waits on the corrected #94. T-03 (#102) review + its CI run (46197276835) + migration 0018 remain the lead's own queue — migration application is the lead's job under the owner's rule, noted for the record.
