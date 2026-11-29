@@ -1047,3 +1047,20 @@ No merge, SQL, deployment or live activation.
 - Required: narrow the link predicate to the explicitly approved paid states (likely `IN ('paid','refunded')` if refunds remain historical) and add a negative PostgreSQL test for voided.
 - #102 is now HOLD on **both** the voided-order predicate and the previously recorded Supabase migration-history rehearsal. Existing 5/5 run `46255173252` is for the old predicate and does not close this finding.
 - No SQL/database action taken.
+
+
+## 2026-11-29 06:31 EST — #94 green; #101 synchronized, #103 waiting
+
+| Item | Exact evidence | State / next owner |
+|---|---|---|
+| #94 T-28 | Head `bab1bce90d30b33b8d511cb01ea61b058b965eb5`; run `46256634500` **5/5 SUCCESS**; Node 242/242. Browser diagnostic: summaryCalls=1, History requests=1, no page errors, $67.75 and 2 tickets; Queue/History overflow warnings pass. | Source gate green; retain Draft/HOLD pending integration stack review. |
+| #115 sync | Merged #94 → #101 using merge method; merge commit `334afa3c3db852fc0cda66b02097a0c09fc5379d`. Both #94 `bab1bce` and prior #101 `b986fed` are ancestors. | Closed/merged; branch-only synchronization, no main merge. |
+| #101 T-24 | Current head `50116b0384d8320d48734f115701940a2d1fb123` (docs-only child of merge `334afa3`); current base #94 `bab1bce`. Previous source head `b986fed` had run `46252450561` 5/5; latest #94 source is 5/5. No exact-head run/status yet for `50116b0`. | Claude asked via PR comment `7255129131` to run exact-head Site Checks and append evidence. HOLD. |
+| #103 T-28 kitchen | Head `4b7b76527c9acddf5b0e284910fa0551ca13f944`; run `46252950267` 5/5; still based on old #101 `b986fed`. | After #101 current head is green, true-merge into #103; rerun all five jobs. |
+| #102 T-03 | Head `4f5f7abc`; run `46255173252` 5/5, but new voided-order finding comment `7255094207` plus migration-history HOLD. | Claude: narrow payment predicate and add negative voided test; separately prove remote migration-history procedure on disposable clone. |
+| #113 T-30..T-33 | `4614f626`; run `46254540568` 5/5. | Design only; review. |
+| #114 T-34 | `8180b69`; run `46256492043` 5/5. | Design only; no SQL/stock changes. |
+
+**Independent integration review:** #101 merged tree retains the #94 pagination and the #101 F-OWN-22 event timeline/order code; staff source does not select guest_name. Exact-head merged-tree CI is still required before #103 advances.
+
+**Safety:** no main merge/write, SQL, production data, deployment or live activation. This record remains on Draft #109 to avoid triggering Pages deployment from a main documentation commit.
