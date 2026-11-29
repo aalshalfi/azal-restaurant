@@ -3852,3 +3852,14 @@ Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged in
 - #114 v2 is a materially tighter design, but the new exact-head CI and independent review are pending.
 - #94/#101/#103 exact-head CI is green, but kitchen History truncation is now a new correctness HOLD. No merge or deployment.
 - Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`; no main writes, no SQL, no deployment, no live operations.
+
+
+## 2026-11-29 06:04 EST — CI closure and corrective test work
+
+- **PR #109 cycle record:** head `5311ddb7452bb8c1dddc794d8c0ee7f5abe7b615`; run `46254753402` completed **5/5 SUCCESS**. This is documentation/board/reply evidence only; no merge/deployment.
+- **PR #113 customer-journey architecture:** exact head `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run `46254540568` completed **5/5 SUCCESS**. Draft remains open for design review.
+- **PR #114 inventory v2:** exact head `2c210bfbfda04d2f9b4987b8cc6243bd03cf303c`; run `46254950331` has static, SQL, Edge and reporting SUCCESS; browser still IN_PROGRESS. Do not mark 5/5 until browser finishes.
+- **PR #102 verified-email fix:** run `46254861981` failed SQL due test fixture slot capacity and missing psql variables; the new email guard and unverified-account assertions themselves passed in that run. I corrected the test harness (future slot for unverified fixture, format/quoted dynamic SQL, new confirmed account after anonymization, profile seed). New exact head `4f5f7abc6c9cb3bba91deef450442b23f065b225`; run `46255169119` is QUEUED. Posted transparent failure analysis and correction in PR comment `7254837309`. T-03 remains HOLD pending corrected full CI and migration-history procedure.
+- **T-28 History truncation:** PR #94 finding `7254808484` remains open; 100-row silent cap still needs a pagination or explicit cap/error fix and dependent exact-head CI.
+
+Main is unchanged at `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged, no Pages deploy, no SQL applied, no live payments/reservations/email/inventory actions.
