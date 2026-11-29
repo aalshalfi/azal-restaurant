@@ -287,6 +287,15 @@ jobs:
           psql "$DB" -X -v ON_ERROR_STOP=1 -f supabase/migrations/0017_reporting_aggregation.sql
           DATABASE_URL="$DB" bash tests/sql/run-one.sh tests/sql/reporting-aggregation-behaviour.sql
           dropdb -h 127.0.0.1 -U postgres azal_reporting_negative
+          # T-06: kitchen rejection (0012) on the chain it depends on.
+          createdb -h 127.0.0.1 -U postgres azal_kitchen_reject
+          KR='postgresql://postgres:postgres@127.0.0.1:5432/azal_kitchen_reject'
+          psql "$KR" -X -v ON_ERROR_STOP=1 -f tests/sql/supabase-stub.sql
+          psql "$KR" -X -v ON_ERROR_STOP=1 -f docs/schema-reference/0001_azal_staging_baseline.sql
+          for migration in 0002_p2_fixes.sql 0003_membership_provisioning.sql 0004_ordering_functions.sql 0006_points_redeem.sql 0007_points_increments.sql 0008_profile_contact.sql 0009_order_notifications.sql 0010_order_contact_phone.sql 0012_kitchen_reject.sql; do
+            psql "$KR" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          DATABASE_URL="$KR" bash tests/sql/run-one.sh tests/sql/kitchen-reject-behaviour.sql
 
   edge-function-checks:
     runs-on: ubuntu-latest

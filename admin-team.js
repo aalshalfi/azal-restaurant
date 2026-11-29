@@ -251,7 +251,7 @@
         if(!rows.length)list.append(el("p","admin-note",L("noOrders")));
         for(const o of rows){
           const card=el("article","admin-record");
-          card.append(el("strong",null,String(o.id||"").slice(0,6).toUpperCase()),
+          card.append(el("strong",null,o.order_code!=null?String(o.order_code):""),
             el("span","admin-record-meta",L("status")+": "+o.fulfilment_status),
             el("span","admin-record-meta",L("time")+": "+new Date(o.placed_at).toLocaleString(lang())),
             el("span","admin-record-meta",L("pickup")+": "+(o.scheduled_for?new Date(o.scheduled_for).toLocaleString(lang()):"—")),

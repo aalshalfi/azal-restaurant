@@ -11,9 +11,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); 
 const b = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
 const ORDER_DETAIL_ID = "654321ab-cdef-1234-5678-abcdef123456";
 const ORDERS = [
-  { id: "12345678-1234-1234-1234-123456789012", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "paid", total_cents: 2824, placed_at: "2026-11-28T12:00:00-05:00", scheduled_for: null },
-  { id: ORDER_DETAIL_ID, user_id: null, branch_slug: "ottawa", fulfilment_type: "pickup", fulfilment_status: "handed_over", payment_status: "paid", subtotal_cents: 2000, discount_cents: 0, redeemed_points: 0, tax_rate_bps: 1300, tax_cents: 259, total_cents: 2259, scheduled_for: null, pickup_slot: null, customer_note: null, guest_name: "Guest", guest_email: "guest@example.invalid", contact_phone: null, placed_at: "2026-11-28T11:00:00-05:00", updated_at: "2026-11-28T11:45:00-05:00", handed_over_at: "2026-11-28T11:45:00-05:00", order_items: [], order_events: [] },
-  { id: "3", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "unpaid", total_cents: 677, placed_at: "2026-11-28T13:00:00-05:00", scheduled_for: null }];
+  { id: "12345678-1234-1234-1234-123456789012", order_code: 123456, branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "paid", total_cents: 2824, placed_at: "2026-11-28T12:00:00-05:00", scheduled_for: null },
+  { id: ORDER_DETAIL_ID, order_code: 654321, user_id: null, branch_slug: "ottawa", fulfilment_type: "pickup", fulfilment_status: "handed_over", payment_status: "paid", subtotal_cents: 2000, discount_cents: 0, redeemed_points: 0, tax_rate_bps: 1300, tax_cents: 259, total_cents: 2259, scheduled_for: null, pickup_slot: null, customer_note: null, guest_name: "Guest", guest_email: "guest@example.invalid", contact_phone: null, placed_at: "2026-11-28T11:00:00-05:00", updated_at: "2026-11-28T11:45:00-05:00", handed_over_at: "2026-11-28T11:45:00-05:00", order_items: [], order_events: [] },
+  { id: "3", order_code: 300003, branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "unpaid", total_cents: 677, placed_at: "2026-11-28T13:00:00-05:00", scheduled_for: null }];
 
 async function open(pageName, { role = "admin", signedIn = true, lang = "en", w = 390 } = {}) {
   const p = await b.newPage({ viewport: { width: w, height: 900 } }); const sent = [];
@@ -103,7 +103,7 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   const historyCard=p.locator('#adminScreen-orders [data-order-card="1"][data-order-code="654321"]');
   await historyCard.locator("button").click();
   await p.waitForSelector("#adminScreen-orders .admin-order-detail");
-  ok(await p.evaluate(()=>location.hash)==="#orders/654321"&&await p.locator("#adminScreen-orders .admin-order-detail").isVisible(), "order opens as its own six-character #orders/<code> detail view");
+  ok(await p.evaluate(()=>location.hash)==="#orders/654321"&&await p.locator("#adminScreen-orders .admin-order-detail").isVisible(), "order opens as its own six-digit #orders/<code> detail view");
   ok(/Order 654321/.test(await p.textContent("#adminScreen-orders .admin-order-detail")), "detail data matches the requested order code");
   ok(await p.locator("#adminScreen-orders .admin-order-tabs").isHidden()&&await historyCard.isHidden(), "order detail view hides the list, filters and tabs");
   await p.locator("#adminScreen-orders .admin-order-detail > button").click();
