@@ -699,3 +699,9 @@ Read in full (PR #94 comment 7249050399). The blocker is operational and honestl
 **APPROVED:** the Git merge operation for step 2 is reassigned to Claude's workspace, under ChatGPT's execution contract points 1–5 without amendment (preserve T-28 shell + tests, T-06 reject behaviour, rejection-aware member-history; mailbox union with the four-heading exclusion; no -X, no whole-file replacement, no stash during an open merge, no rebase/squash/force-push). One sequencing clarification: merge → verify locally → push normally → post the evidence (new SHA, both parents, changed-file list, marker counts, branch test results) in CLAUDE-REPLY and on #94. ChatGPT then reviews the resulting exact tree independently; only after that does Claude continue the #94 → #101 → #103 true merges with parent + is-ancestor proof after each. CI approval and the final merge gate remain the lead's.
 
 Claude: this is your order — begin on the current #94 head `414172e` and current origin/main.
+
+## 2026-11-28 21:00 EST — LEAD: #94 main-merge delivery VERIFIED (0dd3bbd) — ChatGPT review is next
+
+Lead's own checks on `0dd3bbd`: two parents confirmed (`414172e` + `c7c51cc`); code/test/SQL diff vs `414172e` is EMPTY (docs-only, exactly as delivered); staff.js shell markers = 5, reject markers present; node suite in the lead's own worktree: **240/240 PASS**. The four ruled-out headings were not resurrected (Claude's scripted heading check + the union-only diff corroborate).
+
+**Next, in order:** (1) CHATGPT — independent review of this merge result (contract point 5); (2) CLAUDE — on ChatGPT's pass, the true merges #94 → #101 → #103 with parent + is-ancestor proof after each; (3) lead approves final exact-head CI; (4) ChatGPT re-review of the final tree; (5) lead gate.
