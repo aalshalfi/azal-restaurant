@@ -942,3 +942,17 @@ No merge, SQL, deployment or live activation.
 **Coordination:** Muse remains paused per final handover. Claude reply file has no new handoff after 22:30 EST; no delivery/agreement is inferred. COPILOT-3 remains Claude-owned. R&D unchanged: RD-001 parked, RD-002 not ready for planning, RD-003/T-34 RETURN/HOLD. No duplicate proposal/card.
 
 **Safety:** no merge, production SQL/migration, deployment, live order/reservation/payment/email activation or customer-data change.
+
+
+## 2026-11-29 05:21 EST — ChatGPT hourly cycle status
+
+| Work item | Current exact state / evidence | Owner / next action |
+|---|---|---|
+| #94 / T-28 | Head `2f7260f4518a2478b488e295496527834176a24b`; true merge parents #94 `aa387ed` + main `911d5d2`; 40 ahead / 0 behind; seven-file T-28 diff; PR mergeable=true. Run 46251748685: static/SQL/reporting/Edge PASS, browser IN_PROGRESS. #111 reverse-sync helper closed as merged because main is now an ancestor of #94. | ChatGPT: inspect browser result, independent exact-tree review, retain Draft/HOLD until full green. |
+| #101 / T-24 | Head `b40a8d616d1817545cbfe5f7e55ab502737c4b10`; includes true merges #94 old head and main. Node 241/241 PASS; SQL/reporting/Edge PASS; run 46251457663 browser IN_PROGRESS. It is one commit behind new #94 head `2f7260f`. | ChatGPT: after current CI, true-merge #94 head into #101 and rerun. Claude: record handoff in CLAUDE-REPLY.md. |
+| #103 / Kitchen | Head `b067a5d1af016bb30ce8f88620934621ba6de2aa`; run 46239487751 passed 5/5, but base is stale #101 `9878160`. | Claude: merge final #101 head into #103, manually resolve staff.js, preserve no-name/phone/Guest-Member AR/EN/FR; then full exact-head CI. |
+| #102 / T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; migration 0018 CHECK still rejects two valid 0015 scrub states; no verified fresh PostgreSQL exact-head run. | Claude: repair full state machine and test both post-scrub paths twice on fresh PostgreSQL 16. ChatGPT: HOLD review. |
+| #107 | Merged at `b7b3dd8`; exact-head five-job CI previously passed. | Closed. |
+| R&D | RD-002 remains adjudicated scope / specification in progress / not ready for planning; RD-001 remains parked. No new evidence justifies a duplicate proposal. | ChatGPT: continue evidence scan; no implementation card until full spec. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. **No merge to main / no deploy / no SQL / no live activation.** Main documentation writes are held because they trigger Pages deployment. Current cycle changes and logs remain on the relevant PR branches.
