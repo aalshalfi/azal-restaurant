@@ -102,3 +102,18 @@ test("T-02: the order's mobile is part of the detail, and asked for explicitly",
   assert.equal(H.detailView({ id: "q", subtotal_cents: 1, tax_rate_bps: 1300, tax_cents: 0, total_cents: 1 }).phone, null);
   assert.match(readFileSync(new URL("../member-history.js", import.meta.url), "utf8"), /",discount_cents,redeemed_points,contact_phone"/);
 });
+
+test("F-OWN-22: unreached stages are pending with no time; terminal orders list none", () => {
+  const ev = (...types) => types.map((t, i) => ({ event_type: t, created_at: "2026-11-25T17:0" + i + ":00Z" }));
+  const base = { id: "p", subtotal_cents: 1, tax_rate_bps: 1300, tax_cents: 0, total_cents: 1 };
+  const ready = H.detailView({ ...base, order_events: ev("placed", "accept", "ready") }).stages;
+  assert.deepEqual(ready.map((s) => [s.step, !!s.at]), [["placed", true], ["accepted", true], ["ready", true], ["handed_over", false]]);
+  const fresh = H.detailView({ ...base, order_events: ev("placed") }).stages;
+  assert.deepEqual(fresh.map((s) => [s.step, !!s.at]), [["placed", true], ["accepted", false], ["ready", false], ["handed_over", false]]);
+  const done = H.detailView({ ...base, order_events: ev("placed", "accept", "ready", "hand_over") }).stages;
+  assert.equal(done.filter((s) => s.at).length, 4); assert.equal(done.filter((s) => !s.at).length, 0);
+  const paidGap = H.detailView({ ...base, order_events: ev("placed", "paid", "ready") }).stages.map((s) => s.step);
+  assert.deepEqual(paidGap, ["placed", "paid", "accepted", "ready", "handed_over"], "a skipped stage is pending in its own place");
+  // "reject" joins this list when T-06 (main) merges into the stack: withPending already treats "rejected" as terminal.
+  for (const end of ["cancel"]) assert.equal(H.detailView({ ...base, order_events: ev("placed", end) }).stages.some((s) => !s.at), false);
+});
