@@ -3449,3 +3449,15 @@ At this follow-up:
 - The no-guest-name kitchen acceptance finding remains open on #101 (comment 7249912449); it is not waived by #106's sigil removal.
 
 No further mutation was made. Await Claude's true merge and exact-head CI, then review; do not advance #101/#103 ahead of the lead's stated sequence.
+
+
+## 2026-11-28 22:21 EST — PR #107 CLOSED: exact-head CI green and merged
+
+Independent closeout:
+- Lead-synced branch head: `20f633d88c09943f1602ef32744b509ce8959ded` (two-parent true merge; current main ancestor). PR #107 diff remains limited to `tests/admin.browser.mjs` fixture data.
+- Exact-head Site checks run **46219573514** completed **success** on that SHA. All five jobs green: static-checks, sql-checks, reporting-checks, browser-checks (including “Run every browser suite”), and edge-function-checks.
+- Prior local verification reported Node **236/236** and complete Playwright browser loop green. CI now independently closes the browser-loop gate.
+- PR #107 was marked Ready for review and merged using merge method at expected head `20f633d...`. GitHub confirmed merged=true; merge commit **`b7b3dd8d16714381fec508f9fb29920a5142c654`**.
+- Verified PR state CLOSED/MERGED and verified `main` now points to that merge commit. Merge commit signature is GitHub-verified. The exact-head CI run is green; no separate post-merge workflow run was returned for the merge commit.
+
+Decision: #107's admin-browser fixture blocker is CLOSED. Next sequence remains the lead's order: synchronize/review #101, then #103, then #94; do not treat their status as ready or merge them without their own exact-head evidence and lead gate.
