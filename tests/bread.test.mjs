@@ -5,12 +5,16 @@ import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
 const B = require("../bread.js");
 const script = readFileSync(new URL("../script.js", import.meta.url), "utf8");
+const menu = JSON.parse(readFileSync(new URL("../menu.json", import.meta.url), "utf8"));
 
 test("bread steps appear only on dishes our own menu says are eaten with bread", () => {
-  assert.deepEqual(B.BREAD_DISHES, [4, 5, 6]);
+  assert.deepEqual(B.BREAD_DISHES, ["yemeni-fahsa", "yemeni-saltah", "sahawiq-fresh-bread"]);
   for (const id of B.BREAD_DISHES) {
-    const line = script.match(new RegExp(`\\{id:${id},[^\\n]*`))[0];
-    assert.match(line, /bread/i, `dish ${id} must mention bread in its own copy`);
+    // The menu lives in the database now, so a claim about a dish is checked against menu.json,
+    // which tools/build-menu.mjs generates from the seed the database is loaded from.
+    const dish = menu.items.find((d) => d.slug === id);
+    assert.ok(dish, `no dish ${id} in menu.json`);
+    assert.match(`${dish.description.en} ${dish.story.en}`, /bread/i, `${id} must mention bread in its own copy`);
   }
 });
 

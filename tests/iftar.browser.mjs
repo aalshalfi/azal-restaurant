@@ -1,6 +1,7 @@
 // Iftar Mode in a real browser with fixed clocks. Run: node tests/iftar.browser.mjs
 import { createRequire } from "node:module"; import http from "node:http"; import { readFileSync, existsSync } from "node:fs"; import { join, extname } from "node:path";
 import { nullConfig } from "./null-config.mjs";
+import { cartJson, MANDI } from "./helpers/menu.mjs";
 const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, "x") : import.meta.url); const { chromium } = require("playwright");
 const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" };
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
@@ -19,7 +20,8 @@ async function at(iso, path, lang = "en") {
   ok(/Umm al-Qura/.test(t) && /2-minute safety margin/.test(t) && /mosque/.test(t) && !/Preview/.test(t), "honest note: margin, calendar, follow your mosque; not marked preview");
   await p.screenshot({ path: process.env.SHOT || "/tmp/iftar.png" }); await p.close(); }
 { const p = await at("2027-02-20T19:00:00Z", "/menu.html");
-  await p.evaluate(() => { localStorage.setItem("azal-demo-cart-v1", JSON.stringify([[1, 2]])); }); await p.reload(); await p.waitForTimeout(250);
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2]]));
+   await p.reload(); await p.waitForTimeout(250);
   await p.click(".iftar-order"); await p.waitForTimeout(150);
   ok(await p.evaluate(() => document.getElementById("cartDrawer").getAttribute("aria-hidden")) === "false", "Order for iftar opens the cart when it has items");
   await p.evaluate(() => document.getElementById("checkoutButton").click()); await p.waitForTimeout(200);
@@ -32,7 +34,8 @@ async function at(iso, path, lang = "en") {
 { const p = await at("2027-02-20T19:00:00Z", "/index.html", "fr"); const t = await p.textContent(".iftar-banner");
   ok(/Ramadan Moubarak/.test(t) && /Iftar dans 3 h/.test(t) && /Commander pour l’iftar/.test(t), "French"); await p.close(); }
 { const p = await at("2027-02-20T19:00:00Z", "/menu.html");
-  await p.evaluate(() => { localStorage.setItem("azal-demo-cart-v1", JSON.stringify([[1, 1]])); }); await p.reload(); await p.waitForTimeout(250);
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 1]]));
+   await p.reload(); await p.waitForTimeout(250);
   await p.click(".iftar-order"); await p.evaluate(() => { const plan = { day: "today", slots: [1080, 1095], asap: null, status: "open" }; const orig = renderPickup; window.renderPickup = function () { pickupState.plan = plan; return orig.apply(this, arguments); }; });
   await p.evaluate(() => document.getElementById("checkoutButton").click()); await p.waitForTimeout(200);
   const ch = await p.evaluate(() => pickupState.choice);

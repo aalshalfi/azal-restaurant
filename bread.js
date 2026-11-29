@@ -6,7 +6,10 @@
    with bread; sahawiq: made for tearing bread into). Client-only; no data; reduced-motion safe; EN/FR/AR. */
 (function (root) {
   "use strict";
-  const BREAD_DISHES = [4, 5, 6]; // Fahsa, Saltah, Sahawiq & Fresh Bread (see their story lines in script.js)
+  // Slugs, not storefront numbers: the menu lives in the database and a card carries its slug, so
+  // this keeps working when dishes are reordered, and still finds a card whose Add button is gone
+  // because the dish is sold out.
+  const BREAD_DISHES = ["yemeni-fahsa", "yemeni-saltah", "sahawiq-fresh-bread"];
   const api = { BREAD_DISHES };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
@@ -34,7 +37,7 @@
   }
   function decorate() {
     for (const id of BREAD_DISHES) {
-      const card = grid.querySelector(`[data-add="${id}"]`)?.closest(".product-card");
+      const card = grid.querySelector(`.product-card[data-slug="${id}"]`);
       if (!card || card.querySelector(".bread-how")) continue;
       const info = card.querySelector(".product-info") || card;
       const wrap = el("div", "bread-how");
