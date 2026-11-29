@@ -120,6 +120,14 @@ const txt = (p, s) => p.evaluate((s) => document.querySelector(s)?.textContent.r
   state.override = { fulfilment_status: "cancelled", payment_status: "refunded", order_events: [...DETAIL.order_events.slice(0, 2), { event_type: "cancel", created_at: "2026-11-25T17:05:00Z" }] };
   await p.locator(".mh-toggle").click(); await p.locator(".mh-toggle").click(); await p.waitForTimeout(300);
   ok(urls.filter(isDetail).length === 2 && /Cancelled/.test(await txt(p, ".mh-timeline")), "close and reopen fetches again and shows the cancellation");
+  ok(await p.locator(".mh-timeline .mh-pending").count() === 0, "F-OWN-22: a cancelled order lists no pending stages");
+  state.override = { fulfilment_status: "ready", order_events: [DETAIL.order_events[0], DETAIL.order_events[2], DETAIL.order_events[3]] };
+  await p.locator(".mh-toggle").click(); await p.locator(".mh-toggle").click(); await p.waitForTimeout(300);
+  ok(await p.locator(".mh-timeline li.mh-done time").count() === 3 && await p.locator(".mh-timeline li.mh-pending").count() === 1, "F-OWN-22: a ready order shows three real times and one pending stage");
+  ok(/Collected\s*not yet/.test(await txt(p, ".mh-timeline li.mh-pending")) && await p.locator(".mh-timeline li.mh-pending time").count() === 0, "F-OWN-22: Collected is pending with no time, never completed");
+  state.override = { fulfilment_status: "handed_over", order_events: DETAIL.order_events.filter((e) => e.event_type !== "paid") };
+  await p.locator(".mh-toggle").click(); await p.locator(".mh-toggle").click(); await p.waitForTimeout(300);
+  ok(await p.locator(".mh-timeline li.mh-done time").count() === 4 && await p.locator(".mh-timeline .mh-pending").count() === 0, "F-OWN-22: a collected order shows four real times and nothing pending");
   await p.close();
 }
 await b.close(); srv.close(); if (fails) { console.log(fails + " failed"); process.exit(1); } else console.log("all passed");

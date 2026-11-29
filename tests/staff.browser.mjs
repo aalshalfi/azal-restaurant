@@ -12,7 +12,7 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
     { id: "aaaaaa11-0000-4000-8000-000000000001", pickup_slot: "2026-11-26T17:15:00Z", guest_name: "Sara", customer_note: "Less spice", fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }] },
     { id: "bbbbbb22-0000-4000-8000-000000000002", pickup_slot: "2026-11-26T17:15:00Z", guest_name: null, customer_note: null, fulfilment_status: "ready", branch_slug: "ottawa", total_cents: 451, order_items: [{ quantity: 1, item_name_en_snapshot: "Adeni Chai", item_name_fr_snapshot: "Thé adéni" }] }
   ];
-  // V8: same first 8 hex as Sara's order -> same pickup sigil
+  // T-24: same six-character code as Sara's order -> collision flag
   if (clash) orders.push({ id: "aaaaaa11-9999-4000-8000-000000000003", pickup_slot: "2026-11-26T17:30:00Z", guest_name: "Omar", customer_note: null, fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 999, order_items: [{ quantity: 1, item_name_en_snapshot: "Adeni Chai", item_name_fr_snapshot: "Thé adéni" }] });
   if (branches.includes("second")) orders.push({ id:"cccccc33-0000-4000-8000-000000000003", pickup_slot:"2026-11-26T18:00:00Z", guest_name:"Second branch", customer_note:null, fulfilment_status:"placed", branch_slug:"second", total_cents:700, order_items:[{quantity:1,item_name_en_snapshot:"Second Branch Dish",item_name_fr_snapshot:"Plat deuxième succursale"}] });
   if (scheduled) orders.push({ id:"dddddd44-0000-4000-8000-000000000004", pickup_slot:new Date(Date.now()+3600000).toISOString(), scheduled_for:new Date(Date.now()+3600000).toISOString(), guest_name:"Future pickup", customer_note:null, fulfilment_status:"placed", branch_slug:"ottawa", total_cents:850, order_items:[{quantity:1,item_name_en_snapshot:"Future dish",item_name_fr_snapshot:"Plat futur"}] });
@@ -80,7 +80,7 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   ok(/طلبات المطبخ/.test(await page.textContent("#staffRoot")) && /قبول/.test(await page.textContent("#staffRoot")), "Arabic kitchen screen"); await page.close(); }
 { const page = await b.newPage(); await page.goto(`http://localhost:${port}/staff.html`); await page.waitForTimeout(300); ok(/turns on when the site is connected/.test(await page.textContent("#staffRoot")), "inert with null config (demo mode)"); await page.close(); }
 { const { page } = await open({ clash: true }); await page.waitForSelector(".staff-order");
-  ok(await page.locator(".staff-order.is-clash").count() === 2 && /check the pickup time/.test(await page.textContent(".staff-order.is-clash .staff-clash")), "V8: two active orders sharing a sigil are both flagged");
+  ok(await page.locator(".staff-order.is-clash").count() === 2 && /check the pickup time/.test(await page.textContent(".staff-order.is-clash .staff-clash")), "T-24: two active orders sharing a code are both flagged");
   await page.close(); }
 
 {
