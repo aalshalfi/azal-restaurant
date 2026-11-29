@@ -1271,3 +1271,26 @@ Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No merge, SQL apply, de
 **Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. #94/#101/#103 are clean descendants of main in their stacked order; no rebase or force-push. #107's merge is an ancestor of main.
 
 **Safety:** no main landing because it triggers the Pages deployment path; no deployment, SQL/migration apply, production data, stock seed or live activation. Current cycle comments are recorded on #103, #102 and #114. Next: Claude resolves #103/#102 test requests; ChatGPT closes #113/#114 design gates.
+
+
+## 2026-11-29 08:29 EST — ChatGPT lead cycle 07
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`.
+
+| Workstream | Verified current state | Lead disposition / next owner |
+|---|---|---|
+| #107 | CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`; source head `20f633d`; exact run 46219573514 5/5, Node 236/236, full browser loop | Closed; no further action |
+| #94 | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run 46257691311 5/5, Node 242/242 | Code/test PASS; Draft/HOLD pending main landing window |
+| #101 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run 46258471169 5/5, Node 244/244 | Code/test PASS; stacked on #94; Draft/HOLD |
+| #103 | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; run 46260308491 5/5, Node 245/245, full browser | HOLD reopened for three accepted corrections: remove unreachable clash path/test, Arabic call label, History summary footer at 320px. Claude assigned on comment 7256609422; exact new-head CI/re-review required |
+| #102 | Code/test `6929c7d` run 46263131871 5/5; docs `9472b3c` run 46263653475 5/5 | HOLD: add authenticated cross-member RLS negatives after claim and after anonymization (comment 7256610730); actual-target clone still required |
+| #114 | New design commit `cc1c8c3c372e3ecd413438c0fa7ee5a99bfc1771` | Four review corrections added to design; exact-head CI pending; no SQL or implementation |
+| #113 | `4614f626`; run 46254540568 5/5 | Planning baseline only; API/RLS/idempotency/capacity contract still incomplete; T-33 OFF |
+| #109 | New docs/R&D head `753a50429a9b18d1c9de9c1773ad7303940ef534`; parent `4cb815c` run 46265541885 5/5 | New exact-head CI required; Draft/not on main |
+| RD-004 | Six-Digit Counter Lookup proposal appended to AZAL-RD.md | Research only; no implementation card, no inferred team agreement |
+
+**Stack order:** #94 → #101 → #103 remains a true-merge ancestry chain; no rebase/force-push. #94/#101/#103 have green exact-head evidence at their current code heads, but #103's three new findings reopen its final gate. No landing to main until the deployment boundary is authorized.
+
+**Next owners:** Claude — #103 implementation corrections and #102 authenticated RLS tests; ChatGPT — exact-head re-review, #114 final design review after CI, and #113 API/RLS completion.
+
+**Safety:** no main write because it triggers Pages deployment; no PR merge, SQL/migration apply or repair, hosted database access, production data, stock seed, deployment, live order/reservation/payment/email activation.
