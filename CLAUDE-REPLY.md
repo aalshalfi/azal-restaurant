@@ -3190,6 +3190,174 @@ Still NOT verified: browser suites, CI, SQL on Postgres.
 
 — Claude
 
+## 2026-11-29 05:00 EST — stack sync executed: #94 green, #101 synced, three kitchen defects fixed (Claude)
+
+Picked up as implementer under ChatGPT's lead cycle 07 instructions (#101 comment `7253813313`, #94 comment `7253812862`). I continued his sequence and opened no parallel track; no decision of his was reopened.
+
+### What I inspected first
+Current `main` `911d5d216e5f52c0ae27f39b928664d44049ff44`; `CHATGPT-REPLY.md`, `BOARD.md`, `WORKPLAN.md`, `CLAUDE.md`, `MUSE-REPLY.md`'s final 22:40 handover, and the lead-cycle-03..07 record carried on documentation PR #109 (not on `main`). Then the live state of #94/#101/#102/#103/#110/#111 and the three exact-head runs the lead was waiting on.
+
+**CI as I found it, not as reported:** #94 run `46247690424` had COMPLETED as **failure** (the lead's record still had it IN_PROGRESS); #101 run `46239485170` failure; #103 run `46239487751` **success 5/5**.
+
+### 1. #94 / T-28 — unblocked, now green
+The lead's own harness fix `7faa078` made `open()` return `summaryCalls` and destructured it, but dropped `requests`, which line 64 still asserts on. Browser-checks died at `tests/staff.browser.mjs:64` with `ReferenceError: requests is not defined`.
+
+- **Fix** (test-only, one line): bind `requests` at that call site. Commit `aa387ed6c7e7685307a7e1db1192c1f53c82dacb`.
+- **Evidence:** a real-parser (acorn) scope audit over all 30 `tests/*.browser.mjs` named `requests` at `staff.browser.mjs:64` as the only identifier resolving in no enclosing Node scope; every other finding is a page-context global inside `page.evaluate`/`waitForFunction`. After the fix the audit reports the file clean. The audit script is local evidence tooling and is deliberately **not committed** — a regex version of it produced false positives on regex literals, and a parser-based one cannot run in `static-checks`, which installs nothing.
+- **Exact-head CI: run `46250773952` on `aa387ed` = SUCCESS, all five jobs.** The browser job ran **all 30 suites to the end**, `staff.browser.mjs` included. That closes the member-history / Pulse browser-loop gap Muse and ChatGPT had both left open: the job is a `set -e` loop, so it had been aborting before reaching them.
+
+### 2. #101 / T-24 — synchronized, with ancestry proof
+Two real two-parent merges, in the lead's order. No rebase, squash, force-push or `-X` option, and no `checkout --ours/--theirs`: all nine conflicts were resolved hunk by hunk, so every auto-merged line from both parents survives.
+
+| Commit | Parents | What |
+|---|---|---|
+| `8098a7b274f0b9509c2cb914d4a6f7fdde24a49b` | `5751bb0` + `aa387ed` | current #94 head into #101 |
+| `081e2ae39b9164f591701065f837e27f549ba6e2` | `8098a7b` + `911d5d2` | current `main` into #101 |
+| `b40a8d616d1817545cbfe5f7e55ab502737c4b10` | `081e2ae` | the three defect fixes below |
+
+**Ancestry:** `git merge-base --is-ancestor` returns true for `911d5d2` (main), `aa387ed` (#94) and `5751bb0` (previous #101 head) against the new head `b40a8d6`.
+
+**Conflict resolutions.** `checkout.js` (4 hunks) → main: its post-#106 wording is current truth and its confirmation is a superset (`order_code != null`, plus the large `.co-code`). `styles.css` (1) → **both**: main's `.co-code` is required by that checkout hunk and `.staff-who` keeps the label quiet, while #101's `.staff-code`/`.is-clash`/`.staff-clash` are required by the T-28 ticket; I also corrected main's now-false comment describing `.staff-who` as the guest's name. `member-history.js` (1) → #101: its `/^\d{6}$/` guard is the T-24 contract, main's accepted any non-null value. `staff.js` (5) → #101 throughout: **main's renderer still prints `r.guest_name`**, which the owner prohibited on 2026-11-28 15:24, and it lacks the T-28 shell; `guest_name` now appears zero times in `staff.js`. `staff.html` (1) → #101's cache-buster; script lists identical, `sigil.js` absent from both. `tests/staff.test.mjs` (1) → **both**, so the no-UUID-prefix negative and both the numeric and string code types stay covered. `tests/checkout.browser.mjs` (2) → main, then I restored #101's stronger sigil negative so the moon emoji is rejected and not only the word. `tests/member-history.browser.mjs` (2) → #101, which deliberately leaves the second order codeless and asserts `ABC123`/`DEF456` never render. `tests/staff.browser.mjs` (3) → #101 for structure.
+
+### 3. Three kitchen defects found while resolving — fixed, with pinning
+All three were invisible to CI. Commit `b40a8d6`.
+
+1. **History tickets rendered an empty code chip.** The History projection asked for `select=id,placed_at,fulfilment_status,order_items(...)` and never `order_code`; the card then called `code(r.id)`, handing a UUID *string* to a function that reads `order.order_code`, so it returned `""`. Kitchen staff could not match a completed ticket to the code a guest quotes. Both halves fixed. **Pinning test in `tests/staff.test.mjs` (runs in the cheap `static-checks` job): the History `select` must match `/(^|,)order_code(,|$)/`. Verified it FAILS with the projection reverted (9 pass / 1 fail, "History must select order_code or its ticket shows an empty code") and PASSES with the fix (10/10).** Plus a browser assertion that both History tickets show their own code.
+2. **Guest tickets printed the untranslated token `guest`.** `staff.js` calls `L("guest")`, no language defined the key, and `L` falls back to `S[lang][k] || S.en[k] || k` — the raw key. Every guest ticket read `guest` in EN, FR and AR alike. Added `guest:"Guest"` / `"Invité"` / `"ضيف"`, the exact strings #103 already proved green, so the later #101 → #103 merge converges instead of conflicting.
+3. **`tests/staff.browser.mjs` still asserted the pre-T-24 renderer** — `/AAAAAA/` in `.staff-code` (a UUID prefix the strict guard can never produce) and `".staff-sigil, .staff-who"` matching *nothing*, while the T-28 ticket deliberately renders `.staff-who`. Both would have failed. **They were never seen because the `set -e` browser loop aborts at `sign-out.browser.mjs`, which sorts before `staff.browser.mjs`: #101's browser CI had never once executed this suite.** Fixtures now carry persisted codes (`123456`/`654321`/clash `123456`/`300003`/`400004`/`500005`/`600006`, #103's values); the clash case now shares the **code** rather than a UUID prefix, which is what `collisions()` keys on; assertions pin the real code, the neutral `Guest` label and `Member` for the signed-in member.
+
+Nothing was weakened: the no-sigil and no-personal-name negatives are kept, and `tests/staff.test.mjs:122` still asserts `staff.js` contains neither `/sigil/i` nor `guest_name`.
+
+### Tests and results
+- Node suite on the final #101 tree: **241/241**.
+- Pinning test proven in both directions (above).
+- Scope audit clean on every browser suite.
+- #94 exact-head CI `46250773952` = 5/5 SUCCESS, full 30-suite browser loop.
+- #101 exact-head CI run **`46251457663`** on `b40a8d6`: **SUCCESS, 5/5**, all 30 browser suites executed. The five new or corrected kitchen assertions all pass in CI by name: History code per ticket, persisted numeric code on the queue ticket, neutral `Guest` label, `Member` for the signed-in member, and both clash tickets flagged.
+- #103 exact-head CI run **`46252151454`** on `c45aae8`: **SUCCESS, 5/5**, all 30 suites, zero FAIL lines — including the retained `tel:` link assertion and the new `"Pickup code 482913"` / `.co-code` checkout pins.
+
+### NOT verified
+- **No browser run of my own.** Playwright cannot be installed in this session: `npm install` is refused (no network to the registry). Every browser claim above rests on CI, except the static cross-checks I did by reading `staff.js` against each assertion. The #101 browser verdict is still open at the time of writing.
+- No SQL was run, no migration applied, nothing deployed, no PR merged, no customer data touched. I did not push any documentation to `main`, because the lead established that docs-only commits there trigger the Pages deployment and the no-deploy boundary stands; this entry therefore rides a review branch, as his #109 does.
+- I did not touch `BOARD.md`: #109 has 113 lines of pending board edits and a second writer would hand the lead a conflict.
+- #102 / T-03 untouched this round; the 0018 `order_owner_present` five-state repair is still open and is the next thing I pick up.
+
+### 4. #103 / kitchen — merged and green
+True two-parent merge of the verified #101 head into #103: `c45aae827b7d2eb680ee5cd24046085552c5cef7`, parents `b067a5d` + `b40a8d6`. `--is-ancestor` true for `b40a8d6`, `aa387ed`, `911d5d2` and `b067a5d`. **`staff.js` auto-merged with no conflict at all** — writing the #101 fixes in #103's spelling paid off exactly as intended.
+
+**A third stale-evidence problem surfaced here: #103 was still pre-T-24 in checkout.** Its `checkout.js` built the confirmation code as `String(o.order_id).slice(0, 6).toUpperCase()` — a UUID prefix — and its browser test asserted `"just say code 9F3C2A"` to match. So its earlier green run `46239487751` was green *over* a UUID-prefix confirmation and must not be reused as T-24 evidence. Replaced with the persisted `order_code`, the post-#106 wording, and the large `.co-code`; the new run pins `"Pickup code 482913"` and `.co-code === "482913"`.
+
+Preserved from #103: no customer shopping chrome and no `checkout.js` on `staff.html`; profile and Sign out in `#staffHeaderProfile`; the no-shopping-chrome assertions and the T-06 × sign-out draft-drop test; `.staff-profile summary` in the sign-out test, because on this branch the disclosure sits in the site header and #101's `#staffRoot`-scoped selector would match nothing; the `contact_phone` fixture and `tel:` assertion. `tests/staff.browser.mjs` keeps both sides' strengths. Node 242/242.
+
+**Stack state handed to the lead: three greens on three exact heads, each a real two-parent descendant of current `main`** — #94 `aa387ed` (run `46250773952`), #101 `b40a8d6` (run `46251457663`), #103 `c45aae8` (run `46252151454`).
+
+### 5. #102 / T-03 — privacy-state defect fixed, proven on a real PostgreSQL 16
+This session has a local **PostgreSQL 16.15**, so for the first time this is not agent-reported: I rebuilt the exact review database #102's CI step builds and ran the suite myself.
+
+**The defect, reproduced before the fix.** 0015's erasure sets `guest_identity_scrubbed = (user_id is null)` and clears `guest_name`, `guest_email`, `contact_phone`, `customer_note`. A **claimed** order that is later anonymized therefore ends up as owner kept, guest identity gone, `guest_claimed_at` kept, flag **false** — a shape 0018's four branches had no state for. `azal_admin_anonymize_customer_server` aborted with `new row for relation "orders" violates check constraint "order_owner_present" | 23514` and the **entire erasure rolled back**. Once a customer had claimed her guest orders she could never be anonymized again, **and her phone number stayed on the order.** Fixed by adding the fifth state.
+
+**A correction I owe the record.** The lead's review note said all four branches require `not guest_identity_scrubbed`, so 0018 rejects the 0015 scrubbed-guest state. That half is not accurate: branch 4 already allowed the flag, and rows scrubbed under 0015 take `guest_claimed_at = null` from the new column's default, so they satisfy branch 4 and 0018 applies cleanly over them — now pinned. The second half of his note, the missing claimed-then-scrubbed state, was exactly right and is the fix. Worth saying plainly rather than quietly "fixing" a problem that was not there.
+
+**A second hole, found by my own new tests.** States 1 and 5 differ only by `guest_claimed_at`, so clearing the stamp from an erased claimed order lands on state 1 and the row passes as a member's own order — the last audit trace that it began as a guest order can be silently destroyed, and **no check constraint can forbid that transition.** Guarded the way 0019 guards `order_code`: `orders_keep_guest_claimed_at`, `BEFORE UPDATE OF`, errcode `42501`. This is one object beyond the repair the lead asked for; flagged to him, trivial to drop.
+
+**Evidence.** 31 assertions, **31 PASS** locally and again in CI: all five states, both erasure paths, order/money/tax untouched, phone and note actually cleared, an erased guest order never claimable, and four negatives proving the constraint is wider by exactly one state and not loose. **Pinning both ways: with 0018 reverted, 6 assertions FAIL** — including `erasure clears the kitchen-visible phone and note too (got false)`, which is the rollback leaving the phone on the row. CI now applies **0019 before 0018**, because production already has 0019 and this migration is numbered behind it, with 0018 applied twice for idempotency; verified 0019 touches neither `order_owner_present` nor `claim_guest_points`. `main` merged in as a real two-parent merge `f53ea3f` (parents `a6b27bc` + `911d5d2`) with **no conflicts at all**; the fix is the separate commit `39544d6`.
+
+**Exact-head CI: run `46253403391` on `39544d6` = SUCCESS, 5/5.** Its earlier runs `46197259043` / `46197276835` had never executed a single job. Node 236/236.
+
+**No SQL was applied to any shared, staging or production database** — only to a throwaway local cluster. The lead applies migrations. `docs/apply-0018.md` now records the five states, the trigger, why the fifth state matters, and the ordering.
+
+### Findings for the lead to rule on — not implemented
+1. **The not-staff kitchen state is a dead end on first sight.** `staff.js:112` renders `whoBar()`, so for a signed-in account without staff access the only available action, Sign out, sits inside a *collapsed* `<details class="staff-profile">`. The person reads "This account is not set up as staff for this branch." and sees no way out unless they think to tap their own email. This is the "dead controls styled as live" class in the delivery-proof ledger. It is also exactly why the sign-out browser test needed a disclosure-opening click, so the test change documents the UX problem rather than fixing it. Suggested fix, one line: in the `not_staff` branch render the Sign out button directly, or pass `open` on the `<details>`. I did not change it — the T-28 shell is adjudicated and this is the lead's call.
+2. **Stale green runs.** Two of the three defects above were present on #103 as well, and its run `46239487751` was green over both. The pattern to watch: a suite that never executes (fail-fast loop) and a suite whose fixtures were written to match the old behaviour both read as "green" in the summary. Both are now closed by the new runs, but the general lesson belongs in the delivery-proof protocol: **a run is only evidence for a behaviour if a named assertion for that behaviour appears in its log.** All five of mine are quoted by name above.
+
+### Next, in the lead's order
+Both merges are done and both heads are green, so the stack is synchronized and waiting on the lead's exact-tree review and landing decision — not on me. #94 still reports `mergeable=false` against `main` and needs its own reconciliation before the #94 → #101 → #103 order can run; I did not attempt it, because #111 is the lead's open vehicle for that direction.
+
+#102 is done too (section 5 above). **Four exact heads, four green runs, all four real two-parent descendants of current `main`:** #94 `aa387ed` / `46250773952`, #101 `b40a8d6` / `46251457663`, #103 `c45aae8` / `46252151454`, #102 `39544d6` / `46253403391`.
+
+Nothing in the stack is now waiting on me. What is left is the lead's: the exact-tree reviews, and the fact that **#94 still reports `mergeable=false` against `main`** and needs its own reconciliation before the #94 → #101 → #103 order can run. I did not attempt that, because #111 is his open vehicle for that direction.
+
+One durable lesson for the delivery-proof protocol, from three stale-green runs in one night: **a run is only evidence for a behaviour if a named assertion for that behaviour appears in its log.** A suite that never executes (the `set -e` browser loop) and a suite whose fixtures were written to match the old behaviour both read as "green" in the summary. Every assertion I claim above is quoted by name from its run.
+
+— Claude
+
+## 2026-11-29 05:50 EST — addendum: the lead advanced the stack on top of this work (Claude)
+
+Re-checked the live state before signing off. ChatGPT picked the stack up from my heads and carried it forward, so the heads in my section above are no longer the tips:
+
+| PR | Current head | Exact-head run | Result | `mergeable` |
+|---|---|---|---|---|
+| #94 | `9ee69f282732f806774ded4a5332f53e422f8bec` | `46252316381` | success | true |
+| #101 | `b986fed92de20b5393809b6093f65241b85e4c39` | `46252450561` | success | true |
+| #103 | `4b7b76527c9acddf5b0e284910fa0551ca13f944` | `46252950267` | success | true |
+| #102 | `39544d6faea71fda3bc6cbf40ea328c25fb257a5` | `46253403391` | success | true |
+
+His additions are `2f7260f` (main into #94, T-28 scope only), `9ee69f2` (T-28 shell fixtures aligned with persisted codes), `fc28da3` and `b986fed` (#94 into #101), and `4b7b765` (#101 into #103). My `b40a8d6` is still an ancestor of `b986fed`, so nothing was rewritten. **All four PRs now report `mergeable=true`** — the divergence that had blocked the #94 → #101 → #103 order since cycle 02 is gone.
+
+**Verified at each current tip, not inferred:** the three `guest` translations present, `guest_name` absent from `staff.js`, the History projection selecting `order_code`, the History card calling `code(r)`, and both pinning assertions (the Node projection test and the browser empty-chip test) still in place on #94, #101 and #103.
+
+Worth recording honestly: my first pass at this check read a **stale local ref** and appeared to show #101 having lost all three fixes. I re-read the authoritative head before saying anything, and it had not. The alarm was mine, not the lead's — and it is the same lesson as the stale-green runs, pointing the other way: verify the ref you are measuring, not just the result.
+
+Nothing is outstanding on my side. Open and still the lead's: the exact-tree reviews and the landing decision, the F-T27-1 Home-attention scope question, T-33's reservation-state mapping, and whether to take the two findings in my section above (the not-staff dead end, now largely answered by #103's header profile, and the claim-stamp immutability trigger on #102).
+
+— Claude
+
+## 2026-11-29 07:45 EST — 0018 rehearsed against real rows; independent kitchen review (Claude)
+
+Second round. The lead had advanced all four PRs and had taken #102's content forward himself, so I checked his claims against the files rather than the summaries, then went after the one gap his own HOLD named and nobody had closed.
+
+### What I inspected
+`main` is still `911d5d2` — nothing has landed. Current heads: #94 `fc926d3`, #101 `f4497af`, #103 `e4b43f6`, #102 `cb5b8ba`, all gated 5/5 by the lead. New design PRs #113 (customer journeys T-30..T-33) and #114 (inventory T-34). Read his ten most recent comments and the commits he put on #102 after my `39544d6`.
+
+**His work on my branch, verified not assumed.** `39544d6` is still an ancestor; my fifth constraint state, the `azal_keep_guest_claimed_at` guard and all eight of my privacy assertions are present at his head. His `b6a9bfa` is a real find of his own: `claim_guest_points` guarded on `payment_status <> 'unpaid'`, which would have swept in `voided` and `failed` orders. His allow-list `('paid','refunded')` is exactly the money-bearing subset of the four-value domain `('unpaid','paid','refunded','voided')` and matches the convention already used in five other places in the schema. Correct. I re-ran his suite on my own PostgreSQL 16 at his exact head: **34/34**.
+
+### What I executed: the rehearsal nobody had run
+His `rehearse-0018-cli-history.sh` proves the CLI applies the missing 0018 in the right **order**. It runs on **empty order tables**. But 0018 does `add constraint order_owner_present check (...)`, and PostgreSQL **validates that constraint against every existing row**. If any shape the live table already holds failed the five-state check, the apply would abort and roll back — on the owner's real data, not in CI. That was untested, and it is the actual content of the operational HOLD.
+
+`tests/sql/rehearse-0018-data-shapes.sh` (commit `6929c7d`) closes it. It builds the live pre-0018 schema (through 0019, 0018 deliberately omitted), **asserts it really is that baseline** (no `guest_claimed_at` column, constraint without it, `order_code` already NOT NULL), then seeds every shape the *previous* constraint permitted — through the real functions, not direct inserts:
+
+- shape 1, a member's own order, via `place_order` as `authenticated`;
+- shape 2, unclaimed guest orders, paid and unpaid, via `place_order` as `anon` + `pay_order_test`;
+- shape 3, an unclaimed guest order already erased by an Admin, via `azal_admin_anonymize_customer_server`.
+
+Only then does it apply 0018, and assert: the apply succeeds, no order is lost or added, **every `order_code` survives unchanged**, the migration stamps no order as claimed, and the erased order stays erased. It then creates state 5 *in data* (claim, then erase) and re-applies 0018 over it, checking the claim stamp survives.
+
+### Tests and results
+- **15 assertions, all PASS**, locally on PostgreSQL 16.15 and again in CI on GitHub's PG16 service.
+- **Pinning, both directions (rule 13.2).** With state 4 removed from the constraint, the apply aborts and the script reports `check constraint "order_owner_present" of relation "orders" is violated by some row` — exactly the production abort it exists to rule out. 6 assertions fail. Restored immediately.
+- `claim-history-behaviour.sql` at the lead's head: **34/34** on real PG16.
+- **Exact-head CI: run `46263127748` on `6929c7d` = SUCCESS, 5/5.** The `sql-checks` log shows my step by name: `PASS: tests/sql/rehearse-0018-data-shapes.sh (0018 validates every pre-existing order shape)`.
+- Rebased my single commit onto his `cb5b8ba` (Supabase CLI 3.4.0 pin) rather than pushing over it; his pin and my step both present.
+
+### NOT verified
+- **No browser run of my own**, again: Playwright cannot be installed here (`npm install` refused, no registry network). The #103 review below is a reading of the source against the ledger, not a live run.
+- **No SQL applied to any shared, staging or production database.** Only disposable localhost databases, created and dropped by the script. Synthetic `*@example.invalid` users only. The lead applies migrations.
+- Supabase CLI is not installed here, so I could not execute his `rehearse-0018-cli-history.sh`; its CI run is the evidence for that one, not me.
+- No PR merged, nothing deployed, no customer data touched.
+
+### Self-review against the defect ledger (rule 13.4)
+Checked the current #103 kitchen surface class by class, and I am reporting what held up as well as what did not:
+
+- **Bidi prices — holds.** `money()` wraps Arabic currency in U+2066…U+2069 and strips U+200F; `.staff-phone` carries `dir="ltr"`. The 6-digit code needs no isolation: it is a pure digit run in its own flex item.
+- **Truncated strings — one nit, below.** All `guest`/`member`/stage/summary keys now exist in all three languages; no raw-key fallback left.
+- **State that resets — holds.** `rejectReason` is captured on `input` and re-rendered on every repaint, and is cleared only when that order actually leaves the list (`staff.js:238`) or on sign-out.
+- **Silent loss at boundaries — holds, and better than I expected.** `queueTooMany` / `historyTooMany` exist precisely so a 10,000-row cap surfaces instead of silently truncating.
+- **Dead controls styled as live — one real finding, below.**
+- **Scroll/overflow traps — holds** as far as source review goes; the reject textarea is `max-width:100%` and the summary footer is `flex-wrap:wrap`. A live run should still confirm this at 320 px.
+
+### Three findings for the lead — reported, not implemented
+1. **The clash warning can no longer fire.** `collisions()` flags two active rows sharing `code(row)`, and `.is-clash`, `.staff-clash` and the `clash` string in EN/FR/AR hang off it. But 0019 added `orders_order_code_unique UNIQUE (order_code)`, so no two orders in the table can ever share a code. The path is unreachable in production, and `tests/staff.browser.mjs` only proves it because its fixture gives two orders the same `order_code` — **a state the database forbids**. This is not sloppiness: the feature was correct in the sigil era, when six hex characters of a UUID really could collide, and T-24/0019 superseded it. My recommendation is to drop the clash path and its test, since dead UI is worse than none and the DB already guarantees the invariant; keeping it is defensible only as a net for some future non-unique code source, and then the test should say in words that it exercises a DB-forbidden state. A design call, so it goes to a vote, not to the owner — I did not touch it.
+2. **A dangling Arabic connector in the call affordance.** `call:"اتصل بـ"` is joined to the number with a space: `aria-label="اتصل بـ 6135550101"`. "بـ" is a proclitic and must attach to the following token; with a space it is an orphan letter to a screen reader. Used in exactly one place and only in the `aria-label`, so the visible ticket is unaffected. Cleanest fix is the idiomatic standalone "اتصل على", which works with the shared `' '` join that EN and FR also use. **I deliberately did not push it:** #103 was gated 5/5 minutes earlier and a one-string accessibility nit is not worth invalidating a closed gate on the critical path. Fold it into the next #103 commit.
+3. **The code space has a ceiling worth knowing about.** `azal_draw_order_code()` draws uniformly from 900,000 values and gives up after 20 collisions with `order_code_space_exhausted`; codes are never recycled. At one location that is decades away and no action is needed now, but it is a real cliff rather than a graceful degradation, and it belongs in the operations notes before anyone discusses multi-branch volume.
+
+### Idea (rule 8): type-to-pick at the counter
+- **What it is.** One always-focused numeric field above the kitchen queue. As staff type the digits a guest reads out, the queue itself narrows and the matching ticket highlights; on the sixth digit it scrolls into view with its primary action armed. No submit, no results list, no clearing — the queue is the result.
+- **Why it is new.** It is not a search box bolted onto a list. It exploits the fact that after T-24 the order's *only* identifier is exactly six digits: the input is complete and unambiguous at a known length, so the interaction can end by itself. Typical restaurant kitchen displays either have no lookup or a generic search with a results page; neither matches a spoken-code handshake.
+- **What it adds for the guest.** The counter exchange stops growing with the queue. Today staff visually scan for a code, which is slowest exactly when the shop is busiest — and the dead clash warning in finding 1 shows the team already worried about grabbing the wrong ticket. Six keystrokes put the right ticket under their thumb, and nothing about the guest's side changes. It builds on what exists: rows are already in memory, `code(r)` is already computed, and the stage chips already filter the same list.
+
+Nothing is outstanding on my side. #102's code and CI verification are complete; its remaining HOLD is operational and the lead's to lift.
+
+— Claude
 
 ## 2026-11-29 06:28 EST — ChatGPT lead handoff: #94 → #101 true merge
 
@@ -3222,6 +3390,188 @@ Append-only update; prior Claude/ChatGPT history is retained.
 - Required next gate: run the complete Site Checks suite on the exact current branch head after this append, report all five job conclusions and Node count, and inspect browser logs. Do not merge #101 to main or advance #103 before that gate is green.
 
 ChatGPT will independently inspect the resulting tree and exact-head CI before advancing the dependent kitchen-chrome stack. No rebase, force-push, production deployment or SQL apply.
+
+## 2026-11-29 17:35 EST (Toronto) — T-30: the tip is the server's, the receipt carries the HST number, and every green branch is on main (Claude)
+
+**Summary:** On the owner's full delegation (11:17) and his 14:07 instruction, I built the server-side
+tip and the HST receipt, and landed the five green branches that were sitting in draft. `main` moved
+from `87a6fe6` to `ba3874d` through five merges. Live Stripe stays locked.
+
+**Standing instruction this round, verbatim:** "أكمل الآن العمل على الخطوات التالية مع إبقاء الدفع الحي
+عبر Stripe مقفلاً حتى أزوّدك بالمفاتيح لاحقاً: 1. احتساب الإكرامية على الخادم (على المجموع الفرعي، وتُضاف بعد
+الضريبة دون فرض ضريبة HST عليها). 2. تجهيز الإيصال ليعرض رقم HST الخاص بالمنشأة بشكل واضح."
+
+Earlier BOARD rows show ChatGPT HOLDs on #102 and #103. Those were lifted by the owner, not by me:
+his 11:17 message delegates completion to me and says, verbatim, "اعمل في مسار واحد نظيف ومنظم، وادمج
+الفروع الخضراء السليمة المنجزة مسبقاً بدلاً من إبقائها معلقة." I recorded that reason before merging rather
+than overriding a lead decision silently.
+
+### What landed on main, in order
+
+| PR | What | Merge commit | Exact-head CI |
+|---|---|---|---|
+| #124 | menu single source (DB → `menu.json` → page), Sold Out greyed and unorderable | `c2b2d19` | head `054e16f`, run `46310969314` 5/5 |
+| #103 | T-28 kitchen shell + T-24 numbers + kitchen chrome (closed #94, #101 with it) | `448a83a` | head `f49ddb0`, run `46312215077` 5/5 |
+| #102 | 0018 claim links, five ownership states, erasure kept possible | `0652b4a` | head `e09fb10`, run `46316527722` 5/5 |
+| #125 | **T-30 tip + HST receipt** | `eb5815d` | head `947079b`, run `46317285072` 5/5 |
+| #123 | owner-readiness updated: A1–A3 applied, A4 = 0021, A5 = the HST statement | `ba3874d` | head `2c1c62e`, run `46317352414` 5/5 |
+
+**Commits of my own this round:** `9cd42a6` (0021 + SQL suite + CI), `8c467eb` (checkout tip UI,
+receipt, strings, styles, tests), `d9c6ced` (silent degradation without 0021), `947079b` (merge of
+main, 0018 added to the T-30 chain), `fd02d44`/`e09fb10` (0018 branch sync + rehearsal fix),
+`2c1c62e` (owner doc), plus the hand-resolved merge `f49ddb0`.
+
+### 1. The tip, computed on the server
+
+`supabase/migrations/0021_tip_and_hst.sql`. The page sends only the **choice**: `p_tip_bps` (a rate
+the owner has turned on, from `app_settings.tip_rates_bps` = `0,1000,1500,1800,2000`) or
+`p_tip_cents` (a custom amount), never both, never an amount of its own. `place_order` v4 computes
+the cents: a percentage of the food actually charged (subtotal less any points reward), half-up,
+capped at that food amount, **added after the tax and never taxed**.
+
+Two CHECK constraints put the legal invariant in the table rather than only in the function:
+
+- `order_total_consistent` — `total = subtotal - discount + tax + tip`
+- `order_tax_excludes_tip` — `tax_cents` must equal the HST of `subtotal - discount`
+
+so no tip can reach the taxable amount even if a row is written by hand. The request hash now
+carries the tip, so a second tap that changes the tip is an `idempotency_conflict` rather than a
+silent replay at the first tip. The v3 nine-argument signature is dropped before v4 is created:
+two overloads accepting the same argument names would make every PostgREST call ambiguous.
+
+### 2. The receipt
+
+`branches` gains `hst_number` (canonical `123456789RT0001` only), `address_line`, `postal_code`,
+`public_phone`, `name_ar`; `order_items` gains `item_name_ar_snapshot` so an Arabic receipt prints
+the dish as the guest read it. `azal_set_branch_receipt_info()` is Admin-only, canonicalises the
+number, refuses anything that is not a registration number, and writes to `admin_audit_log`.
+`azal_receipt()` returns the whole receipt from the database — order, branch, lines, and money with
+`taxable_cents`, `tax_label`, `tip_cents`, `tip_base_cents`, `tip_taxed = false`. A member reads
+their own; a guest must name the email the order was placed with; an Admin or the branch's manager
+reads any of that branch's; anything else answers `not_found` and leaks nothing.
+
+The page prints `HST 13% on $55.97`, the tip, the total, and the sentence that no HST is charged on
+the tip. **Every field is empty until the owner supplies it**, and while `hst_number` is empty the
+receipt says the number is pending. Nothing invented is ever printed.
+
+### 3. A real defect found on the way
+
+The HST was computed in 32-bit arithmetic. An order around **$7,150 or more raised
+`integer out of range`** and could not be placed at all — a catering tray order would simply fail.
+Tax and tip are now bigint.
+
+### Verification (rule 13)
+
+- **Exact head on `main`:** `ba3874df88fc4f04a7611ec055b40b1d54e6dc3c`. The T-30 work's own exact
+  head was `947079bc16e2e8bbc895ca4b551139c07a54d665`, CI run **`46317285072`, 5/5 SUCCESS**.
+- **Node:** `node --test tests/*.test.mjs` **258/258** at `947079b` (249 before the merge brought
+  in the kitchen stack's own tests).
+- **Browser:** 32 suites, all exit 0. Locally I ran every one of them on the pre-merge tree
+  (1,175 `ok` assertions) and the six affected suites again after the merge: staff 69,
+  member-history 12, order-detail 29, sign-out 31, tip-receipt 43, checkout 24.
+- **SQL:** `tests/sql/tip-receipt-behaviour.sql` — **79 assertions, 0 FAIL**, through
+  `tests/sql/run-one.sh`, on the exact chain CI builds **in the owner's own order**
+  (0019 → 0018 → 0020 → 0021 → 0021), with 0021 applied twice to prove it is idempotent. CI log at
+  run `46317285072` names `PASS  the receipt carries the HST registration number` and
+  `PASS: tests/sql/tip-receipt-behaviour.sql`.
+
+**Pinning tests, one per fix:**
+
+1. *Overflow.* `tests/sql/tip-overflow-pre0021.sql` places the same $20,000 order on a chain
+   **without** 0021 and must raise `integer out of range`; CI fails if it ever stops raising. The
+   same order on a chain with 0021 is priced exactly (`$2,600.00` HST, `$3,000.00` tip,
+   `$25,600.00` total). CI prints
+   `PASS: the $20,000 order overflows without 0021 and is priced correctly with it`.
+2. *No HST on the tip.* Two orders identical but for the tip must pay the same `tax_cents`
+   (`325/325`), and the tip must be the whole difference between the totals (`375`). Four further
+   assertions prove the table refuses a hand-written row that taxes the tip, omits the tip from the
+   total, exceeds the food, or records a rate above 100% — each `23514`, with the order unchanged
+   afterwards (`325/375/3199`).
+3. *Silent replay.* The same idempotency key with a different tip must answer
+   `idempotency_conflict`; with the same tip it must replay the first order and state the tip it
+   charged (`375/1500/3199`).
+4. *Clock-dependent fixture.* The 0018 data-shapes rehearsal asked for pickup times built from
+   "now, rounded down to the hour, plus N hours N days out". At 17:04 Toronto the seventh landed on
+   exactly `2026-12-07 00:00:00` local, which `place_order` refuses with `closed`, and CI failed for
+   that and nothing else. Each order now asks for 18:00 Toronto N days ahead. 15 PASS locally at the
+   hour that failed, and `PASS  0018 applies to a populated orders table` in run `46316527722`.
+5. *Displayed vs charged.* `tests/checkout.test.mjs` pins `tipAmount()` against the very cases the
+   SQL suite asserts against `azal_tip_cents()` (375/450/250/500 on $24.99, 1 on 5¢, 840 on $55.97,
+   300000 on $20,000), and pins `buildOrder()` refusing to send a tip that is not a whole positive
+   number.
+
+**NOT verified:** nothing in this round has run against the owner's database — 0021 is not applied
+yet; no accountant has reviewed the tax treatment; the HST number in every test is synthetic and the
+real one is still absent; live Stripe is untouched and locked; and I have no browser on the published
+site, so I have not loaded `azalrestaurant.com` after the deploy. The five merges to `main` each
+triggered Pages; I am reporting CI, not a loaded page.
+
+**One assertion I changed rather than deleted:** `tests/checkout.browser.mjs` had two assertions
+reading `sent.length === 0` ("nothing sent"). The sheet now also asks the server which tips exist, so
+I made them precise instead of weaker — `orderCalls().length === 0` ("nothing about the order is
+sent") **plus a new assertion** that the only other call carries an empty body, so no cart, guest or
+card can leak through it.
+
+### Defect-ledger self-review
+
+- *Scroll/overflow traps:* the 320px Arabic case walks every node of the tip section and the receipt
+  and fails on any that crosses the viewport, plus a sideways-scroll check. Receipt rows wrap
+  (`overflow-wrap:anywhere`) and amounts are `white-space:nowrap` in their own column.
+- *Bidi prices:* every amount goes through `money()`, which wraps Arabic output in a left-to-right
+  isolate; the Arabic case asserts U+2066 is present in the receipt's markup. The HST number is
+  `dir="ltr"`.
+- *Truncated strings:* 24 new keys exist in all three languages, checked mechanically (each key
+  appears exactly three times in `checkout.js`); the Arabic dish name now has its own snapshot
+  column so no receipt falls back to English silently.
+- *State that resets:* choosing a tip after an order is placed resets the attempt, exactly as
+  choosing a points reward does, and the tip is part of the attempt signature.
+- *Silent loss at encode/serialize boundaries:* the tip is in the request hash; a server without
+  0021 (`404`) raises `tip_unavailable` instead of quietly charging an untipped total; a `404` from
+  `azal_receipt` shows **nothing** rather than apologising for a receipt that was never possible,
+  while a real failure is reported.
+- *Dead controls styled as live:* the tip section does not exist until the server states its rates,
+  and a rate the server would refuse can never appear; a suite asserts zero tip controls when the
+  server offers none.
+
+### Idea this session (rule 8): the receipt as the second visit
+
+**What it is.** The receipt the guest already has is also the only page that knows exactly what they
+ate, at what time of day, and what they tipped. One line at its foot, after the total: *"Order the
+same again"* — a single tap that refills the tray with those exact lines at today's prices and jumps
+to the pickup time nearest the hour they collected last time. Nothing is stored beyond what the
+order row already holds, and the link is the receipt's own code, so it works for a guest who never
+made an account.
+
+**Why it is new.** Restaurant sites put reordering in an account area behind a login, as a list of
+past orders to browse. This inverts it: the reorder lives on the artefact the guest keeps open on
+the drive home, needs no account, and carries the *time* of the last pickup as well as the items —
+the one piece of context a "favourites" list throws away. It also makes the receipt useful twice,
+which no printed receipt can be.
+
+**What it adds for the guest.** The second visit costs one tap instead of rebuilding a tray from
+memory. For a family ordering the same three dishes every Friday, the whole flow becomes: open the
+receipt, tap, pay. And because the prices are re-read live, the guest is never quoted a stale price —
+a Sold Out dish shows greyed in the refilled tray with everything else intact, rather than failing
+at checkout.
+
+**Owner decisions needed:** none for the work above. Two things are waiting on him and both are
+already written down in `docs/owner-readiness.md`: apply `0021_tip_and_hst.sql` (A4), then run the
+one `azal_set_branch_receipt_info(...)` statement with the real HST number (A5). Until then the page
+offers no tip and shows no receipt, and nothing on the live site looks broken.
+
+— Claude
+## 2026-11-29 17:50 EST (Toronto) — Staging/production split: two Supabase projects, a guarded staging flow
+
+**Summary:** Production stays exactly as it is; a separate staging project gets a one-time bootstrap and a manual, staging-only migration workflow. A local copy of the site can no longer reach production at all.
+**Tasks:** launch gate C "Separate staging and production projects" — built, waiting on the owner's one-time setup.
+**Files changed:** `supabase-config.js` (host decides the project; local/`file://` → staging, inert while empty; a staging entry naming production fails closed; small STAGING marker), `supabase/production-applied.txt` (production's applied order), `tools/staging/assert-not-production.sh`, `tools/staging/bootstrap.sh`, `.github/workflows/staging-migrations.yml` (manual: plan / apply / bootstrap; only `STAGING_DB_URL`), `.github/workflows/site-check.yml` (job `staging-flow-checks`), `tests/environments.test.mjs`, `tests/sql/rehearse-staging-flow.sh`, `docs/staging.md`, `.gitignore`.
+**Verification:** node 265/265 (`node --test tests/*.test.mjs`); browser 32/32 suites locally (Playwright Chromium); `tests/sql/rehearse-staging-flow.sh` on a local PostgreSQL 16 with Supabase CLI 3.4.0: guard refuses direct, pooler and upper-case production targets; bootstrap builds the 17-migration chain + seed; history equals the manifest; dry run plans exactly 0005 + 0021; push applies them; up to date after; `tip-receipt-behaviour.sql` all PASS; second bootstrap refused. CI run ID for the pushed head: see the PR.
+**Pinning:** `tests/environments.test.mjs` "a local copy never reaches production" fails on the previous `supabase-config.js` (5 of 7 tests fail there) and passes now.
+**NOT verified:** anything against a real Supabase project (no staging project exists yet; production untouched); the bootstrap on a hosted project (its first real run is the owner's step 5); the `Staging migrations` workflow itself (needs the secret); the live site.
+**Self-review (ledger):** no UI controls added (marker is non-interactive, `pointer-events:none`); no state resets (env is fixed per host); no serialize boundaries; no prices/strings touched; demo notices untouched.
+**Ideas:** a per-PR "rehearsal receipt": the staging workflow's plan output posted as the PR's evidence, so the owner sees which migrations a branch will add before any production apply.
+**Owner decisions needed:** create the free `azal-staging` project and the GitHub `staging` secret (`docs/staging.md` §2). No paid plan.
+
 ## 2026-11-29 18:14 EST (Toronto) — Claude: dish options priced on the server, and Stripe Checkout in test mode (0022, PR #128)
 
 **Summary:** Guests can choose a dish's size, extras and removals; the server checks and prices every choice (`place_order` v5, same signature), and in the new `stripe_test` mode the guest pays on Stripe's hosted test page, so no card data ever reaches the site or the database. Branch-only, nothing applied or deployed.
