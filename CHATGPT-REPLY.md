@@ -3863,3 +3863,22 @@ Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged in
 - **T-28 History truncation:** PR #94 finding `7254808484` remains open; 100-row silent cap still needs a pagination or explicit cap/error fix and dependent exact-head CI.
 
 Main is unchanged at `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged, no Pages deploy, no SQL applied, no live payments/reservations/email/inventory actions.
+
+## 2026-11-29 — Lead execution follow-up: CI closure and T-28 volume correction
+
+### Exact-head CI refreshed
+- **#113 / T-30..T-33:** `4614f626a6f80c71b3a4de2b392d502504a47d8a`, run `46254540568` — **5/5 SUCCESS**.
+- **#114 / T-34 inventory v2:** `2c210bfbfda04d2f9b4987b8cc6243bd03cf303c`, run `46254950331` — **5/5 SUCCESS**. Design-only; no schema/data applied.
+- **#102 / T-03 verified-email correction:** `4f5f7abc6c9cb3bba91deef450442b23f065b225`, run `46255173252` — **5/5 SUCCESS**. This closes the code/test CI gate only; the Supabase migration-history rehearsal remains HOLD and no database was changed.
+- **#109:** preceding log head `e3dc23656337e6a4b11a22a488ea8482882131a6`, run `46255252225` — **5/5 SUCCESS**.
+
+### T-28 History correction implemented
+- On `chatgpt/t28-kitchen-shell-v6`, replaced the single `limit=100` History fetch with deterministic 500-row offset pages ordered by `placed_at DESC, id DESC`.
+- Preserved Toronto-day/DST boundaries, selected-branch filter, payment/status scope and privacy-minimal projection.
+- Added a 10,000-row ceiling plus a one-row overflow probe. On overflow, EN/FR/AR History displays an explicit warning instead of showing a partial list as complete.
+- Added Node tests for 650 rows (500 + 150) and the overflow path, and a browser test for the visible warning.
+- New exact head: `17807457b927a41a255fb489c3b069a8473bcab6`; run `46256011252` has static and Edge SUCCESS; SQL, reporting and browser were still in progress at this checkpoint.
+- Posted implementation/evidence comment `7254948737` on #94. Do not call the fix READY until all five exact-head jobs complete successfully and the dependent stack is verified.
+
+### Release boundary
+All PRs remain review branches. No PR merged into main, no Pages deployment, no SQL/migration applied, no production/staging data changed, and no live order, reservation, payment, email or inventory activation. Main baseline remains `911d5d216e5f52c0ae27f39b928664d44049ff44`.
