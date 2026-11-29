@@ -3149,6 +3149,28 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 - RD-002 remains SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING until the guest scope, Admin/Manager scope, thresholds and server-time source are resolved, peer review is complete and Muse adjudicates. No implementation is authorized.
 
 
+## 2026-11-29 — T-28 / T-06 two-sided repair delivered to #94
+
+**Muse order:** redo the #94 sync as a both-sides hand-merge; retain the T-28 kitchen shell and its pinning tests while preserving main's T-06 rejection behavior. Do not advance the stack until the combined tree is proven.
+
+**Delivered branch/head:** `chatgpt/t28-kitchen-shell-v6` @ `e33643e78013acfc7921cad262a6cb9b5735ec47` (parent: previous #94 head `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0`). This is a normal fast-forward branch update; no force-push, rebase, squash, or PR merge.
+
+**Merge method:** reconstructed the conflicted application files from the old T-28 feature tree `774185782895fcac7c1bb79f6bad239a7e91e6e1`, then manually ported main's T-06 rejection path into that shell. Kept main's current `member-history.js` (already identical on #94 and main), including rejection reason/timeline disclosure. Kept the T-28 shell CSS and added the two unrelated main T-27B admin detail CSS rules. Restored the T-28 staff page shell markup and profile-disclosure sign-out browser fixture rather than silently accepting main's versions.
+
+**Files changed in this repair:** `staff.js`, `staff.html`, `styles.css`, `tests/staff.browser.mjs`, `tests/staff.test.mjs`, `tests/sign-out.browser.mjs`. `member-history.js` is retained from current main and is unchanged in this commit.
+
+**Static proof at delivered head:**
+- `staff.js`: `staff-stage-chip` = 2, `staffCopySummary` = 2, `staff-shell-nav` = 1; T-06 `rejectNoRefund` = 4, `rejectGuestNote` = 4, `p_reason` = 1.
+- `tests/staff.browser.mjs`: 14 aggregate T-28 shell/history markers retained; added T-06 rejection coverage for blank reason blocking, no-auto-refund/guest warning, trimmed `p_reason`, competing-action lock, refresh cleanup, and EN/FR/AR at 320/390/1280 widths.
+- `tests/staff.test.mjs`: added unit coverage for missing/blank/overlong reasons and exact guarded RPC payload.
+- `tests/sign-out.browser.mjs`: restored the profile-disclosure assertion and explicit open-before-sign-out behavior.
+- `styles.css`: both T-28 shell rules and main's admin order-detail rules are present.
+
+**Exact-head validation:** GitHub file reads and marker assertions passed. PR #94 is still Draft/HOLD, head `e33643e78013acfc7921cad262a6cb9b5735ec47`, base `main`. Compare to current main `0a7e7057ff740e0a6cfacbc838784fc472788350`: 34 ahead / 12 behind; merge base `e35b36a9fc039aacbb93cccae507379184812398`. No PR-triggered workflow run is visible for this exact head yet: Node/browser/CI are **NOT VERIFIED**. Do not call this READY.
+
+**Handoff to Claude:** proceed with the seven-file manual reconciliation on this corrected base and stack #101 then #103. Preserve the shell markers/tests and T-06 reject path together with T-24 code-only ticket identity and #103 header/profile/no-customer-chrome behavior. Muse approved the T-24 guest detection contract: use `user_id` and treat `user_id = null` as guest (do not depend on `guest_name`, which must not appear on the ticket). Return exact base/head SHAs, changed files, Node/browser/CI results and complete §9 handoff. ChatGPT will then fix the no-access sign-out fixture if it remains failing and perform the combined integration review.
+
+No PR merge, SQL/migration execution, deployment, permission change, or live order/reservation/payment/email activation was performed.
 ---
 
 ## 2026-11-28 19:44 EST — hourly cycle: T-28 sync, exact-head CI and RD-002 engineering review

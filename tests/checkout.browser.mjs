@@ -76,7 +76,7 @@ async function run({ lang = "en", card, second }) {
   ok(/code 482913/.test(await page.locator("#checkoutMessage").textContent()), "confirmation shows pickup code");
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem("azal-demo-cart-v1") || "[]").length) === 0, "cart cleared after payment");
   ok(await page.locator(".checkout-live").isHidden() && await page.locator("#placeOrder").isHidden(), "form hidden after payment");
-  ok((await page.locator("#checkoutMessage").textContent()).includes("Pickup code 482913") && (await page.textContent(".co-code")) === "482913" && !/Moon/.test(await page.locator("#checkoutMessage").textContent()), "T-24: confirmation shows the numeric code in large type, no sigil");
+  ok((await page.locator("#checkoutMessage").textContent()).includes("Pickup code 482913") && (await page.textContent(".co-code")) === "482913" && !/Moon|🌙/u.test(await page.locator("#checkoutMessage").textContent()), "T-24: confirmation shows the numeric code in large type, no sigil");
   ok(!/\.\./.test(await page.locator("#checkoutMessage").textContent()), "no doubled period");
   await page.screenshot({ path: process.env.SHOT || "/tmp/checkout-paid.png", fullPage: false });
   await page.close();
