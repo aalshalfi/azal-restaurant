@@ -4267,3 +4267,10 @@ The documentation head `bf325f2` is undergoing its own Site Checks run `46259713
 - #102 current head is now docs-only `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3` (`docs/apply-0018.md` records the successful rehearsal and actual-target clone checklist). Its exact-head run [46263653475](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263653475) has SQL/Edge/Reporting/Static SUCCESS and Browser in progress. PR remains Draft/HOLD until that exact-head check completes and the actual target history clone is reviewed. No hosted DB action.
 - #114 latest design head `82760152b64f6a5e3f9eed34f8bd60e2b6ee193b` (RPC summary reconciled with verified-opening rules) has exact-head run [46263813304](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263813304) queued. Its prior head `91e4e9c8fe65dd9ba2d0b9ec5cc9a0a0e8724307` has SQL/Edge/Static/Reporting SUCCESS and Browser in progress. Keep Draft/HOLD; no SQL/stock action.
 - Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. #94/#101/#103 are still 5/5 green and unmerged; temporary #118/#120 remain closed. No merges, deployment, or shared database mutation.
+
+
+## 2026-11-29 07:56 EST — Latest-head CI status after documentation alignment
+
+- #102 current head `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3` run [46263653475](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263653475): SQL, Edge, Reporting and Static are SUCCESS; Browser is still running. Its parent code/test head `6929c7d` already passed 5/5 in run `46263131871`.
+- #114 current head `82760152b64f6a5e3f9eed34f8bd60e2b6ee193b` run [46263813304](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263813304): SQL and Edge SUCCESS; Static, Reporting and Browser still running/queued at last poll. Previous design head `91e4e9c` had SQL/Edge/Static/Reporting SUCCESS with Browser still running. Owner-approved scope and branch activation guard remain documented.
+- No new code or data changes in this cycle. Main still `911d5d216e5f52c0ae27f39b928664d44049ff44`; all product PRs remain Draft/HOLD and unmerged. No hosted database, deployment, or inventory stock mutation.
