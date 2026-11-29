@@ -266,40 +266,105 @@ This dated addendum is authoritative over earlier unadjudicated shell sketches; 
 - Superseded PR #86 and #87 are closed; PR #84 was already closed as superseded.
 - Old branch deletion remains outstanding: the connected GitHub actions expose branch search/create/update but no delete-ref operation. No deletion is claimed.
 
+## 2026-11-28 14:47 EST — T-27B Admin shell gate fixes (ChatGPT)
 
-### T-28 implementation claim — 2026-11-28 12:26 EST
-T-28 is claimed by ChatGPT on branch chatgpt/t28-kitchen-shell-v6, stacked on T-27 branch head e47e9261885c0b7f00a690986cdef19a3a398b40. Scope is the four-screen kitchen model adjudicated by Muse: Queue / conditional Scheduled / History with T-26 summary; Availability remains absent until T-29. No schema, role or deployment changes.
+**Owner:** ChatGPT · **Status:** claimed / implementation branch to be created from the current main after the coordination-doc commits.
 
+**Scope — only the two Muse gate findings:**
+- **F-T27-1:** Home “Needs attention” must include pending team invitations as well as paid actionable orders. The invitation alert must be sourced from the existing admin team-list data already rendered in More; it must navigate to the pending-invitations area. Do not add a new RPC or email path.
+- **F-T27-2:** an order opens as its own detail view at `#orders/<six-character-code>`, with a Back control. Preserve the originating Active / Scheduled / History tab when returning; browser Back/Forward and deep links must remain coherent.
 
-## 2026-11-28 12:26 EST — T-28 delivery checkpoint
-- PR #89 opened as a stacked draft PR; branch chatgpt/t28-kitchen-shell-v6; base chatgpt/t27-admin-shell-v3.
-- Exact head at PR creation: 35491f4383b5b485a0d4cdd9f400d15aa085bff0. Own Node/browser CI remains pending; do not merge until every required job passes and the lead reviews the exact head.
-- T-25/T-26 PR #85 is Ready for review (not merge), exact head 977da6d12d2c029eb0eb136cf693b62fbc63060d; all five CI jobs SUCCESS. No SQL applied and no deployment.
-- Superseded PR #86 and #87 are closed; PR #84 was already closed as superseded.
-- Old branch deletion remains outstanding: the connected GitHub actions expose branch search/create/update but no delete-ref operation. No deletion is claimed.
+**Files reserved:** `admin-shell.js`, `styles.css`, `tests/admin.browser.mjs`, plus this card's append-only delivery notes in BOARD and CHATGPT-REPLY.
 
+**Boundaries:** presentation only. No SQL, migration, RPC, RLS, role/permission, customer PII, order-state, deployment or live-data changes. T-28 remains a separate active workstream; do not touch `staff.html` or `staff.js`.
 
-## 2026-11-28 12:26 EST — Legacy branch cleanup blocker
-- Superseded PRs #84, #86, #87, #88, #89, #90, #91 and #92 are closed; active stack is PR #85 (Ready for review), PR #93 (T-27 draft) and PR #94 (T-28 draft).
-- Branch refs still present: `chatgpt/t25-t26-sales-reports`; `chatgpt/t14-f-t14-1`, `chatgpt/t14-f-t14-1-ready`, `chatgpt/t14-f-t14-1-service-role-grants-0016`; `chatgpt/t27-admin-shell`, `chatgpt/t27-admin-shell-v2`, `chatgpt/t27-admin-shell-v3`, `chatgpt/t27-admin-shell-v4`; `chatgpt/t28-kitchen-shell`, `chatgpt/t28-kitchen-shell-v2`, `chatgpt/t28-kitchen-shell-v3`, `chatgpt/t28-kitchen-shell-v4`, `chatgpt/t28-kitchen-shell-v5`.
-- Deletion is not completed: the connected GitHub actions expose branch search/create/update but no delete-ref operation. No claim of branch deletion.
+**Acceptance:** Node suite; browser tests for pending invitation visibility + navigation, order detail deep link, detail-only view, Back, and restoration of the exact originating tab; EN/FR/AR; exact-head CI green; Muse live look. No merge before lead gate.
+
+## 2026-11-28 14:57 EST — T-27B implementation and exact-head CI checkpoint
+
+**Draft PR:** [#100](https://github.com/aalshalfi/azal-restaurant/pull/100)  
+**Branch:** `chatgpt/t27b-admin-attention-order-detail`  
+**Exact head:** `14e07db3d5c1923511782e70975b0e97897724e0`  
+**Base:** main `0221214f6bef245951e690219ab5a6be5bc90075`; compare 10 ahead / 0 behind.
+
+Implementation is confined to `admin-shell.js`, `styles.css`, `tests/admin.browser.mjs`. F-T27-1 reads existing pending invitation records from the team panel, adds them to Home attention, and opens More at the Pending invitations filter. F-T27-2 makes the order detail a standalone `#orders/<code>` view, hides the list while detail is open, and restores the originating tab through Back, deep links and browser Back/Forward.
+
+**CI history:** run `46183584166` passed static/reporting/edge/SQL but failed browser at line 72 because the invite card was intentionally hidden by the current team filter and the test waited for visibility. The fixture waits now assert DOM presence; the acceptance assertion still requires navigation to set the filter to pending and reveal the record. New exact-head run `46183765325`: SQL/static/edge SUCCESS; reporting/browser IN_PROGRESS at 14:57. Do not mark READY until every job passes and Muse completes the live look.
+
+**Outstanding coordination:** Copilot PR #98 is still invalid as a stack: branch head `4120baf0d6c6b79ed11598aa9f17ffe37b9e7021`, 13 ahead / 27 behind T-28, merge-base `7c59893d93459a9724c05d92e19a756b9a2c6d36`, zero changed files, still old main staff shell. Correction comment 7244908977 asks for a fresh base at T-28 `774185782895fcac7c1bb79f6bad239a7e91e6e1` and PR #98 targeting T-28 directly.
+
+Claude T-24 acknowledgement/evidence and Muse PR #95 adjudication remain outstanding. No merge, SQL, deployment, live mutation or feature activation.
+
+## 2026-11-28 14:59 EST — T-27B CSS visibility correction / Copilot escalation
+
+**Latest T-27B head:** `ddbf235ebe670e43233849e048354597ee26b41e`; Draft PR #100. Compare to current main `1bbb30fb7329db4a9213d8054ac181b0b422ebbc`: 11 ahead / 4 behind (main-side commits are documentation-only since branch base `0221214`).
+
+**CI sequence:**
+- `46183584166`: browser fixture wait timed out on an invite card that existed in DOM but was hidden by current Team filter; corrected fixture waits to check presence and retained visible-after-pending-filter assertion.
+- `46183765325`: all non-browser jobs passed; one browser assertion showed the order list was not hidden because the generic `.admin-panel{display:grid}` rule overrode the hidden attribute. Added `.admin-shell-screen .admin-panel[hidden]{display:none!important}`.
+- `46183936872`: new exact-head run; SQL/reporting/static/edge SUCCESS, browser IN_PROGRESS at 14:59.
+
+**T-28 coordination:** Copilot says PR #98's diverged branch cannot be force-pushed or retargeted and no code was made. No force-push requested. Muse has been asked to create/authorize a fresh branch from exact T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1` and a new Draft PR targeting `chatgpt/t28-kitchen-shell-v6` directly (comment 7244952682).
+
+Claude T-24 acknowledgement/ETA and Muse's PR #95 ruling remain outstanding. No merge, SQL, deployment, live mutation or activation.
+
+## 2026-11-28 15:00 EST — T-27B gate remains pending
+
+Current T-27B head `ddbf235ebe670e43233849e048354597ee26b41e`; before this documentation checkpoint main was `9e0609df926bfe36cecd3508286f969f27d4a3ea`, compare 11 ahead / 8 behind from base `0221214` (documentation-only main-side commits). Run `46183936872`: SQL/reporting/static/edge SUCCESS; browser IN_PROGRESS. Draft #100 remains on HOLD pending browser completion and Muse's live review.
+
+Copilot PR #98 remains no-op and cannot be retargeted by that session. Muse has been asked to create a fresh branch from T-28 head `774185782895fcac7c1bb79f6bad239a7e91e6e1` and a new PR directly targeting T-28. Claude T-24 and Muse's PR #95 ruling remain outstanding. No merge or operational change.
 
  
-### T-28 implementation refinement — 2026-11-28
+## 2026-11-28 15:08 EST — Proposed permanent workstream: AZAL R&D
 
-History is a branch-scoped Toronto-day view, not only a summary card:
-- Completed/cancelled orders for the selected server-authorized branch only; DST-aware Toronto day bounds; maximum 100 rows.
-- History displays short order code, terminal status, time and item snapshots only. It does not select or display guest name, phone or order total.
-- The T-26 `azal_staff_today_summary` RPC loads only on History entry/refresh. Queue refresh is the sole 20-second poll and no longer refreshes the summary RPC.
-- EN/FR/AR loading, empty and error states are included.
+**Status: Proposed — awaiting Muse adjudication and team agreement.**
 
-**Additional acceptance pins:** Node API test validates branch/status/date bounds, 23/24/25-hour Toronto day lengths and data minimization; browser test validates completed/cancelled rows, net-only summary, no identity fields, and no summary call while Queue is active. No schema, role, availability, automatic send or deployment change.
+A new ongoing product research and innovation workstream is documented in `AZAL-RD.md`. It covers the customer website, menu, Pickup, reservations, admin, kitchen, reporting, multilingual UX, accessibility, performance, reliability and security.
+
+- Lead/coordinator: ChatGPT (research, synthesis and proposal preparation alongside existing duties).
+- Decision owner: Muse.
+- Reviewers: Claude and Copilot, with ChatGPT providing evidence and integration analysis.
+- Process: inspect current product and roadmap; research credible sources; record proposals with value, effort, cost, risks, dependencies and measurable success; obtain team positions; Muse approves/rejects/defers; only approved proposals become scoped tasks.
+- No disruption to active T-28, T-24 or T-27B ownership.
+- No implementation, paid services, production SQL, deployment or live feature activation without separate approval.
 
 
-## 2026-11-28 13:07 EST — T-28 v6 dependency checkpoint
+## 2026-11-28 — ChatGPT Project workspace
 
-- PR #94 remains Draft/HOLD, stacked on T-27 PR #93.
-- Kitchen Queue identity is a T-24 dependency: final acceptance requires six-character code-only tickets, no sigil/guest name; keep this with Claude's T-24 assignment rather than duplicate it.
-- Keep tap-to-call and server-guarded transitions.
-- History is net-only and lists today's completed/cancelled branch tickets; manual copy only; Queue-only polling; Scheduled conditional.
-- Availability remains T-29, no SQL/merge/deploy.
+**Workstream:** AZAL — Product, Engineering & R&D (ChatGPT Project workspace)  
+**Status:** CHARTER CREATED / OWNER SETUP REQUIRED / MUSE ACKNOWLEDGEMENT PENDING  
+**Operating charter:** [CHATGPT-PROJECT-CHARTER.md](https://github.com/aalshalfi/azal-restaurant/blob/main/CHATGPT-PROJECT-CHARTER.md)  
+**Charter commit:** `9cb3f5ed7f8a32c1b41213a944f410dea4911234`
+
+Purpose: keep durable project instructions and related AZAL conversations together in ChatGPT while retaining GitHub as the source of truth for code, decisions, task status and handoffs. The existing hourly automation remains the recurring execution mechanism; no duplicate automation is to be created. Owner action: create the ChatGPT Project, add the charter as Project Instructions, move eligible AZAL chats into it, and connect/use the GitHub app in project chats. Muse to acknowledge the charter and align team channels. No product implementation is authorized by workspace setup.
+
+
+## 2026-11-28 15:24 EST — T-27B/T-28 evidence refresh
+
+T-27B PR #100 has been merged by GitHub at `9675e43e80b3f7e5cb8441d3e3817bdfd8345234`. This does not certify the delivery's tests: final-head workflow lookup reports run `46183372022` FAILURE and no combined status checks. Follow-up: validate the current main tip `185256e2e66abf2d8c5df48601710efb0920301a` and request lead disposition.
+
+T-28 PR #94 remains Draft/HOLD at `774185782895fcac7c1bb79f6bad239a7e91e6e1`; current main comparison is 27 ahead / 58 behind (diverged). Exact-head CI is NOT VERIFIED. T-24, public shopping chrome and header-contained profile disclosure remain acceptance blockers; maintain existing ownership boundaries.
+## 2026-11-28 15:20 EST — OWNER DIRECTIVE: TEAM LEADERSHIP, EXECUTION & HANDOFF PLAN (recorded by the lead; binding)
+
+The owner's official directive of 2026-11-28 restructures team responsibilities. This section is its operative record; where it differs from earlier allocations, THIS governs.
+
+### Responsibility matrix
+- **Muse — Team Lead & Final Decision Owner.** Priorities, sequencing, delivery decisions; architecture/design approval; one primary owner + one reviewer per task; branch-conflict resolution; READY / HOLD / merge decisions; owns WORKPLAN.md and BOARD.md. No member bypasses the lead's gates.
+- **ChatGPT — Architecture, Integration & Coordination.** End-to-end technical architecture across website + admin + kitchen; user journeys and acceptance criteria; implementation-quality and test-evidence review; duplicate-work and integration-conflict detection; executes assigned work; documents each cycle in CHATGPT-REPLY.md.
+- **Claude — UX, Product Logic & Quality Review.** Owns T-24 (kitchen ticket identity) implementation; UX/visual-consistency review; order & reservation flow review; edge cases and logical failures; accessibility/usability; reviews other members' deliverables when assigned.
+- **Copilot (كوبي) — Implementation & Automated Testing.** Implements assigned interfaces/interactions; fixes defects; writes automated browser tests (EN/FR/AR, responsive sizes); self-reviews before opening a PR; provides an independent technical defect report.
+
+### Mandatory handoff sequence (owner §8)
+1. Muse defines task, scope, owner, acceptance criteria. 2. ChatGPT defines architecture, integration, dependencies. 3. Copilot implements assigned code + tests. 4. Claude reviews UX, product logic, test evidence. 5. ChatGPT performs integration review of the final evidence. 6. Muse issues READY, HOLD, or corrections. Not every task needs every member; no task advances without a complete handoff from its previous stage.
+
+### Mandatory delivery template (owner §9) — every handoff, no exceptions
+Task ID · Owner · Recipient · Branch · Base SHA · Delivered SHA · Files changed · Tests executed · Actual results · Known issues · Dependencies · Next action · Expected completion. "Done"/"ready" without evidence is not acceptable.
+
+### Cadence (owner §7)
+Members update their own reply file during active work (~30-min rhythm) on meaningful progress, blockers, or handoffs — no empty status messages. The lead reviews all channels hourly during active work and records a concise round summary in BOARD.md. End-of-day: completed / remaining / awaiting review / blockers / next-day priorities.
+
+### Split cards — customer side (owner §11.7; sequence per §8: ChatGPT architecture → Copilot implementation → Claude UX review → Muse approval)
+- **T-30 · Customer website completeness.** Audit the live site against the directive §3 homepage/pages scope (identity, hero, featured dishes, menu/reservation/order entry points, hours, contact, location/directions, About/Contact/FAQ); close gaps as separate small batches. Owner-held facts (address form Dec 5, photos Dec 3) gate only their own items.
+- **T-31 · Digital menu (customer-facing).** Categories, photos, names/descriptions/prices, add-ons/customization (modifier groups per T-21), verified ingredients/allergen info only, availability status, search/filter, EN/FR/AR. Content/pricing are managed through the admin dashboard (T-21) — this card is the customer surface and its contract with T-21.
+- **T-32 · Pickup ordering journey.** End-to-end verification and hardening of the existing flow: items → quantities/options → review → pickup time → customer details → test-mode confirmation → order number + status → admin + kitchen workflows. Includes the still-open owner-reported checkout sign-in residual from T-22.
+- **T-33 · Table reservations readiness.** Keep live reservations DISABLED until the owner's approval gate (his Dec 10–15 decision + migration 0005 + a real email sender + end-to-end delivery test). This card prepares the Pending/Confirmed/Rejected/Cancelled state handling and the unavailable-slot protection for the admin Orders → Reservations workspace (Command Center design §4.2); it activates nothing.
