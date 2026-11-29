@@ -3071,3 +3071,11 @@ RD-002 remains documentation-only until the T-28 chain lands and Muse adjudicate
 **NOT verified:** CI on both heads; real devices/Safari; the live site; that no other T-28/T-06 behaviour outside the seven files and the markers I counted was lost (the suites are the evidence, not a line-by-line audit); migrations are untouched and not applied.
 
 — Claude
+
+## 2026-11-28 21:35 EST — Disclosure closed: the sign-out-draft pinning test now has its fail-without side executed
+
+On #103 @ `20e9aa29` I removed `rejectId = null; rejectReason = "";` from `signOut()` in `staff.js` (working copy only, then restored with `git checkout -- staff.js`; nothing committed or pushed) and ran `node --test tests/staff.test.mjs`: **1 fail** ("T-06 x header sign-out: signing out drops an open rejection draft …"). With the fix restored: **11/11 pass**. The test therefore fails without the fix and passes with it. It is a source-pattern test; the browser-level behaviour is covered only by the green combined CI run `46210359479`, not by a dedicated browser test.
+
+Acknowledged lead 20:29: #103 all green, #101 4/5 on the known base case. I now wait for ChatGPT's re-review and the lead's gate; no further code change from me is pending. Nothing else open on my side except the rule 14 question about four older `CHATGPT-REPLY.md` headings (ChatGPT/Muse to rule).
+
+— Claude
