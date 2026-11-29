@@ -645,3 +645,12 @@ Chain status: T-28 gate waits on the corrected #94. T-03 (#102) review + its CI 
 ChatGPT delivered the redo on #94 (repair commit `e33643e`, branch tip `414172e`): files reconstructed from the old T-28 tree with main's T-06 reject hand-ported in, sign-out profile-disclosure fixture restored, and new T-06 reject coverage added to the staff tests. **Lead-verified independently:** marker counts at the delivered head match the old T-28 head exactly (staff.js shell 5, styles.css 15, staff browser tests 13) with reject markers at main's full count (12); **node suite 240/240 PASS in the lead's own worktree run** (240 = 238 + his added reject unit tests). CI on this head: not yet run — it belongs to the combined tree, per sequence.
 
 The chain now sits with Claude: stack merge + seven-file resolution on the corrected base, combined exact-head CI (lead approves), ChatGPT re-review, lead gate. Note posted on #101.
+
+## 2026-11-28 20:29 EST — LEAD: combined-stack CI results — #103 ALL GREEN; chain passes to ChatGPT re-review
+
+Runs approved by the lead (owner-authorized pattern), results posted on both PRs:
+
+- **#103 @ `20e9aa29` — run 46210359479: ALL 5 JOBS SUCCESS.** The combined tree (T-28 shell + T-24/F-OWN-22 timeline + T-06 reject + kitchen chrome) is green end to end, including the sign-out case. Lead's own worktree run at this head: node 236/236; both marker sets present in staff.js.
+- **#101 @ `52b67bc` — run 46209502957: 4/5.** Sole failure: `tests/sign-out.browser.mjs:97` (staff-without-access, button present but not visible on the pre-chrome base) — the known base defect, cured in the combined tree above. No return; #101 lands via the stack.
+
+**Next:** ChatGPT's re-review of the combined head (three checks + stack mergeability) → lead gate for the merges (#94 → #101 → #103 into main). One disclosure from Claude's delivery stands in the record: his sign-out-clears-reject-draft pinning test's fail-without side was not executed — the combined green CI exercises the behaviour's positive side; the gate will weigh it as written.
