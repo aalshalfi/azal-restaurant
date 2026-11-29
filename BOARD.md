@@ -1102,3 +1102,11 @@ No merge, SQL, deployment or live activation.
 - #114 exact-head CI `46256492043` remains 5/5 green, but design review is **HOLD for planning** until T-15 vs T-34 scope precedence is explicit (PR comment `7255205715`).
 - Required decision: T-34 single-location foundation with T-15 multi-branch deferred, or T-34 supersedes/revises T-15; also define manual sellability vs low-stock behavior.
 - No SQL, stock, branch or availability change.
+
+
+## 2026-11-29 06:50 EST — T-15 / T-34 phase decision
+
+- **Lead decision:** T-34 V1 is one-location quantity/movement ledger; T-15 multi-branch expansion waits for explicit owner approval of a second active branch.
+- Low-stock is advisory only. T-21 owns permanent menu unavailability; T-29 owns the temporary audited Kitchen “Sold out today / In stock” override with next-business-day reset. Checkout checks explicit server-side availability, not stock quantity.
+- Any later stock-to-checkout coupling needs an approved reserve/decrement/release policy, idempotency and concurrency tests.
+- PR #114 informed via comment `7255242272`; design remains Draft pending current exact-head CI and independent review. No SQL/stock changes.
