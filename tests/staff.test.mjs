@@ -113,11 +113,13 @@ test("T-28 History query is limited to today's completed branch orders and omits
   assert.ok([23,24,25].includes((end-start)/3600000), "Toronto day range handles daylight-saving boundaries");
 });
 
-test("T-24: ticket identity is the code alone; collisions key on the code", () => {
+test("T-24: ticket identity is the persisted numeric code alone; collisions key on that code", () => {
   const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /sigil|Sigil|guest_name/i);
-  const a = "aaaaaa11-0000-4000-8000-000000000001", b = "aaaaaa11-9999-4000-8000-000000000003", c = "bbbbbb22-0000-4000-8000-000000000002";
-  assert.deepEqual([...T.collisions([a, b, c])].sort(), [a, b].sort());
+  const a = { id: "a", order_code: "123456" }, b = { id: "b", order_code: "123456" }, c = { id: "c", order_code: "654321" };
+  assert.equal(T.code(a), "123456");
+  assert.equal(T.code({ id: "9f3c2a10-0000" }), "");
+  assert.deepEqual([...T.collisions([a, b, c])].sort(), ["a", "b"]);
   assert.equal(T.collisions([a, c]).size, 0);
   for (const f of ["404", "index", "member", "menu", "story", "staff"]) assert.ok(!readFileSync(new URL(`../${f}.html`, import.meta.url), "utf8").includes("sigil.js"), f);
 });
