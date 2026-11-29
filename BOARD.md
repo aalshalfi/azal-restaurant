@@ -885,3 +885,10 @@ completion and says "ادمج الفروع الخضراء السليمة الم�
 **Pending owner (real-world facts, unchanged):** final price list, address, operating hours, HST registration number, Stripe keys and go-live authorisation.
 
 **Not done, and stated as not done:** 0021 is not applied to the hosted database; the real 45-item menu is committed but neither applied nor adopted by `tools/build-menu.mjs`; no page on the published site was loaded after any of today's deploys (I have no browser there).
+## 2026-11-29 17:50 EST — Claude claim: staging/production split (branch `claude/project-thread-tp3ezf`)
+
+| Files | Owner | Branch | Status |
+|---|---|---|---|
+| `supabase-config.js`, `.github/workflows/staging-migrations.yml`, `.github/workflows/site-check.yml` (new `staging-flow-checks` job only), `tools/staging/*`, `supabase/production-applied.txt`, `tests/environments.test.mjs`, `tests/sql/rehearse-staging-flow.sh`, `docs/staging.md`, `.gitignore` | Claude | `claude/project-thread-tp3ezf` (PR into main) | Claimed and released in the same push. Nothing applied to any Supabase project. |
+
+**Pending owner:** create the free `azal-staging` project and the `STAGING_DB_URL` secret on a GitHub environment `staging` (`docs/staging.md` §2). No paid plan.

@@ -1,0 +1,26 @@
+# Migrations applied to PRODUCTION (project nrnkhnmlgkjytyryinlj), in the order they were applied.
+# The single record the staging bootstrap copies, so a fresh staging project starts as a schema twin of
+# production. The 0001 baseline (docs/schema-reference/0001_azal_staging_baseline.sql) comes before
+# this list and is not repeated here.
+#
+# Update this file in the same commit that records a production apply (docs/owner-readiness.md).
+# Sources: SPEC.md (0001-0004, 0006-0010, 0013-0017), BOARD.md T-06 (0012, lead-applied),
+# docs/owner-readiness.md A1-A3 (0019, then 0018, then 0020, owner 2026-11-29 14:07).
+# NOT on production yet: 0005 (reservations, gated on a real email sender), 0021 (tip and HST).
+0002_p2_fixes.sql
+0003_membership_provisioning.sql
+0004_ordering_functions.sql
+0006_points_redeem.sql
+0007_points_increments.sql
+0008_profile_contact.sql
+0009_order_notifications.sql
+0010_order_contact_phone.sql
+0012_kitchen_reject.sql
+0013_member_number.sql
+0014_admin_customer_directory.sql
+0015_admin_team_access.sql
+0016_t14_service_role_grants.sql
+0017_reporting_aggregation.sql
+0019_order_code.sql
+0018_claim_links_orders.sql
+0020_menu_trilingual.sql

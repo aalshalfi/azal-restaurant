@@ -367,6 +367,40 @@ jobs:
           fi
           echo "PASS: the \$20,000 order overflows without 0021 and is priced correctly with it"
 
+  # Staging/production split (docs/staging.md): rehearse the exact staging flow on a disposable database.
+  # Bootstrap builds production's recorded schema, the Supabase CLI then applies only the candidates, and the
+  # production guard must refuse the live project. No staging or production credential is used here.
+  staging-flow-checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - name: Bootstrap, push the candidates, prove the result
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/sql/rehearse-staging-flow.sh
+
   edge-function-checks:
     runs-on: ubuntu-latest
     steps:

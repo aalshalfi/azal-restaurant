@@ -1,0 +1,62 @@
+name: Staging migrations
+
+# Changes the STAGING Supabase project only. Started by hand from the Actions tab: pick the branch whose
+# migrations you want to rehearse, and an action:
+#   plan       (default) list what would be applied; changes nothing
+#   apply      apply the pending migrations of that branch to staging
+#   bootstrap  once, on a NEW EMPTY staging project: build production's recorded schema and the menu seed
+# Production is never reachable from here: the only credential is STAGING_DB_URL, a secret of the GitHub
+# environment "staging", and every run refuses a URL that names the production project. See docs/staging.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "plan = list only (safe); apply = apply pending migrations; bootstrap = first run on an empty project"
+        type: choice
+        options: [plan, apply, bootstrap]
+        default: plan
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-migrations
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+    steps:
+      - name: Check out the chosen branch
+        uses: actions/checkout@v5
+      - name: Refuse anything that is not staging
+        run: |
+          if [ -z "$STAGING_DB_URL" ]; then
+            echo "::error::STAGING_DB_URL is not set on the 'staging' environment. See docs/staging.md, step 2."
+            exit 1
+          fi
+          bash tools/staging/assert-not-production.sh "$STAGING_DB_URL"
+      - name: Install PostgreSQL client
+        if: ${{ inputs.action == 'bootstrap' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Bootstrap an empty staging project (refuses a non-empty one)
+        if: ${{ inputs.action == 'bootstrap' }}
+        run: bash tools/staging/bootstrap.sh
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - name: Migration history on staging
+        run: supabase migration list --remote="$STAGING_DB_URL"
+      - name: Plan (dry run)
+        run: supabase db push --include-all --dry-run --remote="$STAGING_DB_URL" --yes
+      - name: Apply to staging
+        if: ${{ inputs.action == 'apply' }}
+        run: |
+          supabase db push --include-all --remote="$STAGING_DB_URL" --yes
+          supabase migration list --remote="$STAGING_DB_URL"
