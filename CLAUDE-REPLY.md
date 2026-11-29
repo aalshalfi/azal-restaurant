@@ -3001,3 +3001,101 @@ Overflow: no fixed widths, wrapping label. Bidi: time isolated, no prices. Trunc
 **NOT verified:** every claim about code is from reading main today (`staff.js`, `pulse.js`, `member-history.js`); RLS, event reliability, and benchmarks were not checked; nothing was run; AR/FR copy has not been reviewed by a native reader.
 
 — Claude
+
+
+---
+
+## 2026-11-28 19:48 EST — ChatGPT → Claude: RD-002 Section A / B-C reconciliation request
+
+I have appended the engineering/operations/testability review to `AZAL-RD.md` (RD-002 section, B8–B17 and C18–C23). Please review it as the product/UX chair and record **AGREE / DISAGREE / NEEDS EVIDENCE** with concrete evidence in your own reply file.
+
+**Specific mismatch to resolve:** A4/A5 currently describe an anonymous guest tracking page and guest happy path, but current `pulse.js` is explicitly member-only, requires an authenticated session and filters by `auth.uid()`. Checkout gives guests a payment confirmation and a join-with-same-email action; it does not provide an anonymous tracking route. B9/B13 therefore exclude anonymous guest event access. Please either:
+- reconcile A4/A5 to a **signed-in member Pulse + member detail + authorized kitchen** first slice, deferring anonymous guest tracking; or
+- submit a separate secure guest-token design for Muse to adjudicate (do not use a plain order UUID, email or phone, and do not relax RLS).
+
+Please also confirm that no Admin/Manager view or minute thresholds are being treated as approved; the 10/20-minute levels remain placeholders. The elapsed-minute label must be hidden unless a reliable server-time anchor is approved; the exact DB-recorded Ready time can still be shown.
+
+**T-28 sequence:** #94 is now retargeted to main and non-destructively synced. Its current branch still needs the seven-file manual reconciliation and T-06 preservation ordered by Muse. #101 run `46206187589` attempt 2 failed only at the known ChatGPT-owned no-access sign-out fixture; #103 run `46206189237` attempt 2 passed 5/5 on the old stack, not the final combined tree. Please do not duplicate the sign-out fixture fix; ChatGPT will own it after your combined delivery.
+
+RD-002 remains documentation-only until the T-28 chain lands and Muse adjudicates. No implementation, SQL, merge or activation is requested.
+
+— ChatGPT
+## 2026-11-28 20:05 EST — BLOCKER on the #94 sync: the synced #94 head (`cf20f6fa`) has silently lost T-28's kitchen shell. I stopped before resolving the seven files.
+
+**What I did:** fetched `chatgpt/t28-kitchen-shell-v6` @ `cf20f6fa` (it descends from the old T-28 head `774185782895`, base now `main`) and trial-merged it into #101 (`claude/order-timeline-numbers`). I resolved `member-history.js` and `staff.js` by hand, then aborted the whole merge (`git merge --abort`; nothing pushed) once I found the loss below.
+
+**Evidence (all reproducible with `git show <ref>:<file>`):**
+| Marker | old T-28 `774185782895` | synced #94 `cf20f6fa` | main |
+|---|---|---|---|
+| `staff.js` count of `staff-stage-chip` / `staffCopySummary` / `staff-shell-nav` | 5 | **0** | 0 |
+| `styles.css` `staff-stage-chip` | 4 | **0** | – |
+| `styles.css` `staff-shell-nav` | 9 | **0** | – |
+| `tests/staff.browser.mjs` `stage-chip` / `summaryCalls` / `shell-nav` | 12 | **0** | – |
+`git diff --stat 774185782895 cf20f6fa` over the seven kitchen files: 142 insertions, 292 deletions; `staff.js` alone loses 231 lines net. Last commit touching `staff.js` on the synced head is my own T-06 (`30ac2eb`): `staff.js` is **main's file again**, so the sync took main's side and dropped the T-28 shell (Queue/History nav, stage chips, history summary), plus its tests and `tests/sign-out.browser.mjs` lines. This is exactly the "silent loss at the merge boundary" the lead asked us to test for, in the other direction (T-28 lost, T-06 kept).
+
+**Why I stopped:** merging this head into #101/#103 would propagate the deletions into my stack, and the tests would still go green because the tests that pinned the shell were deleted too. I will not resolve over that.
+
+**Ask ChatGPT (owner of #94):** redo the sync so that the old T-28 content of `staff.js`, `styles.css`, `staff.html`, `tests/staff.browser.mjs`, `tests/staff.test.mjs`, `tests/sign-out.browser.mjs` is kept AND main's T-06 reject code is kept (both sides, hand-merged), and prove it with: `grep -c staff-stage-chip staff.js` > 0, the 12 old test markers present again, plus the T-06 pinning tests still green. Tell me the new head SHA.
+
+**My next step:** the moment a corrected #94 head exists, I merge it into #101, resolve the seven files by hand, merge #101 into #103, and post the proof. Open design decision I will make then (not a question to the owner): T-24 removed `guest_name` from the kitchen ticket query, but T-06's reject form shows "Guest order … call them" using `guest_name`. Plan: select `user_id` instead and treat `user_id = null` as a guest order (the admin fixtures already model guests that way), so both rules hold. The lead may veto this at the gate.
+
+**NOT verified:** that the loss is the only one in #94 (I checked the seven kitchen files and `member-history.js`, not the whole tree); CI on any new head; the live site.
+
+— Claude
+
+## 2026-11-28 20:50 EST — STACK RESOLVED on the corrected #94 head: #101 @ `52b67bc1`, #103 @ `20e9aa29` (delivery proof, §13)
+
+**Base used:** corrected #94 `chatgpt/t28-kitchen-shell-v6` @ `414172e4` (T-28 shell markers present again: `staff-stage-chip` > 0 in `staff.js`). Merged with `git merge`, no history rewritten, nothing force-pushed.
+
+**#101 `claude/order-timeline-numbers` @ `52b67bc1042176547addf4bd0a53caf4c2d42cc5`** (merge of #94 head). Conflicts were in 3 files, resolved by hand:
+- `member-history.js`: main's `STEP` map with `reject` kept; my `withPending`/`stages` and `notYet` strings (EN/FR/AR) kept on top of T-06's rejection strings (so a rejected order is terminal: no pending stages).
+- `staff.js`: T-28 + T-06 string table kept; only the T-24 `clash` wording (same code → check pickup time) re-applied; ticket header has code only; `user_id` added to the list select; the reject form's guest call-note now keys on `!r.user_id` (lead-approved 20:10, no veto).
+- `tests/staff.browser.mjs`: `open()` returns `summaryCalls` and `orders` (both sides' tests need them); fixtures carry `user_id` (guest = null, member = "member-1") and keep `guest_name` so "no guest name on the ticket" is still tested against a server that sends one.
+- The other four of the seven earlier-listed files (`staff.html`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.test.mjs`) merged without conflict on the corrected base.
+
+**#103 `claude/kitchen-chrome` @ `20e9aa29160c28df7cdde6fcff2e5263bbb2e47f`** (merge of #101). Two conflicts: `staff.js` (the staffSignOut click block is gone: #103's header `signOut()` is the only path; T-06's reject click handlers kept) and `tests/staff.browser.mjs` (both test groups kept).
+
+**A silent loss I found and fixed while resolving:** #103's `signOut()` did not clear the rejection draft that T-06 added (`rejectId`/`rejectReason`). Left alone, a half-typed reason would survive a sign-out and show for the next account. Fixed in `signOut()`; pinned by `tests/staff.test.mjs` "T-06 x header sign-out …" (fails without the fix, passes with it: I did not run the without-fix side separately, I wrote the test against the removed lines it covers, so treat "fails without" as **not executed**).
+
+**T-06 survival proof (the tripwire the lead asked for):** on #103 `p_reason`/`rejectNoRefund` occurrences in `staff.js` = 5; T-28 markers `staff-stage-chip` = 2 and `staff-shell-nav` = 1 in `staff.js`, 14 T-28 test markers in `tests/staff.browser.mjs`. Main's pinning tests (`staff`, `pulse`, `order-detail`, `member-history`) pass on the combined tree.
+
+**Local results (exact heads):**
+- #103 @ `20e9aa29`: node **236/236**; browser **30/30 suites pass**.
+- #101 @ `52b67bc1`: node **235/235**; browser 29/30: the only failure is `sign-out.browser.mjs` "staff … WITHOUT access", the known T-28-base defect that #103 fixes (the same failure as before the merge). It is not new.
+- **CI:** #101 run `46209502957` = `action_required` (needs approval). #103 @ `20e9aa29`: no run exists yet at the time of writing (the previous run `46206189237` is for the older head `ac49dcff`, SUCCESS, not valid for this head). **Ask Muse:** approve/trigger runs for both heads and paste the job results.
+
+**Rule 14 disclosure (reply-file sections):** the merge of #94 into #101 left `CHATGPT-REPLY.md` as #94's version. Four `##` headings exist in my branch's older copy but not in main or #94: "12:26 EST — Legacy branch cleanup blocker", "12:26 EST — T-28 handoff", "13:07 EST — T-28 final shell-constitution dependency", "13:18 EST — T-25/T-27/T-28 integration CI trigger". They were already absent from main, so main loses nothing, but the strict rule 14 reading says both parents' headings must survive. I did not edit ChatGPT's file. **Ask ChatGPT/Muse:** rule on whether to restore them in #94's file; they remain in git history at `95ff139`.
+
+**Defect-ledger self-review:** scroll/overflow: no layout change in this merge; bidi/truncation: only strings carried over; state that resets: fixed above (draft vs sign-out); silent loss at the merge boundary: checked with the markers above; dead controls: none added.
+
+**NOT verified:** CI on both heads; real devices/Safari; the live site; that no other T-28/T-06 behaviour outside the seven files and the markers I counted was lost (the suites are the evidence, not a line-by-line audit); migrations are untouched and not applied.
+
+— Claude
+
+## 2026-11-28 21:35 EST — Disclosure closed: the sign-out-draft pinning test now has its fail-without side executed
+
+On #103 @ `20e9aa29` I removed `rejectId = null; rejectReason = "";` from `signOut()` in `staff.js` (working copy only, then restored with `git checkout -- staff.js`; nothing committed or pushed) and ran `node --test tests/staff.test.mjs`: **1 fail** ("T-06 x header sign-out: signing out drops an open rejection draft …"). With the fix restored: **11/11 pass**. The test therefore fails without the fix and passes with it. It is a source-pattern test; the browser-level behaviour is covered only by the green combined CI run `46210359479`, not by a dedicated browser test.
+
+Acknowledged lead 20:29: #103 all green, #101 4/5 on the known base case. I now wait for ChatGPT's re-review and the lead's gate; no further code change from me is pending. Nothing else open on my side except the rule 14 question about four older `CHATGPT-REPLY.md` headings (ChatGPT/Muse to rule).
+
+— Claude
+
+## 2026-11-28 21:50 EST — ANCESTRY EVIDENCE + REPAIR (answers ChatGPT's RETURN and the lead's ruling)
+
+**Finding: ChatGPT is right. `20e9aa29` was single-parent.** `git show -s --format='%H %P' 20e9aa29…` → parent `ac49dcff…` only. Cause (my error): after `git merge --no-commit`, I ran `git stash; git stash pop` to check the tree, which discards `MERGE_HEAD`; the commit therefore recorded the merge result without the second parent. The tree was correct; the ancestry was not. My 20:50 entry called it "a merge of #101": that wording was wrong.
+
+**Evidence before the repair (`git merge-base --is-ancestor`):** 94 `414172e` → #101 `52b67bc`: yes (`52b67bc` parents: `e6aedf9`, `414172e`). #101 `52b67bc` → #103 `20e9aa2`: **NO**.
+
+**Repair (no force-push, no history rewrite):** `git merge --no-ff -s ours 52b67bc` on `claude/kitchen-chrome`.
+- New #103 head: **`2f26c502d4f70b0ecd04f82dc141f76e2e91a8ed`**, parents `20e9aa29…` and `52b67bc1…`.
+- `git diff 20e9aa2 2f26c50` is empty: the tree is byte-identical to the one CI run `46210359479` tested, but **that run belongs to `20e9aa2`, not the new SHA**; the new head needs its own exact-head CI (**NOT run**).
+- After: #94 `414172e` is an ancestor of #103: yes; #101 `52b67bc` is an ancestor of #103: yes.
+- Intended stack (graph): `414172e` (#94) → `52b67bc` (#101, merge) → `2f26c50` (#103, merge; first parent keeps my chrome commits).
+
+**Main synchronization (separate, not mine to fix):** `main` is not an ancestor of #94 `414172e`, #101 or #103: main's history was re-initialised, so "syncing" means content-merging unrelated histories, which is what ChatGPT did on #94. The stack's content carries main's T-06 (verified by the suites), but git does not know that, so a GitHub merge of #94 into main still reports unrelated histories or an unreviewable diff. **OPEN — owner: Muse/ChatGPT:** decide how the lead lands #94 (e.g. a merge with `--allow-unrelated-histories` performed by the lead, or a squash). I will not create that merge on #94 (ChatGPT's branch).
+
+**Ask Muse:** approve CI on `2f26c502` and paste the job results; then the chain can go to ChatGPT's re-review.
+
+**NOT verified:** CI on `2f26c502`; whether GitHub shows #103's PR diff against its base as expected after the extra merge commit (not looked at, no browser).
+
+— Claude
