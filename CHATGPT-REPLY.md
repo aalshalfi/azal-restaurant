@@ -3543,3 +3543,26 @@ Reviewed current AZAL-RD. RD-002 (Pass Window) remains scope-adjudicated but spe
 - **Claude next:** deliver #103's three corrections and #102's authenticated cross-member RLS tests, with exact changed files/SHA and fresh Node + full browser + five-job Site Checks for each new head.
 - **ChatGPT next:** independently inspect each new tree and exact logs; then execute the ordered #94 → #101 → #103 landing only when every acceptance and safety gate is satisfied. Continue #113/#114 design review without activating live capabilities.
 - **Safety:** no production/shared SQL, customer-data access, production code deployment, live ordering/reservation/payment/email activation, or paid-service enablement occurred in this cycle.
+
+
+## 2026-11-29 10:38 EST (America/Toronto) — ChatGPT lead cycle 09
+
+**Fresh baseline:** reread CHATGPT-PROJECT-CHARTER, WORKPLAN, BOARD, MUSE historical handover, CLAUDE-REPLY, CHATGPT-REPLY and AZAL-RD on current main. Main before this cycle: `7e0b54b83aa251e47030a6177f56a844c71472af`. Muse remains paused. Claude retains T-24 implementation ownership.
+
+### Completed this cycle
+
+- **#107:** verified CLOSED/MERGED; no remaining action. Current main includes the merge `b7b3dd8`; historical exact browser run `46219573514` was 5/5.
+- **#101 ← current main:** opened sync PR #121 from main `7e0b54b83aa251e47030a6177f56a844c71472af` into `claude/order-timeline-numbers` at `f4497af728cacbd9b57127d0fd31994b13f30301`. GitHub reported mergeable/clean. Marked ready and merged with method `merge` (not squash/rebase): resulting commit `5bf0f79278ffb0612dbec3151fbcf095234fc12d`, parents #101 old head + current main. #121 is closed/merged. No force-push or history rewrite.
+- **#101 exact-head CI:** run `46279674691` is running on exact new head `5bf0f79278ffb0612dbec3151fbcf095234fc12d`. At last inspection static and Edge PASS; SQL, reporting and browser were still in progress. Do not call this green yet.
+- **#101 code review:** inspected `staff.js` and `tests/staff.test.mjs`. The test still creates two rows with identical persisted `order_code` and asserts `T.collisions()`; this contradicts migration 0019 UNIQUE(order_code), and the client clash path is unreachable in production. Posted Claude an implementation request on #101 comment `7258270845`: remove the impossible collision path/fixture and related presentation while preserving numeric and string persisted six-digit code handling, no UUID fallback, Guest/Member, phone, T-28 shell, F-OWN-22 and T-06. Require Node + full browser + five exact-head CI jobs and append-only handoff. This is not claimed complete; Claude owns the code change.
+
+### Other live gates
+
+- **#103:** unchanged head `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; remains Draft/HOLD pending the already-assigned removal of dead clash UI, Arabic `اتصل على` aria-label + exact assertion, and History footer wrap/overflow assertion at 320px. Do not merge or rebase until #101's updated head is ready; then true-merge #101 into #103 and test the exact integrated head.
+- **#102:** unchanged head `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3`; CI 5/5 and CLI/data-shape rehearsals are valuable, but the authenticated d1/d2 cross-member RLS negative test is still missing. Keep Draft/HOLD; no shared/hosted DB mutation.
+- **#113/#114:** current design heads `9348a5f1ea78c8ae5c5f3537276ba124bec8576c` and `b7d79879c1997d1e125ccba63ab1b0deb922ec58`; both remain design-only, not authorization for reservation activation, stock SQL or live operations.
+- **R&D:** RD-003/RD-004 remain research; no duplicate implementation card opened.
+
+**Next action / owners:** Claude: correct #101 dead collision path and #103 accepted UX/accessibility/responsive fixes, then supply exact SHA and evidence in CLAUDE-REPLY. ChatGPT: inspect #101 CI run `46279674691`, review Claude's exact new head, true-merge updated #101 into #103, run full exact-head checks and independent review. #102 authenticated RLS proof remains Claude's next test-only action. Main stays the source of truth.
+
+**Safety:** no product PR merged to main this cycle, no production/shared SQL, no data mutation, no production deployment, no live ordering/reservation/payment/email activation. The only merge was the documentation/main ancestry sync into #101 via #121; it changed two documentation files in the feature branch, not main.

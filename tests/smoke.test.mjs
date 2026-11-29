@@ -16,6 +16,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
@@ -25,6 +26,9 @@ const homeHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const storyHtml = fs.readFileSync(path.join(root, "story.html"), "utf8");
 const memberHtml = fs.readFileSync(path.join(root, "member.html"), "utf8");
 const scriptPath = process.env.SCRIPT_PATH || path.join(root, "script.js");
+const menuApi = createRequire(import.meta.url)(path.join(root, "menu-source.js"));
+const menuDoc = JSON.parse(fs.readFileSync(path.join(root, "menu.json"), "utf8"));
+menuApi.prime(menuDoc);
 const source = fs.readFileSync(scriptPath, "utf8");
 
 // ---- minimal fake DOM -------------------------------------------------------
@@ -126,8 +130,14 @@ function boot(storage = new Map()) {
   });
   context.window = context;
   context.matchMedia = () => ({ matches: false });
+  // The menu comes from the database, so the page is handed the same menu.json the browser gets,
+  // normalized by the real menu-source.js. These tests therefore exercise the live data path instead
+  // of a hardcoded array that could drift from it.
+  // The menu must be on the context before the script runs, because script.js binds it once.
+  context.AZAL_MENU = menuApi;
   vm.runInContext(source, context, { filename: "script.js" });
   const evalIn = (code) => vm.runInContext(code, context);
+  evalIn("applyMenu(AZAL_MENU.items)");
   return { documentElement, evalIn, storage };
 }
 
@@ -148,7 +158,6 @@ test("EN → FR → AR (V1) switch runs without throwing, translates the page an
   assert.ok(toggle, "languageToggle button is missing from index.html");
 
   const translations = clone(evalIn("translations"));
-  const productTranslations = clone(evalIn("productTranslations"));
   const grid = byId.get("productGrid");
 
   fire(toggle, "click"); // would throw on the document.document typo
@@ -156,7 +165,7 @@ test("EN → FR → AR (V1) switch runs without throwing, translates the page an
   assert.equal(documentElement.lang, "fr");
   assert.equal(toggle.textContent, "ع", "after French the button offers Arabic");
   assert.ok(
-    grid.innerHTML.includes(productTranslations[1].name),
+    grid.innerHTML.includes(menuApi.items[0].i18n.fr.name),
     "menu should show the French dish name after switching",
   );
 
@@ -173,7 +182,7 @@ test("EN → FR → AR (V1) switch runs without throwing, translates the page an
   assert.equal(documentElement.dir, "rtl");
   assert.equal(toggle.textContent, "EN", "after Arabic the button offers the way back to English");
   assert.equal(probe.textContent, translations.ar[probe.dataset.i18n], "page copy was not translated to Arabic");
-  assert.ok(grid.innerHTML.includes(clone(evalIn("productTranslationsAr"))[1].name), "menu should show the Arabic dish name");
+  assert.ok(grid.innerHTML.includes(menuApi.items[0].i18n.ar.name), "menu should show the Arabic dish name");
 
   fire(toggle, "click");
   assert.equal(evalIn("language"), "en");
@@ -187,12 +196,12 @@ test("cart contents survive a language switch", () => {
   const { evalIn } = boot();
   const grid = byId.get("productGrid");
   fire(grid, "click", {
-    target: { closest: (sel) => (sel === "[data-add]" ? { dataset: { add: "1" } } : null) },
+    target: { closest: (sel) => (sel === "[data-add]" ? { dataset: { add: menuApi.items[0].id } } : null) },
   });
   assert.equal(evalIn("cart.size"), 1);
   fire(byId.get("languageToggle"), "click");
   assert.equal(evalIn("cart.size"), 1);
-  assert.equal(evalIn("cart.get(1)"), 1);
+  assert.equal(evalIn(`cart.get("${menuApi.items[0].id}")`), 1);
 });
 
 test("search clears an active Sufra guide instead of stranding the guest (C10)", () => {
@@ -234,11 +243,13 @@ test("every translation key used by menu.html exists in English and French", () 
   assert.deepEqual(missing, [], `missing translation keys: ${missing.join(", ")}`);
 });
 
-test("every sample dish has a French translation", () => {
+test("every dish the page renders is complete in French and Arabic", () => {
+  // The three languages now travel with the dish from the database, so this asserts on what the page
+  // actually holds rather than on a second table that could fall behind the first.
   const { evalIn } = boot();
-  const ids = clone(evalIn("products.map((p) => p.id)"));
-  const translated = Object.keys(clone(evalIn("productTranslations"))).map(Number);
-  assert.deepEqual(ids.filter((id) => !translated.includes(id)), []);
+  const dishes = clone(evalIn("products.map((p) => ({ slug: p.slug, fr: p.i18n.fr.name, ar: p.i18n.ar.name }))"));
+  assert.ok(dishes.length >= 9, `the page rendered ${dishes.length} dishes`);
+  assert.deepEqual(dishes.filter((d) => !d.fr || !d.ar).map((d) => d.slug), []);
 });
 
 
@@ -251,7 +262,7 @@ test("sticky demo cart stays reachable and mirrors cart count and total", () => 
   assert.equal(sticky.hidden, true, "empty cart should start hidden");
 
   fire(grid, "click", {
-    target: { closest: (sel) => (sel === "[data-add]" ? { dataset: { add: "1" } } : null) },
+    target: { closest: (sel) => (sel === "[data-add]" ? { dataset: { add: menuApi.items[0].id } } : null) },
   });
   assert.equal(sticky.hidden, false, "sticky cart should appear after adding a sample item");
   assert.equal(byId.get("stickyCartCount").textContent, "1");
@@ -307,12 +318,20 @@ test("P1 mobile CSS closes the interim C-DES size and tap-target gaps", () => {
 
 
 test("cart and language persist across page loads", () => {
-  const storage = new Map([["azal-demo-cart-v1", "[[1,2]]"], ["azal-language", "fr"]]);
+  const storage = new Map([["azal-demo-cart-v1", JSON.stringify([[menuApi.items[0].id, 2]])], ["azal-language", "fr"]]);
   const { evalIn, documentElement, storage: saved } = boot(storage);
   assert.equal(evalIn("language"), "fr");
   assert.equal(documentElement.lang, "fr");
-  assert.equal(evalIn("cart.get(1)"), 2);
-  evalIn("cart.set(2, 1); renderCart();");
-  assert.equal(saved.get("azal-demo-cart-v1"), "[[1,2],[2,1]]");
+  assert.equal(evalIn(`cart.get("${menuApi.items[0].id}")`), 2);
+  evalIn(`cart.set("${menuApi.items[1].id}", 1); renderCart();`);
+  assert.equal(saved.get("azal-demo-cart-v1"), JSON.stringify([[menuApi.items[0].id, 2], [menuApi.items[1].id, 1]]));
   assert.equal(saved.get("azal-language"), "fr");
+});
+
+test("a cart saved before the menu moved into the database is dropped, not rendered broken", () => {
+  // Those carts hold the storefront's old small integers, which match no dish. Keeping one would mean
+  // a row with no price and a checkout the server could never price or fulfil.
+  const { evalIn, storage: saved } = boot(new Map([["azal-demo-cart-v1", '[["1",2],["6",1]]']]));
+  assert.equal(evalIn("cart.size"), 0);
+  assert.equal(saved.get("azal-demo-cart-v1"), "[]");
 });

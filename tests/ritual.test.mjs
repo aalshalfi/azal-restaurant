@@ -6,25 +6,34 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const js = fs.readFileSync(path.join(root, "script.js"), "utf8");
-const keys = Function(`${js.match(/function ritualKeys\(ids\)\{[\s\S]*?\n\}/)[0]}; return ritualKeys;`)();
+// ritualKeys resolves ids through the menu, which comes from the database, and reasons in slugs so
+// the ritual describes kinds of dish rather than depending on menu numbering.
+const MENU = JSON.parse(fs.readFileSync(path.join(root, "menu.json"), "utf8")).items;
+const products = MENU.map((d) => ({ id: d.id, slug: d.slug }));
+const id = (slug) => { const p = products.find((x) => x.slug === slug); assert.ok(p, slug); return p.id; };
+const keys = (() => {
+  const fn = Function("products", `${js.match(/function ritualKeys\(ids\)\{[\s\S]*?\n\}/)[0]}; return ritualKeys;`)(products);
+  // Tests name dishes, not numbers: pass slugs and let this map them to database ids.
+  return (slugs) => fn(slugs.map(id));
+})();
 
 test("doc example: Sufra for 4 -> stew, platter, chai (bread skipped)", () => {
-  assert.deepEqual(keys([1, 2, 5, 6, 7, 8]), ["ritualStew", "ritualPlatter", "ritualChai"]);
+  assert.deepEqual(keys(["lamb-mandi", "chicken-mandi", "yemeni-saltah", "sahawiq-fresh-bread", "hummus", "adeni-chai"]), ["ritualStew", "ritualPlatter", "ritualChai"]);
 });
 test("platter + bread + chai -> platter, bread, chai", () => {
-  assert.deepEqual(keys([1, 6, 8]), ["ritualPlatter", "ritualBread", "ritualChai"]);
+  assert.deepEqual(keys(["lamb-mandi", "sahawiq-fresh-bread", "adeni-chai"]), ["ritualPlatter", "ritualBread", "ritualChai"]);
 });
 test("no drink -> closing line; juice without chai -> juice line", () => {
-  assert.deepEqual(keys([3]), ["ritualPlatter", "ritualClose"]);
-  assert.deepEqual(keys([4, 9]), ["ritualStew", "ritualJuice"]);
+  assert.deepEqual(keys(["lamb-haneeth"]), ["ritualPlatter", "ritualClose"]);
+  assert.deepEqual(keys(["yemeni-fahsa", "fresh-mango-juice"]), ["ritualStew", "ritualJuice"]);
 });
 test("a single small item gets no guide (rule 5)", () => {
-  assert.deepEqual(keys([7]), []);
-  assert.deepEqual(keys([8]), []);
-  assert.deepEqual(keys([7, 9]), []);
+  assert.deepEqual(keys(["hummus"]), []);
+  assert.deepEqual(keys(["adeni-chai"]), []);
+  assert.deepEqual(keys(["hummus", "fresh-mango-juice"]), []);
 });
 test("never more than 3 lines", () => {
-  for (const ids of [[1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 6, 9], [5, 6, 8]]) assert.ok(keys(ids).length <= 3);
+  for (const slugs of [["lamb-mandi", "chicken-mandi", "lamb-haneeth", "yemeni-fahsa", "yemeni-saltah", "sahawiq-fresh-bread", "hummus", "adeni-chai", "fresh-mango-juice"], ["lamb-mandi", "sahawiq-fresh-bread", "fresh-mango-juice"], ["yemeni-saltah", "sahawiq-fresh-bread", "adeni-chai"]]) assert.ok(keys(slugs).length <= 3);
 });
 test("shown as a draft, cleared with the preview message, no network/storage", () => {
   assert.match(js, /ritualDraft:"Draft serving guide, to be confirmed by our kitchen\."/);

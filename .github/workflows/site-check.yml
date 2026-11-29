@@ -278,6 +278,23 @@ jobs:
             psql "$KR" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
           DATABASE_URL="$KR" bash tests/sql/run-one.sh tests/sql/kitchen-reject-behaviour.sql
+          # The menu as the site's single source: 0020 + the provisional seed, both applied TWICE so a
+          # non-idempotent statement fails here rather than on the owner's database.
+          createdb -h 127.0.0.1 -U postgres azal_menu_source
+          MS='postgresql://postgres:postgres@127.0.0.1:5432/azal_menu_source'
+          psql "$MS" -X -v ON_ERROR_STOP=1 -f tests/sql/supabase-stub.sql
+          psql "$MS" -X -v ON_ERROR_STOP=1 -f docs/schema-reference/0001_azal_staging_baseline.sql
+          for migration in 0002_p2_fixes.sql 0003_membership_provisioning.sql 0004_ordering_functions.sql 0006_points_redeem.sql 0007_points_increments.sql 0008_profile_contact.sql 0009_order_notifications.sql 0010_order_contact_phone.sql 0013_member_number.sql 0014_admin_customer_directory.sql; do
+            psql "$MS" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          psql "$MS" -X -v ON_ERROR_STOP=1 -c "insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000a0','info@azalrestaurant.com',now()) on conflict (id) do nothing"
+          psql "$MS" -X -v ON_ERROR_STOP=1 -c "insert into public.user_roles(user_id,role) values ('00000000-0000-0000-0000-0000000000a0','admin') on conflict do nothing"
+          for migration in 0015_admin_team_access.sql 0016_t14_service_role_grants.sql 0017_reporting_aggregation.sql 0019_order_code.sql 0020_menu_trilingual.sql 0020_menu_trilingual.sql; do
+            psql "$MS" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          psql "$MS" -X -v ON_ERROR_STOP=1 -f supabase/seed/azal-menu-provisional.sql
+          psql "$MS" -X -v ON_ERROR_STOP=1 -f supabase/seed/azal-menu-provisional.sql
+          DATABASE_URL="$MS" bash tests/sql/run-one.sh tests/sql/menu-source-behaviour.sql
 
   edge-function-checks:
     runs-on: ubuntu-latest
