@@ -24,7 +24,36 @@ test("list asks only for PAID, open orders of the branch, by pickup slot, with i
   assert.match(u, /branch_slug=eq\.ottawa/);
   assert.match(u, /select=id,order_code,user_id,/, "persisted order_code identifies the ticket; user_id only distinguishes Guest/Member; guest name is never selected");
   assert.match(u, /order_items\(quantity,item_name_en_snapshot,item_name_fr_snapshot\)/);
+  assert.match(u, /limit=500/);
+  assert.match(u, /offset=0/);
+  assert.match(u, /order=pickup_slot.asc.nullslast,placed_at.asc,id.asc/);
   assert.equal(calls[0][1].headers.Authorization, "Bearer STAFF");
+});
+
+test("T-28 active Queue paginates beyond 1,000 rows without losing tickets", async () => {
+  const calls = [];
+  const s = T.createStaff({ config: CFG, getToken: async () => "STAFF", fetch: async url => {
+    calls.push(new URL(url));
+    const u = new URL(url), offset = Number(u.searchParams.get("offset")), limit = Number(u.searchParams.get("limit"));
+    const count = offset === 1000 ? 200 : limit;
+    return { ok: true, json: async () => Array.from({ length: count }, (_, i) => ({ id: "active-" + (offset + i) })) };
+  }});
+  const rows = await s.list();
+  assert.equal(rows.length, 1200);
+  assert.equal(calls.length, 3);
+  assert.deepEqual(calls.map(u => u.searchParams.get("offset")), ["0", "500", "1000"]);
+});
+
+test("T-28 active Queue fails explicitly beyond 10,000 rows instead of silently truncating", async () => {
+  const calls = [];
+  const s = T.createStaff({ config: CFG, getToken: async () => "STAFF", fetch: async url => {
+    const u = new URL(url), offset = Number(u.searchParams.get("offset")), limit = Number(u.searchParams.get("limit"));
+    calls.push(u);
+    return { ok: true, json: async () => Array.from({ length: offset === 10000 ? 1 : limit }, (_, i) => ({ id: "active-" + (offset + i) })) };
+  }});
+  await assert.rejects(s.list(), { code: "queue_limit_reached" });
+  assert.equal(calls.length, 21);
+  assert.equal(calls.at(-1).searchParams.get("limit"), "1");
 });
 
 test("act goes only through staff_update_order with a known action", async () => {
