@@ -312,3 +312,157 @@ A green CI badge alone is not a launch decision.
 - Real sender and payment provider configuration remain owner-controlled launch inputs.
 
 Until these facts exist, implementation must use synthetic fixtures and explicit demo labels rather than guessed values.
+
+
+---
+
+## 9. Exact API, RLS, idempotency and concurrency addendum
+
+**Status:** design contract only. Names marked proposed do not exist in the current migrations. Existing behavior is identified separately so no design statement is mistaken for deployed capability. No migration, menu publish, checkout, reservation, email or payment activation is authorized.
+
+### 9.1 T-31 — public menu read contract (proposed)
+
+**Existing schema reference:** the current staging baseline defines menu_categories, menu_items, branch_menu_items, menu_item_option_groups, menu_item_options and branch_option_prices. Product/category/group/option names currently have EN/FR fields only; branch price lives in branch_menu_items; option price delta is branch-specific in branch_option_prices. The baseline public policies expose active menu records and branch-available rows. The customer menu is not yet an implementation-ready AR/EN/FR catalog.
+
+**Proposed read function:**  
+**azal_customer_menu(p_branch_slug text, p_locale text) RETURNS jsonb**  
+STABLE SECURITY DEFINER, SET search_path = '', fully schema-qualified, EXECUTE for anon and authenticated only. It validates an active branch and locale in en/fr/ar; branch slug is a selector, never an authorization claim. The function returns only published active menu data for that branch:
+
+- schema_version and branch {slug, timezone, currency};
+- catalog_revision (monotonic per branch);
+- ordered categories {category_id, slug, localized_name, locale_used};
+- items {item_id, category_id, slug, localized_name, localized_description, locale_used, price_cents, currency, available, image_url, localized_image_alt};
+- modifier_groups {group_id, localized_name, required, min_select, max_select, sort_order};
+- options {option_id, localized_name, active, sort_order, price_delta_cents}.
+
+Price is integer CAD cents. Item price comes only from branch_menu_items; option delta comes only from branch_option_prices. No cost, margin, supplier, stock quantity, internal note, audit metadata, customer data or other branch's private operations are returned. The function returns active items that have a branch row, including the boolean availability state so the UI can display unavailable/sold-out state without treating it as stock. It never returns inactive/retired products or options.
+
+Locale contract: exact requested locale wins. If it is missing, the projection must explicitly return locale_used='en' with the English value or omit the untranslatable item; it must not silently label English text as Arabic/French. No allergen/ingredient claim is returned until its source and owner verification are stored and reviewed. The current schema lacks Arabic and verified-claim fields, so a schema extension and approved content are dependencies, not implied facts.
+
+### 9.2 T-31 — Admin/Manager authoring API (proposed)
+
+All writes use SECURITY DEFINER functions with SET search_path = '', auth.uid() checks, explicit role/branch helpers, no direct client DML, and one transaction per aggregate publish. Add a menu_command_receipts table keyed by (actor_user_id, operation_name, idempotency_key), with request_hash, result_json, created_at and completed_at. Same key + same hash replays the stored result; same key + different hash returns idempotency_conflict. Keys are 16–128 characters. Every mutable aggregate also has a monotonically increasing revision; expected-revision mismatch returns stale_revision and changes nothing.
+
+| Function (proposed) | Exact input contract | Authorization / result |
+|---|---|---|
+| azal_admin_menu_category_save | category_id UUID nullable for create; expected_revision bigint nullable only on create; slug text; names JSON object with en/fr/ar; sort_order integer; active boolean; idempotency_key text | Owner-gated Admin only. Returns category_id, revision, replayed. |
+| azal_admin_menu_item_publish | item_id UUID nullable for create; expected_revision bigint nullable only on create; payload JSON object with category_id, slug, names {en,fr,ar}, descriptions {en,fr,ar}, active, image object key/alt text, and complete modifier_groups/options arrays with stable IDs, required/min/max/sort order; idempotency_key text | Owner-gated Admin only. Validates the complete aggregate and publishes item + modifiers atomically. Returns item_id, revision, published, replayed. |
+| azal_admin_branch_menu_set | branch_slug text; item_id UUID; expected_revision bigint; price_cents integer; available boolean; sort_order integer; idempotency_key text | Admin any active branch; Manager only when azal_manager_can_access(branch_slug) is true. Returns branch_slug, item_id, revision, price_cents, available, replayed. |
+| azal_admin_branch_option_price_set | branch_slug text; option_id UUID; expected_revision bigint; price_delta_cents integer; idempotency_key text | Same branch rule as above. Returns option_id, branch_slug, revision, price_delta_cents, replayed. |
+| azal_admin_menu_image_prepare | item_id UUID; expected_revision bigint; mime_type text; byte_length bigint; sha256 text; idempotency_key text | Admin only. Returns a generated immutable object_key and a short-lived signed upload URL; validates allow-listed raster MIME, byte and dimension limits. |
+| azal_admin_menu_image_commit | item_id UUID; expected_revision bigint; object_key text returned by prepare; alt_text JSON object en/fr/ar; idempotency_key text | Admin only. Verifies uploaded object and checksum, updates the published image pointer and revision atomically, then queues old-object cleanup. |
+| azal_admin_menu_image_remove | item_id UUID; expected_revision bigint; idempotency_key text | Admin only. Clears the current image pointer and queues cleanup after commit; it never deletes the old object before the DB change succeeds. |
+
+Payload rules:
+- Product/category/group/option IDs are stable UUIDs; client-generated labels or array positions are never identifiers.
+- Required groups enforce min_select and max_select; optional groups allow zero unless min_select > 0. Duplicate option IDs are rejected unless quantity-per-option is explicitly enabled in a future contract.
+- Price deltas are non-negative integer cents unless an owner-approved discount modifier is modelled separately. All totals are recomputed by the server.
+- Slugs are unique and immutable after publication unless a separate redirect/alias contract is approved.
+- A global item/translation/modifier change increments the catalog revision for every branch where the item is attached; a branch price/availability/option-price change increments only that branch's revision.
+- Errors: not_signed_in, not_admin, not_manager_for_branch, item_not_found, category_not_found, slug_conflict, stale_revision, idempotency_conflict, invalid_locale_payload, invalid_modifier_rules, invalid_price, option_not_attached, image_type_not_allowed, image_too_large, image_dimensions_invalid, image_hash_mismatch, image_key_not_owned.
+
+### 9.3 T-31 — table and Storage RLS matrix
+
+| Resource | anon / customer | Staff | Manager | Admin |
+|---|---|---|---|---|
+| Active public categories/items/groups/options | Read via customer projection only | Same public projection | Same public projection | Read all through Admin projection |
+| branch_menu_items / branch_option_prices | Read only through selected active branch projection | Same public projection | Read assigned branch; write price/availability through branch RPC only | Read/write all active branches through RPC |
+| Global category/item/modifier writes | Denied | Denied | Denied | Allowed through Admin RPC only |
+| Menu image bucket | Public read of published menu images; no list/write/delete | Read only | Read only; no upload/replace/delete | Upload/replace via signed flow; no direct arbitrary object mutation |
+| Menu command receipts / audit | Denied | Denied | Denied | Read via narrow Admin audit projection; no direct mutation |
+
+Implementation details:
+- Keep RLS enabled on every catalog table. Public reads must be limited to active categories/items/options and an active branch. The public projection is the only customer-facing contract; do not grant anon/authenticated direct writes.
+- Manager branch scope must use azal_manager_can_access(branch_slug). Do not use azal_staff_can_access for Manager authorization; the existing helper sets are distinct.
+- Staff has no menu authoring permission.
+- Use a dedicated public menu-images bucket because images are public content; public read is intentional. No anonymous insert/update/delete/list. Upload is through the Admin-verified Edge Function/signed-upload flow. The object path is generated server-side as item UUID + random immutable version key; never trust a client filename or path.
+- Storage object replacement is two-phase: prepare → upload new object → verify → DB pointer commit → asynchronous cleanup of old object. Failure before pointer commit leaves the old image live. Failed cleanup is retryable and cannot roll back the committed menu.
+- Negative tests must attempt direct REST table writes and Storage insert/update/delete as anon, customer, Staff and assigned/unassigned Manager; all are denied. A Manager changing branch_slug in the request must receive not_manager_for_branch.
+
+### 9.4 T-32 — current order API versus required V2 contract
+
+**Existing current API (do not overstate):**
+- Migration 0019 defines place_order(p_branch text, p_items jsonb, p_pickup_at timestamptz, p_note text, p_idempotency_key text, p_guest_name text default null, p_guest_email text default null, p_redeem_points integer default 0, p_guest_phone text default null) RETURNS jsonb. It accepts item UUID + quantity lines only; it does not yet validate modifier option selections.
+- place_order computes current server prices from branch_menu_items/menu_items, validates branch hours, lead time, 15-minute slot grid and slot capacity, writes the order + snapshots + placed event, and returns order_id, persisted order_code, pickup_at, slot, subtotal/discount/tax/total, fulfilment status, payment_status and replayed.
+- Idempotency is serialized by advisory key order-key|identity|key. Identity is auth.uid() for a member or normalized guest email for a guest. The request hash covers branch, canonical item/quantity lines, pickup time, note, guest name, points redemption and supplied phone. Same key + same hash returns the original order; same key + changed hash raises idempotency_conflict. Key length is 16–128.
+- Pickup capacity uses a transaction advisory lock keyed by slot|branch|slot timestamp. Current capacity is six orders per 15-minute slot; paid orders and unpaid orders younger than 15 minutes count. Errors include invalid_guest, no_profile, phone_required, invalid_phone, invalid_items, note_too_long, invalid_pickup_time, idempotency_conflict, points_insufficient, rate_limited, branch_closed_or_unknown, too_soon, closed, slot_full, item_unavailable and redeem_exceeds_order.
+- pay_order_test(order UUID, token text, guest email text default null) is test-mode only, has no caller-supplied payment idempotency key, and raises already_paid if the order is already paid. It is not a live provider contract.
+- staff_update_order(order UUID, action text) is the kitchen state-transition function. It checks azal_staff_can_access(order.branch_slug), rejects unpaid non-cancel actions and appends order events. Customer UI must not call it.
+
+**Required V2 contract before T-32 can be implementation-ready:**
+1. Replace/extend the order submission contract as a single reviewed function, proposed name place_order_v2:
+   place_order_v2(p_branch text, p_items jsonb, p_pickup_at timestamptz, p_note text, p_idempotency_key text, p_guest_name text, p_guest_email text, p_redeem_points integer, p_guest_phone text, p_expected_catalog_revision bigint, p_expected_total_cents integer) RETURNS jsonb.
+2. Each item line is exactly {menu_item_id, quantity, options:[{option_id, quantity}]}. The server validates every option belongs to an attached active group, enforces required/min/max, checks branch option prices and item/branch availability, and snapshots item/option IDs, localized purchased names, quantities, unit prices and deltas. The current order_item_options snapshot lacks option_id; a migration is required before V2 can promise stable option identity.
+3. p_expected_catalog_revision and p_expected_total_cents are comparison hints, not trusted prices. The server recomputes all prices/tax/discount. If the catalog revision or amount changed, it returns the stable error price_changed (with the current server quote in safe error details) before inserting an order. The UI preserves cart/contact data and asks for explicit reconfirmation; a reconfirmed changed payload uses a new idempotency key. No payment starts on price_changed.
+4. Stale slot errors remain slot_full, closed, too_soon or invalid_pickup_time. They create no order, preserve cart/contact data and require the customer to select a new slot. Never silently move a pickup time.
+5. The V2 response is {order_id, order_code, pickup_at, slot, subtotal_cents, discount_cents, tax_cents, total_cents, fulfilment_status, payment_status, catalog_revision, replayed}. order_code is the persisted 0019 value only. No guest name/email/phone is returned.
+6. Idempotency retains the existing identity scope: authenticated member ID or normalized guest email + key. Hash all canonical lines/options, branch, pickup, note, guest identity, phone, points redemption, expected catalog revision and expected total. Same key/hash replays the same order; same key/different hash is idempotency_conflict. A failed validation/price/slot check creates no order and consumes no order identity.
+7. Add a guest status capability before promising post-timeout recovery: generate a cryptographically random opaque receipt token, return it once, store only its SHA-256 hash on the order, and expose proposed azal_customer_order_status(p_order uuid, p_guest_status_token text default null). A signed-in member may read only their own order via auth.uid(); a guest must present the matching token. The projection returns order_code, pickup_at, fulfilment_status, payment_status and total only. Email, phone, guest name and note are never returned. The six-digit order_code is not an access token.
+8. Payment V2 must have a provider idempotency key scoped to the order and payment attempt, and webhook de-duplication by provider + provider_event_id. The current pay_order_test does not satisfy this. Before a real provider is selected and separately approved, remain test/off only; never accept card data in AZAL.
+9. After a submit timeout, the customer sees “Checking whether we received your order”; retry uses the same identity/key/payload and resolves to the original order. After a payment timeout, the customer sees “Payment status not confirmed yet”; query the authoritative status projection and wait for a verified payment event. Never infer paid, declined or failed from a network timeout. Kitchen actions remain blocked until server payment_status is paid.
+
+### 9.5 T-32 — authorization and RLS
+
+- Public/anon may call only the customer menu projection and place_order_v2. It cannot SELECT raw orders, order_items, payment_events or another customer's profile.
+- Authenticated Customer A may read only A's orders; Customer B must receive no row for A even when the order UUID is known. The guest status token is scoped to one order and never grants list/search access.
+- Staff may read/update orders only through the existing branch-authorized kitchen contract; forged branch IDs and unassigned branch orders are denied server-side.
+- Manager may read only assigned-branch operational/report projections using azal_manager_can_access; do not grant customer PII, payment credentials or raw cross-branch tables.
+- Admin retains owner-gated all-branch access. No customer or Manager may call staff_update_order.
+- RLS tests must use SET ROLE authenticated with two distinct JWT subjects; assertions after RESET ROLE are not RLS evidence.
+
+### 9.6 T-33 — existing migration mismatch and disabled state
+
+The current 0005 migration is not the proposed pending-request state machine:
+- reservations.status currently permits confirmed, seated, completed, cancelled and no_show; it has no pending or rejected.
+- reserve_table currently creates status=confirmed immediately, consumes capacity under the branch-day advisory lock and inserts a guest_confirmation outbox row in the same transaction.
+- cancel_reservation(code,email) is the existing guest cancellation path; it rate-limits IP/code, locks the reservation, returns the same not_found response for wrong code/email, replays already-cancelled, and only cancels a confirmed reservation before start.
+- staff_set_reservation_status currently uses azal_staff_can_access and permits branch Staff/Admin to seat, cancel, no_show (after 15 minutes) and complete. That is not the conservative role contract below.
+- reservation_settings.booking_enabled defaults false, and the existing RPC refuses requests while it is false. Keep it false. Do not call reserve_table or staff_set_reservation_status from a public booking UI.
+
+A new migration and replacement RPCs are required before T-33 can be considered ready. The proposed state machine is pending → confirmed/rejected/cancelled and confirmed → cancelled/seated/no_show; seated → completed. Rejected/cancelled/completed/no_show are terminal. Pending never consumes confirmed capacity and never produces a “confirmed” customer message.
+
+### 9.7 T-33 — exact proposed RPCs, idempotency and capacity boundary
+
+| Function | Proposed signature / input | Authorization and transaction |
+|---|---|---|
+| reservation_availability | Existing reservation_availability(p_branch text, p_day date, p_party integer default 2) | Public read projection; returns no rows while booking_enabled=false; server validates branch, date, party, hours, closure, lead/window and capacity. |
+| request_reservation | request_reservation(p_branch text, p_starts_at timestamptz, p_party integer, p_name text, p_email text, p_phone text, p_idempotency_key text) | Public request creation only while booking_enabled=true. Validates branch-local grid/hours/lead/window and contact fields; creates pending; does not consume capacity and does not enqueue confirmation. |
+| reservation_status_for_customer | reservation_status_for_customer(p_code text, p_email text) | Public narrow status projection after normalized code+email match and rate limit; no PII returned. |
+| cancel_reservation_v2 | cancel_reservation_v2(p_code text, p_email text, p_idempotency_key text) | Customer/guest may cancel only the matching reservation before cutoff; same normalized email + key scope; replay is safe. |
+| admin_decide_reservation | admin_decide_reservation(p_reservation uuid, p_decision text, p_reason text, p_idempotency_key text) | Owner-gated Admin only. Locks reservation row; confirm acquires branch-day capacity lock and rechecks availability; reject does not consume capacity. Event and outbox writes commit atomically. |
+
+Request idempotency scope is normalized guest_email + idempotency_key; request_hash includes branch, starts_at, party_size, normalized name/email/phone. Same key/hash replays the same pending reservation; different hash returns idempotency_conflict. Admin decision idempotency is Admin actor + reservation ID + operation key; one committed decision is replayed, conflicting decisions return bad_transition.
+
+Capacity boundary: reuse the current deterministic branch-day transaction lock key (resv-day|branch_slug|branch_local_date) for Admin confirmation, then call the capacity calculation inside the same transaction and update pending→confirmed only if capacity remains. The transaction includes lock, recheck, status update, reservation_events insert and outbox insert. The existing azal_reservation_fits counts confirmed/seated rows; pending/rejected/cancelled rows do not consume capacity. A request may be pending even if the slot later fills; Admin confirmation is the only capacity-consuming decision. Do not use a browser “check then insert”.
+
+Cancellation auth: guest/customer supplies reservation code + normalized email + idempotency key; attempts are rate-limited by IP and code and return the same not_found for wrong code/email. Pending or confirmed may be cancelled before the configured cutoff; confirmed cancellation frees capacity. Already-cancelled returns replayed=true. After cutoff, return too_late without changing state. Admin may cancel any branch with required reason and audit event.
+
+### 9.8 T-33 — role × branch matrix
+
+| Actor | Availability / request | Read own status | Read host stand | Confirm / reject | Cancel |
+|---|---|---|---|---|---|
+| anon / guest | Yes, while booking_enabled | Code + email only | No | No | Matching code + email before cutoff |
+| authenticated Customer A | Yes | Own code + email only | No | No | Own matching reservation |
+| Customer B | Yes | Cannot read A by UUID/code without A's email | No | No | Cannot cancel A |
+| Staff assigned branch | No reservation-table access in V1 unless separately approved | No | No by default | No | No |
+| Manager assigned branch | No reservation-table access in V1 unless separately approved | No | No by default | No | No |
+| Owner-gated Admin | All active branches | All | All | Yes | Any branch with reason |
+
+If a later owner decision grants Manager or Staff host-stand access, add a separate least-privilege read-only or operational role row and tests; do not silently inherit permissions from azal_staff_can_access.
+
+### 9.9 T-33 — notification outbox and customer truth
+
+- Pending request may create a request_received outbox row only after its transaction commits. The message must say “request received”, never “reservation confirmed”.
+- Admin confirmation commits status + event + guest_confirmation outbox row atomically. Rejection and cancellation have their own reason-safe outbox kinds.
+- A sender worker uses service-role access only; clients cannot read/write outbox rows. A failed send is retryable and does not roll back the reservation.
+- booking_enabled remains false and sender remains disabled until separate owner gates, real sender verification and end-to-end acceptance. No test in this design sends real email.
+
+### 9.10 Additional acceptance tests and readiness decision
+
+**T-31:** public projection excludes cost/private fields; wrong branch/inactive branch returns no catalog; locale fallback is explicit; modifier min/max/required rules are enforced on server; Manager assigned branch can update only branch price/availability; unassigned Manager and Staff are denied; Storage upload/replace/remove failure preserves old image; stale revision and changed-payload idempotency conflicts are pinned.
+
+**T-32:** current place_order replay returns same order_code; same key/different hash fails; duplicate concurrent submits create one order; modifier forgery/retired option/required-group omission fails; price revision/total mismatch returns price_changed before order insert; stale slot returns slot_full/closed/too_soon without order; guest token cannot read another order; Customer A/B RLS is tested under authenticated role; payment timeout never fabricates a payment outcome; no kitchen transition occurs while unpaid.
+
+**T-33:** pending request does not change capacity; two concurrent Admin confirmations for the final capacity yield at most one confirmed row; branch-day lock and capacity recheck occur in one transaction; same request key replays; changed request hash conflicts; Customer A cannot read/cancel B; Manager/Staff denied by default; Admin decision is audited; sender-off creates no false sent state; DST spring gap/autumn overlap are tested; booking flag false blocks every direct RPC.
+
+**Readiness:** T-31, T-32 and T-33 remain DESIGN IN PROGRESS / NOT READY FOR IMPLEMENTATION until schema additions, exact helper grants, independent review, fresh PostgreSQL 16 RLS/concurrency tests and complete AR/EN/FR browser acceptance are delivered. T-33 remains OFF. No implementation card is promoted, no migration is applied, and no real order, payment, reservation or email is activated by this addendum.
