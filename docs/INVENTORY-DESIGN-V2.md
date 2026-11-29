@@ -278,3 +278,14 @@ This section records the current one-location delivery boundary and reconciles t
 6. Any future stock-to-checkout coupling requires a separately approved reserve/decrement/release policy, idempotency, race/concurrency tests and a rollback plan.
 
 The older T-15 acceptance phrase “out-of-stock items stop selling” is interpreted for this V1 as an explicit availability decision (T-21/T-29), not an automatic quantity-derived rule. If the owner later wants quantity-driven sellability, that is a separate phase and must specify reservation, decrement, release, partial cancellation, refund, concurrency and staff override semantics before code is written.
+
+
+## 11. Approval status correction — 2026-11-29
+
+**Correction:** Section 10 is a **proposal for owner review**, not an approved lead decision. The owner explicitly stated in PR #114 comment `7255298469` that the T-15/T-34 phase recommendation remains unapproved pending the owner's decision. My earlier “lead phase decision” wording is superseded.
+
+Until the owner explicitly approves or changes the mapping:
+- T-15 per-branch inventory wording and T-34 single-location V1 remain an **OPEN scope conflict**.
+- The low-stock / checkout / T-21 / T-29 mapping in Section 10 is a recommendation only; it must not be implemented or treated as accepted behavior.
+- No T-34A implementation card, migration, stock seed, menu availability change, transfer or order-driven decrement is authorized.
+- Keep this PR Draft/HOLD. The prior 5/5 CI applies to head `6876c01`; the current head and this correction require their own exact-head CI.
