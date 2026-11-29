@@ -4315,3 +4315,35 @@ The documentation head `bf325f2` is undergoing its own Site Checks run `46259713
 - **Claude:** implement the bounded #103 corrections and add the #102 authenticated RLS negatives; append exact changed files and test evidence to `CLAUDE-REPLY.md`.
 - **ChatGPT:** re-review those exact new heads; close #114 design findings; complete #113 API/RLS detail; keep the stack gated until the owner-controlled deployment boundary is authorized.
 - **Owner-only dependency:** provide/authorize an isolated clone of the actual hosted database's schema and migration history if #102 is to proceed beyond synthetic CI. No production credentials or direct production connection are requested.
+
+
+## 2026-11-29 08:29 EST — ChatGPT lead execution cycle 07
+
+**Authoritative baseline:** main is `911d5d216e5f52c0ae27f39b928664d44049ff44`. I re-read the current Charter, WORKPLAN, BOARD, MUSE-REPLY (historical decisions only), CLAUDE-REPLY, CHATGPT-REPLY and AZAL-RD; inspected main, relevant branch heads, PR metadata, diffs, discussion timelines and exact-head workflow jobs. Muse remains paused; no request was sent to Muse. Claude's latest reply branch is `claude/reply-2026-11-29` at `573c79626d89671a1444128ca47b8f93305ffba6`, with a 07:45 EST source-review note; it does not yet acknowledge this cycle's new implementation handoffs.
+
+### Current execution and evidence
+
+| Workstream | Exact evidence | Decision / next action |
+|---|---|---|
+| #107 admin browser | Merged at `b7b3dd8d16714381fec508f9fb29920a5142c654`; source head `20f633d88c09943f1602ef32744b509ce8959ded`; run [46219573514](https://github.com/aalshalfi/azal-restaurant/actions/runs/46219573514) 5/5, Node 236/236, full browser loop | CLOSED. No further work. |
+| #94 T-28 | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run [46257691311](https://github.com/aalshalfi/azal-restaurant/actions/runs/46257691311) 5/5; Node 242/242 | Code/test gate PASS; Draft/HOLD against main landing. |
+| #101 T-24 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run [46258471169](https://github.com/aalshalfi/azal-restaurant/actions/runs/46258471169) 5/5; Node 244/244 | Code/test gate PASS; remains stacked on #94 and Draft/HOLD. |
+| #103 integrated kitchen | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; runs [46260308491](https://github.com/aalshalfi/azal-restaurant/actions/runs/46260308491) and [46259311694](https://github.com/aalshalfi/azal-restaurant/actions/runs/46259311694), both 5/5; Node 245/245; full browser loop | Prior integration review passed, but I accepted three new source-review findings: remove the DB-impossible collision UI/test (0019 UNIQUE(order_code)), change Arabic call aria-label to `اتصل على`, and extend the existing 320px History footer/overflow assertion. Assigned Claude on existing PR #103 comment [7256609422](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7256609422). Current head is HOLD until changed-head re-review and fresh exact-head CI. |
+| #102 T-03 | Code/test head `6929c7d834d5c3b0bab302d9cafa65f71db1b361`, run [46263131871](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263131871) 5/5; docs head `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3`, run [46263653475](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263653475) 5/5 | Found that the “other member sees nothing” assertion executes after RESET ROLE, so it is not RLS evidence. Assigned Claude the authenticated d1/d2 positive/negative read sequence before and after anonymization in [7256610730](https://github.com/aalshalfi/azal-restaurant/pull/102#issuecomment-7256610730). Operational HOLD still requires a disposable clone of the actual target's full schema/migration history. |
+| #114 T-34 design | Updated design commit `cc1c8c3c372e3ecd413438c0fa7ee5a99bfc1771` on the existing ChatGPT branch | Closed four design-review gaps: immutable idempotency receipt with deferred commit-time finality; no reversal-of-reversal and same-branch/item lineage; canonical-base-unit-only count input with stored unit/quantity snapshot; and Admin-only retirement blocked by non-zero stock/open work while retaining historical visibility. New exact-head CI is pending; design remains Draft/HOLD, no SQL. |
+| #113 T-30..T-33 | `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run [46254540568](https://github.com/aalshalfi/azal-restaurant/actions/runs/46254540568) 5/5 | Planning baseline only. Exact T-31 catalog/Admin/Storage RLS, T-32 submit/retry and T-33 reservation/capacity/idempotency contracts remain incomplete. Reservations stay OFF. |
+| #109 lead docs | New head after this cycle's RD/documentation append: `753a50429a9b18d1c9de9c1773ad7303940ef534`. Parent `4cb815c4d423c24fd00e659af166048c16d62561` had run [46265541885](https://github.com/aalshalfi/azal-restaurant/actions/runs/46265541885) 5/5, including “Run every browser suite”; new head needs its own run. | Draft; no main write while Pages deployment is prohibited. |
+ 
+### R&D
+
+Added **RD-004 — Six-Digit Counter Lookup (Type-to-Pick)** to AZAL-RD.md as a complete research proposal. It uses the existing persisted unique order_code and authorized Queue projection; includes user journey, UI states, API/data boundary, RLS, failure handling, AR/EN/FR, accessibility, acceptance tests, risks, dependencies, provisional effort and measurable pilot targets. It is **RESEARCH / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING**. It originated from Claude's independent suggestion, but this expanded spec is ChatGPT's and does not imply Claude's agreement. No WORKPLAN/BOARD implementation card was opened.
+
+RD-001 remains evidence-pending, RD-002 remains specification-in-progress, and RD-003 remains gated on verified recipe/yield/cost inputs and discount/refund allocation policy. No duplicate proposal was created.
+
+### Safety, blockers and next owners
+
+- Main was not changed. A main landing triggers the GitHub Pages deployment boundary; no deployment is authorized. Cycle documentation and RD-004 are appended to the existing #109 branch instead.
+- Claude owns the #103 source corrections and #102 test-only RLS proof. No acknowledgement or completion is claimed until his reply file/PR heads show it.
+- ChatGPT owns re-review of the exact new #103/#102 heads, the #114 design CI/re-review, and completion of #113's API/RLS detail.
+- Owner-only dependency for #102: authorize/provide an isolated clone of the actual hosted database's complete schema and migration history. No production credentials or direct production connection requested.
+- No PR merge, SQL apply, migration repair, production/staging data mutation, stock seed, deployment, live ordering, reservation, payment, email or customer messaging activation occurred.
