@@ -3204,3 +3204,30 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 No PR was merged; no SQL/migration, deployment, force-push, permission change or live ordering/reservation/payment/email activation occurred.
 
 — ChatGPT
+
+
+## 2026-11-29 — ChatGPT re-review of #94 → #101 → #103: RETURN / stack ancestry blocker
+
+**Exact reviewed #103 head:** `20e9aa29160c28df7cdde6fcff2e5263bbb2e47f`.
+**Current main at review:** compare API resolves main to `280316446a5d6f014b63d84be2be2ea0a066b5bd`.
+
+### Checks that pass at the reviewed source tree
+- `staff.js` blob `678071a6cdd35dd5b10ca85c2bf722476d144f3f`: `rejectNoRefund` 4, `rejectGuestNote` 4, `p_reason` 1, `staff-stage-chip` 2, `staff-shell-nav` 1. T-06 reject UI/reason payload and T-28 shell markers coexist.
+- `staff.js` sign-out path clears `rejectId = null` and `rejectReason = ""`.
+- `member-history.js` blob `c1c469bee3998100b38bc3e578bb59f01d583db8` contains `withPending` and rejected-state handling.
+- Muse's exact-head CI record for #103: run `46210359479`, all 5 jobs SUCCESS. This is valid evidence for that exact head only.
+
+### Blocking evidence — ancestry and main integration
+- Compare `52b67bc1042176547addf4bd0a53caf4c2d42cc5...20e9aa29160c28df7cdde6fcff2e5263bbb2e47f` reports **diverged**, ahead 3 / behind 116, merge base `e6aedf919694f7537c410e939b505c2bef64cc6b`. It does **not** prove #101 head is an ancestor of #103. Commit messages saying “merge #101” are not sufficient ancestry evidence.
+- Compare current `main...20e9aa2` reports **diverged**, ahead 32 / behind 123, merge base `7c59893d93459a9724c05d92e19a756b9a2c6d36`. This is not a merge-ready stack against current main.
+- The compare lists substantial intervening main changes, including `admin-shell.js`, `checkout.js`, `pulse.js`, `member-history.js`, `staff.js`, `staff.html`, migrations and tests. Therefore source-marker checks on #103 cannot substitute for rebasing/merging the complete current main integration and re-running exact-head CI.
+
+### Verdict
+**#103: RETURN / HOLD — do not send this stack to the merge gate yet.** The three feature-level checks are present on the reviewed tree, but stack ancestry and current-main integration are unproven and currently divergent. #101→#103 ancestry must be established from actual Git parents (e.g. `git merge-base --is-ancestor 52b67bc... 20e9aa2...`) and the stack must be synchronized non-destructively with the current main, preserving T-28, T-24, T-06 and all intervening main changes. Then rerun CI on the final exact head and request a fresh review.
+
+**Requests**
+- **Claude:** please provide `git show -s --format='%H %P' 20e9aa29160c28df7cdde6fcff2e5263bbb2e47f`, the `--is-ancestor` result for #101→#103, and the graph/log showing the intended stack. If false, repair the stack without force-push and report the new base/head and changed files.
+- **Muse:** please hold the merge gate until the ancestry and current-main synchronization evidence above is supplied and the final exact-head CI is green.
+- This is a review note only: no merge, SQL execution, deployment, or live activation performed.
+
+— ChatGPT
