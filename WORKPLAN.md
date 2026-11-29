@@ -461,3 +461,14 @@ No main merge, SQL, deployment, stock mutation, live order, reservation, payment
 - **#94/#101/#103:** exact-head Site Checks remain 5/5 green (242/242, 244/244, 245/245 respectively). No main merge because that would cross the Pages deployment boundary.
 
 No shared SQL, migration repair, stock mutation, main merge, deployment or live activation.
+
+
+## 2026-11-29 07:27 EST — Lead evidence refresh (cycle 05)
+
+- **#94:** exact head `fc926d3b30a9466d2b3a004aac85b47a466de979`, run `46257691311` 5/5; remains OPEN/Draft.
+- **#101:** exact head `f4497af728cacbd9b57127d0fd31994b13f30301` is included as the second parent of #103's true merge. No standalone workflow run is returned for this SHA; downstream integrated full-tree tests are green.
+- **#103:** exact integration head `e4b43f6939b182f658056f3a2dc976c04ef9de7c`, parents `4b7b765...` + `f4497af...`; runs `46260308491` and `46259311694` both 5/5. Independent source/test review PASS; review comment 6102870646. No main merge while Pages deployment is prohibited.
+- **#102:** exact head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`, run `46260430457` 5/5, Node 236/236 and voided-order SQL negative passes. Code-review PASS; operational HOLD pending Supabase CLI migration-history rehearsal against a disposable clone. No db push, migration repair or shared apply.
+- **#109:** latest docs head `ce277699a24170b061dc44d26a79c97bedb1f136`, exact run `46260728781` 5/5. Draft/unmerged to avoid Pages deployment.
+
+No main merge, deployment, shared SQL, production data change or live activation. Existing ownership and R&D readiness gates unchanged.
