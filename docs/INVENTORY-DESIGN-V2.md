@@ -60,19 +60,14 @@ Names below are proposed; before migration, verify naming collisions and actual 
 
 No stock, price or cost field is stored on the item row.
 
-### 3.2 `inventory_item_units` — immutable conversion versions
-- `id uuid primary key`
-- `item_id uuid references inventory_items(id) on delete restrict`
-- `unit_code text not null` (e.g. kg, carton, bag, bottle, each)
-- `version integer not null check (version > 0)`
-- `base_quantity numeric(18,6) not null check (base_quantity > 0)`
-- `effective_from timestamptz not null`
-- `effective_to timestamptz null`
-- `created_by uuid not null`
-- unique `(item_id, unit_code, version)`
-- at most one current version per `(item_id, unit_code)`
+### 3.2 Immutable conversion versions and current pointer
 
-Rows are never updated to change a conversion. To change 1 carton from 800 g to 1,000 g, close the old version and insert a new version in one Admin RPC. Posted movements retain `unit_version_id`, `entered_quantity`, `entered_unit_code_snapshot` and `quantity_base_snapshot`.
+Use two tables so an old conversion row is never edited, even to close an effective date:
+
+- `inventory_item_unit_versions`: `id uuid primary key`, `item_id`, `unit_code`, `version integer > 0`, `base_quantity numeric(18,6) > 0`, `created_by`, `created_at`, unique `(item_id, unit_code, version)`. Rows are immutable.
+- `inventory_item_unit_current`: primary key `(item_id, unit_code)`, FK `version_id` to the immutable version row, and audit actor/time. This is the only mutable pointer.
+
+To change 1 carton from 800 g to 1,000 g, the Admin RPC locks the item, inserts version 2, then atomically moves the current pointer from version 1 to version 2. Version 1 remains unchanged. Posted movements retain `unit_version_id`, `entered_quantity`, `entered_unit_code_snapshot` and `quantity_base_snapshot`. A historical movement is always interpreted using its referenced version and stored base snapshot.
 
 ### 3.3 `inventory_branch_item_locks` — serialization primitive
 - `branch_slug text references public.branches(slug) on delete restrict`
@@ -81,18 +76,26 @@ Rows are never updated to change a conversion. To change 1 carton from 800 g to 
 
 These rows exist only to lock; they do not store balance. Insert/lock them transactionally when an item is activated for the branch. Every RPC that changes stock obtains `SELECT ... FOR UPDATE` on affected lock rows in ascending `item_id` order before reading the ledger and validating available quantity. The V1 branch slug is resolved from the single active branch and checked against the caller's role; it is never a client authorization claim.
 
-### 3.4 `inventory_movements` — append-only source of truth
+### 3.4 Idempotency receipts and `inventory_movements`
+
+Add `inventory_idempotency` with primary key `(branch_slug, actor_user_id, operation_name, idempotency_key)`, plus `request_hash`, `result_json`, `created_at` and `completed_at`. Every mutating RPC claims this key in the same transaction before changing stock:
+- same key + same request hash + completed result → return the stored result without another movement;
+- same key + different request hash → reject with `idempotency_conflict`;
+- an uncommitted concurrent request waits on the unique key; only one transaction can commit.
+
+Each generated movement also stores `operation_name`, `idempotency_key` and a deterministic `operation_line_key`; unique `(branch_slug, actor_user_id, operation_name, idempotency_key, operation_line_key)` permits one operation to create multiple item movements while preventing duplicate lines.
+
+Movement columns:
 - `id bigint generated always as identity primary key`
 - `branch_slug text references public.branches(slug) on delete restrict`
 - `item_id uuid references inventory_items(id) on delete restrict`
 - `movement_type text check in ('opening','receipt','usage','waste','count_adjustment','reversal')`
 - `quantity_base numeric(18,6) not null check (quantity_base <> 0)` (signed)
 - entered quantity/unit snapshot + nullable `unit_version_id`
-- `source_type/source_id` (usage run, waste record, count line, receipt or reversal)
-- `idempotency_key text not null`
+- `source_type/source_id` (the source-specific RPC validates the referenced usage run, waste record, count line or receipt before insert)
+- operation identity columns above
 - `reverses_movement_id bigint null references inventory_movements(id)`
 - `reason_code text`, `note text`, `actor_user_id uuid not null`, `created_at timestamptz not null default clock_timestamp()`
-- unique constraint on the operation's idempotency identity (scoped by branch and actor or the documented RPC operation key)
 
 Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are through narrow SECURITY DEFINER functions. A trigger rejects UPDATE/DELETE even if a future grant is accidentally widened. Reversal must be equal-and-opposite, linked once, and cannot itself be edited.
 
@@ -105,6 +108,7 @@ Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are throu
 
 ### 3.6 Physical counts and cutoff semantics
 - `inventory_counts`: id, branch, status (draft/counting/posted/cancelled), `cutoff_at`, counter, reviewer, created/posted timestamps, reason.
+- Only one active count session (`draft` or `counting`) is allowed per branch at a time, enforced by a partial unique index; this prevents overlapping snapshots from double-adjusting the same items.
 - `inventory_count_lines`: count, item, `snapshot_on_hand_base`, `counted_quantity_base`, variance, note.
 - Start-count RPC locks all selected item lock rows in deterministic order, calculates ledger on-hand, records `cutoff_at = clock_timestamp()` while locks are held, stores the snapshot, then releases locks. Staff can physically count after that.
 - At post-count, re-lock the same item rows. Compute `variance = counted_quantity_at_cutoff - snapshot_on_hand_at_cutoff`; post that signed adjustment against the *current* ledger balance. This preserves all legitimate movements made after the cutoff: current balance after posting = counted-at-cutoff quantity + post-cutoff movements.
@@ -152,7 +156,7 @@ RLS is enabled on every table. Parent and child policies must be explicit: a chi
 - `inventory_count_post(count_id,idempotency_key)`: Admin/Manager reviewer; recomputes variance against cutoff snapshot and posts all adjustments atomically after sorted locks.
 - `inventory_movement_reverse(movement_id,reason,idempotency_key)`: Admin-only; linked equal/opposite movement; one reversal maximum.
 
-All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity, zero/negative entered quantities, unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must be retry-safe.
+All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity, zero/negative entered quantities, unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must use the idempotency receipt protocol above; same key with a different request hash is a hard conflict.
 
 ## 6. Operational journeys
 
@@ -193,6 +197,7 @@ A future transfer concurrency test must run two concurrent dispatch transactions
 | INV-03 | Staff reads assigned branch | Quantity-only projection |
 | INV-04 | Staff tries receive or conversion edit | Denied |
 | INV-05 | Duplicate receipt key | One movement; retry returns same result |
+| INV-05b | Reuse same key with changed quantity/payload | Rejected as idempotency conflict |
 | INV-06 | Two concurrent usage posts would overspend | One waits/rejects; no negative stock or partial ledger |
 | INV-07 | Multiple prep runs same Toronto date | Both independently auditable |
 | INV-08 | Duplicate usage post | One set of movements |
