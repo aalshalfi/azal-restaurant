@@ -172,7 +172,8 @@
     if (errIds.has(id)) { panel.append(el("p", "member-history-error", L("detailError"))); return panel; }
     const d = cache.get(id);
     if (!d) { panel.append(el("p", "mh-empty", L("loading"))); return panel; }
-    if (d.code) panel.append(el("p", "mh-detail-code", L("code", { code: d.code })));\n    const ul = el("ul", "mh-lines");
+    if (d.code) panel.append(el("p", "mh-detail-code", L("code", { code: d.code })));
+    const ul = el("ul", "mh-lines");
     for (const l of d.lines) { const li = el("li", "mh-line"); li.append(el("span", "mh-line-name", l.q + "× " + name(l)), el("span", "mh-line-each", L("each", { price: money(l.unit) })), el("strong", "mh-line-total", money(l.line))); ul.append(li); }
     const sums = el("dl", "mh-sums");
     const row = (k, v, cls) => { const w = el("div", "mh-sum" + (cls ? " " + cls : "")); w.append(el("dt", null, k), el("dd", null, v)); sums.append(w); };
