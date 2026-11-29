@@ -3832,3 +3832,23 @@ Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged in
 5. Only after T-34 v2 review passes, implement T-34A in an isolated PostgreSQL 16 test branch; no staging/production schema action without the separate gate.
 
 **Cycle result:** two new architecture deliverables opened (#113 and #114), one material security review posted to #102, and exact-head CI for the existing three-PR stack re-verified. All changes are visible on review branches; main remains unchanged.
+
+
+## 2026-11-29 06:00 EST — Follow-up: CI, security fix and kitchen volume review
+
+### Exact-head CI follow-up
+- **#113 T-30..T-33:** exact head `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run `46254540568` completed **5/5 SUCCESS** (static, SQL, Edge, reporting, browser). The architecture document is ready for owner/technical review; still Draft.
+- **#114 T-34 v2:** refined the contract after a second pass: conversion versions are now immutable rows with a separate current pointer; idempotency is an explicit receipt table plus per-line movement identity; same key/different payload is a conflict; only one active count session per branch. New exact head `2c210bfbfda04d2f9b4987b8cc6243bd03cf303c`; run `46254950331` was queued/in progress at this checkpoint. The previous run `46254675814` is for the superseded head and must not be reused.
+- **#102 T-03:** added a server-side Auth verification guard in 0018: confirmed Auth email must exist and match `auth.email()` before either points claims or order linking. Added a negative unconfirmed-account paid-order test and explicitly confirmed synthetic test users. Updated `docs/apply-0018.md` with the migration-history HOLD. Exact head `7eef29ff1c1730f6f1ed6daf5fe6e58c0e604b8b`; run `46254861981` was in progress (static/Edge green; SQL/browser/reporting running). The prior green run `46253406643` belongs to the old head and is not evidence for this new change.
+- **#109 cycle log:** update head `50243303b921194000f29ca4fd899e133b11776c`; run `46254753402` was in progress (static/SQL/reporting/Edge green; browser running).
+
+### New independent T-28 finding
+- Reviewed `staff.history()` in the final kitchen tree. It requests only the first 100 completed/cancelled tickets for the Toronto business day and does not paginate. The WORKPLAN/T-28 contract does not specify a 100-ticket cap, so older tickets silently disappear on a busy day.
+- Posted lead HOLD finding `7254808484` on #94: require stable pagination or an explicit visible cap/error; add >100-row and cap-path tests; also review the active queue's PostgREST max-row boundary. Exact CI green does not cover this volume edge case. The stack remains Draft/HOLD pending correction and dependent exact-head reruns.
+
+### Current execution decision
+- #113 is 5/5 green and ready for design review.
+- #102's ownership-state defect is closed and verified on its earlier head; the new confirmed-email correction is being tested. Migration-history procedure remains an operational HOLD; no DB apply.
+- #114 v2 is a materially tighter design, but the new exact-head CI and independent review are pending.
+- #94/#101/#103 exact-head CI is green, but kitchen History truncation is now a new correctness HOLD. No merge or deployment.
+- Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`; no main writes, no SQL, no deployment, no live operations.
