@@ -26,7 +26,7 @@ async function open({ lang = "en", w = 390, failDetail = false, pre0006 = false,
       if (state.hold) return state.hold.then(() => r.fulfill({ json: [d] }));
       return r.fulfill({ json: [d] });
     }
-    if (u.includes("/rest/v1/orders")) return r.fulfill({ json: [Object.assign({ id: ID, placed_at: "2026-11-25T17:00:00Z", pickup_slot: "2026-11-25T17:30:00Z", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 5760, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi" }] }, state.summary || {})] });
+    if (u.includes("/rest/v1/orders")) return r.fulfill({ json: [Object.assign({ id: ID, order_code: ORDER_CODE, placed_at: "2026-11-25T17:00:00Z", pickup_slot: "2026-11-25T17:30:00Z", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 5760, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi" }] }, state.summary || {})] });
     if (u.includes("/rest/v1/points_ledger")) return r.fulfill({ json: [] });
     if (u.includes("claim_guest_points")) return r.fulfill({ json: { points_added: 0 } });
     if (u.includes("/profiles")) return r.fulfill({ json: [{ id: "u1" }] });
@@ -51,7 +51,7 @@ const txt = (p, s) => p.evaluate((s) => document.querySelector(s)?.textContent.r
   ok(!urls.some(isDetail), "nothing extra is fetched until the guest asks");
   await btn.click(); await p.waitForSelector(".mh-detail .mh-lines");
   const d = await txt(p, ".mh-detail");
-  ok(/2× Lamb Mandi ?\$24\.99 each ?\$49\.98/.test(d) && /1× Bread ?\$5\.99 each ?\$5\.99/.test(d), "every line: quantity, name, unit price, line total");
+  ok(/Code 123456/.test(d) && /2× Lamb Mandi ?\$24\.99 each ?\$49\.98/.test(d) && /1× Bread ?\$5\.99 each ?\$5\.99/.test(d), "every line: quantity, name, unit price, line total");
   ok(/Subtotal ?\$55\.97/.test(d) && /Majlis points \(5,000\) ?−\$5\.00/.test(d) && /HST \(13%\) ?\$6\.63/.test(d) && /Total ?\$57\.60/.test(d), "subtotal, points used, HST, total: the server's own numbers");
   ok(/Pickup: Nov 25, 2026/.test(d) && /Your note: No onions <b>please<\/b>/.test(d) && await p.locator(".mh-detail b").count() === 0, "pickup time and the note (as text, never markup)");
   ok(/Received.*Paid.*Accepted.*Ready.*Collected/.test(d) && await p.locator(".mh-timeline li").count() === 5, "timeline: received, paid, accepted, ready, collected");
@@ -97,7 +97,7 @@ const txt = (p, s) => p.evaluate((s) => document.querySelector(s)?.textContent.r
   const { p, urls } = await open();
   await p.locator(".mh-toggle").click(); await p.waitForSelector(".mh-detail .mh-lines");
   const u = urls.find(isDetail); const sel = new URL(u.replace(/ /g, "%20")).searchParams.get("select");
-  ok(sel === "id,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status,discount_cents,redeemed_points,contact_phone,rejection_reason,order_items(quantity,unit_price_cents,line_total_cents,item_name_en_snapshot,item_name_fr_snapshot),order_events(event_type,created_at)", "detail asks for exactly the rendered columns");
+  ok(sel === "id,order_code,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status,discount_cents,redeemed_points,contact_phone,rejection_reason,order_items(quantity,unit_price_cents,line_total_cents,item_name_en_snapshot,item_name_fr_snapshot),order_events(event_type,created_at)", "detail asks for exactly the rendered columns");
   ok(!/\*|idempotency_key|request_hash|guest_email|guest_name|user_id,|actor_user_id|details/.test(sel), "no select=*, no hash, key, contact, actor or event details");
   await p.close();
 }
