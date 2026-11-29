@@ -893,3 +893,22 @@ Root cause of the common reporting failure: synthetic “today” payment timest
 | #109 docs | Draft; new cycle log and same green #110 fixture carried on this branch. | ChatGPT: verify new exact-head CI; no main update/deploy. |
 
 **Next sequence:** #101 exact-head CI → main true-merge into #101 → exact-head Node/browser/CI → #101 true-merge into #103 → exact-head CI and independent review → evaluate landing order #94 → #101 → #103. No PR merge, production SQL, deployment or live activation occurred.
+
+
+## 2026-11-29 02:46 EST — ChatGPT hourly cycle 06
+
+| Workstream | Exact evidence | Status / next owner |
+|---|---|---|
+| Main | `911d5d216e5f52c0ae27f39b928664d44049ff44` | Source baseline. No direct main write: docs push triggers Pages deployment, which is prohibited. |
+| #107 admin | Merged `b7b3dd8d16714381fec508f9fb29920a5142c654`; exact CI `46219573514` 5/5 PASS | Closed. |
+| #94 T-28 | Head `cdea8cbe72fd2bed94503ab1ce24cbbdca66cde5`; run `46239562727` IN_PROGRESS. Test-only sign-out disclosure fix; prior run `46213348707` failed because test did not open T-28 profile disclosure for not-staff. | ChatGPT: await exact-head CI; then current-main true-merge sync and ancestry proof. Draft/HOLD. |
+| #101 T-24 | Head `5751bb09aa6132410594a72b10ca20f4061f6dab`; run `46239485170` IN_PROGRESS. Test-only order-detail projection assertion now includes persisted `order_code`; prior run `46236626453` failed only on stale regex. | Claude owns T-24 implementation; ChatGPT repaired test assertion. Await CI, then #94/main true-merge and manual review. Draft/HOLD. |
+| #103 kitchen | Head `b067a5d1af016bb30ce8f88620934621ba6de2aa`; run `46239487751` IN_PROGRESS. Copied #110's proven Toronto-noon reporting fixture; prior run `46230863524` had only reporting failure, browser passed. | Claude owns kitchen implementation; ChatGPT repaired fixture. Await #101 final head before true-merge. Draft/HOLD. |
+| #102 T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; no exact-head PostgreSQL 16 CI. Migration 0018 still rejects unclaimed scrubbed guest and claimed-then-scrubbed member states. | Claude: repair five-state CHECK and post-0018 scrub tests; ChatGPT independent SQL review. HOLD; do not apply. |
+| #110 shared reporting fixture | Head `67747c14b657cc92d0c28429eab0d0acf5cd3a2a`; exact CI `46230938990` 5/5 PASS | Proven test-only fix, carried into #103 and #101; not merged. |
+| #109 cycle documentation | Head `16cb5298fe27612d020e4b9e2572eba1da87fb0a`; Site Checks `46236738916` / `46236734821` SUCCESS | Append-only cycle record continues on this PR branch. |
+| R&D / T-34 | RD-001 parked; RD-002 specification in progress/not ready; RD-003/T-34 RETURN/HOLD | No duplicate proposal or implementation card; wait for new evidence/revised spec. |
+
+**Coordination:** Muse remains paused by his final 2026-11-28 22:40 EST handover. Claude's latest reply-file handoff remains 22:30 EST; no new delivery/agreement is inferred. COPILOT-3 remains transferred to Claude; no duplicate Copilot work opened.
+
+**Next gate:** exact-head runs #94/#101/#103 → current-main merge into #94 branch → #94 into #101 → verified #101 into #103; prove both parents and ancestry, then Node + full browser + exact-head CI and independent ChatGPT review. No merge, SQL, deployment or live activation.
