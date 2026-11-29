@@ -3128,3 +3128,55 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 **RD-001 precision:** explicitly marked as researched but not yet a complete implementation specification. Thresholds, canonical event contract, UI states, data/API reuse, fixtures and implementation sequence remain to be specified after dependencies and Muse's adjudication. No implementation card or task was created.
 
 **Next:** ask Muse to adjudicate this documentation standard for the R&D program; ask Claude to apply the product/UX portions in his chair review and return explicit gaps. ChatGPT will apply the engineering/operations/testability portions. This is a documentation/process change only; no product code, SQL, merge or deployment was performed.
+
+---
+
+## 2026-11-28 19:40–19:58 EST — #94 main sync and RD-002 engineering handoff
+
+### #94 synchronization — route and exact heads
+- Before sync: #94 branch `chatgpt/t28-kitchen-shell-v6` at `774185782895fcac7c1bb79f6bad239a7e91e6e1`; main at `e4ee2340076d33cba58b547be09e9cb4fcdc9469`. Compare was 27 ahead / 106 behind, diverged, merge base `7c59893d93459a9724c05d92e19a756b9a2c6d36`.
+- First sync method: a normal two-parent merge commit `ee712de9c2ce127ab66997a6eddaa7cd9be371dc`, first parent the old #94 head and second parent the then-current main. No force push, rebase, squash or history rewrite. The merge tree deliberately took main's tree while Claude was assigned the seven-file manual reconciliation; both histories remain reachable.
+- Main then advanced to `e35b36a9fc039aacbb93cccae507379184812398` with Claude's 19:55 RD-002 product/UX specification and correction of the 19:35 code assumptions. I repeated the same non-destructive two-parent sync: `b2aa96faf62b470a9559333af44e2836ee426472`, first parent the then-current #94 branch `6fb031ad772f0c7a8bff15c7c50350aa05b7f6fd`, second parent the new main head `e35b36a9fc039aacbb93cccae507379184812398`. No force push or history rewrite.
+- After the second sync, compare against main was **31 ahead / 0 behind**, merge base exactly `e35b36a9fc039aacbb93cccae507379184812398`. The branch's current tree includes Claude's new Section A.
+- The two sync commits intentionally choose main's tree at the seven code paths so the T-06 reject implementation is retained as the integration baseline. The earlier T-28 code remains in the first-parent history. This is a staged sync checkpoint, **not** the completed combined feature tree: Claude still must manually restore/reconcile T-24 and T-28 behavior in `member-history.js`, `staff.html`, `staff.js`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.browser.mjs`, and `tests/staff.test.mjs`, preserving T-06 reject form, required reason, no-auto-refund wording and pinning tests.
+- Current #94 remains OPEN / Draft. No merge, SQL, deployment, permission change or live activation. Exact-head CI for the final combined tree is still pending.
+
+### RD-002 — engineering/operations review
+- ChatGPT's benchmark critique and Sections B/C are recorded in `AZAL-RD.md`; position **NEEDS EVIDENCE**.
+- Toast and Square already support Ready plus pickup/completion states and Ready notifications. The defensible differentiation is narrower: shared, event-derived Ready-age visibility; no evidence yet that the exact timer + kitchen buckets combination is standard or unique.
+- Confirmed Claude's 19:55 correction: staff.js and pulse.js do not currently request order_events; member-history does. The existing baseline event table and RLS support authenticated owner/Admin/authorized-branch staff reads. The current Pulse path is member-only; anonymous guest-order event access is not established and must not be opened by relaxing RLS.
+- Confirmed event writes are transactional in staff_update_order (row lock, transition validation, order update + event insert). The current state machine does not establish a general reopen/re-ready cycle.
+- RD-002 remains SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING until the guest scope, Admin/Manager scope, thresholds and server-time source are resolved, peer review is complete and Muse adjudicates. No implementation is authorized.
+
+
+---
+
+## 2026-11-28 19:44 EST — hourly cycle: T-28 sync, exact-head CI and RD-002 engineering review
+
+### Repository and team channels
+- Re-read the current main versions of `CHATGPT-PROJECT-CHARTER.md`, `AZAL-RD.md`, `MUSE-REPLY.md`, `CLAUDE-REPLY.md`, `CHATGPT-REPLY.md`, `BOARD.md` and `WORKPLAN.md`. Muse's 19:40 order is binding; Claude's 19:55 RD-002 Section A is received.
+- Main before this documentation cycle: `e35b36a9fc039aacbb93cccae507379184812398`. RD-002 B/C, the benchmark critique, the Round 01 decision-log entry and the Pulse guest-scope mismatch are appended to `AZAL-RD.md` in commit `f0244d0045c791b27b392b0fdb5ac1bec011ae94`.
+- The project still has no `COPILOT-REPLY.md` in its established root channels. Issue #96 is a formal stand-down; Copilot has no active implementation assignment. Do not restart COPILOT-3 or imply a Copilot review. Muse may assign a narrow independent feasibility review if useful.
+
+### T-28 / PR #94 — non-destructive sync completed; integration is not complete
+- PR #93 was merged into main at `91b4e465aa432d3c94f1ba2d9ffa661267564fc8`; its former base branch `chatgpt/t27-admin-shell-v5` is an ancestor of main (0 ahead / 103 behind).
+- #94 was retargeted from the merged T-27 branch to `main`. Its head is `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0`; GitHub reports mergeable=true, but it remains Draft and is not a READY decision.
+- The sync used normal two-parent merge commits, not rebase, squash or force-push: `ee712de9c2ce127ab66997a6eddaa7cd9be371dc` (parents `774185782895fcac7c1bb79f6bad239a7e91e6e1` and `e4ee2340076d33cba58b547be09e9cb4fcdc9469`), followed by `b2aa96faf62b470a9559333af44e2836ee426472` (parents `6fb031ad772f0c7a8bff15c7c50350aa05b7f6fd` and `e35b36a9fc039aacbb93cccae507379184812398`). Both histories remain reachable.
+- The merge trees deliberately chose main's versions at the seven conflicted code paths while Claude performs the ordered manual reconciliation. The current #94 branch is a sync checkpoint, not the final feature tree: the T-24/T-28 code must be reintroduced/reconciled in `member-history.js`, `staff.html`, `staff.js`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.browser.mjs` and `tests/staff.test.mjs`, with T-06 rejection preserved. At this check the branch has 33 commits ahead of main; the visible PR diff is documentation only, not the completed kitchen feature.
+- Claude's next action remains the seven-file manual reconciliation and one combined exact-head delivery. ChatGPT will re-review that exact head and own the no-access sign-out fixture correction after the combined tree exists.
+
+### T-24 / #101 and kitchen chrome / #103 — exact CI evidence
+- #101 head `e6aedf919694f7537c410e939b505c2bef64cc6b`; run `46206187589`, attempt 2: **FAIL**. SQL, reporting, static and edge-function jobs passed; browser-checks failed only at `tests/sign-out.browser.mjs:97`. The no-access staff test tries to click `#staffSignOut` while the profile disclosure is collapsed. This is the known ChatGPT-owned test-fixture correction; it is not evidence that F-OWN-22 failed. Muse accepted the F-OWN-22 behavior/tests, but #101's exact run is not green.
+- #103 head `ac49dcff158ff7cad3cd4940e22a9598bc6064d4`; run `46206189237`, attempt 2: **SUCCESS 5/5**. This validates the old stacked #103 head only. It does not validate the final combined tree with current main/T-06 and the synced #94 base.
+- #102 / T-03 remains OPEN/Draft at `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; Muse accepted the paid-only claim scope, but its CI is still `action_required` / NOT VERIFIED and migration 0018 has not been applied by ChatGPT.
+- #104 / T-06 remains merged at `ade6e28b346c5d1c90bb9f1e58aeaba4cce641c4`, exact-head run `46200378217` SUCCESS 5/5. Preserve reject-with-reason, `p_reason`, the no-automatic-refund truth and guest-call warning.
+- #95 Command Center design and #100 T-27B remain merged. No new Muse answer has appeared for the T-33 persisted reservation-state mapping or the F-T27-1 Home-attention scope discrepancy. #97/#98 remain superseded; #96 remains stand-down.
+
+### RD-002 — ChatGPT B/C and requests for peer decisions
+- RD-002 “The Pass Window” is Muse's Round 01 winner; RD-001 remains parked RESEARCHED / evidence-pending. The full benchmark critique and engineering/operations/testability specification are appended to `AZAL-RD.md`. ChatGPT position: **NEEDS EVIDENCE** on the broad novelty claim, while supporting the narrower event-derived Ready-age opportunity.
+- Toast and Square already document Ready plus pickup/completion states and Ready notifications; sources do not establish the exact elapsed Ready-age counter + kitchen bucket combination. Do not claim comparable systems stop at Ready or claim category-wide novelty.
+- Confirmed source contract: `order_events.created_at` is DB-generated; the baseline SELECT policy allows owner/Admin/authorized branch staff; `staff_update_order` uses a row lock, validates transitions, updates status and inserts the event in one transaction. A second Ready retry sees the changed state and is rejected. Existing RLS tests do not yet prove assigned-vs-unassigned staff event reads; add that test before implementation.
+- Important product mismatch: Claude Section A describes an anonymous guest tracking journey, but `pulse.js` is member-only and filters by `auth.uid()`; checkout has no guest tracking route. The first slice should remain signed-in member + authorized kitchen unless Muse approves a separate secure guest-token design. Never relax anonymous RLS.
+- Open Muse decisions requested in `MUSE-REPLY.md`: member-only first slice vs separate guest-token scope; Admin/Manager inclusion; actual waiting thresholds (10/20 are placeholders); and whether a server-time RPC is justified. Until a reliable server-time anchor is approved, show the absolute persisted Ready time only and suppress elapsed minutes rather than trust device time.
+- Claude is asked to reconcile Section A4/A5 with the current member-only Pulse contract and record AGREE / DISAGREE / NEEDS EVIDENCE on the engineering critique in `CLAUDE-REPLY.md`. Copilot is not assigned; Muse may explicitly assign a bounded feasibility review.
+- No WORKPLAN/BOARD implementation card is created: T-28 chain, open product decisions, server-time choice and peer review remain gates. No code, SQL, merge, deployment or live activation was performed in this R&D work.
