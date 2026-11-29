@@ -99,6 +99,19 @@ Movement columns:
 
 Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are through narrow SECURITY DEFINER functions. A trigger rejects UPDATE/DELETE even if a future grant is accidentally widened. Reversal must be equal-and-opposite, linked once, and cannot itself be edited.
 
+
+### 3.7 Additional DDL-level integrity constraints (mandatory before T-34A)
+
+The prose invariants above are not sufficient unless the database makes the cross-row relationships and append-only guarantees enforceable:
+
+- Add `UNIQUE (item_id, unit_code, id)` to `inventory_item_unit_versions`. Make `inventory_item_unit_current (item_id, unit_code, version_id)` reference that composite key, so the current pointer cannot accidentally select a version belonging to another item or unit.
+- Add the same composite foreign key from each movement's `(item_id, entered_unit_code_snapshot, unit_version_id)` to the immutable version table when `unit_version_id` is non-null. Add the corresponding composite FK to usage lines. This prevents a valid version UUID for a different item from being paired with the current line.
+- Add a partial unique index on `inventory_movements(reverses_movement_id) WHERE reverses_movement_id IS NOT NULL`, so one original movement can be reversed at most once even under concurrent RPC calls.
+- Enforce movement signs in SQL: `opening` and `receipt` must be positive; `usage` and `waste` must be negative; `count_adjustment` and `reversal` may be either sign but never zero. Keep the equal-and-opposite reversal check in the RPC/transaction as well.
+- Install append-only guards on both `inventory_item_unit_versions` and `inventory_movements`: reject UPDATE and DELETE, and add a statement-level `BEFORE TRUNCATE` trigger. Privilege revocation remains the primary boundary; triggers are defense in depth.
+- The movement RPC must verify that the `(branch_slug,item_id)` lock row exists and is active before reading or writing the ledger. Do not rely only on the independent branch and item foreign keys.
+
+The `inventory_idempotency` receipt itself is mutable only for the single in-transaction completion transition (`result_json`, `completed_at`); callers cannot directly write it. Add no-TRUNCATE protection and revoke all direct table privileges. A failed transaction must leave neither an incomplete receipt nor a movement.
 ### 3.5 Usage and waste records
 - `inventory_usage_runs`: id, branch, Toronto business date, shift label, status (draft/posted/reversed), idempotency key, actor, created/posted timestamps.
 - `inventory_usage_lines`: run, item, entered quantity, unit version, base quantity snapshot, optional note.
@@ -145,16 +158,18 @@ RLS is enabled on every table. Parent and child policies must be explicit: a chi
 ## 5. RPC contract
 
 - `inventory_list(p_search,p_category,p_cursor,p_limit)`: branch resolved server-side; keyset pagination; return item name, base unit, on-hand and last movement only.
-- `inventory_item_create(...)`: Admin-only; creates item + branch lock row.
-- `inventory_unit_version_create(item,unit,base_quantity)`: Admin-only; locks item metadata; closes old version and inserts new immutable version.
+- `inventory_item_create(...,idempotency_key)`: Admin-only; creates item + branch lock row.
+- `inventory_unit_version_create(item,unit,base_quantity,idempotency_key)`: Admin-only; locks item metadata; inserts a new immutable version and atomically moves the current pointer.
 - `inventory_receive(item,entered_quantity,unit_version_id,idempotency_key,note)`: Admin/Manager; locks item, validates current conversion, posts positive receipt.
-- `inventory_usage_draft_create(date,shift,idempotency_key)` / `inventory_usage_line_set(...)`: assigned Staff/Manager/Admin can prepare a draft; draft edits do not affect stock.
+- `inventory_usage_draft_create(date,shift,idempotency_key)` / `inventory_usage_line_set(run_id,line_key,...,idempotency_key)`: assigned Staff/Manager/Admin can prepare a draft; draft edits do not affect stock.
 - `inventory_usage_post(run_id,idempotency_key)`: locks all affected items sorted; validates positive quantities and current permitted conversion; posts all consumption movements atomically; replay returns original result.
 - `inventory_waste_record(item,quantity,unit_version_id,reason,idempotency_key,note)`: assigned Staff/Manager/Admin; required reason; atomically writes waste record + negative movement.
-- `inventory_count_start(item_ids)`: Admin/Manager; obtains lock rows sorted and stores count cutoff snapshots.
-- `inventory_count_submit(count_id,counts)`: records physical quantities, no movement yet.
+- `inventory_count_start(item_ids,idempotency_key)`: Admin/Manager; obtains lock rows sorted and stores count cutoff snapshots.
+- `inventory_count_submit(count_id,counts,idempotency_key)`: records physical quantities, no movement yet.
 - `inventory_count_post(count_id,idempotency_key)`: Admin/Manager reviewer; recomputes variance against cutoff snapshot and posts all adjustments atomically after sorted locks.
 - `inventory_movement_reverse(movement_id,reason,idempotency_key)`: Admin-only; linked equal/opposite movement; one reversal maximum.
+
+Every mutating RPC, including item creation, conversion version changes, usage draft/line edits and count start/submit, claims a receipt in `inventory_idempotency`. The same key and payload returns the original result; the same key with a different request hash rejects. No mutating RPC is exempt merely because it does not directly post a stock movement.
 
 All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity, zero/negative entered quantities, unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must use the idempotency receipt protocol above; same key with a different request hash is a hard conflict.
 
@@ -215,6 +230,11 @@ A future transfer concurrency test must run two concurrent dispatch transactions
 | INV-20 | EN/FR/AR mobile 320/390 and desktop | No overflow, bidi or accessibility failure |
 | INV-21 | Transfer UI/API in single-location V1 | Not present / not callable |
 | INV-22 | Cost/valuation fields | Not present in V1 responses or reports |
+| INV-23 | Conversion pointer/version item-unit mismatch | Composite FK rejects it |
+| INV-24 | Two concurrent reversal attempts for one movement | Partial unique index permits one reversal only |
+| INV-25 | Direct UPDATE/DELETE/TRUNCATE of immutable ledger or conversion versions | Denied by privileges and append-only triggers |
+| INV-26 | Any mutating RPC replayed with same key/payload | Original result returned; no duplicate write |
+| INV-27 | Same idempotency key reused with changed payload | Hard conflict; no mutation |
 
 ### Concurrency proof method
 Use two independent PostgreSQL sessions in the SQL test harness. Seed on-hand quantity Q. Start two transactions each attempting to post usage greater than Q/2 such that their combined quantity exceeds Q. Both must acquire the same `inventory_branch_item_locks` row with `FOR UPDATE`. Assert one transaction commits, the other rejects after seeing the committed balance, the final balance is non-negative, and exactly one movement set exists. Also test reverse-order multi-item payloads to prove deterministic lock ordering prevents deadlock.
