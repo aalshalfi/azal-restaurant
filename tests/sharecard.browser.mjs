@@ -14,7 +14,8 @@ for (const lang of ["en", "ar"]) {
   // photos (GET images from the photo CDN) can still be loading while the test runs, so they do not count (CI has open
   // network; the sandbox does not, which hid this). Failures print the offending requests.
   p.on("request", (r) => { if (!r.url().startsWith(base) && (r.method() !== "GET" || !["image", "font", "stylesheet"].includes(r.resourceType()))) net.push(r.method() + " " + r.resourceType() + " " + r.url()); });
-  await p.addInitScript(([l]) => { localStorage.setItem("azal-language", l); localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 2], [BREAD, 1], [CHAI, 2]])); }, [lang]);
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1], [CHAI, 2]]));
+  await p.addInitScript(([l]) => { localStorage.setItem("azal-language", l);  }, [lang]);
   if (lang === "ar") await p.addInitScript(() => { window.__shared = null; navigator.canShare = () => true; navigator.share = async (d) => { const u = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(d.files[0]); }); window.__shared = { n: d.files.length, type: d.files[0].type, size: d.files[0].size, name: d.files[0].name, url: u }; }; });
   await p.goto(base + "/menu.html"); await p.evaluate(() => document.getElementById("cartOpen").click());
   ok(await p.locator("#cartDrawer #shareTray, .cart-bottom #shareTray").count() === 0, `${lang}: no share button in the cart drawer any more`);
@@ -40,7 +41,8 @@ for (const lang of ["en", "ar"]) {
   ok(await p.locator("#shareTray").isHidden(), "empty tray: no share button"); await p.close(); }
 { // the tray is captured at the preview (F-WALK-1, #49: the preview now keeps the cart); reopening checkout hides the button again
   const p = await b.newPage({ acceptDownloads: true });
-  await p.addInitScript(() => { localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 2], [BREAD, 1]])); navigator.canShare = () => false; });
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1]]));
+  await p.addInitScript(() => {  navigator.canShare = () => false; });
   await p.goto(base + "/menu.html"); await toPreview(p);
   ok(await p.evaluate(() => cart.size) === 2, "the preview keeps the tray (F-WALK-1 on main)");
   const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#shareTray")]);
@@ -49,26 +51,29 @@ for (const lang of ["en", "ar"]) {
   ok(await p.locator("#shareTray").isHidden(), "reopening checkout hides the old share button"); await p.close(); }
 { // French + the guest cancelling the share sheet: no fallback download, no message
   const p = await b.newPage({ acceptDownloads: true }); let downloads = 0; p.on("download", () => downloads++);
-  await p.addInitScript(() => { localStorage.setItem("azal-language", "fr"); localStorage.setItem("azal-demo-cart-v1", cartJson([[SALTAH, 1]])); navigator.canShare = () => true; navigator.share = async () => { throw Object.assign(new Error("cancel"), { name: "AbortError" }); }; });
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[SALTAH, 1]]));
+  await p.addInitScript(() => { localStorage.setItem("azal-language", "fr");  navigator.canShare = () => true; navigator.share = async () => { throw Object.assign(new Error("cancel"), { name: "AbortError" }); }; });
   await p.goto(base + "/menu.html"); await toPreview(p);
   ok(/Partager ce plateau/.test(await p.textContent("#shareTray")), "French button");
   await p.click("#shareTray"); await p.waitForTimeout(800);
   ok(downloads === 0 && (await p.textContent(".share-status")) === "", "share sheet cancelled: nothing downloaded, no message"); await p.close(); }
 { // share sheet unavailable for files -> download fallback with a confirmation
   const p = await b.newPage({ acceptDownloads: true });
-  await p.addInitScript(() => { localStorage.setItem("azal-demo-cart-v1", cartJson([[SALTAH, 1]])); navigator.canShare = () => false; });
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[SALTAH, 1]]));
+  await p.addInitScript(() => {  navigator.canShare = () => false; });
   await p.goto(base + "/menu.html"); await toPreview(p);
   const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#shareTray")]);
   ok(dl.suggestedFilename() === "azal-sufra.png" && /Picture made/.test(await p.textContent(".share-status")), "canShare false: PNG download + 'Picture made'"); await p.close(); }
 { // v2: the share sheet also receives the link that reopens this exact tray, and the card prints it
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
-  await p.addInitScript(() => { localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 2], [BREAD, 1]])); window.__s = null; navigator.canShare = () => true; navigator.share = async (d) => { window.__s = { text: d.text, files: d.files.length }; }; });
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1]]));
+  await p.addInitScript(() => {  window.__s = null; navigator.canShare = () => true; navigator.share = async (d) => { window.__s = { text: d.text, files: d.files.length }; }; });
   await p.goto(base + "/menu.html"); await toPreview(p); await p.click("#shareTray"); await p.waitForFunction(() => window.__s);
   const sh = await p.evaluate(() => window.__s);
   ok(sh.files === 1 && /^Open our tray: http:\/\/localhost:\d+\/menu\.html#tray=v1\.1x2\.6x1$/.test(sh.text), "v2: share carries the picture AND the tray link (" + sh.text + ")"); await p.close(); }
 { // v2 receiving side: shown first, cart untouched until the tap; retired dish disclosed; fragment cleared
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const net = []; p.on("request", (r) => { if (!r.url().startsWith(base) && (r.method() !== "GET" || !["image", "font", "stylesheet"].includes(r.resourceType()))) net.push(r.url()); });
-  await p.addInitScript(() => localStorage.setItem("azal-demo-cart-v1", cartJson([[CHAI, 1]])));
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[CHAI, 1]]));
   await p.goto(base + "/menu.html#tray=v1.1x2.6x1.999x1"); await p.waitForSelector(".shared-tray");
   const t = await p.textContent(".shared-tray");
   ok(/A tray shared with you/.test(t) && /2× Lamb Mandi/.test(t) && /1× Sahawiq/.test(t) && /1 dish\(es\) from this tray are no longer on the menu/.test(t) && /orders nothing/.test(t), "v2: banner lists the tray, discloses the retired dish, keeps the honesty note");
@@ -89,7 +94,7 @@ for (const lang of ["en", "ar"]) {
   ok(await p.locator(".shared-tray").count() === 0 && await p.evaluate(() => cart.size) === 0, "v2: 'Not now' closes it and adds nothing"); await p.close(); }
 { // exactness: a shared 50 lands as 50; adding to a cart that already holds the dish is capped at 50 and SAID so
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
-  await p.addInitScript(() => localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 10]])));
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 10]]));
   await p.goto(base + "/menu.html#tray=v1.1x50.6x21"); await p.waitForSelector(".shared-tray");
   ok(/50× Lamb Mandi/.test(await p.textContent(".shared-tray")) && /21× Sahawiq/.test(await p.textContent(".shared-tray")), "exact: 50 and 21 are shown as sent, not clamped");
   await p.click(".shared-tray .button-gold");

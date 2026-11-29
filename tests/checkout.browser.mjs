@@ -25,7 +25,8 @@ async function run({ lang = "en", card, second }) {
     if (u.endsWith("/rpc/pay_order_test")) { const paid = b.p_token === "tok_test_ok"; return r.fulfill({ json: { order_id: b.p_order, outcome: paid ? "paid" : "declined", reason: paid ? null : b.p_token === "tok_test_insufficient" ? "insufficient_funds" : "card_declined", total_cents: 6325 } }); }
     return r.fulfill({ status: 404, json: {} });
   });
-  await page.addInitScript((l) => { localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 2], [BREAD, 1]])); localStorage.setItem("azal-language", l); }, lang);
+  await page.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1]]));
+  await page.addInitScript((l) => {  localStorage.setItem("azal-language", l); }, lang);
   await page.goto(`http://localhost:${port}/menu.html`);
   if (lang === "fr") { const fr = page.locator("[data-lang='fr'], #langToggle, .lang-toggle").first(); if (await page.evaluate(() => document.documentElement.lang) !== "fr" && await fr.count()) await fr.click(); }
   await page.evaluate(() => { document.getElementById("cartButton")?.click(); });

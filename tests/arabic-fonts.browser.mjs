@@ -20,7 +20,8 @@ for (const pg of ["index", "menu", "story", "member", "reserve", "404"]) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const woff = [];
   // ChatGPT #53 review: the family name alone is not proof; the WOFF must actually arrive and the face must load.
   p.on("response", (r) => { if (r.url().includes("Amiri-Arabic.woff")) woff.push(r.status()); });
-  await p.addInitScript(() => { localStorage.setItem("azal-language", "ar"); localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 1], [FAHSA, 1], [CHAI, 1]])); });
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 1], [FAHSA, 1], [CHAI, 1]]));
+  await p.addInitScript(() => { localStorage.setItem("azal-language", "ar");  });
   await p.goto(`${base}/${pg}.html`);
   if (pg === "menu") { await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton"); await p.click("#placeDemoOrder"); await p.waitForSelector(".ritual-title"); }
   const face = await p.evaluate(async () => { await document.fonts.ready; try { await document.fonts.load('400 20px "AZAL Arabic"', "سفرة"); } catch {} const f = [...document.fonts].filter((x) => x.family.replace(/"/g, "") === "AZAL Arabic"); return { faces: f.length, loaded: f.some((x) => x.status === "loaded"), check: document.fonts.check('400 20px "AZAL Arabic"', "سفرة") }; });

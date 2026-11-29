@@ -11,7 +11,8 @@ const b = nullConfig(await chromium.launch()); const base = `http://localhost:${
 const inView = (p, sel) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height > 0; }, sel);
 async function openSheet(lang, vp, page = "menu") {
   const p = await b.newPage({ viewport: vp });
-  await p.addInitScript((l) => { localStorage.setItem("azal-language", l); localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 2], [BREAD, 1], [CHAI, 2]])); }, lang);
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1], [CHAI, 2]]));
+  await p.addInitScript((l) => { localStorage.setItem("azal-language", l);  }, lang);
   await p.clock.install({ time: new Date("2026-11-27T15:00:00Z") }); // 10:00 Toronto: before opening -> full slot grid
   await p.goto(`${base}/${page}.html`); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton");
   return p;

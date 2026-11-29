@@ -34,7 +34,8 @@ async function open({ lang = "en", w = 390, signup = "session", claim = 0 } = {}
     if (u.includes("/rest/v1/points_ledger")) return r.fulfill({ json: [] });
     return r.fulfill({ status: 404, json: {} });
   });
-  await p.addInitScript((l) => { localStorage.setItem("azal-language", l); localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 2], [BREAD, 1]])); }, lang);
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1]]));
+  await p.addInitScript((l) => { localStorage.setItem("azal-language", l);  }, lang);
   await p.goto(base + "/menu.html");
   p.on("framenavigated", (f) => { if (f === p.mainFrame()) navs.push(f.url()); });
   await p.evaluate(() => document.getElementById("checkoutButton").click());
