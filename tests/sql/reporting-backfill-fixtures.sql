@@ -39,7 +39,8 @@ set received_at = timestamp '2027-01-01 00:00:00' at time zone 'America/Toronto'
 where pe.order_id=(select id from public.orders where idempotency_key='c1-key-000000000004')
   and pe.event_type='payment_succeeded';
 update public.payment_events pe
-set received_at = pg_catalog.now() - interval '1 hour'
+-- Keep this fixture on the current Toronto business date even when CI starts shortly after midnight.
+set received_at = ((pg_catalog.now() at time zone 'America/Toronto')::date + time '12:00') at time zone 'America/Toronto'
 where pe.order_id=(select id from public.orders where idempotency_key='c1-key-000000000005')
   and pe.event_type='payment_succeeded';
 
