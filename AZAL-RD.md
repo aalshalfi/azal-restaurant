@@ -422,3 +422,222 @@ The owner transferred project leadership and execution decision authority to Cha
 From this point, ChatGPT adjudicates R&D proposals as project lead. Claude and Copilot may be asked for independent AGREE / DISAGREE / NEEDS EVIDENCE positions through their existing reply files, but silence is not agreement and no member's agreement is fabricated. A proposal still cannot become implementation work until the specification is complete and an explicit task card with owner, reviewer, dependencies, acceptance criteria, target date and risk gates is recorded in WORKPLAN.md and BOARD.md.
 
 This cycle's R&D scan found no new independently evidenced problem that is not already represented by RD-001 or RD-002. No duplicate proposal or implementation card was opened.
+
+
+---
+
+## RD-003 · Contribution Margin Ledger — profitability measurement without customer data
+
+**Date:** 2026-11-29 (Toronto)  
+**Chair:** ChatGPT — research, operations and engineering architecture  
+**Product reviewer:** Claude — product journey, usability and localization (review requested; not yet received)  
+**Status:** **RESEARCH PROPOSAL / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING**  
+**Implementation:** Not authorized. No WORKPLAN implementation card, schema, SQL, cost entry or report activation is created by this proposal.
+
+### A. Product definition
+
+#### A1. Problem, user and outcome
+
+The owner needs to understand which menu items contribute to the restaurant's gross contribution after discounts and refunds, without exposing customer names, email addresses, phone numbers, order notes or other customer identity. The current system can record selling prices and sales/payment events, but it has no verified ingredient/packaging recipe cost and no approved CAD valuation method.
+
+This is a **data-readiness gap**, not proof that any item is unprofitable. A report must never manufacture a zero cost when a recipe, yield, purchase price or unit conversion is missing.
+
+The proposed outcome is a private, branch-authorized report of **estimated item contribution**, with an explicit coverage percentage and an audit trail to the effective recipe and purchase-cost versions. It must not call this number “net profit”: labor, rent, utilities, payment fees, delivery-platform fees, marketing, tax and other overhead are outside this first scope.
+
+#### A2. Evidence and current-state boundary
+
+Verified repository evidence:
+- The T-34 v2 inventory design in PR #114 explicitly excludes cost, margin and waste-dollar reporting because no approved CAD valuation method exists. It already proposes canonical base units, immutable conversion versions, an append-only movement ledger and branch authorization; RD-003 must consume those structures rather than create a second stock ledger.
+- The order/catalog path stores customer-facing item name and selling-price snapshots, not ingredient-cost snapshots. Historical selling prices therefore cannot be used as a substitute for cost of goods.
+- Reporting migration 0017 derives paid/refund revenue from payment and order events; it does not derive ingredient cost.
+- T-21 owns the menu item identity and authoring contract. T-34 owns inventory quantity and conversions. RD-003 is a separate costing/reporting layer and must not silently turn menu availability into an inventory count or auto-deduct stock.
+
+Evidence limitation: no verified recipe cards, portion yields, supplier invoices, purchase costs, packaging costs or waste valuation data were found in the current repository. Those inputs must be supplied and approved by the owner before any implementation estimate becomes committed.
+
+#### A3. Proposed business metric and exclusions
+
+Primary metric: **estimated gross contribution per fulfilled menu item**.
+
+Proposed calculation for each order-item snapshot:
+1. Net item revenue = the stored item selling-price snapshot, less the deterministically allocated order discount / redeemed-points discount and less the applicable refund amount, excluding HST.
+2. Estimated recipe COGS = the versioned recipe quantities per sold portion multiplied by the effective-dated CAD cost per canonical base unit, plus the versioned packaging cost.
+3. Estimated contribution = net item revenue − estimated recipe COGS.
+4. Contribution margin % = estimated contribution ÷ net item revenue, only when net item revenue is greater than zero.
+
+**Proposed eligibility:** include handed-over orders only. A full or partial refund after hand-over reduces net revenue but does not erase the recipe cost already incurred. Orders cancelled or rejected before hand-over are excluded from sales contribution; any ingredients actually consumed or wasted remain a separate T-34 waste/usage fact and are not silently attributed to a sale. Unpaid and voided orders are excluded.
+
+**Not included:** labor, rent, utilities, payment fees, delivery-platform commissions, marketing, income tax, HST, owner drawings or any claim of net profit. The UI must label every output “Estimated contribution” and “Not net profit.”
+
+**Open decision:** allocation of order-level discounts and points to individual lines. Proposal: proportional allocation by pre-tax line revenue, with integer-cent largest-remainder rounding and a stable order-item ID tie-break. Owner approval is required before implementation.
+
+#### A4. User journeys
+
+**Admin / owner**
+1. Open Admin → Costing & Contribution.
+2. See a readiness summary: active menu items, recipe coverage, current cost coverage, stale-cost count, missing conversion count and the latest effective date.
+3. Open Cost Inputs; select an existing T-34 inventory item, record the supplier purchase unit, pack quantity, CAD purchase amount, receipt/effective date and the exact T-34 conversion version.
+4. Open Recipe Editor; choose a T-21 menu item, enter ingredient quantities in canonical base units, packaging, batch yield and portions per batch; preview cost per portion.
+5. Save a new immutable recipe version. Review the cost breakdown and effective date before activating it for future orders.
+6. Open the report; choose a date range and authorized branch; inspect revenue, estimated COGS, contribution, margin, data coverage and exclusions.
+7. Export an aggregate item/daypart report. No customer or order identity is included.
+
+**Manager**
+1. Open the branch's Costing report.
+2. See only the branch(es) allowed by the existing Manager authorization helper.
+3. View item-level aggregate results and data-quality gaps.
+4. No cost or recipe edits in v1 unless the owner explicitly approves a separate write permission.
+
+**Staff / kitchen / customer / anonymous**
+- No costing screens, recipe costs, supplier prices or contribution reports. The kitchen remains an operational order surface; customers see only their own order and loyalty data.
+
+#### A5. Screens, controls and states
+
+| Screen | Required content and behavior | States |
+|---|---|---|
+| Costing overview | Date range, branch selector (authorized branches only), revenue, estimated COGS, contribution, margin, coverage and last cost update | Loading, empty period, no cost data, partial coverage, stale data, unauthorized, network error |
+| Cost input | Existing inventory item, purchase unit, quantity, CAD amount, receipt/effective date, conversion-version preview, source note | Validation error, unknown unit, missing conversion, duplicate receipt/idempotency replay, stale conversion |
+| Recipe editor | Menu item, immutable recipe version, ingredients, base quantities, packaging, batch yield, portions per batch, cost per portion and effective date | Draft, incomplete recipe, zero/invalid yield, missing cost, conflict, activated, superseded |
+| Item contribution detail | Selling-price snapshot, allocated discount, refund, ingredient/packaging cost lines, recipe version and cost version references | Fully costed, partially costed, uncosted, refunded, excluded |
+| Aggregate report/export | Item/category/daypart totals, sample count, coverage and exclusion reasons; export only approved aggregate columns | Empty, stale, partial, export unavailable, permission denied |
+
+No customer names, email, phone, free-text notes, raw order UUIDs, payment tokens or authentication identifiers may appear in the report or export.
+
+#### A6. Data contract and API proposal
+
+Names are proposed and must be checked for collisions against the actual post-T-34 schema before migration.
+
+**Reuse, do not duplicate**
+- T-21 menu item IDs and published menu snapshots.
+- T-34 inventory item IDs, canonical base units, immutable conversion versions and branch-item lock rows.
+- Existing order-item selling-price/name snapshots, order lifecycle events and payment/refund events.
+
+**New versioned records (proposed)**
+- `inventory_item_cost_versions`: inventory item, currency CAD, purchase quantity/unit, exact conversion-version reference, purchase amount, derived CAD cost per base unit, effective-from timestamp, source label, actor and immutable version.
+- `menu_recipe_versions`: menu item, version, batch yield, portions per batch, effective-from timestamp, status and actor.
+- `menu_recipe_lines`: recipe version, inventory item, base quantity per batch, line role (ingredient / packaging) and stable ordering.
+- `order_item_cost_snapshots`: order-item reference, recipe version, costed-at timestamp, estimated COGS cents, currency and explicit cost status.
+- `order_item_cost_snapshot_lines`: item-cost-version reference, recipe-line reference, quantity snapshot, unit-cost snapshot and line-cost cents.
+- Optional idempotency receipt for every cost/recipe mutation; no mutable balance or mutable historical cost row.
+
+At order placement, the server—not the browser—selects the effective recipe and cost versions and writes the cost snapshot in the same transaction as the order item. If any required ingredient, conversion, yield or cost is missing, the order still follows the existing ordering contract; the cost snapshot is marked `uncosted` with a reason. The order must not be rejected merely because management has not completed its costing data.
+
+**Proposed read APIs**
+- `azal_admin_cost_readiness(p_branch)`
+- `azal_admin_cost_catalog(p_branch)`
+- `azal_admin_recipe_versions(p_branch, p_menu_item)`
+- `azal_admin_contribution_report(p_from, p_to, p_branch, p_group_by)`
+- Equivalent Manager read functions only after branch-scope review.
+
+No client-side cost calculation is authoritative. Mutating RPCs are not specified for implementation until the owner approves the metric and write permissions.
+
+#### A7. Permissions and RLS
+
+| Role | Read | Write |
+|---|---|---|
+| Owner / Admin | All authorized branches and aggregate item cost detail | Create cost versions and recipe versions; activate/supersede versions |
+| Manager | Aggregate and item-level cost report for assigned branch only | None in v1; owner decision required for any later edit permission |
+| Staff | No cost/recipe/report access | None |
+| Customer / anonymous | No cost/recipe/report access | None |
+| Server ordering function | Read effective recipe/cost versions; write immutable order-item cost snapshots | Snapshot only, inside the existing order transaction |
+
+Security requirements:
+- RLS on every cost, recipe and snapshot table; no broad authenticated read.
+- Admin checks use the actual `azal_is_admin()` owner-aware helper. Manager scope uses `azal_manager_can_access`; do not use `azal_staff_my_branches` because it deliberately excludes Managers.
+- Branch identity is resolved and authorized server-side; a client-supplied branch slug is not authority.
+- Security-definer functions use an empty `search_path`, fully qualified objects, narrow grants and explicit `auth.uid()` / role checks.
+- No customer PII is copied into cost tables or returned by report RPCs.
+- Staff, customer and anon negative tests must prove access is denied, not merely hidden by the UI.
+
+#### A8. Failure, recovery and edge cases
+
+- Missing recipe, cost, purchase conversion or yield: mark the item uncosted; show the reason and reduce coverage; never substitute zero.
+- Stale purchase price: preserve the prior version and flag age; never rewrite historic order snapshots.
+- Recipe change: create a new version; old orders retain the old snapshot.
+- Duplicate submission: idempotency receipt returns the original result and creates no duplicate version.
+- Concurrent cost edits: serialize on the inventory item lock/version constraint; one activation wins and the other receives a conflict with refresh guidance.
+- Refund after hand-over: reduce net revenue by recorded refund amount; retain estimated COGS.
+- Cancel/reject before hand-over: exclude from sales contribution; any actual waste remains in the T-34 waste ledger.
+- Void/unpaid order: exclude.
+- Discount allocation rounds to integer cents deterministically; totals must reconcile exactly.
+- Zero or negative net revenue: margin percentage is unavailable, not infinity/NaN.
+- Currency other than CAD: reject until a separately approved FX policy exists.
+- Unauthorized branch: return the existing authorization error/empty policy without leaking whether another branch has cost data.
+- Report timeout/offline: preserve the last visible date range, mark it stale and allow retry; never present a partial report as complete.
+
+#### A9. Localization and accessibility
+
+Required languages: Arabic, English and French. Proposed core labels:
+
+| English | French | Arabic |
+|---|---|---|
+| Estimated contribution | Contribution estimée | المساهمة التقديرية |
+| Estimated cost | Coût estimé | التكلفة التقديرية |
+| Cost coverage | Couverture des coûts | تغطية التكاليف |
+| Missing recipe | Recette manquante | الوصفة غير متاحة |
+| Cost data is stale | Données de coût périmées | بيانات التكلفة قديمة |
+| Not net profit | Ce n’est pas le bénéfice net | ليس صافي الربح |
+| Excluded from report | Exclu du rapport | مستبعد من التقرير |
+
+Use CAD formatting consistently, preserve two-decimal currency precision, isolate currency values LTR in RTL contexts, support keyboard-only editing, visible focus, labelled inputs, semantic error summaries, accessible table headers and 44px touch targets. Color cannot be the only indicator of missing/stale cost.
+
+#### A10. Acceptance tests (proposal; not yet implementation tests)
+
+1. **Calculation:** fixture with net item revenue CAD 14.00, ingredient cost CAD 5.00 and packaging CAD 0.50 produces estimated contribution CAD 8.50 and margin 60.71%; tax is excluded.
+2. **Exact reconciliation:** allocated discounts and refunds sum to the order-level source amounts exactly to the cent.
+3. **Historical immutability:** changing a supplier cost or recipe version does not change an already-created order-item cost snapshot or prior-period report.
+4. **Refund after hand-over:** revenue is reduced by the refund; estimated COGS remains because the fulfilled food cost was incurred.
+5. **Pre-handover cancellation/rejection:** no sold-item contribution is counted; any recorded waste remains in the separate inventory report.
+6. **Missing data:** missing recipe, cost or conversion is shown as uncosted and excluded from the margin denominator; coverage falls and the report never treats it as zero.
+7. **Authorization:** Admin can read all permitted branches; Manager can read only assigned branches; Staff, Customer and anon cannot read cost or recipe tables/RPCs.
+8. **Privacy:** report RPC and CSV contain no customer name, email, phone, note, payment token, auth ID or raw order UUID.
+9. **Concurrency/idempotency:** simultaneous cost-version writes and duplicate submissions cannot create two active versions or duplicate receipts.
+10. **Localization/accessibility:** EN/FR/AR labels, Arabic RTL, keyboard navigation, visible focus, screen-reader labels and 320/390/1280px layouts pass.
+11. **Performance:** report result is complete or fails visibly; no partial aggregate is presented as final.
+12. **CAD-only boundary:** non-CAD cost inputs are rejected with a clear message until FX policy is separately approved.
+
+#### A11. Dependencies, risks and cost
+
+**Dependencies**
+- T-21 stable menu item identity and immutable selling-price/order snapshots.
+- T-34 implemented and independently reviewed inventory items, canonical units, conversion versions and branch lock rows.
+- T-24 order lifecycle and payment/refund event semantics.
+- Owner-supplied recipe cards, portion yields, packaging quantities, supplier purchase prices and update cadence.
+- Explicit owner decision on discount allocation, refund treatment and Manager read/write scope.
+
+**Risks**
+- Incomplete or stale recipes create false confidence; coverage and freshness must be prominent.
+- Supplier price changes can make historical estimates wrong if versions are overwritten; immutability is mandatory.
+- Estimated recipe cost is not actual usage; T-34 waste/usage remains separate until a later measured reconciliation design.
+- Contribution is not net profit; labels and training must prevent that interpretation.
+- Cost data is commercially sensitive; RLS and aggregate-only export are release blockers.
+- No supplier integration, paid analytics service or external data feed is proposed.
+
+**Preliminary effort/cost:** approximately 12–18 engineering days after T-21 and T-34 are stable, plus owner/manager data-entry and recipe verification (roughly 1–3 days initially, depending on menu size). No new paid service is required if existing Postgres and hosting are used. These are planning ranges only; re-estimate after the owner supplies a representative recipe and supplier invoice sample.
+
+#### A12. Success metrics and ownership
+
+- At least 95% of handed-over order revenue has a complete, current cost snapshot before a period is labelled “cost coverage complete” (proposed threshold; owner to approve).
+- 100% of report totals reconcile to the underlying order, refund and cost snapshots.
+- 0 customer PII fields in cost/report RPC responses and exports.
+- 100% of historical cost snapshots remain unchanged after a later recipe or supplier-cost update.
+- Missing/stale cost is visible and never silently treated as zero.
+- Manager branch-scope negative tests pass for every read API.
+
+**Owner:** ChatGPT — architecture, data contract, security and measurement.  
+**Product reviewer:** Claude — workflow, screen design, AR/EN/FR copy and operational usability.  
+**Data owner:** restaurant owner / authorized manager — approved recipe, yield, packaging and supplier-cost evidence.  
+**Independent reviewer:** ChatGPT or a separately assigned reviewer; Copilot has no active assignment unless the owner delegates a bounded review.
+
+### B. Readiness decision
+
+**Label: RESEARCHED / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING.**
+
+The problem is evidenced as a missing capability in the current architecture, and the proposal is detailed enough to review. It is not implementation-ready because the restaurant has not yet supplied verified recipe/yield/cost data and the owner has not approved the discount/refund policy, Manager permissions or the meaning of “cost coverage.” No implementation card is created. No SQL, inventory movement, supplier record, order snapshot or live report is authorized.
+
+### C. Review and decision record
+
+- **ChatGPT initial position:** PROPOSE — pursue only after T-21 and T-34 data contracts are stable; keep it separate from inventory quantity and never call it net profit.
+- **Claude product critique:** PENDING — requested through the existing PR/reply channel; no agreement is inferred.
+- **Owner decisions required:** sample recipe + invoice evidence; discount allocation; refunded-order semantics; Manager read scope; cost freshness threshold.
+- **Muse:** paused under the owner's governance amendment; no review requested.
+- **Copilot:** no assignment.
