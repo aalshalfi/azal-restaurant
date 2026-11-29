@@ -37,7 +37,13 @@ async function ctxFor(role, lang = "en", w = 390) {
 for (const [pg, role, btn, data] of [["admin", "admin", "#adminSignOut", /Collected sales today/], ["staff", "staff", "#staffSignOut", /Lamb Mandi/]]) {
   const { ctx, sent } = await ctxFor(role); const p = await ctx.newPage();
   await p.goto(`${base}/${pg}.html`); await p.waitForTimeout(600);
-  ok(await p.locator(btn).isVisible() && /Sign out/.test(await p.textContent(btn)) && /info@example\.invalid/.test(await p.textContent("main")), `${pg}: identity line and a labelled Sign out control`);
+  if (pg === "staff") {
+    const profile = p.locator("header.site-header details.staff-profile > summary");
+    ok(await profile.isVisible() && /info@example\.invalid/.test(await profile.getAttribute("aria-label")), "staff: identity is behind the header profile control");
+    ok(!(await p.locator(btn).isVisible()) && await p.locator("main #staffSignOut, main .staff-profile").count() === 0, "staff: Sign out is hidden until the header profile opens, and there is no copy in the main content");
+    await profile.click();
+  }
+  ok(await p.locator(btn).isVisible() && /Sign out/.test(await p.textContent(btn)) && (pg === "staff" ? /info@example\.invalid/.test(await p.textContent(".staff-profile-panel")) : /info@example\.invalid/.test(await p.textContent("main"))), `${pg}: identity line and a labelled Sign out control`);
   ok(data.test(await p.textContent("main")), `${pg}: shows its data before signing out`);
   await p.click(btn); await p.waitForURL(/member\.html$/, { timeout: 5000 }).catch(() => {});
   ok(/member\.html$/.test(p.url()), `${pg}: sign-out lands on the member page`);
@@ -61,6 +67,10 @@ for (const [lang, word] of [["fr", /Se déconnecter/], ["ar", /تسجيل الخ
   const { ctx } = await ctxFor(role, lang, 320); const p = await ctx.newPage();
   await p.goto(`${base}/${pg}.html`); await p.waitForTimeout(600);
   ok(word.test(await p.textContent(btn)) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${pg} @320: labelled control, no horizontal scroll`);
+  if (pg === "staff") { // the opened profile panel stays inside the viewport (RTL included)
+    await p.locator(".staff-profile summary").click();
+    ok(await p.evaluate(() => { const r = document.querySelector(".staff-profile-panel").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), `${lang} staff @320: the profile panel is fully on screen`);
+  }
   await ctx.close();
 }
 { // ChatGPT #67 review: a kitchen load in flight when Sign out is pressed never repaints the queue; polling stays stopped
@@ -73,6 +83,7 @@ for (const [lang, word] of [["fr", /Se déconnecter/], ["ar", /تسجيل الخ
   await p.route("https://fake.supabase.co/rest/v1/orders**", (r) => heldOrders.then(() => r.fulfill({ json: [{ id: "abc12300-0000-4000-8000-000000000001", branch_slug: "ottawa", fulfilment_status: "placed", payment_status: "paid", total_cents: 2824, order_items: [{ quantity: 1, item_name_en_snapshot: "Lamb Mandi" }], guest_name: "Guest" }] })));
   await p.route("https://fake.supabase.co/auth/v1/logout**", (r) => heldLogout.then(() => r.fulfill({ status: 204, body: "" })));
   await p.click("#staffRefresh"); await p.waitForTimeout(150);           // a load is now waiting on the orders answer
+  await p.locator(".staff-profile summary").click();                    // reveal the header profile action before signing out
   await p.click("#staffSignOut"); await p.waitForTimeout(150);           // sign-out starts; logout is held too
   releaseOrders(); await p.waitForTimeout(400);                           // the old load resumes BEFORE logout returns
   ok(!/Lamb Mandi/.test(await p.textContent("main")), "race: the late orders answer never repaints the queue");
@@ -86,6 +97,7 @@ for (const [lang, word] of [["fr", /Se déconnecter/], ["ar", /تسجيل الخ
 for (const [pg, btn, note] of [["admin", "#adminSignOut", /doesn’t have access/], ["staff", "#staffSignOut", /not set up as staff/]]) { // signed-in, no access
   const { ctx, sent } = await ctxFor("customer"); const p = await ctx.newPage();
   await p.goto(`${base}/${pg}.html`); await p.waitForTimeout(600);
+  if (pg === "staff") await p.locator(".staff-profile summary").click();
   ok(note.test(await p.textContent("main")) && await p.locator(btn).isVisible(), `${pg} as a signed-in account WITHOUT access: told so, and Sign out is there`);
   await p.click(btn); await p.waitForURL(/member\.html$/, { timeout: 5000 }).catch(() => {});
   ok(/member\.html$/.test(p.url()) && sent.some((u) => u.includes("/auth/v1/logout")) && await p.evaluate((k) => localStorage.getItem(k) === null, KEY), `${pg} without access: sign-out ends the session and lands signed out`);

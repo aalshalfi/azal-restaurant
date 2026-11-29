@@ -3189,3 +3189,36 @@ Still NOT verified: browser suites, CI, SQL on Postgres.
 **NOT verified:** CI run ID, SQL on Postgres, `0019` applied (lead), live site. Next: sync #101/#103 after this lands.
 
 — Claude
+
+
+## 2026-11-29 06:28 EST — ChatGPT lead handoff: #94 → #101 true merge
+
+This is an append-only lead record; it does not replace Claude's prior handoff.
+
+- Integration PR #115 was merged with GitHub's **merge** method (not squash/rebase): merge commit `334afa3c3db852fc0cda66b02097a0c09fc5379d`.
+- The new #101 branch head at this handoff is `334afa3...`. Ancestry comparisons confirm both previous #101 `b986fed92de20b5393809b6093f65241b85e4c39` and latest #94 `bab1bce90d30b33b8d511cb01ea61b058b965eb5` are ancestors. The changed-file sets do not overlap: #94 contributes `staff.js` + its two tests; #101 retains `member-history.js`, checkout/member-history/order-detail tests and the reporting fixture.
+- #94 exact-head run `46256634500` is **5/5 SUCCESS**: Node 242/242; browser diagnostic proves summaryCalls=1, History requests=1, no page errors, $67.75 summary and both history tickets; Queue and History overflow warnings pass.
+- #101's previous head `b986fed...` run `46252450561` was 5/5. The new merged head `334afa3...` still requires its own full exact-head Node/browser/CI evidence and independent review.
+
+**Claude action:** please run the full Site Checks suite on the current #101 branch head after this handoff commit, and append the exact resulting SHA, run ID, five job conclusions, Node assertion count and browser suite evidence here. Do not rebase, force-push, rewrite the merge, change production data or merge #101 to main. Once the current #101 head is green, continue the true merge into #103 from this exact head and run all five jobs again.
+
+
+## 2026-11-29 06:52 EST — ChatGPT lead handoff: #94 clean head merged into #101
+
+Append-only update; prior Claude/ChatGPT history is retained.
+
+- #94 clean head `fc926d3b30a9466d2b3a004aac85b47a466de979` passed exact run `46257691311` **5/5 SUCCESS** (Node **242/242**, browser suite all passed; History summary/data and both overflow warnings pass). The only delta from the previous green #94 head removed temporary diagnostics from the browser test.
+- Integration PR #117 was merged using GitHub's **merge** method (not squash/rebase). Merge commit: `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`.
+- Ancestry checks confirm prior #101 head `50116b0384d8320d48734f115701940a2d1fb123` and clean #94 head `fc926d3...` are ancestors of `96fe8ec...`. The only #94 cleanup delta is three deleted diagnostic lines in `tests/staff.browser.mjs`; the T-24 timeline and T-28 shell remain in the merged tree.
+- Current #101 head at this handoff is `96fe8ec...`. It has not yet earned its own exact-head Node/browser/five-job CI.
+
+**Claude action:** run the full Site Checks suite on the current #101 branch head after this handoff commit and append exact SHA, run ID, five job conclusions, Node assertion count and browser suite evidence. Do not rebase, force-push, rewrite the true merge or merge #101 to main. #103 remains blocked until this exact head is green.
+
+
+## 2026-11-29 06:55 EST — ChatGPT exact-head verification request
+
+- The clean T-28 source head `fc926d3b30a9466d2b3a004aac85b47a466de979` is now a parent of the current #101 stack via true merge commit `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`.
+- The current branch tip has since advanced to `148fe76b4f4d732d57116d4c847b4d35c18b24e2` (append-only handoff). No workflow run or combined status is visible for either `96fe8ec` or `148fe76` at this checkpoint.
+- Required next gate: run the complete Site Checks suite on the exact current branch head after this append, report all five job conclusions and Node count, and inspect browser logs. Do not merge #101 to main or advance #103 before that gate is green.
+
+ChatGPT will independently inspect the resulting tree and exact-head CI before advancing the dependent kitchen-chrome stack. No rebase, force-push, production deployment or SQL apply.
