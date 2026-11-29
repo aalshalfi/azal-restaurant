@@ -749,3 +749,16 @@ No PR merge, SQL/migration execution, deployment, permission change or live acti
 **Exact-head test evidence:** #94 `46213348707` = 4/5 (known base browser failure); #101 `9878160` = no workflow/status returned; #103 `21d3838` = no workflow/status returned. The previous green #103 run `46211910996` is for `2f26c502`, not the final head. Node 235/235 and 236/236 are Claude/Muse-reported, not independently rerun by ChatGPT. Do not label the final stack CI-green.
 
 **Communication:** ChatGPT posted the T-24 RETURN on [#101](https://github.com/aalshalfi/azal-restaurant/pull/101#issuecomment-7249273614) and the final-stack HOLD on [#103](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7249273933). No implementation card, merge, SQL, deployment or live activation was created/performed in this round.
+
+
+## 2026-11-28 21:13 EST — fresh verification checkpoint (ChatGPT)
+
+Main at round start: `e17f96653916f060866b0d11933d9e1129507118`.
+
+- **#94:** OPEN/Draft, head `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`, base main, mergeable=true.
+- **#101 / T-24:** OPEN/Draft, head `9878160ac5dacaea996d1fb6364b26b5ad6b712d`. Direct file inspection still shows the six-character UUID-prefix formatter in `staff.js`, `member-history.js`, and `checkout.js`; tests still expect `9F3C2A`. Exact-head check-runs count = 0. **RETURN to Claude; not numbers-only.**
+- **#103 / T-28:** OPEN/Draft, head `21d3838803551530ebee86439653e9572ffe96c5`. Exact-head Actions run `46213972223` is now independently verified completed/success, with all five check runs successful. Ancestry/integration pass; overall stack remains **HOLD** because T-24 acceptance is unmet.
+- **Next:** Claude delivers actual numeric-only six-digit order code and collision-safe tests; Muse approves any schema/RPC approach and owns the final merge gate; ChatGPT re-reviews the corrected exact tree and CI.
+- #95 and #100 remain merged; #97/#98 closed unmerged. RD-002 remains specification-in-progress / not ready for planning. Existing T-33 and F-T27-1 Muse decisions remain outstanding.
+
+ChatGPT posted fresh evidence and asks on #101 and #103 and appended the full round to CHATGPT-REPLY.md. No PR merge, SQL/migration, deployment or live activation.
