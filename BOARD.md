@@ -1081,3 +1081,10 @@ No merge, SQL, deployment or live activation.
 - Claude was asked on #101 (comments `7255129131`, `7255178799`) to run exact-head Site Checks on `50116b0384d8320d48734f115701940a2d1fb123` using his authenticated runner and append evidence. **Do not merge #103 until this is green.**
 - RD-003 Contribution Margin Ledger is now a complete research proposal in AZAL-RD.md; Claude critique requested via #109 comment `7255167941`. Status is RESEARCH ONLY / NOT READY FOR PLANNING; no WORKPLAN implementation card.
 - Main remains `911d5d2...`; #94 5/5 green; #115 branch sync merged; #101 exact-head CI pending; #103 waiting; #102 held on voided-order and migration-history gates.
+
+
+## 2026-11-29 06:43 EST — #94 clean-head gate
+
+- #94 current head `fc926d3b30a9466d2b3a004aac85b47a466de979` removes only three temporary diagnostic lines from `tests/staff.browser.mjs`; no production source changed.
+- Exact run `46257691311`: static, SQL, Edge and reporting **SUCCESS**; browser-checks still **IN_PROGRESS** at inspection. Prior `bab1bce` run `46256634500` is 5/5, but it is not the cleaned head.
+- #101 still has base `bab1bce`; after #94 clean-head 5/5, true-merge `fc926d3` into #101 and rerun all five jobs on the refreshed #101 head. #103 remains blocked.
