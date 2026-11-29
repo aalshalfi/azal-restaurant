@@ -74,7 +74,7 @@
       async list() {
         // T-02: contact_phone (0010) so the kitchen can call; one fallback for a server without 0010 (400, unknown column).
         const q = (extra) => "select=id,order_code,user_id,pickup_slot,scheduled_for,customer_note,fulfilment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
-          "&branch_slug=eq." + encodeURIComponent(branch) + "&payment_status=eq.paid&fulfilment_status=not.in.(handed_over,cancelled)&order=pickup_slot.asc.nullslast,placed_at.asc";
+          "&branch_slug=eq." + encodeURIComponent(branch) + "&payment_status=eq.paid&fulfilment_status=not.in.(handed_over,cancelled)&order=pickup_slot.asc.nullslast,placed_at.asc,id.asc";
         try { return await fetchAllPages(q(",contact_phone"), "queue_limit_reached"); }
         catch (e) { if (e.status !== 400) throw e; return fetchAllPages(q("").replace("order_code,", ""), "queue_limit_reached"); }
       },
