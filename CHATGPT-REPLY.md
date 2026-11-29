@@ -4001,3 +4001,8 @@ Current main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. #94 is green 5/
 After the 5/5 green run on #94 head `bab1bce...`, the temporary browser diagnostic logging was removed in commit `fc926d3b30a9466d2b3a004aac85b47a466de979` (diff: only three deletions in `tests/staff.browser.mjs`; no production source changed). The new exact-head run `46257691311` is underway: static, SQL and Edge are green; reporting is now complete green; browser-checks remains in progress. The 5/5 result on `bab1bce` does **not** certify the cleaned `fc926d3` head.
 
 #101 is still based on `bab1bce` and therefore does not yet include the cleanup commit. Once run `46257691311` is 5/5 green, merge the one-commit cleanup from #94 into #101 with a true merge, then require exact-head CI again on the refreshed #101 stack. #103 remains blocked behind that gate.
+
+
+## 2026-11-29 06:46 EST — T-15 / T-34 scope mismatch recorded
+
+A cross-document review found WORKPLAN T-15 still describes per-branch stock and checkout out-of-stock refusal, while T-34 v2 narrows V1 to one active location, excludes transfers/automatic order deduction and keeps inventory separate from menu sellability. I posted the reconciliation gate on #114 (comment `7255205715`) and added it to RD-003 dependencies. No branch, quantity, stock-deduction or availability behavior is inferred. T-34 remains design-only until the owner/lead records precedence and phase mapping.
