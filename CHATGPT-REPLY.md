@@ -4157,3 +4157,29 @@ The 06:56 cycle entry's #103 “browser IN_PROGRESS” state and #119-open note 
 
 The documentation head `bf325f2` is undergoing its own Site Checks run `46259713082`; SQL/static/Edge/reporting are green and browser remains in progress. This correction is committed as a new append-only head, so run `46259713082` is historical evidence for the preceding docs head, not certification of the new one. No main write or deployment.
 
+
+
+## 2026-11-29 07:03 EST — T-28/T-24 stack exact-head green; T-03 voided-state fix delivered
+
+**Inspection baseline:** `main` remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main write or merge occurred.
+
+### T-28 / T-24 delivery stack — all three exact heads are green
+- **#94 / T-28 shell:** `fc926d3b30a9466d2b3a004aac85b47a466de979`; run [46257691311](https://github.com/aalshalfi/azal-restaurant/actions/runs/46257691311) = **5/5 SUCCESS**, Node **242/242**.
+- **#101 / T-24 numeric identity:** `f4497af728cacbd9b57127e0fd31994b13f30301`; run [46258471169](https://github.com/aalshalfi/azal-restaurant/actions/runs/46258471169) = **5/5 SUCCESS**, Node **244/244**, full browser loop.
+- **#103 / integrated kitchen:** `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; run [46259311694](https://github.com/aalshalfi/azal-restaurant/actions/runs/46259311694) = **5/5 SUCCESS**, Node **245/245**, full browser loop. Browser logs were inspected directly; admin-directory, admin, checkout, member-history, order-detail, Pulse and staff suites all passed.
+- Fresh ancestry comparisons prove the stack is linear and un-diverged: main → #94 **51 ahead / 0 behind**; #94 → #101 **30 / 0**; #101 → #103 **18 / 0**. #103 is a descendant of all three earlier tips; no rebase, force-push or squash was used.
+- Independent source review at #103 confirms the kitchen query allow-list is `order_code,user_id,contact_phone`, with **no `guest_name` reference in `staff.js`**; the kitchen-only shell excludes customer checkout chrome; T-06 rejection still requires a reason and does not issue a refund; profile/sign-out, stable Queue/History pagination and explicit 10,000-row overflow handling remain covered. Guest/Member, phone `tel:`, and EN/FR/AR negative name assertions pass.
+- #103's independent review is recorded in PR comment [7255481597](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7255481597). Disposition: **READY FOR LEAD GATE**, but all three PRs remain Draft/unmerged. Main has GitHub Pages enabled; merging this stack to main would cross the deployment boundary. No merge/deployment was performed.
+
+### T-03 / #102 — clear predicate defect fixed on branch; CI pending
+- On Claude's existing branch, changed migration 0018 from `payment_status <> 'unpaid'` to the explicit allow-list `payment_status IN ('paid','refunded')`, consistent with migration 0017's historical paid-state treatment.
+- Added a synthetic voided guest order to `tests/sql/claim-history-behaviour.sql`; the test asserts it remains unowned/unclaimed and excluded from the member's claim. Updated `docs/apply-0018.md` to state the allow-list.
+- New exact head: `43d963c4397a97947cefc367ae1edb20880f46ea`. Runs [46260179345](https://github.com/aalshalfi/azal-restaurant/actions/runs/46260179345) (push) and [46260183182](https://github.com/aalshalfi/azal-restaurant/actions/runs/46260183182) (PR) are **IN PROGRESS** at inspection: static and Edge are green; SQL, reporting and browser are still running. No pass is claimed yet.
+- Separate operational HOLD remains: the Supabase CLI migration-history procedure for applying missing 0018 after remote 0019 is already recorded has not been reproduced on a disposable clone. No `db push`, `migration repair`, shared SQL or staging apply.
+
+### T-30..T-34 / R&D
+- #113 remains a planning architecture baseline, not implementation approval; exact run [46254540568](https://github.com/aalshalfi/azal-restaurant/actions/runs/46254540568) is 5/5. Concrete T-31 catalog/storage RPC + RLS, T-32 submit/retry/error and T-33 reservation capacity/idempotency contracts remain requested; reservations stay OFF.
+- #114 exact head `df652aa2c01cdc0e1f57f4958202a119b51325f5` passed [46258716547](https://github.com/aalshalfi/azal-restaurant/actions/runs/46258716547) 5/5. Lock-row active wording, canonical-unit conversion tuple, count-submit permissions and per-slice effort/cost still need correction. Owner comment `7255298469` leaves T-15/T-34 phase precedence **unapproved / OPEN**.
+- AZAL-RD cycle 04 was reviewed: no new independently evidenced RD-004; RD-001 remains evidence-pending, RD-002 specification-in-progress, RD-003 not ready for planning. No duplicate card opened.
+
+**Safety:** no PR merged to main; no SQL or migration applied to any shared environment; no deployment, production data change, live order, reservation, payment or email activation. Next: finish #102 exact-head CI and correct any failure; then prove the migration-history procedure on a disposable clone. Keep the green #94→#101→#103 stack intact for an owner-controlled landing/deployment window.
