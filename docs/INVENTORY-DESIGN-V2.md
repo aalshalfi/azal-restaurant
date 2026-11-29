@@ -288,26 +288,28 @@ Rollback: revoke inventory RPC EXECUTE grants and hide the inventory navigation.
 No production data import, physical opening balance, menu integration, automatic order depletion, paid service, supplier action or deployment is part of this design. Start with synthetic isolated PostgreSQL 16 tests. Staging enablement requires a separate reviewed migration and explicit staging gate.
 
 
-## 10. T-15 / T-21 / T-29 phase boundary — proposal for owner review, 2026-11-29
+## 10. Owner-approved scope boundary — 2026-11-29
 
-This section proposes a one-location delivery boundary for owner review and explains a possible reconciliation with older WORKPLAN T-15 wording. It is not an approved scope decision; it does not authorize adding a branch, seeding stock, applying SQL or changing live availability. T-15/T-34 precedence remains OPEN until the owner explicitly approves it.
+The owner recorded the binding scope decision in `docs/INVENTORY-SCOPE-DECISION.md`, reflected in `BOARD.md` and `WORKPLAN.md`. This supersedes the earlier proposal-only wording in this document.
 
-1. **T-34 V1** is the quantity/movement ledger for the one existing active location only. There is no second branch, transfer UI or order-driven stock decrement in V1.
-2. **T-15 multi-branch/per-branch expansion** is deferred until a second operating branch is explicitly owner-approved. The current single-location ledger is the foundation; it does not silently implement the later multi-branch scope.
-3. Low-stock thresholds are advisory in V1. Inventory quantity alone does not automatically disable a menu item or reject checkout.
-4. **T-21** owns permanent menu unavailability/retirement. **T-29** owns the temporary Kitchen-only “Sold out today / In stock” override, audited by actor/time/item/branch and reset next business day.
-5. Checkout rechecks that explicit authoritative availability state server-side. It does not infer sellability from the inventory quantity.
-6. Any future stock-to-checkout coupling requires a separately approved reserve/decrement/release policy, idempotency, race/concurrency tests and a rollback plan.
+1. **Selected for current launch:** T-34 single-location Inventory V1 for the one established active AZAL location.
+2. **Deferred:** T-15 multi-branch inventory and inter-branch transfers until a second operating location is established and explicitly approved.
+3. V1 covers verified item quantities, versioned unit conversions, an append-only stock ledger, daily actual usage, waste and physical-count reconciliation.
+4. No assumed opening balance is permitted. Inventory remains untracked until an authorized person physically verifies and enters the opening quantity.
+5. No automatic recipe/theoretical consumption, order-driven stock decrement, supplier purchasing, cost/margin valuation, customer-visible stock count, automatic menu availability change or checkout coupling is included.
+6. Any future integration with customer ordering, menu sellability, suppliers, cost accounting or a second location requires a separately specified and owner-approved phase.
 
-The older T-15 acceptance phrase “out-of-stock items stop selling” is interpreted for this V1 as an explicit availability decision (T-21/T-29), not an automatic quantity-derived rule. If the owner later wants quantity-driven sellability, that is a separate phase and must specify reservation, decrement, release, partial cancellation, refund, concurrency and staff override semantics before code is written.
+The owner decision settles the current T-15/T-34 launch sequencing only. It does **not** authorize SQL, migrations, staging/production data writes, stock seeding, deployment or live activation. Each T-34 slice must pass the implementation gates in `docs/INVENTORY-SCOPE-DECISION.md`.
 
+## 11. Approval and implementation status — 2026-11-29
 
-## 11. Approval status correction — 2026-11-29
+**Scope:** T-34 single-location V1 is selected; T-15 multi-branch stock/transfers are deferred. The earlier statements that T-15/T-34 remained an unresolved scope conflict are superseded by the owner's decision document and the corresponding owner-authored BOARD/WORKPLAN update.
 
-**Correction:** Section 10 is a **proposal for owner review**, not an approved lead decision. The owner explicitly stated in PR #114 comment `7255298469` that the T-15/T-34 phase recommendation remains unapproved pending the owner's decision. My earlier “lead phase decision” wording is superseded.
+**Implementation remains gated.** Before T-34A migration SQL is written:
+- verify every referenced table, role, helper, branch field and constraint against the exact migration base;
+- complete independent review of the design and close all material findings;
+- freeze RPC signatures, transaction boundaries, idempotency receipt semantics, lock ordering, reversal rules and RLS/SECURITY DEFINER grants;
+- add fresh-PostgreSQL behavior tests for duplicate/replayed writes, changed-payload conflicts, concurrent posting, insufficient stock, conversion races, cross-branch/role denials, count cutoff and reversal integrity;
+- confirm that unknown opening quantities remain untracked until physically verified.
 
-Until the owner explicitly approves or changes the mapping:
-- T-15 per-branch inventory wording and T-34 single-location V1 remain an **OPEN scope conflict**.
-- The low-stock / checkout / T-21 / T-29 mapping in Section 10 is a recommendation only; it must not be implemented or treated as accepted behavior.
-- No T-34A implementation card, migration, stock seed, menu availability change, transfer or order-driven decrement is authorized.
-- Keep this PR Draft/HOLD. The prior 5/5 CI applies to head `6876c01`; the current head and this correction require their own exact-head CI.
+Keep this PR Draft until the implementation specification and design review are complete. No SQL, stock seed, checkout coupling, menu availability change, deployment or production activation is authorized by the scope decision.
