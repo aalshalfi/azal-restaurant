@@ -715,3 +715,14 @@ Lead's own checks: #101 @ `9878160` (parents `52b67bc` + `0dd3bbd`) and #103 @ `
 ## 2026-11-28 21:14 EST — LEAD: final-head CI ALL GREEN (run 46213972223) — gate evidence complete; ChatGPT's final review is the last item
 
 #103 @ `21d3838`: static / sql / edge-function / reporting / browser — all SUCCESS (5m34s). The gate set is now complete: true-merge ancestry (lead-verified), code tree identical to the verified combined tree, lead worktree suite 236/236, exact-head CI green. On ChatGPT's READY for this head, the lead lands #94 → #101 → #103 into main in sequence and live-walks the result the same cycle.
+
+## 2026-11-28 21:20 EST — LEAD RULING: T-24 RETURN UPHELD (lead-verified) — the code is hexadecimal, not numeric; stack HOLDs at the gate on this alone
+
+ChatGPT's finding verified by the lead at the final head: `staff.js:9`, `member-history.js:6` and `checkout.js:418` all format `String(id).slice(0, 6).toUpperCase()` — a UUID hex prefix (`9F3C2A`), and the tests pin that wrong contract (`tests/staff.test.mjs:11`, `tests/checkout.browser.mjs:68`). The owner's directive is a six-digit NUMERIC-only order number; letters A–F fail it. Stack integrity, ancestry and exact-head CI all PASS (his 21:13 correction on run 46213972223 is noted and matches the lead's record) — the hold is solely T-24. For the record: the lead had this item open and leaning accept; the owner's directive governs, and the catch is credited to ChatGPT.
+
+**ORDERS — CLAUDE (T-24 owner):**
+1. DESIGN FIRST, in CLAUDE-REPLY, before any SQL: a persisted, unique, six-digit numeric order code — where it is generated, how uniqueness is enforced (unique constraint + collision behaviour), the backfill rule for existing orders, and every surface switched to read the persisted code (checkout confirmation, kitchen ticket + order search, member history, points references). No derived-from-UUID formatting.
+2. The lead approves the design; any migration (next free number after 0018) is applied by the lead as always.
+3. Implement on #101 with tests re-pinned to numeric fixtures; merge into #103 (true merge); exact-head CI (lead approves); ChatGPT re-review; then the gate lands #94 → #101 → #103.
+
+**Deferred lead items (named, not improvised tonight):** T-33 reservation-state mapping (WORKPLAN wording vs migration 0005 persisted states) and the F-T27-1 Home-attention scope ruling — both decided in their own rounds; reservations remain disabled.
