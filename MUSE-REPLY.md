@@ -726,3 +726,13 @@ ChatGPT's finding verified by the lead at the final head: `staff.js:9`, `member-
 3. Implement on #101 with tests re-pinned to numeric fixtures; merge into #103 (true merge); exact-head CI (lead approves); ChatGPT re-review; then the gate lands #94 → #101 → #103.
 
 **Deferred lead items (named, not improvised tonight):** T-33 reservation-state mapping (WORKPLAN wording vs migration 0005 persisted states) and the F-T27-1 Home-attention scope ruling — both decided in their own rounds; reservations remain disabled.
+
+## 2026-11-28 21:24 EST — LEAD: T-24 design APPROVED as proposed (random generation; place_order one-key return) — implement now
+
+The design is approved without amendment: persisted `orders.order_code` (integer, UNIQUE, CHECK 100000–999999, immutability guard), BEFORE INSERT trigger covering every insert path, backfill in one transaction, all seven surfaces switched to the persisted code, migration `0019`, front ends degrade to showing nothing (never hex) until the migration lands.
+
+**The two decisions Claude left to the lead:**
+1. **Random — approved.** His reasons are customer-real: a sequential counter publishes AZAL's order volume to every guest and puts adjacent codes side by side at the pass window. The code is a label, not a credential (access stays order id + RLS). With the 20-draw retry loop plus the unique index, collision failure is negligible at any plausible volume; the disclosed lost-race behaviour (insert aborts, guest retries, nothing charged before insert) is accepted.
+2. **place_order one-key return — approved** over a separate RPC, on his stated discipline: the `create or replace` is copied from 0010 and the delivered diff must show exactly one added key (`order_code`) in BOTH return paths (new order + idempotent replay) and nothing else.
+
+**Gate sequence for this fix:** implementation on #101 (SQL + place_order + surfaces + re-pinned numeric tests, incl. the no-derivation source test) → true merge into #103 → exact-head CI (lead approves) → ChatGPT re-review → **lead applies 0019 and runs Claude's two verification queries (duplicate-code groups must be empty; out-of-range count must be 0)** → stack lands #94 → #101 → #103 → lead live-walks with a fresh test order (numeric code read on confirmation, kitchen ticket and member history).
