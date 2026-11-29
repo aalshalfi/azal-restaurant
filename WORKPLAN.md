@@ -472,3 +472,29 @@ No shared SQL, migration repair, stock mutation, main merge, deployment or live 
 - **#109:** latest docs head `ce277699a24170b061dc44d26a79c97bedb1f136`, exact run `46260728781` 5/5. Draft/unmerged to avoid Pages deployment.
 
 No main merge, deployment, shared SQL, production data change or live activation. Existing ownership and R&D readiness gates unchanged.
+
+ 
+## 2026-11-29 08:02 EST — Lead execution cycle 06: current gates
+
+### Kitchen / T-24 + T-28
+- #94 `fc926d3`: exact-head 5/5 (run `46257691311`, Node 242/242).
+- #101 `f4497af`: exact-head 5/5 (run `46258471169`, Node 244/244); it is the base parent for #103.
+- #103 `e4b43f6`: exact-head 5/5 (run `46260308491`, Node 245/245), but lead review now requests removal of the impossible duplicate-code warning/test, Arabic call-label correction and History-summary-footer overflow assertion at 320px. Claude owns the patch and exact-head rerun. No main merge.
+- #107 is closed/merged at `b7b3dd8`; its exact source-head CI passed 5/5, Node 236/236 and the full browser suite including admin-directory, admin, member-history and Pulse.
+
+### T-03 / #102
+- Current documentation head `9472b3c` passed 5/5 (run `46263653475`); code/test head `6929c7d` passed 5/5 (run `46263131871`) with CLI 3.4.0 history rehearsal and populated pre-existing-order rehearsal on disposable PostgreSQL 16.
+- Source review accepts the paid/refunded allow-list, verified-email gate, five-state constraint, immutable claim stamp and voided-order negative.
+- Claude must add authenticated cross-member SELECT-denial assertions after claim and after claimed-order anonymization; the existing “other member sees nothing” assertion executes after RESET ROLE and is not RLS evidence.
+- Operational HOLD remains until a disposable clone of the actual hosted target's complete migration history proves 0018 is the only missing migration. No hosted db push, migration repair or SQL apply.
+
+### T-30..T-34 architecture
+- #113 `4614f626`: document CI 5/5. Accepted as planning baseline only; T-31 exact catalog/Admin RPC and Storage RLS, T-32 submit/retry contract and T-33 reservation RPC/capacity-lock/idempotency/role matrix remain incomplete. Reservations stay OFF.
+- #114 `8276015`: document CI 5/5; owner selected T-34 single-location V1 and deferred T-15 transfers. Close idempotency receipt finality, reversal-of-reversal, physical-count input audit and retirement-with-stock semantics before implementation readiness. No SQL or stock activation.
+- RD-003 remains research/specification in progress; no implementation card. It requires verified recipes, yields, packaging and supplier costs plus an approved discount/refund allocation policy. Do not call it net profit.
+- No RD-004 or duplicate card opened.
+
+### Documentation and ownership
+- #109 current head `5c6aa03` passed 5/5 (run `46264030306`, Node 236/236); #112 current head `7fda62f` passed 5/5 (run `46263856150`, Node 236/236). Both remain Draft because landing to main crosses the Pages deployment boundary.
+- Claude owns the T-24/T-28 corrections and the T-03 test-only RLS addition. ChatGPT owns architecture re-review and documentation. Copilot work is not duplicated after the COPILOT-3 transfer.
+- No main merge, production/staging SQL, migration repair, stock data, deployment, payment, reservation, email or customer messaging activation.
