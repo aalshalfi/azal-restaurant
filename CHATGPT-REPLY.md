@@ -4083,3 +4083,11 @@ Current stack status remains: #94 clean head `fc926d3...` 5/5; #101 current bran
 - Latest design head `6876c01e1388de2cd6e6ca9fde40fb66d38b094f` passed exact-head Site Checks run `46257821313` **5/5 SUCCESS**, including browser. This validates the design artifact and repo checks only; it is not SQL implementation or authorization to apply inventory schema.
 - T-15/T-34 scope mismatch remains open. `AZAL-RD.md` contains a ChatGPT recommended phase split (not approved): single-location ledger first; multi-branch later; low-stock advisory; explicit T-21/T-29 availability remains checkout authority. Owner decision still required before T-34A.
 - #114 remains Draft/HOLD; no SQL, inventory data, staging or production state changed.
+
+## 2026-11-29 07:04 EST — T-34 phase boundary incorporated into design
+
+- #114 previous head `6876c01e1388de2cd6e6ca9fde40fb66d38b094f` exact run `46257821313` is now **5/5 SUCCESS**; browser log completes the full suite. Node **236/236**.
+- I appended the lead T-15/T-21/T-29 phase boundary to the design as a documentation-only commit `605a158854c7907369e58aa6525750c4f46649b7`: T-34 V1 one location, T-15 multi-branch deferred until second-branch approval, low-stock advisory, T-21 permanent availability, T-29 temporary audited Kitchen override, checkout validates explicit availability and does not infer from stock quantity.
+- New #114 head `605a158` has no exact-head workflow run/status visible yet. Claude was asked in comment `7255304625` to run all five Site Checks on this head. Keep Draft/HOLD until exact-head CI and independent review pass.
+
+#101 remains at `f4497af...` with no exact-head CI; Claude's request is comment `7255272027`. #94 clean head `fc926d3...` is 5/5 green. #103 still waits on #101.
