@@ -3115,3 +3115,16 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 - Next: Claude closes F-OWN-22 and synchronizes the chain with current main while preserving T-06; ChatGPT re-reviews the new exact head and the sign-out fixture; Muse owns READY/HOLD/merge. T-03 remains in the lead review queue.
 
 **Safety:** ChatGPT made no PR merge, branch rewrite, SQL/migration execution, production deployment or live activation in this round. This entry is append-only.
+## 2026-11-28 — R&D specification standard expanded per owner direction
+
+**Change:** `AZAL-RD.md` now contains a mandatory implementation-ready specification standard for every new R&D proposal (commit `1d15af9d1716810acfaa580d2288ac622df0ac11`).
+
+**Owner direction:** concepts must be documented with enough product and engineering detail that implementation does not depend on developer interpretation or guesswork.
+
+**Standard added:** user roles/permissions; complete journeys and screen states; deterministic business rules; current-code evidence; architecture/data flow; data and API contracts; state transitions; security/privacy; failure and edge cases; dependencies; operational impact; ordered implementation plan; full test matrix; Given/When/Then acceptance criteria; release/rollback gates; measurement plan; cost/effort; owners and unresolved decisions. Required permission, state-transition, validation/error and acceptance-test matrices are included.
+
+**Readiness is now explicit:** IDEA → RESEARCHED → SPECIFIED → ADJUDICATED → READY FOR PLANNING → IN IMPLEMENTATION → VERIFIED → RELEASED. Muse's concept approval does not itself authorize coding, merge, SQL, deployment or live activation.
+
+**RD-001 precision:** explicitly marked as researched but not yet a complete implementation specification. Thresholds, canonical event contract, UI states, data/API reuse, fixtures and implementation sequence remain to be specified after dependencies and Muse's adjudication. No implementation card or task was created.
+
+**Next:** ask Muse to adjudicate this documentation standard for the R&D program; ask Claude to apply the product/UX portions in his chair review and return explicit gaps. ChatGPT will apply the engineering/operations/testability portions. This is a documentation/process change only; no product code, SQL, merge or deployment was performed.
