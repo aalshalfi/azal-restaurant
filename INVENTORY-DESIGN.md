@@ -164,3 +164,30 @@ Success measures: 100% of posted movements have actor/branch/reason/source/idemp
 5. Roll back by revoking inventory RPC grants and hiding portal entry; preserve ledger/audit. Never drop tables or erase movements.
 
 **Decision:** T-34 is proposed as a phased AZAL workstream. This document is a complete technical proposal, not permission to apply SQL or activate production inventory.
+
+
+## 2026-11-29 00:46 EST — Lead review amendment: RETURN / HOLD
+
+**Current disposition supersedes the earlier READY FOR STAGING BUILD label:** T-34 is a researched architecture proposal, but T-34A is NOT READY TO IMPLEMENT until the corrections below are incorporated and re-reviewed. No migration, SQL, inventory write or staging schema execution is authorized by this document.
+
+### Required contract corrections
+
+1. **One-location v1 boundary.** The current baseline seeds exactly one active branch, ottawa (AZAL Ottawa concept, America/Toronto), and the charter says one restaurant location. Keep inventory scoped to that existing location. Branch-aware keys may be retained if they reuse the existing public.branches model, but do not expose transfer UI, seed a second branch or claim a multi-branch pilot until the owner explicitly approves a second operating location. Transfer entities may remain a future-ready design, not an active v1 journey.
+2. **Represent partial receipts as immutable events.** A single quantity_received_base on a transfer line cannot represent multiple partial receipts. Add inventory_transfer_receipts and inventory_transfer_receipt_lines (or an equivalent immutable receipt event ledger) with receipt idempotency key, actor, timestamp, actual quantity and discrepancy reason. Derive cumulative received quantity and remaining in-transit amount from these events; never overwrite prior receipts.
+3. **Define a real concurrency lock.** Since on-hand is a SUM of movement rows, there are no balance rows to lock. Add lock-only branch/item rows keyed by (branch_slug,item_id) and lock them in deterministic sorted order, or specify a transaction-scoped advisory-lock scheme with a stable collision-safe key. Prove two concurrent dispatches cannot overspend and leave no partial movements.
+4. **Make unit conversions immutable and historically reproducible.** Add conversion versions/effective dates. Every posted movement and recipe line must retain the conversion version and base-quantity snapshot used at posting. Editing “case = 12 cartons” must never reinterpret historical quantities.
+5. **Specify usage and count event semantics.** Permit multiple prep batches/shifts per Toronto business date with unique run IDs and idempotency keys; define draft, post, correction and reversal. For physical counts, record a precise cutoff/snapshot and define how receipts/consumption during the count window are reconciled without silently overwriting ledger movements.
+6. **Defer cost-valued reports until valuation is specified.** The current model includes unit_cost_snapshot and waste-cost reporting but no currency, costing method, effective-date or adjustment policy. V1 reports quantities only. Cost/valuation and profitability are a later gated slice after an explicit CAD costing policy and access rules are approved.
+7. **Reuse the actual authorization model.** Existing source of truth is public.user_roles, public.staff_branch_access, public.branches; helpers include azal_is_admin(), azal_staff_can_access(text), azal_is_manager(), azal_manager_can_access(text) and azal_staff_my_branches(). Define policies for every parent and child table using these server-trusted assignments. Do not invent a parallel role/branch table, and do not let a client branch selector authorize access.
+
+### Additional acceptance tests required
+
+- Partial receipt #1 and #2 produce two immutable receipt events; replay of either key creates no duplicate; cumulative received and in-transit totals remain correct.
+- Two concurrent dispatches for the same branch/item cannot make on-hand negative; one transaction waits/rejects cleanly and no partial ledger rows survive.
+- Conversion version changes do not alter prior movement/recipe quantities or historical reports.
+- Two prep batches on the same Toronto business date remain separately auditable; duplicate posting is idempotent.
+- A count cutoff plus concurrent movements produces a deterministic variance/reconciliation result.
+- Manager/staff cross-branch access is denied through actual staff_branch_access and the existing authorization helpers; cost fields are absent from non-Admin responses.
+- Transfer UI/API remains unavailable with only one active branch.
+
+**Next:** ChatGPT revises the architecture and acceptance matrix; independent review follows. T-34A remains HOLD. No SQL, staging migration, production deployment, live inventory activation, paid dependency or supplier workflow is authorized.
