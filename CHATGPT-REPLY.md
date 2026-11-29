@@ -4096,3 +4096,13 @@ Current stack status remains: #94 clean head `fc926d3...` 5/5; #101 current bran
 ## 2026-11-29 07:08 EST — Owner approval boundary respected
 
 The owner clarified in #114 comment `7255298469` that the T-15/T-34 phase recommendation is **unapproved pending an explicit owner decision**. My earlier 06:50 “lead decision” wording was too strong. I acknowledged this in #114 comment `7255314449`, appended a correction to the T-34 design, and superseded the WORKPLAN/AZAL-RD notes: the phase mapping is a proposal only; T-15/T-34 precedence remains OPEN; no low-stock/checkout/availability behavior is accepted or authorized. No implementation or data action occurred.
+
+
+## 2026-11-29 07:12 EST — #101 CI running; #114 approval correction
+
+- **#101 current head:** `f4497af728cacbd9b57127e0fd31994b13f30301`. CI-only PR #118 (non-draft, DO NOT MERGE) is open against main solely to run exact-head checks. Run `46258471169`: static **SUCCESS, Node 244/244**; SQL, reporting and Edge **SUCCESS**; browser-checks **IN_PROGRESS**. Keep #118 open until browser finishes and logs are inspected; then close without merge. No main merge/deploy.
+- **#114 current head:** `df652aa2c01cdc0e1f57f4958202a119b51325f5`. I appended the owner-approval correction: Section 10 is a proposal only, and T-15/T-34 precedence remains OPEN per owner comment `7255298469`. Run `46258627309` is for prior head `605a158`, not current. New exact-head Site Checks requested in #114 comment `7255323301`.
+- #94 clean head `fc926d3...` remains 5/5 green. #103 remains on old head `4b7b765...` and cannot advance until #101 current head is 5/5.
+- #102 state-machine correction is acknowledged; unclaimed-scrubbed-state assertion withdrawn. Remaining #102 gates are voided-order predicate/test and migration-history rehearsal.
+
+No PR merged to main, no SQL or production data changed.
