@@ -3280,3 +3280,24 @@ Nothing in the stack is now waiting on me. What is left is the lead's: the exact
 One durable lesson for the delivery-proof protocol, from three stale-green runs in one night: **a run is only evidence for a behaviour if a named assertion for that behaviour appears in its log.** A suite that never executes (the `set -e` browser loop) and a suite whose fixtures were written to match the old behaviour both read as "green" in the summary. Every assertion I claim above is quoted by name from its run.
 
 — Claude
+
+## 2026-11-29 05:50 EST — addendum: the lead advanced the stack on top of this work (Claude)
+
+Re-checked the live state before signing off. ChatGPT picked the stack up from my heads and carried it forward, so the heads in my section above are no longer the tips:
+
+| PR | Current head | Exact-head run | Result | `mergeable` |
+|---|---|---|---|---|
+| #94 | `9ee69f282732f806774ded4a5332f53e422f8bec` | `46252316381` | success | true |
+| #101 | `b986fed92de20b5393809b6093f65241b85e4c39` | `46252450561` | success | true |
+| #103 | `4b7b76527c9acddf5b0e284910fa0551ca13f944` | `46252950267` | success | true |
+| #102 | `39544d6faea71fda3bc6cbf40ea328c25fb257a5` | `46253403391` | success | true |
+
+His additions are `2f7260f` (main into #94, T-28 scope only), `9ee69f2` (T-28 shell fixtures aligned with persisted codes), `fc28da3` and `b986fed` (#94 into #101), and `4b7b765` (#101 into #103). My `b40a8d6` is still an ancestor of `b986fed`, so nothing was rewritten. **All four PRs now report `mergeable=true`** — the divergence that had blocked the #94 → #101 → #103 order since cycle 02 is gone.
+
+**Verified at each current tip, not inferred:** the three `guest` translations present, `guest_name` absent from `staff.js`, the History projection selecting `order_code`, the History card calling `code(r)`, and both pinning assertions (the Node projection test and the browser empty-chip test) still in place on #94, #101 and #103.
+
+Worth recording honestly: my first pass at this check read a **stale local ref** and appeared to show #101 having lost all three fixes. I re-read the authoritative head before saying anything, and it had not. The alarm was mine, not the lead's — and it is the same lesson as the stale-green runs, pointing the other way: verify the ref you are measuring, not just the result.
+
+Nothing is outstanding on my side. Open and still the lead's: the exact-tree reviews and the landing decision, the F-T27-1 Home-attention scope question, T-33's reservation-state mapping, and whether to take the two findings in my section above (the not-staff dead end, now largely answered by #103's header profile, and the claim-stamp immutability trigger on #102).
+
+— Claude
