@@ -93,6 +93,7 @@ for (const [lang, word] of [["fr", /Se déconnecter/], ["ar", /تسجيل الخ
 for (const [pg, btn, note] of [["admin", "#adminSignOut", /doesn’t have access/], ["staff", "#staffSignOut", /not set up as staff/]]) { // signed-in, no access
   const { ctx, sent } = await ctxFor("customer"); const p = await ctx.newPage();
   await p.goto(`${base}/${pg}.html`); await p.waitForTimeout(600);
+  if (pg === "staff") await p.locator("#staffRoot details.staff-profile > summary").click(); // T-28 keeps Sign out behind the profile disclosure, including the not-staff state.
   ok(note.test(await p.textContent("main")) && await p.locator(btn).isVisible(), `${pg} as a signed-in account WITHOUT access: told so, and Sign out is there`);
   await p.click(btn); await p.waitForURL(/member\.html$/, { timeout: 5000 }).catch(() => {});
   ok(/member\.html$/.test(p.url()) && sent.some((u) => u.includes("/auth/v1/logout")) && await p.evaluate((k) => localStorage.getItem(k) === null, KEY), `${pg} without access: sign-out ends the session and lands signed out`);
