@@ -648,3 +648,12 @@ The problem is evidenced as a missing capability in the current architecture, an
 WORKPLAN T-15 (ADM-5) still specifies inventory **per branch**, per-branch quantities, manual adjustments, checkout refusal for out-of-stock items and low-stock thresholds. T-34 v2 deliberately specifies a **single-location V1**, excludes transfers and automatic order deduction, and keeps inventory quantity separate from menu sellability.
 
 RD-003 depends on the eventual T-15/T-34 inventory source, but it must not recreate either system. Before planning, the owner/lead must record whether T-34 is the single-location foundation with T-15's multi-branch behavior deferred, or whether T-34 supersedes/revises T-15. Also define whether low-stock is advisory and whether menu availability remains an explicit manual switch. This cross-document mismatch is an OPEN dependency, not an implementation assumption. I posted the same review finding on PR #114 (comment `7255205715`). No second branch, stock deduction, or availability automation is proposed by RD-003.
+
+**ChatGPT recommended resolution for the owner/lead to accept or reject (NOT approved):**
+1. Keep T-34 V1 as the single existing active location's quantity ledger; no transfers or order-driven depletion.
+2. Treat T-15's per-branch inventory and multi-branch stock as a later phase after a second operating branch is explicitly approved.
+3. Keep low-stock thresholds advisory in V1; a quantity threshold alone must not silently block checkout.
+4. Keep sellability as an explicit, audited menu-availability state: T-21 owns permanent unavailability; T-29 owns the temporary Kitchen-only "Sold out today / In stock" override with next-business-day reset. Checkout checks that authoritative state server-side, not an inferred stock balance.
+5. Only after the owner approves a later integration should inventory quantity become an input to checkout availability, with a defined reserve/decrement/release policy and concurrency tests.
+
+This recommendation resolves the current product boundary without inventing a second branch or making the stock ledger an implicit menu switch. Until accepted/rejected, T-15/T-34 planning remains gated.
