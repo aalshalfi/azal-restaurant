@@ -290,7 +290,7 @@ No production data import, physical opening balance, menu integration, automatic
 
 ## 10. T-15 / T-21 / T-29 phase boundary — proposal for owner review, 2026-11-29
 
-This section records the current one-location delivery boundary and reconciles the older WORKPLAN T-15 wording. It is a scope decision, not authorization to add a branch, seed stock, apply SQL or change live availability.
+This section proposes a one-location delivery boundary for owner review and explains a possible reconciliation with older WORKPLAN T-15 wording. It is not an approved scope decision; it does not authorize adding a branch, seeding stock, applying SQL or changing live availability. T-15/T-34 precedence remains OPEN until the owner explicitly approves it.
 
 1. **T-34 V1** is the quantity/movement ledger for the one existing active location only. There is no second branch, transfer UI or order-driven stock decrement in V1.
 2. **T-15 multi-branch/per-branch expansion** is deferred until a second operating branch is explicitly owner-approved. The current single-location ledger is the foundation; it does not silently implement the later multi-branch scope.
