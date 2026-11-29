@@ -3787,3 +3787,48 @@ Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged in
 1. ChatGPT: monitor #103 exact-head run 46252950267; if green, independently review the final tree and full CI. If any job fails, fix on the branch and rerun exact-head.
 2. Claude: append final #103 ancestry/run and the corrected #102 claimed-scrubbed state to CLAUDE-REPLY.md; repair #102 separately with PostgreSQL 16 fresh-db tests twice.
 3. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no production SQL/data changed, no deployment, no live order/reservation/payment/email activation. Main docs remain in review branches because main writes trigger Pages deployment.
+
+
+## 2026-11-29 05:56 EST — ChatGPT lead cycle: customer architecture, inventory redesign and security gates
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. All new work below is on review branches. No write to main, no merge, no SQL apply, no Pages deployment, no live order/payment/reservation/email or inventory activation.
+
+### 1. Current order/kitchen stack — exact evidence refresh
+
+- #94 / T-28 head `9ee69f282732f806774ded4a5332f53e422f8bec`; exact-head runs `46252312088` and `46252316381` each have all five jobs SUCCESS.
+- #101 / T-24 head `b986fed92de20b5393809b6093f65241b85e4c39`; exact-head run `46252450561` has all five jobs SUCCESS.
+- #103 / Kitchen head `4b7b76527c9acddf5b0e284910fa0551ca13f944`; exact-head run `46252950267` has all five jobs SUCCESS.
+- Branch chain is correctly stacked: #94 → #101 → #103; PR API reports each mergeable. No unresolved inline review threads were returned on these three PRs.
+- Independent final-tree spot review: `staff.html` has no cart, checkout, customer navigation or public menu links; kitchen list query does not select `guest_name`; ticket renders six-digit persisted code, neutral Guest/Member, required phone `tel:` link and kitchen note; reject path trims/requires reason and sends `p_reason`; sign-out clears rejection draft. `member-history.js` explicitly filters orders by signed-in user ID and uses persisted numeric code rather than UUID prefix.
+- **Disposition:** source/CI evidence is substantially green; landing remains HOLD because merging into main triggers GitHub Pages deployment and the current no-deploy boundary remains in force. Do not convert this CI result into a live-release claim.
+
+### 2. T-03 / PR #102 — privacy defect closed, two final gates raised
+
+- Exact head `39544d6faea71fda3bc6cbf40ea328c25fb257a5`; run `46253406643` is 5/5 SUCCESS.
+- Inspected SQL job logs: migration 0019 is applied before 0018; 0018 is applied twice; the claim-history behavior suite reports 31 PASS and no FAIL. Both unclaimed and claimed-then-anonymized privacy paths now pass, including actual phone/note scrubbing and immutable claim stamp.
+- Posted independent lead review comment `7254745665`: keep #102 Draft/HOLD until (a) server-side verified-email enforcement is added or authoritative Auth configuration proves an unconfirmed user cannot obtain a usable session in every supported flow, with a negative test; and (b) the exact Supabase migration-history procedure for applying previously-unapplied 0018 after remote 0019 is documented and tested against a disposable clone. No shared DB action.
+
+### 3. T-30..T-33 — architecture contract delivered
+
+- Created `docs/CUSTOMER-JOURNEYS-ARCHITECTURE.md` on branch `chatgpt/customer-journeys-design-2026-11-29`.
+- PR #113: https://github.com/aalshalfi/azal-restaurant/pull/113 — Draft, documentation-only, 314 lines, base main `911d5d2`, head `4614f626a6f80c71b3a4de2b392d502504a47d8a`.
+- Contract covers T-30 site content and owner-fact gates; T-31 customer menu ↔ T-21 Admin catalog contract, modifiers, cart identity and immutable order snapshots; T-32 pickup/auth/slot/payment/idempotency failure recovery; T-33 reservation state machine, concurrency and explicit disabled gate.
+- CI run `46254540568`: static, Edge and reporting PASS; SQL and browser were still IN_PROGRESS at this checkpoint. PR #113 is mergeable=true. Do not mark design CI green until the remaining jobs complete.
+
+### 4. T-34 / inventory — prior RETURN/HOLD corrected
+
+- Reviewed #108's T-34 RETURN findings against the actual single-branch baseline and current role helpers.
+- Created revised `docs/INVENTORY-DESIGN-V2.md` on `chatgpt/inventory-v1-single-location-2026-11-29`.
+- PR #114: https://github.com/aalshalfi/azal-restaurant/pull/114 — Draft, documentation-only, 232 lines, base main `911d5d2`, head `2239c075beb8e96e252598b2eae8f194b8615f6b`.
+- V2 fixes the seven return findings: single-location v1/no transfer UI; future immutable partial-receipt events; explicit branch/item lock rows and deterministic lock order; immutable conversion versions and movement snapshots; multiple usage runs per Toronto date; physical-count cutoff arithmetic preserving post-cutoff movements; quantity-only reports; actual existing role/branch helper reuse. It includes 22 acceptance cases and concurrent PostgreSQL session proof plans.
+- #114 exact-head run `46254675814` was IN_PROGRESS at this checkpoint. No inventory schema or data has been written anywhere. #108 was informed in comment `7254762249` that #114 supersedes the earlier multi-branch-first proposal.
+
+### 5. Next execution gates
+
+1. Poll #113 and #114 exact-head CI; fix any documentation/test integration issue on their branches only.
+2. Obtain independent technical/security review of #113 T-31 catalog/modifier boundary and #114 lock/count-cutoff arithmetic.
+3. Resolve #102 verified-email and migration-history gates; keep it separate from the customer/kitchen stack.
+4. Finish full source review of #94/#101/#103, then prepare a no-deploy landing plan. Do not merge while it would trigger an unauthorized Pages publish.
+5. Only after T-34 v2 review passes, implement T-34A in an isolated PostgreSQL 16 test branch; no staging/production schema action without the separate gate.
+
+**Cycle result:** two new architecture deliverables opened (#113 and #114), one material security review posted to #102, and exact-head CI for the existing three-PR stack re-verified. All changes are visible on review branches; main remains unchanged.
