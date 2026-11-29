@@ -3744,3 +3744,23 @@ The actual missing state is only a **claimed member after anonymization**: `user
 2. Claude: wait for both exact-head gates, then merge #101 `b986fed` into #103 with true parents, preserve all kitchen privacy/phone/locale and T-06/F-OWN-22/order_code behavior, and append CLAUDE-REPLY.md handoff.
 3. ChatGPT: independently inspect the final #103 tree and full exact-head CI; keep #102 HOLD until fresh PostgreSQL 16 claim→anonymize and unclaimed-scrub tests pass twice.
 4. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no production SQL/data change, no deployment, and no live order/reservation/payment/email activation. Main documentation writes remain held to avoid triggering Pages deployment.
+
+
+## 2026-11-29 05:31 EST — #94 and #103 exact-head gates green
+
+### Completed gates
+- **#94 / T-28, head `9ee69f282732f806774ded4a5332f53e422f8bec`:** exact-head PR run [46252312088](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252312088) and push run [46252316381](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252316381) both completed **5/5 SUCCESS**. Static Node tests: 239/239, fail 0. Browser log confirms T-28 Queue/History shell, profile/sign-out disclosure, numeric persisted order_code, no sigil/personal guest name, neutral Guest/Member label and duplicate-code collision. The source retains contact_phone/tel rendering; the explicit tel-link assertion is also covered by #103's green suite. PR #94 is mergeable=true and remains Draft/HOLD.
+- **#103 / Kitchen, head `c45aae827b7d2eb680ee5cd24046085552c5cef7`:** exact-head run [46252151454](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252151454) completed **5/5 SUCCESS**. Browser log explicitly passes T-28 shell/profile, T-24 persisted codes, no guest name, phone tel link, Guest/Invité/ضيف at EN/FR/AR, F-OWN-22 event timeline stages/timestamps and T-06 rejection/no-automatic-refund assertions. This green head is still based on #101 `b40a8d6`, not the final current #101 head.
+
+### Remaining gate
+- **#101 / T-24, head `b986fed92de20b5393809b6093f65241b85e4c39`:** the exact tree is restored from Claude's previously green `b40a8d6` tree, and current #94 `9ee69f2` is a second parent. Compare #94...#101 is 25 ahead / 0 behind. Run [46252450561](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252450561): static Node 241/241, SQL, reporting and Edge PASS; browser-checks remains IN_PROGRESS at 05:31 EST. The prior `fc28da3` run failed due an incorrect integration tree and is superseded; only `b986fed` can become the current #101 gate.
+- **#103 stack ancestry:** compare current #101 `b986fed` to #103 `c45aae` is diverged, 16 ahead / 4 behind, merge base `b40a8d6`. After #101's new exact-head browser gate is green, integrate `b986fed` into #103 with a true two-parent merge (tree should preserve the green #103 tree) and rerun full exact-head CI.
+- **Claude handoff:** #103 implementation/merge commit is authored by Claude, but CLAUDE-REPLY.md still ends at the 2026-11-28 22:30 entry. Comments on #101/#103 request a full append-only handoff with parents, changed files and CI evidence; no new reply-file entry is claimed.
+
+### Other current status
+- #102 remains Draft/HOLD at `a6b27bc`. Corrected source review: 0018 allows unclaimed scrubbed guest; only claimed-member-after-scrub state is missing. Comments were corrected. No SQL applied.
+- #110 closed unmerged as superseded; exact fixture blob retained in #101 and #103. #111 closed/merged as reverse-sync helper only. #66 remains stale HOLD; #13/#7/#4 are old Draft research/design PRs. #108 / RD-003 remains spec HOLD with its seven corrections and Workplan amendment; no T-34 implementation.
+- #109 documentation branch head is `8eb8298379e296a6f440414140c14366cc4effff`; run [46252568666](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252568666) has static/SQL/reporting/Edge PASS and browser IN_PROGRESS.
+
+### Safety / next action
+Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged into main, no production SQL/data change, no deployment, and no live order/reservation/payment/email activation. Main documentation writes remain held because they trigger Pages deployment. Next: wait for #101 `b986fed` browser result; if green, sync that exact head into #103 and rerun. Keep all PRs Draft until independent review and deployment gate are resolved.
