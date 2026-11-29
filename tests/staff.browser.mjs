@@ -74,7 +74,10 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   ok(await page.locator("#staffScreen-queue .staff-order").count() === 1 && /Ready/.test(await page.textContent("#staffScreen-queue")), "stage chip filters the live queue");
   await page.locator(".staff-stage-chip[data-stage='all']").click();
   ok(summaryCalls.length===0, "Queue does not poll or fetch the History-only T-26 summary");
+  const pageErrors = []; page.on("pageerror", e => pageErrors.push(String(e)));
   await page.locator(".staff-shell-nav a[href='#history']").click();
+  await page.waitForTimeout(1000);
+  console.log("T-28 history debug", JSON.stringify({ summaryCalls: summaryCalls.length, historyRequests: requests.filter(u => u.includes("fulfilment_status=in.")).length, pageErrors, historyText: await page.textContent("#staffScreen-history") }));
   await page.waitForFunction(()=>/\$67\.75/.test(document.querySelector("#staffScreen-history")?.textContent||""));
   ok(/Today's summary/.test(await page.textContent("#staffScreen-history")) && /\$67\.75/.test(await page.textContent("#staffScreen-history")) && await page.locator("#staffCopySummary").count() === 1, "History shows T-26 net collected total and manual-copy action");
   await page.waitForFunction(()=>document.querySelectorAll("#staffScreen-history .staff-history-order").length===2);
