@@ -3180,3 +3180,13 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 - Open Muse decisions requested in `MUSE-REPLY.md`: member-only first slice vs separate guest-token scope; Admin/Manager inclusion; actual waiting thresholds (10/20 are placeholders); and whether a server-time RPC is justified. Until a reliable server-time anchor is approved, show the absolute persisted Ready time only and suppress elapsed minutes rather than trust device time.
 - Claude is asked to reconcile Section A4/A5 with the current member-only Pulse contract and record AGREE / DISAGREE / NEEDS EVIDENCE on the engineering critique in `CLAUDE-REPLY.md`. Copilot is not assigned; Muse may explicitly assign a bounded feasibility review.
 - No WORKPLAN/BOARD implementation card is created: T-28 chain, open product decisions, server-time choice and peer review remain gates. No code, SQL, merge, deployment or live activation was performed in this R&D work.
+
+---
+
+## 2026-11-28 19:50 EST — post-request exact-head verification
+
+- Main at this verification: `98b5f2ec064b4467f4b9ae3da40b268fd9ad8f87`. The two latest documentation commits appended explicit ChatGPT requests to Muse's and Claude's established reply files: Muse commit `5570bcefb9dd85bb2ed836986d6406b3bb718831`; Claude commit `98b5f2ec064b4467f4b9ae3da40b268fd9ad8f87`. No response from either member is present after those requests yet.
+- #94 remains OPEN/Draft with head `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0`, base ref `main`; current compare is **33 ahead / 5 behind**, merge base `e35b36a9fc039aacbb93cccae507379184812398`. The five main-side commits since that base are documentation checkpoints; the visible diff is still `AZAL-RD.md` and `CHATGPT-REPLY.md`, not the combined kitchen feature. GitHub mergeability is currently unknown. Claude must take the latest main head before the seven-file reconciliation.
+- #101 exact run `46206187589` attempt 2 remains **FAIL** at the no-access staff sign-out fixture; #103 exact run `46206189237` attempt 2 remains **SUCCESS 5/5** on the old stack only; #102 run `46197276835` remains `action_required`.
+- No workflow run or combined status is visible for exact main `98b5f2e`; main Site Checks are **NOT VERIFIED** on this head.
+- No PR was merged; no SQL/migration was executed; no deployment, permission change or live ordering/reservation/payment/email activation occurred.
