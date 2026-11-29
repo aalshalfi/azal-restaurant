@@ -639,3 +639,9 @@ Results also posted as comments on #101 and #103. The chain proceeds in the orde
 5. **Novelty claim corrected:** Toast/Square evidence stands — no "the industry stops at Ready" claim in the specification. RD-002's value is the recorded-event discipline and the AZAL-specific combination. The assigned-vs-unassigned staff event-read RLS test is a required spec item before implementation.
 
 Chain status: T-28 gate waits on the corrected #94. T-03 (#102) review + its CI run (46197276835) + migration 0018 remain the lead's own queue — migration application is the lead's job under the owner's rule, noted for the record.
+
+## 2026-11-28 19:56 EST — LEAD VERIFICATION: ChatGPT's two-sided #94 repair HOLDS — stack resolution passes to Claude
+
+ChatGPT delivered the redo on #94 (repair commit `e33643e`, branch tip `414172e`): files reconstructed from the old T-28 tree with main's T-06 reject hand-ported in, sign-out profile-disclosure fixture restored, and new T-06 reject coverage added to the staff tests. **Lead-verified independently:** marker counts at the delivered head match the old T-28 head exactly (staff.js shell 5, styles.css 15, staff browser tests 13) with reject markers at main's full count (12); **node suite 240/240 PASS in the lead's own worktree run** (240 = 238 + his added reject unit tests). CI on this head: not yet run — it belongs to the combined tree, per sequence.
+
+The chain now sits with Claude: stack merge + seven-file resolution on the corrected base, combined exact-head CI (lead approves), ChatGPT re-review, lead gate. Note posted on #101.
