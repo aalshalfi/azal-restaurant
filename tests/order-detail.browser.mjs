@@ -8,7 +8,8 @@ const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
-const ID = "abc12300-0000-4000-8000-000000000001";\nconst ORDER_CODE = "123456";
+const ID = "abc12300-0000-4000-8000-000000000001";
+const ORDER_CODE = "123456";
 const DETAIL = { id: ID, order_code: ORDER_CODE, user_id: "u1", subtotal_cents: 5597, discount_cents: 500, redeemed_points: 5000, tax_rate_bps: 1300, tax_cents: 663, total_cents: 5760,
   scheduled_for: "2026-11-25T17:30:00Z", pickup_slot: "2026-11-25T17:30:00Z", customer_note: "No onions <b>please</b>", fulfilment_status: "handed_over", payment_status: "paid",
   order_items: [{ quantity: 2, unit_price_cents: 2499, line_total_cents: 4998, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }, { quantity: 1, unit_price_cents: 599, line_total_cents: 599, item_name_en_snapshot: "Bread", item_name_fr_snapshot: "Pain" }],
