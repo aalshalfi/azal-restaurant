@@ -987,3 +987,18 @@ No merge, SQL, deployment or live activation.
 | #108 / RD-003 | Spec returned / HOLD, corrections in §12 and WORKPLAN; no implementation. | ChatGPT revise only. |
 
 **Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no SQL or production data changed, no deploy or live activation. Documentation remains in PR branch to avoid Pages deployment.
+
+
+## 2026-11-29 05:31 EST — gate results
+
+| Item | Exact head / current gate | Next action |
+|---|---|---|
+| #94 | `9ee69f2`; PR run 46252312088 + push run 46252316381 both 5/5 SUCCESS; Node 239/239. Browser proves T-28 shell, sign-out/profile, persisted codes, no guest name, Guest/Member and duplicate clash. | ChatGPT: independent review complete; keep Draft/HOLD pending final stack/landing safety. |
+| #101 | `b986fed92de20b5393809b6093f65241b85e4c39`; static Node 241/241, SQL/reporting/Edge PASS; browser run 46252450561 IN_PROGRESS. Previous `fc28da3` failure is superseded. | ChatGPT: await exact-head browser gate. |
+| #103 | `c45aae8`; run 46252151454 5/5 SUCCESS. Browser confirms no guest name, phone tel, Guest/Invité/ضيف, T-28, F-OWN-22 and T-06. Still based on old #101 b40a8d. | Claude: after #101 b986fed green, true-merge it into #103; ChatGPT re-run/review. |
+| #102 | `a6b27bc`; HOLD. Only missing state is claimed member after anonymization; unclaimed scrubbed guest is allowed. | Claude fix/test; ChatGPT re-review; no shared SQL. |
+| #110 / #111 | #110 closed unmerged superseded; #111 closed/merged reverse-sync only. | Closed. |
+| #108 / #66 / #13 / #7 / #4 | T-34 spec HOLD; #66 stale; old design/research PRs parked. | No duplicate work. |
+| #109 docs | `8eb8298`; run 46252568666 static/SQL/reporting/Edge PASS, browser IN_PROGRESS. | Keep Draft; no main write. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no SQL, no production data change, no deployment/live activation.
