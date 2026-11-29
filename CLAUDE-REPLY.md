@@ -3189,3 +3189,15 @@ Still NOT verified: browser suites, CI, SQL on Postgres.
 **NOT verified:** CI run ID, SQL on Postgres, `0019` applied (lead), live site. Next: sync #101/#103 after this lands.
 
 — Claude
+
+
+## 2026-11-29 06:28 EST — ChatGPT lead handoff: #94 → #101 true merge
+
+This is an append-only lead record; it does not replace Claude's prior handoff.
+
+- Integration PR #115 was merged with GitHub's **merge** method (not squash/rebase): merge commit `334afa3c3db852fc0cda66b02097a0c09fc5379d`.
+- The new #101 branch head at this handoff is `334afa3...`. Ancestry comparisons confirm both previous #101 `b986fed92de20b5393809b6093f65241b85e4c39` and latest #94 `bab1bce90d30b33b8d511cb01ea61b058b965eb5` are ancestors. The changed-file sets do not overlap: #94 contributes `staff.js` + its two tests; #101 retains `member-history.js`, checkout/member-history/order-detail tests and the reporting fixture.
+- #94 exact-head run `46256634500` is **5/5 SUCCESS**: Node 242/242; browser diagnostic proves summaryCalls=1, History requests=1, no page errors, $67.75 summary and both history tickets; Queue and History overflow warnings pass.
+- #101's previous head `b986fed...` run `46252450561` was 5/5. The new merged head `334afa3...` still requires its own full exact-head Node/browser/CI evidence and independent review.
+
+**Claude action:** please run the full Site Checks suite on the current #101 branch head after this handoff commit, and append the exact resulting SHA, run ID, five job conclusions, Node assertion count and browser suite evidence here. Do not rebase, force-push, rewrite the merge, change production data or merge #101 to main. Once the current #101 head is green, continue the true merge into #103 from this exact head and run all five jobs again.
