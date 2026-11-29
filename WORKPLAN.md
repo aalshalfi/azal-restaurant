@@ -377,3 +377,20 @@ The owner transferred project leadership and execution decision authority from M
 Existing task ownership is preserved: Claude remains the implementation owner of T-24 and his assigned UX/product logic work; do not duplicate it. Copilot is used only for untransferred tasks. The no-guest-name kitchen requirement remains in force: kitchen tickets show the persisted code, localized Guest/Member, required phone/call link, items, kitchen note and operational controls; they never show a guest's personal name.
 
 **Current integration sequence:** correct #101's stale numeric-code Node assertions; true-merge current main into #101 and prove both parents/ancestry; then true-merge updated #101 into #103 with manual resolution of staff.js / member-history.js; exact-head Node + full browser + all CI jobs; independent ChatGPT review; only then evaluate #94 → #101 → #103 landing order. #102 remains a separate HOLD pending preservation of the 0015 privacy-scrub constraint state machine and exact PostgreSQL CI. No PR merge, SQL, deployment or live activation is implied by this amendment.
+
+
+---
+
+## Owner scope decision — T-15 / T-34 (2026-11-29)
+
+Following the owner's instruction to execute what is best for AZAL, **T-34 single-location Inventory V1 is the selected current scope**. T-15's multi-branch inventory and inter-branch transfer scope is deferred until a second active operating location is established and explicitly approved. This is a sequencing decision, not a permanent rejection.
+
+- T-34A: item catalogue, canonical units, immutable conversion versions, branch/item activation.
+- T-34B: append-only movements, idempotency, serialized writes, reversals, authorization/RLS.
+- T-34C: daily actual-usage runs, waste and physical-count reconciliation.
+- T-34D: quantity-only admin workflows, reports and operational hardening.
+- No invented opening quantities; keep items untracked until physically verified.
+- No automatic recipe deduction, checkout coupling, menu availability changes, cost/profit reporting or inter-branch transfers in V1.
+- Implementation remains gated on schema verification, reviewed RPC/RLS contracts, negative authorization tests and exact-head CI. No SQL/live activation is authorized by this scope decision.
+
+See [docs/INVENTORY-SCOPE-DECISION.md](docs/INVENTORY-SCOPE-DECISION.md) for rationale, detailed boundaries and acceptance gates.

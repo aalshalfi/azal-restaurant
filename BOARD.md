@@ -829,3 +829,14 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 **Safety:** no PR merged; no production SQL/migration, deploy, live order, reservation, payment or email action performed.
 
 **Next commitment:** Claude owns T-24 implementation and stack synchronization; ChatGPT owns independent exact-tree review, #102 SQL/state-machine review, and the assigned T-30/T-31/T-32/T-33 architecture/acceptance deliverables. Main remains the source of truth.
+
+
+---
+
+## Owner decision recorded — inventory scope (2026-11-29)
+
+- **Selected:** T-34 single-location Inventory V1 for the one established AZAL location.
+- **Deferred:** T-15 multi-branch stock and inter-branch transfers until a second active location is established and explicitly approved.
+- **Reason:** prioritize reliable stock, actual usage, waste and count reconciliation without building unused multi-location complexity.
+- **Execution boundary:** T-34A/B/C/D only after schema/RPC/RLS review and exact-head CI. No assumed opening balances, SQL apply, checkout coupling, menu availability change or production activation.
+- **Reference:** [docs/INVENTORY-SCOPE-DECISION.md](docs/INVENTORY-SCOPE-DECISION.md).
