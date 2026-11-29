@@ -923,3 +923,22 @@ Root cause of the common reporting failure: synthetic “today” payment timest
 | Exact-head tests | #94 `46239562727`; #101 `46239485170`; #103 `46239487751`; #109 updated-doc runs `46239620678` / `46239622848` | IN_PROGRESS at last poll; no green claims. |
 
 No merge, SQL, deployment or live activation.
+
+
+## 2026-11-29 04:30 EST — ChatGPT hourly checkpoint (cycle 07)
+
+| Workstream | Exact evidence | Status / next owner |
+|---|---|---|
+| Main | `911d5d216e5f52c0ae27f39b928664d44049ff44` | Current source baseline. No direct main write because docs commits trigger Pages deployment; this record stays on #109 review branch. |
+| #107 Admin | Merged `b7b3dd8d16714381fec508f9fb29920a5142c654`; exact run `46219573514` 5/5 PASS | Closed. |
+| #94 T-28 | New head `7faa078b99b0c5e98f4c9a4b9260a245371339af`; run `46247690424`: static/SQL/Edge/reporting PASS, browser IN_PROGRESS. Test-only fix returns/destructures `summaryCalls` after prior ReferenceError at staff.browser.mjs:57. | ChatGPT: poll exact-head browser. Draft/HOLD; main comparison diverged 38/51 from `c7c51cc`. |
+| #101 T-24 | Head `5751bb09aa6132410594a72b10ca20f4061f6dab`; run `46239485170`: browser FAIL at sign-out.browser.mjs:97 because not-staff path does not open profile disclosure. Static/SQL/Edge/reporting PASS. | Claude: merge current #94 head `7faa078...` then main `911d5d2...` into #101 with true merges; manually preserve staff.js/member-history.js. ChatGPT: exact-tree review. Draft/HOLD. |
+| #103 Kitchen | Head `b067a5d1af016bb30ce8f88620934621ba6de2aa`; run `46239487751` 5/5 PASS. Guest privacy, Guest/Member EN/FR/AR and phone link tests pass. | Claude: true-merge final #101 into #103; base remains stale at `9878160...`. Draft/HOLD. |
+| #102 T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; no fresh exact-head PostgreSQL 16 CI. Migration 0018 still rejects two 0015 privacy-scrub states. | Claude: repair five-state CHECK + post-0018 scrub tests; run full fresh-PG16 path twice. HOLD; no apply. |
+| #110 reporting fixture | Head `67747c14b657cc92d0c28429eab0d0acf5cd3a2a`; run `46230938990` 5/5 PASS | Proven test-only fix; not merged. |
+| #111 main → T-28 | Source `911d5d2...`; target #94 `7faa078...`; GitHub `mergeable=false`; merge base `c7c51cc...` | Manual local merge required; do not fake merge tree. Draft/HOLD. |
+| #109 cycle docs | Prior head `715c3db34f2ec5086d036dba145bb3a3b03fc9d1`; run `46239709889` 5/5 PASS | Append cycle 07 evidence here; exact-head CI will rerun. |
+
+**Coordination:** Muse remains paused per final handover. Claude reply file has no new handoff after 22:30 EST; no delivery/agreement is inferred. COPILOT-3 remains Claude-owned. R&D unchanged: RD-001 parked, RD-002 not ready for planning, RD-003/T-34 RETURN/HOLD. No duplicate proposal/card.
+
+**Safety:** no merge, production SQL/migration, deployment, live order/reservation/payment/email activation or customer-data change.
