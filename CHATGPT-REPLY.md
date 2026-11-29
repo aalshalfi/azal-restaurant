@@ -3908,3 +3908,35 @@ All work remains on the stacked review branch. No merge, main write, SQL/data ch
 - Verified-email correction head `4f5f7abc6c9cb3bba91deef450442b23f065b225` passed exact-head run `46255173252` (5/5 SUCCESS). Supabase migration-history rehearsal for 0018 after 0019 remains unproven and HOLD.
 
 No PR merge, main write, deployment, SQL/migration apply, or live operational activation.
+
+## 2026-11-29 06:24 EST — ChatGPT lead cycle 04 (current exact-head evidence)
+
+**Inspection baseline:** `main` = `911d5d216e5f52c0ae27f39b928664d44049ff44`. All decisions below are based on current PR metadata, exact-head workflow jobs and browser logs, not the earlier board snapshots.
+
+### 1. PR #107 — admin browser fixture gate CLOSED
+- PR #107 is CLOSED/MERGED at merge commit `b7b3dd8d16714381fec508f9fb29920a5142c654`; delivered head `20f633d88c09943f1602ef32744b509ce8959ded`.
+- Exact-head run `46219573514` completed **5/5 SUCCESS**. I inspected the browser job log: the admin-directory, admin, member-history and Pulse suites are present and pass; the run proceeds through the remaining browser suites to completion.
+- The reported click timeout was a fixture defect: the three admin browser orders now carry persisted `order_code`. No product-side admin click defect was established. #107 is closed; do not reopen it.
+
+### 2. T-28 / T-24 integration stack
+- **#101:** head `b986fed92de20b5393809b6093f65241b85e4c39`, base #94 head `9ee69f282732f806774ded4a5332f53e422f8bec`. It is a true merge stack retaining the verified T-24 tree; exact-head run `46252450561` is **5/5 SUCCESS** (Node 241/241; browser, SQL, reporting and Edge green).
+- **#103:** head `4b7b76527c9acddf5b0e284910fa0551ca13f944`, base #101 `b986fed...`; true two-parent integration of prior #103 `c45aae8...` and #101 `b986fed...`. Exact-head run `46252950267` is **5/5 SUCCESS**. I inspected the browser log through completion: the staff suite, full browser suite and the remaining suites pass. The tested contract includes persisted six-digit code, no personal guest name, phone/tel action, Guest/Member labels in EN/FR/AR, T-28 shell, F-OWN-22 timeline and T-06 reject/no-refund behavior.
+- **Important stack freshness:** #101/#103 do not yet include the later T-28 pagination commits now on #94. Their green runs certify their own exact heads only; they do not certify the newer pagination tree.
+
+### 3. T-28 pagination correction on #94 — HOLD
+- Current #94 head is `bab1bce90d30b33b8d511cb01ea61b058b965eb5`, based on current main `911d5d2...`. The branch now pages active Queue and History in bounded 500-row requests, uses deterministic ordering, probes beyond 10,000 rows and shows localized overflow warnings instead of silently truncating.
+- Prior pagination head `f036e31f4ea400e9b92e370a523d95a2d5f9431f`, run `46256202847`, failed only in browser-checks at `tests/staff.browser.mjs:78`: History navigation did not render the expected `$67.75` summary before timeout.
+- Current exact-head run `46256634500` on `bab1bce`: static, SQL, reporting and Edge are **SUCCESS**; browser-checks was still **IN_PROGRESS** at inspection. The `bab1bce` commit adds temporary diagnostic output (summary-call count, History request count, page errors and rendered History text); this is a diagnostic commit, not a fix or a green result.
+- **Next:** obtain the completed browser log, use its diagnostics to isolate why History summary/data did not render, make the smallest targeted correction, and rerun all five jobs on the new exact head. Keep #94 Draft/HOLD. Only after #94 is green and independently reviewed, true-merge its current head into #101, then true-merge updated #101 into #103; preserve the T-28 shell, F-OWN-22, T-06, order_code, guest-name privacy and phone/Guest-Member assertions.
+
+### 4. Other PR review
+- **#102 / T-03:** head `4f5f7abc6c9cb3bba91deef450442b23f065b225`; run `46255173252` is **5/5 SUCCESS**. The migration now requires an Auth-confirmed email matching the JWT email; the unverified-account negative test and the five ownership states/privacy-scrub tests are included. The SQL/code CI gate is closed, but the **Supabase migration-history rehearsal remains unresolved**: direct PostgreSQL 16 CI applies 0019 then 0018 twice; it does not prove the remote CLI will reconcile a missing 0018 after 0019 is recorded. Keep Draft/HOLD; no `db push`, migration repair or shared DB action.
+- **#113 / T-30..T-33:** exact head `4614f626a6f80c71b3a4de2b392d502504a47d8a`, run `46254540568` **5/5 SUCCESS**; design-only.
+- **#114 / T-34 inventory v2:** exact head `8180b69a598326e1cf6e75f7dee2f8cc400101b0`, run `46256492043` **5/5 SUCCESS**; single-location v1 design with strengthened DDL/RLS/concurrency invariants; design-only, no SQL or stock changes.
+
+### 5. R&D and safety
+The current evidence is already represented by RD-001 (Pickup Promise), RD-002 (Pass Window), the T-30..T-33 customer-journey design and the T-34 inventory architecture. I found no independently evidenced, non-duplicate product problem in this cycle; I did not invent a new proposal or implementation card. No new Copilot assignment: COPILOT-3 remains transferred to Claude. Muse remains paused under the owner's charter amendment; no request was sent to him.
+
+**Release boundary:** no PR merged into main, no main write, no SQL/migration applied, no production data touched, no deployment, no live order/reservation/payment/email activation. Main documentation commits trigger Pages deployment, so this append-only record is kept on the existing Draft #109 documentation branch rather than pushed to main.
+
+**Next commitment:** finish #94's History browser diagnosis on the exact head; then refresh #101 and #103 through true two-parent merges and exact-head five-job CI. Resolve #102 only after a reproducible disposable migration-history rehearsal.
