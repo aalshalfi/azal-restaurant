@@ -4033,3 +4033,20 @@ No main merge, deployment, SQL/migration apply, staging/production data change, 
 I made and recorded the lead phase decision after checking WORKPLAN T-15 and T-29 against T-34 v2: one-location T-34 quantity ledger now; T-15 multi-branch deferred until a second branch is owner-approved; low-stock advisory only; T-21 owns permanent availability; T-29 owns the temporary audited Kitchen sold-out override; checkout validates explicit server-side availability, not stock balance. Future inventory-to-checkout coupling needs a separately approved reserve/decrement/release policy and concurrency tests.
 
 This resolves the current V1 scope ambiguity, not the future owner approval for a second branch. It is recorded in WORKPLAN/AZAL-RD and PR #114 comment `7255242272`. No SQL, branch, stock or availability data changed.
+
+
+## 2026-11-29 06:55 EST — #94 clean head green; #101 refreshed by second true merge
+
+- #94 clean head `fc926d3b30a9466d2b3a004aac85b47a466de979` exact run `46257691311` is **5/5 SUCCESS**. Node **242/242**; browser log shows the full suite passes, including History summary/data, no guest identity, persisted order codes and both Queue/History overflow warnings. Temporary diagnostic lines are gone.
+- Integration PR #117 was merged into #101 with GitHub's **merge** method, not squash/rebase. Merge commit `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`. Ancestry comparisons confirm prior #101 head `50116b0...` and clean #94 head `fc926d3...` are both ancestors.
+- Current #101 head is `148fe76b4f4d732d57116d4c847b4d35c18b24e2` (documentation-only `CLAUDE-REPLY.md` handoff after the merge), base #94 `fc926d3...`. No exact-head workflow run/status is exposed yet. Claude was asked in PR comment `7255258574` to run all five Site Checks on exactly `148fe76...`; no reply observed. #101 stays Draft/HOLD.
+- #103 remains `4b7b76527c9acddf5b0e284910fa0551ca13f944`, green run `46252950267` for its old head only, base still old #101 `b986fed`. Manual integration plan is documented in comment `7255162041`; do not merge until #101 current head is green.
+
+### Other gates
+- #102 remains HOLD on both the `voided` payment-state predicate and the Supabase migration-history rehearsal; comment `7255094207` contains the exact predicate and negative-test requirement.
+- #113 remains design-only, exact head `4614f626...`, run `46254540568` 5/5.
+- #114 latest design head `6876c01e1388de2cd6e6ca9fde40fb66d38b094f` pins `public.branches.active` to the verified baseline. Run `46257821313` has four jobs green; browser-checks remains in progress. The T-15/T-34 phase mapping is now recorded as a lead decision in WORKPLAN/AZAL-RD and #114 comment `7255242272`; no stock/availability behavior changed.
+- #107 remains closed/merged; exact run `46219573514` 5/5.
+- #115 and #117 are branch-only sync PRs merged with true merge commits; #116 verification-only draft was closed without merge because the API-created draft did not trigger Actions.
+
+**Release boundary:** main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge/write, SQL, migration, production data, deployment or live operation. All audit and R&D additions remain on Draft #109.
