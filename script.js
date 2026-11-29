@@ -598,14 +598,21 @@ function applyMenu(items){
  renderProducts(tabs?.querySelector("button.active")?.dataset.category||"All",search?.value||"");
  renderCart();
 }
+// menu-data.js ships the menu with the page, so the first render already has it: no fetch to wait
+// for, no flash of a loading line, and the checkout is never briefly disabled on a full cart.
+function primeMenuSync(){
+ if(!AZAL_MENU||!window.AZAL_MENU_DOC)return false;
+ AZAL_MENU.prime(window.AZAL_MENU_DOC);
+ if(!AZAL_MENU.items.length)return false;
+ applyMenu(AZAL_MENU.items);
+ return true;
+}
 async function loadMenu(){
  if(!AZAL_MENU)return;
  await AZAL_MENU.load();
  applyMenu(AZAL_MENU.items);
 }
-renderProducts();
-renderCart();
-loadMenu();
+if(!primeMenuSync()){renderProducts();renderCart();loadMenu()}
 
 productGrid?.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const id=String(b.dataset.add);const item=products.find(x=>x.id===id);if(!item||item.available===false)return;cart.set(id,(cart.get(id)||0)+1);renderCart();announce(t("cartLive").replace("{dish}",dishName(id)));const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",search?.value||"");});
 cartItems?.addEventListener("click",e=>{const b=e.target.closest("[data-change]");if(!b)return;const id=String(b.dataset.change),next=(cart.get(id)||0)+Number(b.dataset.delta);if(next<=0){cart.delete(id);announce(t("cartLiveRemoved").replace("{dish}",dishName(id)));}else cart.set(id,next);renderCart();const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",search?.value||"")});

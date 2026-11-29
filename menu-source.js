@@ -45,6 +45,15 @@
     return { categories, items, provisionalPrices: doc.provisionalPrices !== false };
   }
 
+  // Hand the menu in directly, with no network: used by the test harness, and by any page that ever
+  // renders the menu server-side. Same state as a successful load().
+  function prime(doc) {
+    const n = normalize(doc || {});
+    state.items = n.items; state.categories = n.categories;
+    state.provisionalPrices = n.provisionalPrices; state.loaded = n.items.length > 0;
+    return state;
+  }
+
   const state = { items: [], categories: [], loaded: false, provisionalPrices: true, refreshedAt: null };
 
   const liveAllowed = () => {
@@ -55,6 +64,9 @@
 
   async function load() {
     if (state.loaded) return state;
+    // menu-data.js puts the document on the page, so the menu is ready with the first paint and the
+    // storefront never races a fetch. menu.json is the fallback for a page that does not ship it.
+    if (root.AZAL_MENU_DOC) { prime(root.AZAL_MENU_DOC); if (state.loaded) return state; }
     try {
       const res = await fetch("menu.json", { cache: "no-cache" });
       if (!res.ok) throw new Error("menu_http_" + res.status);
@@ -92,15 +104,6 @@
       state.refreshedAt = Date.now();
       return changed;
     } catch { return false; }
-  }
-
-  // Hand the menu in directly, with no network: used by the test harness, and by any page that ever
-  // renders the menu server-side. Same state as a successful load().
-  function prime(doc) {
-    const n = normalize(doc || {});
-    state.items = n.items; state.categories = n.categories;
-    state.provisionalPrices = n.provisionalPrices; state.loaded = n.items.length > 0;
-    return state;
   }
 
   const api = {
