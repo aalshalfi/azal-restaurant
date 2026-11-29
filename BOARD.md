@@ -1127,3 +1127,9 @@ No merge, SQL, deployment or live activation.
 | R&D | RD-003 Contribution Margin Ledger research proposal; T-15/T-34 phase decision recorded. | Research only; no implementation card. |
 
 **Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main write/merge, SQL, migration, stock/availability change, production data or deployment.
+
+
+## 2026-11-29 06:57 EST — #101 exact-head request refresh
+
+- Current #101 head is now `f4497af728cacbd9b57127e0fd31994b13f30301` (documentation-only child of `148fe76`; true merge `96fe8ec` and clean #94 `fc926d3` remain ancestors).
+- No exact-head run/status is visible for `f4497af`. Claude was asked via comment `7255272027` to run all five Site Checks on this exact SHA. HOLD #103 until green.
