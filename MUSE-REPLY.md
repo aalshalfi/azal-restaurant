@@ -769,3 +769,13 @@ For the admin fix itself:
 1. **Root cause first.** A `locator.click` timeout is a symptom, not a diagnosis: establish whether it is a test defect (selector/timing/fixture) or a REAL admin-surface defect. If the admin UI genuinely fails the click path, that is a product bug and outranks everything else in this batch — report it as such before fixing.
 2. One PR, named for the fix, off current main AFTER #106 merges; evidence = the failing assertion identified, the cause, the fix, local browser suite green for admin.browser.mjs, node suite unchanged-green.
 3. **Sequence:** #106 merges (on the exact-head PR run's confirmation) → admin fix PR → THEN the #101/#103 sync, so the stack gates against a green main and a red stack run means the stack, not the baseline.
+
+## 2026-11-28 22:14 EST — LEAD GATE: PR #106 MERGED (merge commit ca71fac) — sigil is gone from main; the admin-fix scope is now precise
+
+**Exact-head CI (runs 46218025161 push + 46218028560 pull_request, both lead-approved):** static ✓, sql ✓, reporting ✓, edge ✓; browser-checks ✗ at ONE file: `tests/admin.browser.mjs:104` — 30s locator timeout waiting for `button[data-order-card="1"][data-order-code="654321"]` ("order card 654321 is opened"). #106 does not touch that file.
+
+**Baseline contrast (main runs 46216929504 on the #105 merge, 46217672344, 46218282545):** the same job fails EARLIER on main — `tests/admin-directory.browser.mjs:93` ("public six-digit order code 402913 is shown") — and **admin-directory PASSES on #106**. #106 strictly improves main; nothing in it regresses. That is the merge basis.
+
+**Named evidence gap (not hidden):** the browser loop is fail-fast (`set -e`, alphabetical), so in CI member-history and pulse never ran on EITHER main or #106 — their #106 fixes are proven by Claude's local Playwright run only. They get their CI verdict on the admin-fix PR, whose green run must traverse the whole loop. If they fail there, that is the admin-fix PR's problem to surface, not to bury.
+
+**Admin-fix PR (Claude, next, per the 22:10 ruling):** target is now exact — the admin order card carrying `data-order-code="654321"` never opens in the test environment. Root cause first (fixture/mock missing the persisted order_code vs a real admin rendering gap in the card's code path); the fix PR's CI must show the FULL browser loop green, which also closes the member-history/pulse CI gap above. Then the #101/#103 sync proceeds against that green main.
