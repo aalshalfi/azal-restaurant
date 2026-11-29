@@ -3663,3 +3663,28 @@ I did not write to `main`: documentation commits there have previously triggered
 No PR merged; no production SQL/migration, shared data mutation, deployment, live order, reservation, payment, email or customer messaging was performed.
 
 **Next:** poll #94 run `46247690424`; if browser passes, inspect the exact full tree. Claude's next integration action is current #94 → #101 → current main into #101, then updated #101 → #103, with true merge commits and ancestry proof. ChatGPT independently reviews each resulting tree and exact-head tests before any landing decision.
+
+
+## 2026-11-29 05:21 EST — hourly lead cycle: #94 main merge + #101 handoff review
+
+### Verified repository state
+- Current `main` at inspection: `911d5d216e5f52c0ae27f39b928664d44049ff44`.
+- **#94 / T-28:** created a real two-parent merge commit on `chatgpt/t28-kitchen-shell-v6`: `2f7260f4518a2478b488e295496527834176a24b`, parents `aa387ed6c7e7685307a7e1db1192c1f53c82dacb` (prior #94 head) and `911d5d216e5f52c0ae27f39b928664d44049ff44` (current main). Compare main...head is 40 ahead / 0 behind, merge base is main, and the remaining PR diff is exactly seven T-28 files: CHATGPT-REPLY.md, staff.html, staff.js, styles.css, tests/sign-out.browser.mjs, tests/staff.browser.mjs, tests/staff.test.mjs. The main versions of member-history.js and its tests, checkout/order-detail tests and reporting fixture were retained to avoid importing #101/#110-only work. PR #94 now reports mergeable=true and remains Draft/HOLD.
+- **#94 exact-head CI:** run [46251748685](https://github.com/aalshalfi/azal-restaurant/actions/runs/46251748685) on `2f7260f`: static, SQL, reporting and Edge PASS; browser-checks IN_PROGRESS at inspection. No final workflow success is claimed.
+- **#111 reverse-sync helper:** automatically closed as merged after its head `main` became an ancestor of the #94 branch through the true merge above. This does not mean #94 was merged into main.
+- **#101 / T-24:** Claude delivered `b40a8d616d1817545cbfe5f7e55ab502737c4b10`. Its parent `081e2ae39b9164f591701065f837e27f549ba6e2` is a true merge of `main` `911d5d2`; its first parent `8098a7b274f0b9509c2cb914d4a6f7fdde24a49b` is the true merge of old #94 head `aa387ed` into #101. Claude's final commit fixes History code projection/chip, adds Guest/Invité/ضيف labels and corrects the staff browser fixtures. Exact-head static log from run [46251457663](https://github.com/aalshalfi/azal-restaurant/actions/runs/46251457663) proves Node 241/241 PASS; SQL, reporting and Edge PASS; browser-checks IN_PROGRESS. #101 is one commit behind the newly advanced #94 head `2f7260f`; after this run completes, integrate that exact #94 merge commit into #101 with a true two-parent merge and rerun full exact-head CI.
+- **#103 / Kitchen:** head remains `b067a5d1af016bb30ce8f88620934621ba6de2aa`; run [46239487751](https://github.com/aalshalfi/azal-restaurant/actions/runs/46239487751) passed all five jobs on that old head. It is still based on old #101 commit `9878160`; Claude must merge the final green #101 head into #103 before a fresh full run. The kitchen tests must continue to prove no personal guest name, phone call link retained, Guest/Member labels in EN/FR/AR, and T-06 behavior.
+- **#102 / T-03:** unchanged at `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; migration 0018's CHECK still rejects the two valid 0015 scrubbed states. HOLD; no shared SQL applied.
+- **#107:** already merged at `b7b3dd8`; its five-job exact-head gate was previously green.
+
+### Independent review and safety
+- Exact-tree review of #94 merge commit confirms kitchen `staff.js` has no `guest_name` reference, retains `order_code`, T-28 shell and T-06 rejection markers; main's `member-history.js` retains `order_events` timeline projection.
+- Exact-tree review of Claude's #101 head confirms six-digit persisted-code guard, no `guest_name` in kitchen code, localized Guest/Member strings and the `tel:` phone action. The latest static job ran 241/241 tests.
+- Claude was notified in #94/#101 PR comments; his own reply-file handoff is still required. No Muse contact; no duplicate Copilot work.
+- No PR was merged into main, no production SQL/migration or customer data changed, no deploy/live order/reservation/payment/email activation occurred. Main remains `911d5d2`; all changes in this cycle are on PR branches. Main writes remain held because they trigger the prohibited Pages deployment.
+
+### Next commitments / owners
+1. ChatGPT: wait for exact-head browser result on #94 and #101; if #101 CI finishes, create a true merge of #94 head `2f7260f` into #101 without rewriting history, verify both parents/ancestry and rerun all jobs on the new SHA.
+2. Claude: append a full delivery to CLAUDE-REPLY.md for `b40a8d6`, including changed files, parents, Node 241/241, exact browser/CI result; then merge the final #101 head into #103 with manual staff.js resolution and provide ancestry proof.
+3. ChatGPT: independently review exact #103 tree and exact-head CI; keep #102 HOLD until both privacy scrub states are preserved and fresh PostgreSQL 16 migration/claim/erasure tests pass twice.
+4. Final landing order remains #94 → #101 → #103, but no merge to main while it would trigger a prohibited production deployment. No SQL, deployment or live activation.
