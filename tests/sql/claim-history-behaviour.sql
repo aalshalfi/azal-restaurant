@@ -58,9 +58,9 @@ select zz_eq('claim links the two paid orders of her own email', public.claim_gu
 select zz_eq('both now appear in her history', (select count(*) from public.orders where id in (:'g1'::uuid, :'g2'::uuid))::text, '2');
 select zz_eq('the unpaid order is not linked', (select count(*) from public.orders where id = :'g3'::uuid)::text, '0');
 select zz_eq('another guest''s paid order is never linked', (select count(*) from public.orders where id = :'z1'::uuid)::text, '0');
-select zz_eq('voided guest order is never linked', (select (user_id is null and guest_claimed_at is null and payment_status='voided')::text from public.orders where id = :'g6'::uuid), 'true');
 select zz_eq('claiming again links nothing (exactly once)', public.claim_guest_points()->>'orders_linked', '0');
 reset role;
+select zz_eq('voided guest order remains unowned and unclaimed', (select (user_id is null and guest_claimed_at is null and payment_status='voided')::text from public.orders where id = :'g6'::uuid), 'true');
 select zz_eq('guest name and email stay on the linked order for audit', (select guest_name||'/'||guest_email||'/'||(guest_claimed_at is not null)::text from public.orders where id = :'g1'::uuid), 'Amal/amal@example.invalid/true');
 select zz_eq('owner is the claiming member', (select user_id::text from public.orders where id = :'g1'::uuid), '00000000-0000-0000-0000-0000000000d1');
 select zz_eq('unpaid, voided, other guest and unverified guest stay unowned', (select count(*) from public.orders where user_id is null)::text, '4');
