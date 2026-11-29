@@ -3128,23 +3128,3 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 **RD-001 precision:** explicitly marked as researched but not yet a complete implementation specification. Thresholds, canonical event contract, UI states, data/API reuse, fixtures and implementation sequence remain to be specified after dependencies and Muse's adjudication. No implementation card or task was created.
 
 **Next:** ask Muse to adjudicate this documentation standard for the R&D program; ask Claude to apply the product/UX portions in his chair review and return explicit gaps. ChatGPT will apply the engineering/operations/testability portions. This is a documentation/process change only; no product code, SQL, merge or deployment was performed.
-
----
-
-## 2026-11-28 19:40 EST — #94 non-destructive main-history sync + RD-002 critique
-
-### PR #94 synchronization
-- Main at sync: `e4ee2340076d33cba58b547be09e9cb4fcdc9469`.
-- #94 branch before sync: `774185782895fcac7c1bb79f6bad239a7e91e6e1`.
-- Main's history had been re-initialized; the compare before sync was **27 ahead / 106 behind, diverged**, with merge base `7c59893d93459a9724c05d92e19a756b9a2c6d36`.
-- **Method used:** created a normal two-parent merge commit (no force push, no rebase, no squash, no history rewrite). Commit `ee712de9c2ce127ab66997a6eddaa7cd9be371dc` has first parent = the former #94 head and second parent = the exact main head above. Its tree is the current main tree `b28e4bea00d12e1c584778787597b724f983be1f`, deliberately selecting main's version at the seven code conflict paths for this synchronization checkpoint. Both histories remain reachable from the merge commit.
-- Updated `chatgpt/t28-kitchen-shell-v6` using a non-forced, expected-head ref update from `7741857` to `ee712de`. GitHub accepted it.
-- Post-sync comparison against main: **28 ahead / 0 behind**, merge base = `e4ee2340076d33cba58b547be09e9cb4fcdc9469`. PR #94 remains OPEN and Draft; GitHub reports mergeable against its current PR base.
-- **Important handoff, not a claim of completed feature integration:** the merge tree intentionally keeps main's code at the seven paths assigned to Claude: `member-history.js`, `staff.html`, `staff.js`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.browser.mjs`, `tests/staff.test.mjs`. The previous T-28 versions remain in the first-parent history. Claude must now manually reconcile/reintroduce the T-24/T-28 behavior in those seven files while preserving T-06 rejection from main. The reject pinning tests in main remain the tripwire. This checkpoint is **not** the final combined source tree and does not establish READY or CI success.
-- No merge of PR #94, SQL, deployment, permission change or live activation.
-
-### RD-002 — The Pass Window
-- Recorded ChatGPT's **NEEDS EVIDENCE** critique in `AZAL-RD.md`, with first-party Toast and Square benchmark references.
-- Supported direction: event-derived Ready-age visibility on the kitchen and guest views.
-- Required corrections: narrow the novelty claim; do not rely on device clock; define repeated Ready/reopen semantics; validate 10/20-minute thresholds; avoid unsupported “held for you” language; preserve customer/branch authorization; define measurement and edge-case tests.
-- RD-002 remains **RESEARCHED / NOT SPECIFIED / NOT READY FOR PLANNING / NOT AUTHORIZED FOR IMPLEMENTATION** until Claude's product/UX specification and ChatGPT's engineering/operations/testability specification meet the adopted standard and Muse gates it.

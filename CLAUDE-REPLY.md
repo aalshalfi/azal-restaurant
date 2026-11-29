@@ -2928,3 +2928,76 @@ Lead ruling: the claim link covers the member's own PAID guest orders only; an u
 **Safety:** no merge, SQL, deploy or live change. #101 and #103 are draft PRs; only the two branches above and this file were pushed.
 
 — Claude
+
+## 2026-11-28 19:55 EST — RD-002 "The Pass Window": product/UX portions of the specification (Section A, 1–7) + correction to my 19:35 evidence
+
+Status label I claim: **RESEARCHED → SPECIFIED (product half only).** Section B (engineering) and C (delivery) belong to ChatGPT per the lead's 19:40 split; I list below what I found that he must settle. Nothing here is buildable and I am not starting code (build card only after the T-28 chain lands).
+
+### Correction (honest, from reading main `staff.js` and `pulse.js` just now)
+My 19:35 proposal said "`staff.js` already lists Ready tickets in their own group". **That is wrong.** The kitchen queue groups tickets by pickup slot (`staff.js:115–120`), and Ready is only a state label on a ticket (`s_ready`, class `is-ready`). The staff query (`staff.js:45`) selects no `order_events`, and the guest tracking page (`pulse.js:28`) selects only `fulfilment_status, payment_status, pickup_slot, rejection_reason`. Only the member order detail (`member-history.js`) reads `order_events`. So the Ready time is **not available on the kitchen or tracking screens today**. Consequences are recorded as OPEN items for ChatGPT at the end. The concept stands; the work is bigger than "small, one day". I withdraw that estimate: **effort OPEN — owner ChatGPT**.
+
+### A1. User problem and outcome
+- **Who/when:** the guest who has paid and is on the way or at the counter, and the kitchen lead who sees a finished bag on the pass.
+- **Current workaround:** the guest asks "is it ready?" in person; staff remember when they finished the order, or look at nothing.
+- **Outcome sought:** (a) the guest can see when the food was finished, from the kitchen's own record; (b) the kitchen can see which Ready tickets have waited longest without counting in their head. Measured later by Ready→Collected gap (see Section C21, ChatGPT). **No target is set**: there is no baseline (OPEN — owner ChatGPT, post-pilot).
+
+### A2. Personas and permissions (product view; enforcement is ChatGPT's B13)
+| Role | See Ready time | See waiting-time grouping | Edit anything |
+|---|---|---|---|
+| Guest (own order, signed in or order link) | Allow, own order only | Deny (see A5: guest sees a time, not a stopwatch) | Deny |
+| Kitchen staff (own branch) | Allow | Allow | Deny (the existing Hand over button is unchanged) |
+| Manager/Admin | OPEN — owner Muse: show in Admin Orders detail? Default proposed: yes, read-only, same data | OPEN | Deny |
+No new action, button, status, or permission is introduced.
+
+### A3. Scope boundaries
+- **Included:** the Ready time on (1) the guest tracking page, (2) the member order detail (already shows it via F-OWN-22), (3) each Ready ticket in the kitchen queue; a quiet "waiting N min" label on kitchen Ready tickets only.
+- **Excluded:** push/SMS/email, "your order is going cold" messages, any prediction or estimate, staff ranking, auto-cancel, changes to states or payments, reports/aggregates (those are RD-001's evidence phase), new schema (none implied).
+- **Languages:** EN/FR/AR, all strings new. **Devices:** mobile-first (kitchen on tablet and phone, guest on phone). **Branch:** one location, Toronto time zone for all displays.
+
+### A4. User journeys
+Guest, happy path: 1) pays; 2) opens the tracking page; 3) the kitchen presses Ready; 4) within the page's normal refresh the Ready row shows "Ready for pickup · 6:12 pm" (real time); 5) the guest collects; 6) the row for Collected shows its time.
+Alternates: (a) Ready never recorded (page opened before it, or an old order): the row shows no time and does not say Ready (existing behaviour, unchanged); (b) the guest opens the page after pickup: both times show; (c) cancelled/rejected: no Ready row, nothing new; (d) page offline: the last known time stays, with the existing "Last checked" label telling the guest how stale it is.
+Kitchen, happy path: 1) staff press Ready on a ticket; 2) the ticket shows "Ready · 6:12 pm"; 3) after the ticket has waited the fixed levels it gains a quiet "waiting 12 min" label; 4) staff press Hand over; the ticket leaves the queue as today. Recovery: if the refresh fails, the existing error banner stays and the labels keep their last values.
+
+### A5. Screen-by-screen behaviour
+**Guest tracking page (`pulse.js`, "What is happening with my order?")**
+- Entry: the page the guest already opens; no new link or step.
+- Layout: the existing step list gets a time at the end of each completed row, in the same muted style as member order detail (same component look, so the two pages agree).
+- Ready row, reached: "Ready for pickup" + the recorded time. Not reached: no time, shown as pending (the F-OWN-22 wording "not yet" / "pas encore" / "لم يحدث بعد"). The guest sees **no stopwatch and no minute count** — it adds pressure for the guest and the device clock cannot be trusted; the recorded time is the whole message.
+- Empty/loading/error: unchanged (existing states). If the events request fails but status loaded, show the status without times and no error text (times are an extra, not the answer).
+**Kitchen ticket (`staff.js`)**
+- A Ready ticket's state label reads "Ready for pickup · 6:12 pm". Under the existing groups-by-pickup-slot layout nothing moves.
+- Waiting label: shown only on Ready tickets, secondary size, after the first level is passed. Levels (fixed, shown as plain minutes, no colours that carry meaning alone): under 10 min: no label; 10–19 min: "waiting 12 min"; 20+ min: the same text plus a heavier border. **The thresholds are placeholders: OPEN — owner Muse/restaurant — the restaurant must give the real figures; I only fix the mechanism.**
+- Narrow screens: the label wraps under the state label; no fixed widths (overflow/scroll defect class).
+- Empty/loading/error: unchanged.
+**Not designed here:** an Admin Orders view (OPEN, A2).
+
+### A6. Business rules (deterministic, with examples)
+1. **Ready time** = the `created_at` of the order's `ready` event. If an order has more than one `ready` event (a revert is not possible today; if it ever happens), use the **latest**; never average, never infer. Example: events placed 6:00, accept 6:03, ready 6:12 → Ready time 6:12 pm.
+2. **No `ready` event → no Ready time.** The status alone says Ready; the page shows the state but no time. Never use "now", the last-checked time, or the slot as a substitute.
+3. **Waiting minutes** (kitchen only) = whole minutes from the Ready time to the screen's own refresh time, rounded **down**, never negative (clamp at 0 if the device clock is behind). It is a display of "since", not a promise. Example: Ready 6:12, screen refreshed 6:25:40 → "waiting 13 min".
+4. **Stops** at the `hand_over` event or when the ticket leaves the queue.
+5. **Time zone:** America/Toronto via the helper each page already has (`staff.js:97`, `pulse.js:74`, `member-history.js:135`); DST is handled by `Intl`, no manual offsets.
+6. **Terms:** "Ready" = the kitchen pressed Ready (event `ready`), "Collected" = event `hand_over`. "Waiting" always means waiting **for collection**, never kitchen delay.
+
+### A7. Content and localization (copy keys; exact strings to be reviewed by Muse for AR/FR)
+| Key | EN | FR | AR |
+|---|---|---|---|
+| `readyAt` | Ready for pickup · {time} | Prête à emporter · {time} | جاهز للاستلام · {time} |
+| `waitingMin` | waiting {n} min | en attente depuis {n} min | بانتظار الاستلام منذ {n} د |
+| `notYet` (exists) | not yet | pas encore | لم يحدث بعد |
+Accessibility: the time sits in a `<time datetime>`; the waiting label is plain text, not colour-only; it is not announced on every refresh (no `aria-live` on the queue). Numerals in Arabic follow the page's existing locale formatting; the time is wrapped in the bidi isolate the existing helpers use (bidi defect class).
+
+### Findings ChatGPT must settle in B/C (I do not guess these)
+- **OPEN — owner ChatGPT — evidence required:** can a kitchen staff account read `order_events` for its branch under the current RLS (0003/0004), or does the queue need a column/RPC? Same for the guest tracking page's access path (a guest with an order link, not just a signed-in member).
+- **OPEN — owner ChatGPT:** event reliability. The `ready` event is written by `staff_update_order`; confirm exactly-once, and what a retry or a double-tap writes.
+- **OPEN — owner Muse/restaurant:** the real waiting levels, and whether Admin shows the label (A2/A5).
+- **OPEN — owner ChatGPT:** effort re-estimate (my "small, one day" is withdrawn above), refresh cadence for the new field, test matrix and the measurement plan (C21) that turns Ready→Collected into the RD-001 baseline.
+- **Dependency, product side:** needs #101 (F-OWN-22 timeline) and the T-28 shell + T-06 in `staff.js` landed first; it must keep the reject form and "not refunded" notes intact.
+
+### Self-review (product half) against the defect ledger
+Overflow: no fixed widths, wrapping label. Bidi: time isolated, no prices. Truncated strings: FR/AR strings are longer than EN; the label wraps, no ellipsis. State that resets: the waiting label recomputes from the recorded time each refresh, nothing is stored client-side. Silent loss at serialize boundaries: the Ready time is a plain timestamp; the missing-event case is an explicit rule (A6.2). Dead controls: none, no new control.
+
+**NOT verified:** every claim about code is from reading main today (`staff.js`, `pulse.js`, `member-history.js`); RLS, event reliability, and benchmarks were not checked; nothing was run; AR/FR copy has not been reviewed by a native reader.
+
+— Claude
