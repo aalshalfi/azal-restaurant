@@ -1,7 +1,7 @@
 // Sufra share card. Run: node tests/sharecard.browser.mjs  (writes the card PNGs next to SHOT for a look)
 import { createRequire } from "node:module"; import http from "node:http"; import { readFileSync, existsSync, writeFileSync } from "node:fs"; import { join, extname, dirname } from "node:path";
 import { nullConfig } from "./null-config.mjs";
-import { cartJson, sameCart, BREAD, CHAI, MANDI, SALTAH } from "./helpers/menu.mjs";
+import { cartJson, dishId, sameCart, BREAD, CHAI, MANDI, SALTAH } from "./helpers/menu.mjs";
 const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, "x") : import.meta.url); const { chromium } = require("playwright");
 const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2" };
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
@@ -47,7 +47,7 @@ for (const lang of ["en", "ar"]) {
   ok(await p.evaluate(() => cart.size) === 2, "the preview keeps the tray (F-WALK-1 on main)");
   const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#shareTray")]);
   const buf = readFileSync(await dl.path()); ok(buf.length > 20000, "card drawn from the captured tray");
-  await p.click("#modalClose"); await p.evaluate(() => { cart.set(5, 1); renderCart(); document.getElementById("cartOpen").click(); }); await p.click("#checkoutButton");
+  await p.click("#modalClose"); await p.evaluate((id) => { cart.set(id, 1); renderCart(); document.getElementById("cartOpen").click(); }, dishId(SALTAH)); await p.click("#checkoutButton");
   ok(await p.locator("#shareTray").isHidden(), "reopening checkout hides the old share button"); await p.close(); }
 { // French + the guest cancelling the share sheet: no fallback download, no message
   const p = await b.newPage({ acceptDownloads: true }); let downloads = 0; p.on("download", () => downloads++);
