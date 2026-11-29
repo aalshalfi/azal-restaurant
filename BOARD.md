@@ -1095,3 +1095,10 @@ No merge, SQL, deployment or live activation.
 - WORKPLAN T-15 says per-branch stock, checkout refusal for out-of-stock items and low-stock thresholds; T-34 v2 says single-location V1, no transfers/automatic order deduction, and inventory separate from menu sellability.
 - Commented on #114 (`7255205715`) requiring explicit precedence/phase mapping and clarity on whether low-stock is advisory or drives a manual availability action.
 - RD-003 now records T-15/T-34 as an OPEN dependency. No second branch or automatic stock/menu action assumed.
+
+
+## 2026-11-29 06:48 EST — #114 design gate update
+
+- #114 exact-head CI `46256492043` remains 5/5 green, but design review is **HOLD for planning** until T-15 vs T-34 scope precedence is explicit (PR comment `7255205715`).
+- Required decision: T-34 single-location foundation with T-15 multi-branch deferred, or T-34 supersedes/revises T-15; also define manual sellability vs low-stock behavior.
+- No SQL, stock, branch or availability change.
