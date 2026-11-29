@@ -70,16 +70,22 @@ insert into auth.users(id,email,email_confirmed_at) values
 update public.app_settings set value = 'test' where key = 'payments_mode';
 SEED
 ITEMS='[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]'
+# Pickup times used to be "now, rounded down to the hour, plus N hours N days out", which drifted with
+# the clock: run late in the afternoon it landed on local midnight, where place_order refuses with
+# 'closed' (the window opens 20 minutes before the first slot). CI failed for that reason and nothing
+# else. Each order now asks for 18:00 Toronto, N days ahead: in the future whatever the hour, inside
+# the window, on the 15-minute grid, and a different slot per order so the per-slot cap is never hit.
+pickup() { printf "((date_trunc('day', (pg_catalog.now() at time zone 'America/Toronto')) + interval '%s days' + interval '18 hours') at time zone 'America/Toronto')" "$1"; }
 # Shape 2 (unclaimed guest), one paid and one unpaid, plus the pair used later for claim and erasure.
 for n in 1 2 3 4; do
-  q "set role anon; select public.place_order('test','${ITEMS}'::jsonb, date_trunc('hour', pg_catalog.now() + interval '${n} day') + interval '${n} hour', null, 'shape-key-000000000${n}', 'Guest${n}', 'guest${n}@example.invalid', 0, '(343) 999-000${n}')->>'order_id'" >/dev/null
+  q "set role anon; select public.place_order('test','${ITEMS}'::jsonb, $(pickup "${n}"), null, 'shape-key-000000000${n}', 'Guest${n}', 'guest${n}@example.invalid', 0, '(343) 999-000${n}')->>'order_id'" >/dev/null
 done
-CLAIMABLE=$(q "set role anon; select public.place_order('test','${ITEMS}'::jsonb, date_trunc('hour', pg_catalog.now() + interval '5 day') + interval '5 hour', null, 'shape-key-0000000005', 'ToBeClaimed', 'tobeclaimed@example.invalid', 0, '(343) 999-0005')->>'order_id'")
-SCRUBME=$(q "set role anon; select public.place_order('test','${ITEMS}'::jsonb, date_trunc('hour', pg_catalog.now() + interval '6 day') + interval '6 hour', null, 'shape-key-0000000006', 'ToBeScrubbed', 'tobescrubbed@example.invalid', 0, '(343) 999-0006')->>'order_id'")
+CLAIMABLE=$(q "set role anon; select public.place_order('test','${ITEMS}'::jsonb, $(pickup "5"), null, 'shape-key-0000000005', 'ToBeClaimed', 'tobeclaimed@example.invalid', 0, '(343) 999-0005')->>'order_id'")
+SCRUBME=$(q "set role anon; select public.place_order('test','${ITEMS}'::jsonb, $(pickup "6"), null, 'shape-key-0000000006', 'ToBeScrubbed', 'tobescrubbed@example.invalid', 0, '(343) 999-0006')->>'order_id'")
 q "select public.pay_order_test('${CLAIMABLE}'::uuid,'tok_test_ok','tobeclaimed@example.invalid')->>'outcome'" >/dev/null
 q "select public.pay_order_test('${SCRUBME}'::uuid,'tok_test_ok','tobescrubbed@example.invalid')->>'outcome'" >/dev/null
 # Shape 1 (member's own order).
-MEMBER=$(q "select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',false); set role authenticated; select public.place_order('test','${ITEMS}'::jsonb, date_trunc('hour', pg_catalog.now() + interval '7 day') + interval '7 hour', null, 'shape-key-0000000007', null, null, 0, '(343) 999-0007')->>'order_id'" | tail -1)
+MEMBER=$(q "select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',false); set role authenticated; select public.place_order('test','${ITEMS}'::jsonb, $(pickup "7"), null, 'shape-key-0000000007', null, null, 0, '(343) 999-0007')->>'order_id'" | tail -1)
 # Shape 3 (unclaimed guest, identity erased by an Admin) via the real 0015 erasure path.
 q "select set_config('request.jwt.claim.sub','',false); set role service_role; select public.azal_admin_anonymize_customer_server('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000000e3','rehearsal','tobescrubbed@example.invalid') is not null" >/dev/null
 
