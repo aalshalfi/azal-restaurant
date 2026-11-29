@@ -1,0 +1,232 @@
+# T-34 — Inventory V1 (Single Location) Architecture
+
+**Revision:** v2 — addresses the 2026-11-29 RETURN/HOLD findings  
+**Baseline:** main `911d5d216e5f52c0ae27f39b928664d44049ff44`  
+**Status:** DESIGN FOR INDEPENDENT REVIEW; not authorization to apply SQL or activate inventory  
+**V1 location:** the one existing active AZAL branch only; resolve its slug from `public.branches`, never hard-code it in the schema  
+**Purpose:** reliable ingredient/packaging quantities, daily actual usage, waste and physical-count reconciliation
+
+## 1. Product boundary
+
+V1 is a **single-location, manual inventory ledger**. It is designed for ingredients and packaging such as tea, meat, chicken, rice, oil and cartons, but it does not assume any starting quantity, recipe amount, pack size, cost or supplier.
+
+Included:
+- inventory item catalogue with a canonical base unit;
+- item-specific, versioned purchase/display unit conversions;
+- opening balance, received stock, manual usage, waste, count adjustment and linked reversal movements;
+- per-item on-hand projection from an append-only ledger;
+- multiple daily usage runs per Toronto business date (e.g. morning prep, evening prep, shift correction);
+- waste reasons and physical count sessions with deterministic cutoff reconciliation;
+- branch-scoped access through the existing authorization model;
+- quantity-only operational reports.
+
+Explicitly excluded from V1:
+- inter-branch transfers and transfer UI (no second operating location is currently established);
+- supplier purchasing, invoices or payment;
+- automatic stock deduction from customer orders;
+- cost, margin, profit or waste-dollar reporting (no approved CAD valuation method);
+- predictive replenishment or customer-visible stock quantities;
+- recipe/theoretical consumption automation (later phase, after recipe source and yield data are verified).
+
+**Do not create a second branch, seed fictitious locations, or expose a transfer action.** Future transfer tables can be designed later when a second active location is owner-approved.
+
+## 2. Core invariants
+
+1. The movement ledger is the sole stock truth. No editable balance column.
+2. Every posted movement is immutable; correction is a linked opposite movement with reason and actor.
+3. All stored quantities are decimal numeric values in the item's canonical base unit. No floating-point JS arithmetic.
+4. Every entered quantity stores both the entered value/unit and the exact conversion version + base quantity snapshot used at posting.
+5. A conversion edit creates a new version. It never updates or reinterprets an old version.
+6. Every write is idempotent; replay returns the original result and cannot duplicate stock.
+7. All stock mutations for an item serialize on one lock row. Lock multiple items in sorted UUID order.
+8. No negative on-hand is permitted in normal usage/waste/receipt flows. A physical count cannot silently manufacture a negative balance.
+9. Toronto business date is derived on the server using `America/Toronto`; client-supplied dates are validated against policy.
+10. No customer PII, payment data, or order identity is stored in the inventory ledger.
+11. Inventory does not become a proxy for menu sellability. Menu availability remains a separate explicit switch until a later approved integration.
+12. All branch scope comes from the existing `public.branches`, `public.user_roles`, and `public.staff_branch_access` records and existing security helpers.
+
+## 3. Canonical schema proposal
+
+Names below are proposed; before migration, verify naming collisions and actual baseline constraints.
+
+### 3.1 `inventory_items`
+- `id uuid primary key`
+- `sku text not null unique` (owner/admin supplied, stable)
+- `name_en/name_fr/name_ar text` (Arabic may be nullable until owner supplies approved translations)
+- `category text not null` (e.g. ingredient, packaging, beverage, other)
+- `base_unit text not null check in ('g','ml','each')`
+- `active boolean not null default true`
+- `created_at/updated_at timestamptz`
+
+No stock, price or cost field is stored on the item row.
+
+### 3.2 `inventory_item_units` — immutable conversion versions
+- `id uuid primary key`
+- `item_id uuid references inventory_items(id) on delete restrict`
+- `unit_code text not null` (e.g. kg, carton, bag, bottle, each)
+- `version integer not null check (version > 0)`
+- `base_quantity numeric(18,6) not null check (base_quantity > 0)`
+- `effective_from timestamptz not null`
+- `effective_to timestamptz null`
+- `created_by uuid not null`
+- unique `(item_id, unit_code, version)`
+- at most one current version per `(item_id, unit_code)`
+
+Rows are never updated to change a conversion. To change 1 carton from 800 g to 1,000 g, close the old version and insert a new version in one Admin RPC. Posted movements retain `unit_version_id`, `entered_quantity`, `entered_unit_code_snapshot` and `quantity_base_snapshot`.
+
+### 3.3 `inventory_branch_item_locks` — serialization primitive
+- `branch_slug text references public.branches(slug) on delete restrict`
+- `item_id uuid references inventory_items(id) on delete restrict`
+- primary key `(branch_slug, item_id)`
+
+These rows exist only to lock; they do not store balance. Insert/lock them transactionally when an item is activated for the branch. Every RPC that changes stock obtains `SELECT ... FOR UPDATE` on affected lock rows in ascending `item_id` order before reading the ledger and validating available quantity. The V1 branch slug is resolved from the single active branch and checked against the caller's role; it is never a client authorization claim.
+
+### 3.4 `inventory_movements` — append-only source of truth
+- `id bigint generated always as identity primary key`
+- `branch_slug text references public.branches(slug) on delete restrict`
+- `item_id uuid references inventory_items(id) on delete restrict`
+- `movement_type text check in ('opening','receipt','usage','waste','count_adjustment','reversal')`
+- `quantity_base numeric(18,6) not null check (quantity_base <> 0)` (signed)
+- entered quantity/unit snapshot + nullable `unit_version_id`
+- `source_type/source_id` (usage run, waste record, count line, receipt or reversal)
+- `idempotency_key text not null`
+- `reverses_movement_id bigint null references inventory_movements(id)`
+- `reason_code text`, `note text`, `actor_user_id uuid not null`, `created_at timestamptz not null default clock_timestamp()`
+- unique constraint on the operation's idempotency identity (scoped by branch and actor or the documented RPC operation key)
+
+Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are through narrow SECURITY DEFINER functions. A trigger rejects UPDATE/DELETE even if a future grant is accidentally widened. Reversal must be equal-and-opposite, linked once, and cannot itself be edited.
+
+### 3.5 Usage and waste records
+- `inventory_usage_runs`: id, branch, Toronto business date, shift label, status (draft/posted/reversed), idempotency key, actor, created/posted timestamps.
+- `inventory_usage_lines`: run, item, entered quantity, unit version, base quantity snapshot, optional note.
+- Multiple runs per branch/date are allowed. Do not enforce one run per day; unique idempotency applies per run.
+- `inventory_waste_records`: id, branch, item, movement ID, entered/base quantity snapshots, required reason (spoilage, prep_trim, spill, quality_reject, other), note, actor/time.
+- Waste record and negative movement are committed in the same transaction.
+
+### 3.6 Physical counts and cutoff semantics
+- `inventory_counts`: id, branch, status (draft/counting/posted/cancelled), `cutoff_at`, counter, reviewer, created/posted timestamps, reason.
+- `inventory_count_lines`: count, item, `snapshot_on_hand_base`, `counted_quantity_base`, variance, note.
+- Start-count RPC locks all selected item lock rows in deterministic order, calculates ledger on-hand, records `cutoff_at = clock_timestamp()` while locks are held, stores the snapshot, then releases locks. Staff can physically count after that.
+- At post-count, re-lock the same item rows. Compute `variance = counted_quantity_at_cutoff - snapshot_on_hand_at_cutoff`; post that signed adjustment against the *current* ledger balance. This preserves all legitimate movements made after the cutoff: current balance after posting = counted-at-cutoff quantity + post-cutoff movements.
+- If the count was started without a valid snapshot or any item/conversion changed in a way that invalidates the count, reject and require a new count. Never replace ledger history with the physical count value.
+
+## 4. Role and RLS contract
+
+Reuse the actual existing helpers:
+- `public.azal_is_admin()`
+- `public.azal_is_manager()`
+- `public.azal_manager_can_access(text)`
+- `public.azal_staff_can_access(text)`
+- `public.azal_staff_my_branches()`
+
+Do not create parallel role or branch tables.
+
+| Action | Admin | Manager (assigned branch) | Staff (assigned branch) |
+|---|---:|---:|---:|
+| Read item catalogue and on-hand | All | Yes | Quantity-only |
+| Create/edit/retire inventory item | Yes | No | No |
+| Create new conversion version | Yes | No | No |
+| Receive stock | Yes | Yes | No |
+| Draft/post daily usage | Yes | Yes | Yes, assigned branch only |
+| Record waste | Yes | Yes | Yes, assigned branch only |
+| Start/submit physical count | Yes | Yes | Draft/count only |
+| Review/post count adjustment | Yes | Yes, own branch | No |
+| Reverse a posted movement | Yes, reason required | No | No |
+| View cost | Not in V1 | Not in V1 | Not in V1 |
+
+RLS is enabled on every table. Parent and child policies must be explicit: a child row is visible/writable only if its parent resolves to an authorized branch. Staff cannot obtain another branch by changing a line's parent ID or branch slug. The client cannot write the ledger directly. All SECURITY DEFINER functions use `set search_path = ''`, schema-qualified references, auth.uid() checks and least-privilege EXECUTE grants.
+
+**Implementation prerequisite:** inspect the exact current definitions/grants of all helpers and roles at the migration base; do not assume the baseline and current main are identical. The function matrix above is the contract to test, not a substitute for inspecting SQL.
+
+## 5. RPC contract
+
+- `inventory_list(p_search,p_category,p_cursor,p_limit)`: branch resolved server-side; keyset pagination; return item name, base unit, on-hand and last movement only.
+- `inventory_item_create(...)`: Admin-only; creates item + branch lock row.
+- `inventory_unit_version_create(item,unit,base_quantity)`: Admin-only; locks item metadata; closes old version and inserts new immutable version.
+- `inventory_receive(item,entered_quantity,unit_version_id,idempotency_key,note)`: Admin/Manager; locks item, validates current conversion, posts positive receipt.
+- `inventory_usage_draft_create(date,shift,idempotency_key)` / `inventory_usage_line_set(...)`: assigned Staff/Manager/Admin can prepare a draft; draft edits do not affect stock.
+- `inventory_usage_post(run_id,idempotency_key)`: locks all affected items sorted; validates positive quantities and current permitted conversion; posts all consumption movements atomically; replay returns original result.
+- `inventory_waste_record(item,quantity,unit_version_id,reason,idempotency_key,note)`: assigned Staff/Manager/Admin; required reason; atomically writes waste record + negative movement.
+- `inventory_count_start(item_ids)`: Admin/Manager; obtains lock rows sorted and stores count cutoff snapshots.
+- `inventory_count_submit(count_id,counts)`: records physical quantities, no movement yet.
+- `inventory_count_post(count_id,idempotency_key)`: Admin/Manager reviewer; recomputes variance against cutoff snapshot and posts all adjustments atomically after sorted locks.
+- `inventory_movement_reverse(movement_id,reason,idempotency_key)`: Admin-only; linked equal/opposite movement; one reversal maximum.
+
+All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity, zero/negative entered quantities, unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must be retry-safe.
+
+## 6. Operational journeys
+
+### Receive stock
+Admin/Manager selects item → purchase unit → quantity → sees canonical base-unit preview and conversion version → confirms → server posts one positive receipt. A retry after a lost response returns the original movement.
+
+### Daily usage
+Staff selects branch (server confirms assignment) → Toronto business date → shift/prep run → chooses tea/meat/chicken/etc → enters actual quantity and unit → sees base-unit preview → saves draft → reviews → posts. Multiple runs per date are expected. No order-based auto-depletion in V1.
+
+### Waste
+Staff chooses item → quantity/unit → required reason → optional non-PII note → preview → confirm. The record and negative movement commit atomically; insufficient stock blocks the write and requires a count/reconciliation rather than silently going negative.
+
+### Physical count
+Manager opens count → system snapshots expected on-hand at cutoff under item locks → staff enters physical counts → Manager reviews variance and reason → post creates signed adjustments while preserving movements recorded after the cutoff.
+
+### Reports
+Quantity-only daily usage by item/shift, current on-hand, low-stock if a threshold was explicitly set, waste quantity by reason, and physical-count variance. Every report shows date range, branch, sample/completeness status and the time zone. No cost/margin valuation in V1.
+
+## 7. Future transfers (not V1)
+
+When a second active operating location is owner-approved, design a separate transfer lifecycle:
+- immutable dispatch event per item;
+- one or more immutable receipt events per transfer line (partial receipts supported);
+- received quantity and in-transit quantity are derived from events, never overwritten;
+- each receipt has its own idempotency key, actor, timestamp, actual quantity and discrepancy reason;
+- dispatch and receive lock source/destination item lock rows in deterministic `(branch_slug,item_id)` order;
+- cancellation is allowed only before dispatch; after dispatch use return/reversal events;
+- no destination stock increase until an authorized receiver confirms actual quantity.
+
+A future transfer concurrency test must run two concurrent dispatch transactions for the same source item and prove at most one can consume the final available stock, with no partial movements. Transfer UI/API must remain absent in V1.
+
+## 8. Acceptance matrix
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| INV-01 | Anonymous read/write | Denied |
+| INV-02 | Manager forges another branch | Denied by server/RLS |
+| INV-03 | Staff reads assigned branch | Quantity-only projection |
+| INV-04 | Staff tries receive or conversion edit | Denied |
+| INV-05 | Duplicate receipt key | One movement; retry returns same result |
+| INV-06 | Two concurrent usage posts would overspend | One waits/rejects; no negative stock or partial ledger |
+| INV-07 | Multiple prep runs same Toronto date | Both independently auditable |
+| INV-08 | Duplicate usage post | One set of movements |
+| INV-09 | Waste without reason | Rejected |
+| INV-10 | Waste/usage exceeds on-hand | Rejected atomically |
+| INV-11 | Conversion version changes | Old movement base snapshots unchanged |
+| INV-12 | Wrong item/unit version | Rejected |
+| INV-13 | Count started, later receipt occurs, count posted | Adjustment uses cutoff variance; later receipt remains included |
+| INV-14 | Count posting replay | No duplicate adjustment |
+| INV-15 | Reverse movement twice | Second reversal rejected; original unchanged |
+| INV-16 | Direct table mutation by authenticated user | Denied |
+| INV-17 | Manager vs Staff vs Admin forbidden actions | Exact matrix enforced via real helper functions |
+| INV-18 | Branch item lock order under concurrent transactions | No deadlock in tested deterministic order |
+| INV-19 | Toronto DST boundary | Correct local business date |
+| INV-20 | EN/FR/AR mobile 320/390 and desktop | No overflow, bidi or accessibility failure |
+| INV-21 | Transfer UI/API in single-location V1 | Not present / not callable |
+| INV-22 | Cost/valuation fields | Not present in V1 responses or reports |
+
+### Concurrency proof method
+Use two independent PostgreSQL sessions in the SQL test harness. Seed on-hand quantity Q. Start two transactions each attempting to post usage greater than Q/2 such that their combined quantity exceeds Q. Both must acquire the same `inventory_branch_item_locks` row with `FOR UPDATE`. Assert one transaction commits, the other rejects after seeing the committed balance, the final balance is non-negative, and exactly one movement set exists. Also test reverse-order multi-item payloads to prove deterministic lock ordering prevents deadlock.
+
+### Count-cutoff proof method
+Start count and capture snapshot S at cutoff. In a second session, post a receipt R after cutoff. Submit physical count C and post it. Assert final balance equals C + R (not C, and not the pre-count balance + R). Repeat with usage after cutoff to prove the same invariant.
+
+## 9. Delivery and rollout
+
+1. **T-34A:** single-location item/conversion/lock/ledger schema, RLS, RPCs, immutable triggers and fresh PostgreSQL 16 behavior/concurrency tests.
+2. **T-34B:** Admin/Manager item catalogue and quantity-only branch dashboard.
+3. **T-34C:** daily usage and waste mobile-first workflows.
+4. **T-34D:** physical counts, cutoff reconciliation and quantity-only reports.
+5. **Later gated phase:** transfers only after second location approval; recipes only after approved recipe/yield data; cost valuation only after explicit CAD accounting policy.
+
+Estimate must be recalculated after exact schema/helper inspection. Prior 16–24 day estimate is withdrawn until the single-location slices are sized independently.
+
+Rollback: revoke inventory RPC EXECUTE grants and hide the inventory navigation. Preserve schema, movements and audit history; never delete ledger rows or reverse posted movements as a generic rollback.
+
+No production data import, physical opening balance, menu integration, automatic order depletion, paid service, supplier action or deployment is part of this design. Start with synthetic isolated PostgreSQL 16 tests. Staging enablement requires a separate reviewed migration and explicit staging gate.
