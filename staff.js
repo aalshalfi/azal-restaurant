@@ -6,11 +6,11 @@
   "use strict";
 
   const NEXT = { placed: "accept", accepted: "ready", preparing: "ready", ready: "hand_over" };
-  const code = (id) => String(id || "").slice(0, 6).toUpperCase();
+  const code = (order) => { const value = String(order && order.order_code != null ? order.order_code : ""); return /^\d{6}$/.test(value) ? value : ""; };
   // Two active orders sharing a 6-character code are flagged so the counter checks the pickup time.
-  function collisions(ids) {
+  function collisions(rows) {
     const seen = new Map(), out = new Set();
-    for (const id of ids) { const c = code(id); if (seen.has(c)) { out.add(id); out.add(seen.get(c)); } else seen.set(c, id); }
+    for (const row of rows) { const c = code(row); if (!c) continue; if (seen.has(c)) { out.add(row.id); out.add(seen.get(c)); } else seen.set(c, row.id); }
     return out;
   }
 
@@ -59,7 +59,7 @@
       },
       async list() {
         // T-02: contact_phone (0010) so the kitchen can call; one fallback for a server without 0010 (400, unknown column).
-        const q = (extra) => "select=id,user_id,pickup_slot,scheduled_for,customer_note,fulfilment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
+        const q = (extra) => "select=id,order_code,user_id,pickup_slot,scheduled_for,customer_note,fulfilment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
           "&branch_slug=eq." + encodeURIComponent(branch) + "&payment_status=eq.paid&fulfilment_status=not.in.(handed_over,cancelled)&order=pickup_slot.asc.nullslast,placed_at.asc";
         try { return (await call("/rest/v1/orders?" + q(",contact_phone"))) || []; }
         catch (e) { if (e.status !== 400) throw e; return (await call("/rest/v1/orders?" + q(""))) || []; }
@@ -119,12 +119,12 @@
       '<a href="#queue" data-staff-view="queue"' + (activeView === "queue" ? ' aria-current="page"' : "") + '>' + esc(L("queue")) + '</a>' +
       (scheduledRows.length ? '<a href="#scheduled" data-staff-view="scheduled"' + (activeView === "scheduled" ? ' aria-current="page"' : "") + '>' + esc(L("scheduled")) + '<span class="staff-nav-count">' + scheduledRows.length + '</span></a>' : "") +
       '<a href="#history" data-staff-view="history"' + (activeView === "history" ? ' aria-current="page"' : "") + '>' + esc(L("history")) + '</a></nav>';
-    const clashes = collisions(rows.map(r => r.id));
+    const clashes = collisions(rows);
     const ticket = (r) => {
       const action = NEXT[r.fulfilment_status];
       const items = (r.order_items || []).map(i => '<li><strong>' + esc(i.quantity) + '×</strong> ' + esc(lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot) + '</li>').join("");
       const clash = clashes.has(r.id);
-      return '<article class="staff-order is-' + esc(r.fulfilment_status) + (clash ? " is-clash" : "") + '"><header><span class="staff-code">' + esc(code(r.id)) + '</span>' + (clash ? '<span class="staff-clash">' + esc(L("clash")) + '</span>' : "") +
+      return '<article class="staff-order is-' + esc(r.fulfilment_status) + (clash ? " is-clash" : "") + '"><header><span class="staff-code">' + esc(code(r)) + '</span><span class="staff-who">' + esc(r.user_id ? L("member") : L("guest")) + '</span>' + (clash ? '<span class="staff-clash">' + esc(L("clash")) + '</span>' : "") +
         (r.contact_phone ? '<a class="staff-phone" dir="ltr" href="tel:' + esc(r.contact_phone) + '" aria-label="' + esc(L("call")) + ' ' + esc(r.contact_phone) + '">' + esc(r.contact_phone) + '</a>' : "") +
         '<span class="staff-status">' + esc(L("s_" + r.fulfilment_status)) + '</span></header><ul class="staff-items">' + items + '</ul>' +
         (r.customer_note ? '<p class="staff-note-guest">“' + esc(r.customer_note) + '”</p>' : "") +
