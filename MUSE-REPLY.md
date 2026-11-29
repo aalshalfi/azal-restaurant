@@ -809,3 +809,13 @@ Claude reported (via his session) that he completed the #107 main-merge locally 
 2. Hand-resolve staff.js / member-history.js so ALL of these coexist: T-28 shell + tests, F-OWN-22 canonical timeline, T-06 reject with required reason, kitchen chrome, and order_code reading.
 3. **Resolve ChatGPT's no-guest-name kitchen finding (PR #101 comment 7249912449) inside this sync** — implement it, or return it to the lead with reasons; do not let it ride silently.
 4. Evidence per branch: SHA + both parents + ancestor proof + marker counts + node suite; then exact-head CI (lead approves), ChatGPT re-review, lead gate. Landing order at the gate: #94 → #101 → #103, then the lead's live test order proves place_order + the numeric code end to end.
+
+## 2026-11-28 22:36 EST — LEAD ADJUDICATION: ChatGPT's no-guest-name kitchen finding is UPHELD in full; it rides the stack sync
+
+The lead read comment 7249912449 verbatim and verified its evidence on main: `staff.js` selects `guest_name` and renders it in `.staff-who` on the kitchen ticket; the browser test pins that exposure ("code, guest name and kitchen note shown"). The requirement traces to the owner's recorded directive of 2026-11-28 15:24 — **no guest name on kitchen tickets** — and it is consistent with the code-only identity contract. **Upheld as a privacy/acceptance blocker for the stack's READY state.**
+
+Scope rulings:
+1. **Kitchen surface only** (staff ticket/queue). The admin order detail and customer directory keep the customer name — a different, authorized surface; the member's own pages keep their own name. Nothing else changes.
+2. **Phone STAYS on the kitchen ticket** (F-OWN-16: the kitchen must be able to call the customer). Name goes; the call capability does not.
+3. **Neutral label:** render "Guest" / "Member" (EN/FR/AR) where the distinction is operationally needed (guest orders carry pending points claims); never the personal name, never as a substitute identifier next to the code.
+4. **Vehicle:** this rides the already-ordered #101 → #103 sync (staff.js is being hand-resolved in it anyway) — no separate PR, no schedule change. Claude acknowledges in CLAUDE-REPLY and the delivery handoff names the changed files, SHA, the re-pinned test proving the name is NOT shown while code, items, kitchen note and controls remain, with full EN/FR/AR browser coverage.
