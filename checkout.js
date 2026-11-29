@@ -16,6 +16,15 @@
   const TEST_CARDS = { "4242424242424242": "tok_test_ok", "4000000000000002": "tok_test_declined", "4000000000009995": "tok_test_insufficient" };
   const cardToToken = (raw) => TEST_CARDS[String(raw || "").replace(/[\s-]/g, "")] || null;
 
+  // T-30: the same arithmetic as the server's azal_tip_cents (0021), used ONLY to show the guest what a
+  // rate comes to before they commit. place_order recomputes it; if the two ever disagree the server wins
+  // and the button states the server's total, so nothing can be charged that was not displayed.
+  function tipAmount(foodCents, bps) {
+    const f = Math.trunc(Number(foodCents) || 0), b = Math.trunc(Number(bps) || 0);
+    if (!Number.isFinite(f) || !Number.isFinite(b) || f <= 0 || b <= 0) return 0;
+    return Math.trunc((f * b + 5000) / 10000);   // half-up to the cent
+  }
+
   const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
   // T-02: the same mobile rule as profiles and 0008/0010 azal_phone(): ASCII digits, spaces, dots, dashes, brackets
   // and one leading "+"; 10 digits -> +1, 11 starting with 1 -> +, or "+" and 10-15 digits. Anything else is refused.
@@ -57,7 +66,7 @@
     if ([...t].length > NOTE_MAX) throw Object.assign(new Error("note_too_long"), { code: "note_too_long" });
     return t || null;
   }
-  function buildOrder({ cart, choice, day, note, guest, branch, key, nowMs, redeem, phone }) {
+  function buildOrder({ cart, choice, day, note, guest, branch, key, nowMs, redeem, phone, tipBps, tipCents }) {
     const items = [];
     for (const [id, q] of cart) { const u = String(id); if (!UUID.test(u)) return null; items.push({ menu_item_id: u, quantity: Number(q) }); }
     if (!items.length) return null;
@@ -72,6 +81,13 @@
     if (!guest && Number.isSafeInteger(redeem) && redeem > 0 && redeem % 10000 === 0) body.p_redeem_points = redeem;
     // T-02: a guest always sends a mobile (checked before this); a member sends one only when given for this order.
     if (phone) body.p_guest_phone = phone;
+    // T-30: the tip travels as the CHOICE, not as money. A rate the owner has turned on, or a custom amount
+    // in cents; never both, and never a total. The server computes the cents and refuses a rate it does not
+    // offer, so a tampered page cannot charge a tip of its own making.
+    const bps = Number.isSafeInteger(tipBps) ? tipBps : 0, cents = Number.isSafeInteger(tipCents) ? tipCents : 0;
+    if (bps > 0 && cents > 0) return null;
+    if (bps > 0) body.p_tip_bps = bps;
+    else if (cents > 0) body.p_tip_cents = cents;
     return body;
   }
 
@@ -127,6 +143,16 @@
       get order() { return order; },
       reset() { key = newKey(); order = null; },
       async options() { if (!enabled) return null; return rpc("redeem_options", {}); },
+      // T-30: which tips the owner offers. Null means "do not offer any": a rate the server would refuse
+      // must never appear as a choice (defect ledger: dead controls styled as live).
+      async tipOptions() { if (!enabled) return null; return rpc("azal_tip_options", {}); },
+      // T-30: the receipt, from the database. A guest must name the email the order was placed with.
+      async receipt(orderId, guestEmail) {
+        if (!enabled) return null;
+        const body = { p_order: orderId };
+        if (guestEmail) body.p_guest_email = guestEmail;
+        return rpc("azal_receipt", body);
+      },
       async place(args) {
         if (!enabled) throw Object.assign(new Error("disabled"), { code: "disabled" });
         if (order) return order; // already placed in this attempt: go straight to payment
@@ -136,6 +162,9 @@
         catch (e) {
           // Until the lead applies 0010, place_order has no p_guest_phone (PostgREST: 404, no matching function).
           // Retry once without it; nothing was created by the refused call. After 0010 this branch never runs.
+          // T-30: a server still on place_order v3 has no tip arguments. Dropping the tip silently would
+          // charge a different total than the guest chose, so it is an error with its own message.
+          if (e.status === 404 && ("p_tip_bps" in body || "p_tip_cents" in body)) throw Object.assign(new Error("tip_unavailable"), { code: "tip_unavailable" });
           if (e.status === 404 && "p_guest_phone" in body) { const b2 = Object.assign({}, body); delete b2.p_guest_phone; order = await rpc("place_order", b2); }
           else throw e;
         }
@@ -154,7 +183,7 @@
 
   // The guest's join link: the email travels in the URL FRAGMENT (never sent to any server) to member.html.
   const joinHref = (email) => "member.html#join=" + encodeURIComponent(String(email || "").trim().toLowerCase());
-  const api = { NOTE_MAX, createCheckout, cardToToken, validateGuest, normalizePhone, buildOrder, redeemView, torontoInstant, TEST_CARDS, joinHref };
+  const api = { NOTE_MAX, createCheckout, cardToToken, validateGuest, normalizePhone, buildOrder, redeemView, tipAmount, torontoInstant, TEST_CARDS, joinHref };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   /* ---------- browser wiring ---------- */
@@ -181,7 +210,17 @@
       e_error: "Something went wrong. Nothing was charged. Please try again.",
       ptsTitle: "Majlis points", ptsBalance: "You have {points} points.", ptsNone: "Don’t use points", ptsUse: "Use {points} points: {amount} off",
       ptsNext: "Your first reward, {amount} off, comes at {points} points.", ptsNextMore: "Your next reward, {amount} off, comes at {points} points.", ptsMinOrder: "Your points can take {amount} off an order of {amount} or more.",
-      e_points_insufficient: "Your points balance changed. Choose again.", e_invalid_redeem: "That reward is not available. Choose again.", e_redeem_exceeds_order: "That reward is larger than this order. Choose a smaller one.", e_redeem_members_only: "Sign in to use your points." },
+      e_points_insufficient: "Your points balance changed. Choose again.", e_invalid_redeem: "That reward is not available. Choose again.", e_redeem_exceeds_order: "That reward is larger than this order. Choose a smaller one.", e_redeem_members_only: "Sign in to use your points.",
+      tipTitle: "Tip the kitchen", tipNone: "No tip", tipRate: "{pct}% · {amount}",
+      tipNoTax: "A tip is added after the tax. No HST is charged on it.",
+      e_invalid_tip: "That tip is not one of the options. Choose again.",
+      e_tip_exceeds_order: "That tip is larger than the order. Choose a smaller one.",
+      e_tip_unavailable: "Tips are not available yet. Nothing was charged.",
+      rcTitle: "Receipt", rcHst: "HST No. {number}", rcHstPending: "HST number: to be added by the restaurant.",
+      rcSubtotal: "Subtotal", rcDiscount: "Points reward", rcTax: "HST {pct}% on {base}", rcTip: "Tip", rcTipRate: "Tip ({pct}%)",
+      rcTotal: "Total paid", rcNoTaxOnTip: "No HST is charged on the tip.", rcOrder: "Pickup code {code}",
+      rcPickup: "Ready at {time}", rcPaid: "Paid", rcUnpaid: "Not paid yet", rcQty: "× {n}",
+      rcUnavailable: "The receipt could not be loaded. Your order is placed: the code above is what the counter needs."  },
     fr: { kicker: "MODE TEST", title: "Votre commande", text: "Le paiement est en mode test : utilisez une carte test ci-dessous. Aucun paiement réel n’est effectué.",
       guestName: "Votre nom", guestEmail: "Courriel pour le reçu et les points", phone: "Numéro de cellulaire (pour que la cuisine puisse vous appeler)", phoneMember: "Cellulaire pour cette commande (pour que la cuisine puisse vous appeler)", whoTitle: "Comment souhaitez-vous commander\u00a0?", whoSignIn: "Se connecter", whoJoin: "Créer un compte", whoGuest: "Continuer en invité", whoBack: "Vous avez un compte\u00a0? Connectez-vous plutôt", inSignInGo: "Se connecter et continuer", inJoinGo: "Créer le compte et continuer", inBack: "Retour", inToJoin: "Nouveau\u00a0? Créer un compte", inToSignIn: "Vous avez un compte\u00a0? Se connecter", inWelcome: "Vous êtes connecté. Votre commande est telle que vous l’avez laissée.", inSentTitle: "Vérifiez vos courriels", inSent: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous ici\u00a0: votre commande reste ouverte. Ou continuez en invité.", inSentPaid: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous\u00a0: les points de cette commande s’ajouteront alors à votre compte.", inSignInNow: "J’ai confirmé\u00a0: me connecter", whoGuestNote: "En invité, vous payez le même prix et le retrait est le même. Les points sont réservés aux membres\u00a0: pour récupérer ceux de cette commande plus tard, inscrivez-vous avec le même courriel.", joinBtn: "S’inscrire et recevoir ces points", e_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", e_phone_required: "Veuillez indiquer votre numéro de cellulaire.", e_invalid_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", signedAs: "Commande au nom de {email}",
       note: "Note pour la cuisine (facultatif)", notePh: "Allergies, moins épicé, plus de pain…",
@@ -197,7 +236,17 @@
       e_error: "Un problème est survenu. Rien n’a été débité. Veuillez réessayer.",
       ptsTitle: "Points Majlis", ptsBalance: "Vous avez {points} points.", ptsNone: "Ne pas utiliser de points", ptsUse: "Utiliser {points} points : {amount} de rabais",
       ptsNext: "Votre première récompense, {amount} de rabais, arrive à {points} points.", ptsNextMore: "Votre prochaine récompense, {amount} de rabais, arrive à {points} points.", ptsMinOrder: "Vos points donnent {amount} de rabais sur une commande de {amount} ou plus.",
-      e_points_insufficient: "Votre solde de points a changé. Choisissez de nouveau.", e_invalid_redeem: "Cette récompense n’est pas disponible. Choisissez de nouveau.", e_redeem_exceeds_order: "Cette récompense dépasse le montant de la commande. Choisissez-en une plus petite.", e_redeem_members_only: "Connectez-vous pour utiliser vos points." },
+      e_points_insufficient: "Votre solde de points a changé. Choisissez de nouveau.", e_invalid_redeem: "Cette récompense n’est pas disponible. Choisissez de nouveau.", e_redeem_exceeds_order: "Cette récompense dépasse le montant de la commande. Choisissez-en une plus petite.", e_redeem_members_only: "Connectez-vous pour utiliser vos points.",
+      tipTitle: "Pourboire pour la cuisine", tipNone: "Aucun pourboire", tipRate: "{pct}\u00a0% · {amount}",
+      tipNoTax: "Le pourboire est ajouté après la taxe. Aucune TVH n’est perçue sur le pourboire.",
+      e_invalid_tip: "Ce pourboire ne fait pas partie des choix. Choisissez de nouveau.",
+      e_tip_exceeds_order: "Ce pourboire dépasse le montant de la commande. Choisissez-en un plus petit.",
+      e_tip_unavailable: "Les pourboires ne sont pas encore offerts. Rien n’a été débité.",
+      rcTitle: "Reçu", rcHst: "N\u00ba de TVH {number}", rcHstPending: "Numéro de TVH : à ajouter par le restaurant.",
+      rcSubtotal: "Sous-total", rcDiscount: "Récompense en points", rcTax: "TVH {pct}\u00a0% sur {base}", rcTip: "Pourboire", rcTipRate: "Pourboire ({pct}\u00a0%)",
+      rcTotal: "Total payé", rcNoTaxOnTip: "Aucune TVH n’est perçue sur le pourboire.", rcOrder: "Code de retrait {code}",
+      rcPickup: "Prêt à {time}", rcPaid: "Payé", rcUnpaid: "Non payé", rcQty: "× {n}",
+      rcUnavailable: "Le reçu n’a pas pu être chargé. Votre commande est passée\u00a0: le code ci-dessus est ce qu’il faut au comptoir."  },
     ar: { kicker: "وضع التجربة", title: "طلبك", text: "الدفع هنا تجريبي: استخدم إحدى البطاقات التجريبية أدناه، ولن تُنقل أي أموال حقيقية.",
       guestName: "اسمك", guestEmail: "البريد لإيصالك ونقاطك", phone: "رقم الجوال (ليتصل بك المطبخ عند الحاجة)", phoneMember: "رقم الجوال لهذا الطلب (ليتصل بك المطبخ عند الحاجة)", whoTitle: "كيف تحب أن تطلب؟", whoSignIn: "تسجيل الدخول", whoJoin: "إنشاء حساب", whoGuest: "المتابعة كضيف", whoBack: "لديك حساب؟ سجّل الدخول بدلاً من ذلك", inSignInGo: "سجّل الدخول وتابع", inJoinGo: "أنشئ الحساب وتابع", inBack: "رجوع", inToJoin: "جديد هنا؟ أنشئ حساباً", inToSignIn: "لديك حساب؟ سجّل الدخول", inWelcome: "دخلت إلى حسابك، وطلبك كما تركته.", inSentTitle: "افتح بريدك", inSent: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول هنا، وطلبك يبقى مفتوحاً. أو تابع كضيف.", inSentPaid: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول، فتُضاف نقاط هذا الطلب إلى حسابك.", inSignInNow: "أكّدت بريدي: سجّل الدخول", whoGuestNote: "كضيف تدفع السعر نفسه ويصلك الطلب بالطريقة نفسها. النقاط للأعضاء فقط، ولتحصل على نقاط هذا الطلب لاحقاً سجّل عضويتك بالبريد الإلكتروني نفسه.", joinBtn: "انضم واجمع نقاط هذا الطلب", e_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", e_phone_required: "اكتب رقم جوالك.", e_invalid_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", signedAs: "تطلب بحسابك {email}",
       note: "ملاحظة للمطبخ (اختياري)", notePh: "حساسية، حار أقل، خبز إضافي…",
@@ -213,7 +262,17 @@
       e_error: "حدث خطأ. لم يُخصم شيء. حاول مرة أخرى.",
       ptsTitle: "نقاط المجلس", ptsBalance: "رصيدك {points} نقطة.", ptsNone: "لا أريد استخدام النقاط", ptsUse: "استخدم {points} نقطة: خصم {amount}",
       ptsNext: "أول مكافأة لك خصم {amount}، تصلها عند {points} نقطة.", ptsNextMore: "مكافأتك التالية خصم {amount}، تصلها عند {points} نقطة.", ptsMinOrder: "نقاطك تخصم {amount} من أي طلب قيمته {amount} أو أكثر.",
-      e_points_insufficient: "تغيّر رصيد نقاطك. اختر من جديد.", e_invalid_redeem: "هذه المكافأة غير متاحة. اختر من جديد.", e_redeem_exceeds_order: "المكافأة أكبر من قيمة هذا الطلب. اختر مكافأة أصغر.", e_redeem_members_only: "سجّل دخولك لتستخدم نقاطك." },
+      e_points_insufficient: "تغيّر رصيد نقاطك. اختر من جديد.", e_invalid_redeem: "هذه المكافأة غير متاحة. اختر من جديد.", e_redeem_exceeds_order: "المكافأة أكبر من قيمة هذا الطلب. اختر مكافأة أصغر.", e_redeem_members_only: "سجّل دخولك لتستخدم نقاطك.",
+      tipTitle: "إكرامية للمطبخ", tipNone: "بدون إكرامية", tipRate: "{pct}% · {amount}",
+      tipNoTax: "تُضاف الإكرامية بعد الضريبة، ولا تُفرض عليها ضريبة HST.",
+      e_invalid_tip: "هذه الإكرامية ليست من الخيارات المتاحة. اختر من جديد.",
+      e_tip_exceeds_order: "الإكرامية أكبر من قيمة الطلب. اختر مبلغاً أصغر.",
+      e_tip_unavailable: "الإكرامية غير متاحة بعد، ولم يُخصم أي مبلغ.",
+      rcTitle: "الإيصال", rcHst: "رقم HST: {number}", rcHstPending: "رقم HST: يضيفه المطعم لاحقاً.",
+      rcSubtotal: "المجموع الفرعي", rcDiscount: "مكافأة النقاط", rcTax: "ضريبة HST {pct}% على {base}", rcTip: "الإكرامية", rcTipRate: "الإكرامية ({pct}%)",
+      rcTotal: "المبلغ المدفوع", rcNoTaxOnTip: "لا تُفرض ضريبة HST على الإكرامية.", rcOrder: "رمز الاستلام {code}",
+      rcPickup: "جاهز في {time}", rcPaid: "مدفوع", rcUnpaid: "غير مدفوع", rcQty: "× {n}",
+      rcUnavailable: "لم يتمكّن الإيصال من التحميل. طلبك مُسجَّل، والرمز أعلاه هو ما يحتاجه الكاونتر."  },
   };
   const lang = () => { const l = document.documentElement.lang; return l === "fr" || l === "ar" ? l : "en"; };
   const locOf = () => ({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" })[lang()];
@@ -248,6 +307,7 @@
     '<label for="coPhone"></label><input id="coPhone" type="tel" dir="ltr" autocomplete="tel" maxlength="24">' +
     '<p class="co-signed" id="coSigned" hidden></p>' +
     '<fieldset class="co-points" id="coPoints" hidden><legend id="coPtsTitle"></legend><p class="co-help" id="coPtsBalance"></p><div id="coPtsChoices"></div><p class="co-help" id="coPtsNext" hidden></p></fieldset>' +
+    '<fieldset class="co-tip" id="coTip" hidden><legend id="coTipTitle"></legend><div id="coTipChoices"></div><p class="co-help" id="coTipNoTax"></p></fieldset>' +
     '<label for="coNote"></label><textarea id="coNote" maxlength="500" rows="2"></textarea>' +
     '<label for="coCard"></label><input id="coCard" inputmode="numeric" autocomplete="off" maxlength="23" spellcheck="false"><p class="co-help" id="coCardHelp"></p></div>' +
     '<p class="co-error" id="coError" role="alert"></p>';
@@ -273,6 +333,9 @@
   const $ = (id) => document.getElementById(id);
   const msg = $("checkoutMessage");
   let guestMode = true, busy = false, ptsOpts = null, redeem = 0, guestChosen = false;
+  // T-30: tipRates stays null until the server states which rates the owner offers; while it is null the
+  // section is not shown at all, so no guest is offered a tip the server would refuse.
+  let tipRates = null, tipBps = 0;
   // Inline auth state: authMode null | "signin" | "join" | "sent" (join done, email confirmation pending);
   // authFrom "who" (the choice) | "guest" (the guest form's link) | "paid" (after a guest order); lockedEmail = that order's.
   let signedEmail = "";
@@ -309,6 +372,35 @@
     if (minOrder) nx.textContent = L("ptsMinOrder", { amount: money(minOrder.cents) });
     else if (v.next) nx.textContent = L(v.first ? "ptsNext" : "ptsNextMore", { points: nf().format(v.next.points), amount: money(v.next.cents) });
   }
+  // T-30. The food is the subtotal less any points reward: the same base the server uses, so the amount
+  // shown next to a rate is the amount that will be charged. Choosing a rate after an order has been placed
+  // resets that order, exactly as choosing a reward does, because the tip is part of what was placed.
+  const foodNow = () => Math.max(0, subtotalNow() - (Number(root.AZAL_REDEEM_CENTS) || 0));
+  function paintTip() {
+    const fs = $("coTip"); if (!fs) return;
+    const rates = Array.isArray(tipRates) ? tipRates.filter((r) => Number.isSafeInteger(r) && r >= 0 && r <= 10000) : [];
+    const food = foodNow();
+    if (rates.length < 2 || food <= 0) { fs.hidden = true; if (tipBps) { tipBps = 0; } return; }
+    fs.hidden = false;
+    $("coTipTitle").textContent = L("tipTitle");
+    $("coTipNoTax").textContent = L("tipNoTax");
+    if (!rates.includes(tipBps)) tipBps = 0;
+    const wrap = $("coTipChoices"); wrap.replaceChildren();
+    for (const r of rates) {
+      const id = "coTip" + r, lab = document.createElement("label"), input = document.createElement("input");
+      input.type = "radio"; input.name = "coTip"; input.id = id; input.value = String(r); input.checked = tipBps === r;
+      input.addEventListener("change", () => { if (co.order) { co.reset(); unlock(); } tipBps = r; paint(); });
+      lab.className = "co-tip-choice"; lab.htmlFor = id;
+      const amount = tipAmount(food, r);
+      lab.append(input, document.createTextNode(" " + (r === 0 ? L("tipNone") : L("tipRate", { pct: nf().format(r / 100), amount: money(amount) }))));
+      wrap.append(lab);
+    }
+  }
+  async function loadTip() {
+    tipRates = null;
+    try { const o = await co.tipOptions(); const r = o && o.rates_bps; if (Array.isArray(r)) tipRates = r.map(Number); } catch { tipRates = null; }
+    paintTip();
+  }
   async function loadPoints() {
     ptsOpts = null;
     if (!guestMode) { try { ptsOpts = await co.options(); } catch { ptsOpts = null; } }
@@ -341,6 +433,7 @@
     $("coCardHelp").textContent = L("cardHelp");
     btn.textContent = busy ? L("working") : co.order ? L("pay", { total: money(co.order.total_cents) }) : L("payPlain");
     paintPoints();
+    paintTip();
     paintWho();
     paintAuth();
     $("coSigned").textContent = guestMode ? "" : (welcome ? welcome + " " : "") + L("signedAs", { email: signedEmail });
@@ -373,6 +466,71 @@
     $("coAuthGuest").textContent = L("whoGuest");
     $("coAuthBack").textContent = L("inBack");
   }
+  // T-30 (owner, 2026-11-29): the receipt. Every figure comes from azal_receipt(), never from the page's
+  // own arithmetic, and the HST registration number is printed as the law asks. If the restaurant has not
+  // supplied that number yet the receipt says so plainly instead of printing anything invented.
+  function receiptNode(rc) {
+    const l = lang(), b = rc.branch || {}, m = rc.money || {}, o = rc.order || {}, lines = Array.isArray(rc.lines) ? rc.lines : [];
+    const sec = document.createElement("section");
+    sec.className = "co-receipt"; sec.id = "coReceipt";
+    const h = document.createElement("h3"); h.textContent = L("rcTitle"); sec.append(h);
+    const who = document.createElement("p"); who.className = "co-rc-who";
+    const bname = (l === "ar" && b.name_ar) || (l === "fr" && b.name_fr) || b.name_en || "";
+    who.textContent = [bname, b.address_line, b.postal_code, b.city, b.public_phone].filter(Boolean).join(" · ");
+    sec.append(who);
+    const hst = document.createElement("p");
+    hst.className = "co-rc-hst" + (b.hst_number ? "" : " co-rc-hst-pending");
+    hst.textContent = b.hst_number ? L("rcHst", { number: b.hst_number }) : L("rcHstPending");
+    if (b.hst_number) hst.dir = "ltr";
+    sec.append(hst);
+    const ul = document.createElement("ul"); ul.className = "co-rc-lines";
+    for (const it of lines) {
+      const li = document.createElement("li");
+      const nm = (l === "ar" && it.name_ar) || (l === "fr" && it.name_fr) || it.name_en || "";
+      const q = document.createElement("span"); q.className = "co-rc-item";
+      q.textContent = nm + " " + L("rcQty", { n: nf().format(Number(it.quantity) || 0) });
+      const amt = document.createElement("span"); amt.className = "co-rc-amount"; amt.textContent = money(Number(it.line_total_cents) || 0);
+      li.append(q, amt); ul.append(li);
+    }
+    if (lines.length) sec.append(ul);
+    const dl = document.createElement("dl"); dl.className = "co-rc-money";
+    const row = (label, value, cls) => {
+      const dt = document.createElement("dt"); dt.textContent = label;
+      const dd = document.createElement("dd"); dd.textContent = value;
+      if (cls) { dt.className = cls; dd.className = cls; }
+      dl.append(dt, dd);
+    };
+    const pct = nf().format((Number(m.tax_rate_bps) || 0) / 100);
+    row(L("rcSubtotal"), money(Number(m.subtotal_cents) || 0));
+    if (Number(m.discount_cents) > 0) row(L("rcDiscount"), "\u2212" + money(Number(m.discount_cents)));
+    row(L("rcTax", { pct, base: money(Number(m.taxable_cents) || 0) }), money(Number(m.tax_cents) || 0));
+    if (Number(m.tip_cents) > 0) {
+      row(Number(m.tip_bps) > 0 ? L("rcTipRate", { pct: nf().format(Number(m.tip_bps) / 100) }) : L("rcTip"), money(Number(m.tip_cents)));
+    }
+    row(L("rcTotal"), money(Number(m.total_cents) || 0), "co-rc-total");
+    sec.append(dl);
+    if (Number(m.tip_cents) > 0) { const n = document.createElement("p"); n.className = "co-help"; n.textContent = L("rcNoTaxOnTip"); sec.append(n); }
+    const foot = document.createElement("p"); foot.className = "co-rc-foot";
+    const bits = [];
+    if (o.order_code != null) bits.push(L("rcOrder", { code: String(o.order_code) }));
+    if (o.pickup_at) bits.push(L("rcPickup", { time: timeOf(o.pickup_at) }));
+    bits.push(L(o.payment_status === "paid" ? "rcPaid" : "rcUnpaid"));
+    foot.textContent = bits.join(" · ");
+    sec.append(foot);
+    return sec;
+  }
+  async function showReceipt(orderId, guestEmail) {
+    const old = $("coReceipt"); if (old) old.remove();
+    let rc = null, missing = false;
+    try { rc = await co.receipt(orderId, guestEmail || null); }
+    catch (e) { rc = null; missing = (e && e.status) === 404; }   // 404: a server without 0021 has no azal_receipt
+    // A server that cannot produce a receipt yet says nothing about one: the paid confirmation and the
+    // pickup code stand on their own. Only a receipt that SHOULD have come and did not is reported.
+    if (!rc && missing) return;
+    const node = rc && rc.money ? receiptNode(rc) : (() => { const p2 = document.createElement("p"); p2.className = "co-help co-rc-missing"; p2.id = "coReceipt"; p2.textContent = L("rcUnavailable"); return p2; })();
+    if (msg) msg.after(node); else panel.append(node);
+  }
+
   async function prepare() {
     let s = null; try { s = auth && (await auth.session()); } catch {}
     guestMode = !s; signedEmail = (s && s.user && s.user.email) || "";
@@ -382,11 +540,12 @@
     if (s && !$("coPhone").value) { try { const st = auth && (await auth.state()); if (st && st.phone) $("coPhone").value = st.phone; } catch {} }
     paint();
     await loadPoints();
+    await loadTip();
   }
   const unlock = () => { $("coName").disabled = $("coEmail").disabled = $("coPhone").disabled = false; };
   const showError = (code) => { $("coError").textContent = L("e_" + code) === "e_" + code ? L("e_error") : L("e_" + code); };
 
-  const sig = () => { try { return JSON.stringify([...cart.entries()].sort()) + "|" + (pickupState.choice || "") + "|" + redeem; } catch { return ""; } };
+  const sig = () => { try { return JSON.stringify([...cart.entries()].sort()) + "|" + (pickupState.choice || "") + "|" + redeem + "|" + tipBps; } catch { return ""; } };
   let placedSig = "";
   document.getElementById("checkoutButton")?.addEventListener("click", () => { if (co.order && placedSig !== sig()) { co.reset(); unlock(); } $("coError").textContent = ""; if (msg) msg.textContent = ""; prepare(); });
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
@@ -411,7 +570,7 @@
       const c = typeof cart !== "undefined" ? cart : null;
       const ps = typeof pickupState !== "undefined" ? pickupState : { choice: "asap", plan: { day: "today" } };
       placedSig = sig();
-      await co.place({ cart: c, choice: ps.choice || "asap", day: ps.plan && ps.plan.day, note: $("coNote").value, guest, nowMs: Date.now(), redeem: guest ? 0 : redeem, phone });
+      await co.place({ cart: c, choice: ps.choice || "asap", day: ps.plan && ps.plan.day, note: $("coNote").value, guest, nowMs: Date.now(), redeem: guest ? 0 : redeem, phone, tipBps });
       $("coName").disabled = $("coEmail").disabled = $("coPhone").disabled = true; // the order is tied to these details now
       paint();
       const r = await co.pay($("coCard").value, guest && guest.email);
@@ -424,7 +583,9 @@
         // T-02 / F-OWN-16: the join line is a real action for guests: the join form with this order's email, locked.
         // T-22: it opens the join form right here, with that email locked (no page change).
         if (msg && guest) { const a = document.createElement("button"); a.type = "button"; a.className = "button button-gold co-join"; a.id = "coJoin"; a.textContent = L("joinBtn"); const em = guest.email, nm = guest.name, ph = phone; a.addEventListener("click", () => { a.hidden = true; openAuth("join", "paid", em, { name: nm, phone: ph }); }); msg.append(a); }
-        root.AZAL_REDEEM_CENTS = 0; redeem = 0;
+        root.AZAL_REDEEM_CENTS = 0; redeem = 0; tipBps = 0;
+        // The receipt is fetched after the payment, so it states the paid order, tip and HST number.
+        showReceipt(o.order_id, guest && guest.email);
         try { c.clear(); if (typeof renderCart === "function") renderCart(); } catch {}
         co.reset(); unlock(); box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true;
       } else {
@@ -432,7 +593,8 @@
       }
     } catch (e) {
       const code = (e && e.code) || "error";
-      if (["slot_full", "closed", "too_soon", "payment_window_expired", "item_unavailable", "invalid_items", "idempotency_conflict", "note_too_long", "points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only", "phone_required", "invalid_phone"].includes(code)) { co.reset(); unlock(); }
+      if (["slot_full", "closed", "too_soon", "payment_window_expired", "item_unavailable", "invalid_items", "idempotency_conflict", "note_too_long", "points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only", "phone_required", "invalid_phone", "invalid_tip", "tip_exceeds_order", "tip_unavailable"].includes(code)) { co.reset(); unlock(); }
+      if (["invalid_tip", "tip_exceeds_order"].includes(code)) { tipBps = 0; loadTip(); }
       if (["points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only"].includes(code)) { setRedeem(0, 0); loadPoints(); }
       showError(code);
     } finally { busy = false; paint(); }
