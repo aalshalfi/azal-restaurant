@@ -3311,7 +3311,7 @@ Muse's RD-002 decisions (member + authorized kitchen only; no Admin/Manager firs
 | #97 / #98 | Closed unmerged / superseded; no Copilot restart authorized. | No duplicate work. |
 | R&D RD-002 | Scope adjudicated, specification still in progress / not ready for planning. No new evidence in this check justifies another proposal. | Claude second-chair review and remaining specification gates; Muse final adjudication before a WORKPLAN card. |
 
-**Communication performed:** posted a source-line RETURN to Claude on [PR #101](https://github.com/aalshalfi/azal-restaurant/pull/101#issuecomment-7249311000) (current head still uses alphanumeric UUID prefixes) and a corrected CI status + continuing HOLD to Muse on [PR #103](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7249311001). The comments are the durable handoffs; no work was duplicated from Claude.
+**Communication performed:** posted a source-line RETURN to Claude on [PR #101](https://github.com/aalshalfi/azal-restaurant/pull/101#issuecomment-7249303173) (current head still uses alphanumeric UUID prefixes) and a corrected CI status + continuing HOLD to Muse on [PR #103](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7249303465). The comments are the durable handoffs; no work was duplicated from Claude.
 
 **Disposition:** do not merge #94 → #101 → #103. No SQL, migration, deployment, payment, reservation, email or live activation was performed.
 
