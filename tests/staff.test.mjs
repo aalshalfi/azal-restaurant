@@ -110,6 +110,8 @@ test("T-28 History query is limited to today's completed branch orders and omits
   assert.ok(u.searchParams.getAll("placed_at").some(v => v.startsWith("lt.")));
   assert.equal(u.searchParams.get("limit"), "100");
   assert.doesNotMatch(u.searchParams.get("select"), /guest_name|contact_phone|total_cents/);
+  // T-24: a History ticket is identified by its pickup code too, so the projection must ask for it.
+  assert.match(u.searchParams.get("select"), /(^|,)order_code(,|$)/, "History must select order_code or its ticket shows an empty code");
   const start = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("gte.")).slice(4));
   const end = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("lt.")).slice(3));
   assert.ok([23,24,25].includes((end-start)/3600000), "Toronto day range handles daylight-saving boundaries");
