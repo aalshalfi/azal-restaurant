@@ -3882,3 +3882,13 @@ Main is unchanged at `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged, n
 
 ### Release boundary
 All PRs remain review branches. No PR merged into main, no Pages deployment, no SQL/migration applied, no production/staging data changed, and no live order, reservation, payment, email or inventory activation. Main baseline remains `911d5d216e5f52c0ae27f39b928664d44049ff44`.
+
+## 2026-11-29 — T-28 queue boundary included in the fix
+
+- Follow-up review found the active `list()` request also relied on the server's default max-rows setting. It now uses the same 500-row bounded pagination helper as History, with deterministic `pickup_slot ASC NULLS LAST, placed_at ASC, id ASC` ordering.
+- Queue and History both stop only after a short page; at 10,000 rows they probe one additional row and throw a distinct overflow code. Queue shows an explicit localized warning; History shows its own localized warning. Neither surface silently presents a partial result as complete.
+- Node tests now cover History pagination (650 rows), History overflow, active Queue pagination (1,200 rows), and Queue overflow. Browser tests cover the visible overflow warnings for both surfaces.
+- Latest T-28 stack head: `f036e31f4ea400e9b92e370a523d95a2d5f9431f`; exact-head run `46256202847` is QUEUED. No CI result is claimed yet.
+- PR #94 comments: `7254948737` (History correction) and `7254966477` (active Queue max-rows correction).
+
+All work remains on the stacked review branch. No merge, main write, SQL/data change, deployment, or live operational activation.
