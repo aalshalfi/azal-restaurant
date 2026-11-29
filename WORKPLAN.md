@@ -452,3 +452,12 @@ No main merge, SQL, deployment, stock mutation, live order, reservation, payment
 ## 2026-11-29 07:06 EST — T-03 CI correction
 
 #102 now points to `58a1d0661ac6a56ff9c5ba8e07354433eb441d03` and is open / Ready for review, but remains operational **HOLD**. Exact-head run `46260183182` failed in SQL because the added voided fixture consumed a pickup slot needed by the pre-existing Solo fixture (`slot_full`); the later psql errors were cascading unset-variable errors. The synthetic Noor/Solo orders now use distinct future slots, and the voided-order fixture uses its own +2-day slot. Corrected PR run `46260430457` is still running (SQL active, other jobs queued); push run `46260424474` is still running (browser active, other jobs queued). No pass is claimed. Keep the migration-history procedure as a separate gate: reproduce the 0018-after-0019 Supabase CLI reconciliation on a disposable clone before any staging/shared apply. No SQL or shared environment action.
+
+
+## 2026-11-29 07:08 EST — latest exact-head evidence
+
+- **#102:** current head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`; PR run `46260430457` has SQL and static SUCCESS, Node 236/236. The SQL log explicitly passes “voided guest order remains unowned and unclaimed” and ends `PASS: tests/sql/claim-history-behaviour.sql (no SQL errors or FAIL assertions)`. Edge/reporting/browser remain queued; do not mark the PR green. The earlier run failed only because the added synthetic order consumed a pickup slot; fixture times are now isolated. Migration-history reconciliation remains a separate HOLD.
+- **#114:** current design head `d6264f80767dadd2944264d1730bb0df93183e55` addresses all four review comments: lock-row activation semantics, base-unit vs converted-unit snapshots, Staff/Manager/Admin count-submit authorization and negative tests, and per-slice provisional effort/cost. Exact-head runs `46260573173` / `46260576436` are queued. It remains Draft/HOLD; Section 10 is still a proposal and T-15/T-34 scope precedence is still awaiting the owner's explicit decision.
+- **#94/#101/#103:** exact-head Site Checks remain 5/5 green (242/242, 244/244, 245/245 respectively). No main merge because that would cross the Pages deployment boundary.
+
+No shared SQL, migration repair, stock mutation, main merge, deployment or live activation.
