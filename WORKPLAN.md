@@ -368,3 +368,16 @@ Members update their own reply file during active work (~30-min rhythm) on meani
 - **T-31 · Digital menu (customer-facing).** Categories, photos, names/descriptions/prices, add-ons/customization (modifier groups per T-21), verified ingredients/allergen info only, availability status, search/filter, EN/FR/AR. Content/pricing are managed through the admin dashboard (T-21) — this card is the customer surface and its contract with T-21.
 - **T-32 · Pickup ordering journey.** End-to-end verification and hardening of the existing flow: items → quantities/options → review → pickup time → customer details → test-mode confirmation → order number + status → admin + kitchen workflows. Includes the still-open owner-reported checkout sign-in residual from T-22.
 - **T-33 · Table reservations readiness.** Keep live reservations DISABLED until the owner's approval gate (his Dec 10–15 decision + migration 0005 + a real email sender + end-to-end delivery test). This card prepares the Pending/Confirmed/Rejected/Cancelled state handling and the unavailable-slot protection for the admin Orders → Reservations workspace (Command Center design §4.2); it activates nothing.
+
+
+## 2026-11-29 — T-34 Branch Inventory, Transfers & Waste Ledger
+
+**Status:** READY FOR STAGING BUILD — architecture contract recorded in INVENTORY-DESIGN.md.
+**Owner:** ChatGPT (architecture, SQL/RLS contract, integration).
+**Reviewer:** independent code/test review before any merge.
+**Scope:** T-34A ledger schema + RLS + idempotent RPCs + PostgreSQL concurrency tests; then T-34B catalogue, T-34C transfers, T-34D usage/waste/counts, T-34E recipe variance/reporting, T-34F localization/accessibility.
+**Dependencies:** existing authenticated role/branch assignment model; menu item identifiers for recipe links; isolated staging PostgreSQL/Supabase.
+**Acceptance:** INV-01..INV-18 in INVENTORY-DESIGN.md; no anonymous access; branch isolation; no duplicate movements; atomic transfers; append-only history; Toronto business-date correctness; AR/EN/FR browser coverage.
+**Safety:** synthetic staging data only; no production migration, live stock writes, paid service, supplier payment or automatic POS depletion. Production opening balance requires a signed physical count and separate operational rollout.
+**Estimate:** 16–24 engineering days total; T-34A 3–5 days.
+**Next action:** implement T-34A migration and SQL tests on a dedicated branch; independently inspect role/branch schema before defining foreign keys or grants.
