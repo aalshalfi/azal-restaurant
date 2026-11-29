@@ -48,5 +48,93 @@ select zz_eq('guest name and email stay on the linked order for audit', (select 
 select zz_eq('owner is the claiming member', (select user_id::text from public.orders where id = :'g1'::uuid), '00000000-0000-0000-0000-0000000000d1');
 select zz_eq('unpaid and other guests stay unowned', (select count(*) from public.orders where user_id is null)::text, '2');
 select zz_eq('the other member still sees nothing of hers', (select count(*) from public.orders where user_id = '00000000-0000-0000-0000-0000000000d2')::text, '0');
-select zz_eq('DB refuses a member order that carries guest fields without the claim stamp', zz_try($$update public.orders set guest_claimed_at = null where id = '$$ || :'g1' || $$'$$), '23514');
+-- Still refused, but by the 0018 immutability guard rather than the check constraint: the guard fires
+-- on any UPDATE OF guest_claimed_at and so reaches this first. The constraint's own proof of the same
+-- invariant is the next assertion, which gets there without touching the stamp.
+select zz_eq('DB refuses clearing the claim stamp from a claimed order', zz_try($$update public.orders set guest_claimed_at = null where id = '$$ || :'g1' || $$'$$), '42501');
+select zz_eq('check constraint refuses an owned order carrying guest fields with no claim stamp', zz_try($$update public.orders set user_id = '00000000-0000-0000-0000-0000000000d1' where id = '$$ || :'g3' || $$'$$), '23514');
 select zz_eq('DB refuses stamping an ordinary guest order without an owner', zz_try($$update public.orders set guest_claimed_at = now() where id = '$$ || :'g3' || $$'$$), '23514');
+
+\echo ===== F-OWN-18 x 0015 erasure: all five ownership states, and both scrub paths after 0018
+-- Why this section exists: 0018 adds guest_claimed_at to order_owner_present. 0015's erasure sets
+-- guest_identity_scrubbed = (user_id is null), so a CLAIMED order that is later scrubbed keeps its
+-- owner and claim stamp while losing its guest identity. Before the fifth state was added to the
+-- constraint, azal_admin_anonymize_customer_server aborted with 23514 and the ENTIRE erasure rolled
+-- back: a customer who had claimed her guest orders could never be anonymized again. Reproduced on a
+-- fresh PostgreSQL 16 before the fix. The audit fact that a row began as a guest order survives in
+-- guest_claimed_at, not in the flag.
+-- auth.uid() must be clear here, or place_order treats these as member orders and raises invalid_guest.
+select set_config('request.jwt.claim.sub','',false) \gset
+select set_config('request.jwt.claim.email','',false) \gset
+insert into auth.users(id,email) values
+  ('00000000-0000-0000-0000-0000000000d3','noor@example.invalid'),
+  ('00000000-0000-0000-0000-0000000000d4','solo@example.invalid');
+set role anon;
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'n-key-0000000000001','Noor','noor@example.invalid',0,'(343) 999-0004'))->>'order_id' as n1 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'u-key-0000000000001','Solo','solo@example.invalid',0,'(343) 999-0005'))->>'order_id' as u1 \gset
+select public.pay_order_test(:'n1'::uuid,'tok_test_ok','noor@example.invalid')->>'outcome' as pn \gset
+select public.pay_order_test(:'u1'::uuid,'tok_test_ok','solo@example.invalid')->>'outcome' as pu \gset
+reset role;
+
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d3',false) \gset
+select set_config('request.jwt.claim.email','noor@example.invalid',false) \gset
+set role authenticated;
+select zz_eq('Noor claims her own paid guest order', public.claim_guest_points()->>'orders_linked', '1');
+reset role;
+select set_config('request.jwt.claim.sub','',false) \gset
+select set_config('request.jwt.claim.email','',false) \gset
+
+select zz_eq('state 2 claimed order: owner + identity + claim stamp, not scrubbed',
+  (select (user_id is not null)::text||'/'||(guest_email is not null)::text||'/'||(guest_claimed_at is not null)::text||'/'||guest_identity_scrubbed::text
+     from public.orders where id = :'n1'::uuid), 'true/true/true/false');
+select zz_eq('Solo''s order is still an unclaimed guest order (state 3)',
+  (select (user_id is null)::text||'/'||(guest_email is not null)::text||'/'||(guest_claimed_at is null)::text||'/'||guest_identity_scrubbed::text
+     from public.orders where id = :'u1'::uuid), 'true/true/true/false');
+
+\echo ----- the fix: erasing a customer whose guest orders were ALREADY claimed must succeed
+set role service_role;
+select zz_eq('Admin erasure of a customer with CLAIMED guest orders succeeds (23514 before the fifth state)',
+  zz_try($$select public.azal_admin_anonymize_customer_server('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000000d3','privacy request','noor@example.invalid')$$), 'ok');
+reset role;
+select zz_eq('state 5 claimed-then-erased: identity gone, owner and claim stamp kept',
+  (select (user_id is not null)::text||'/'||(guest_email is null)::text||'/'||(guest_name is null)::text||'/'||(guest_claimed_at is not null)::text||'/'||guest_identity_scrubbed::text
+     from public.orders where id = :'n1'::uuid), 'true/true/true/true/false');
+select zz_eq('erasure keeps the order and its money intact',
+  (select (total_cents > 0)::text from public.orders where id = :'n1'::uuid), 'true');
+select zz_eq('erasure clears the kitchen-visible phone and note too',
+  (select (contact_phone is null and customer_note is null)::text from public.orders where id = :'n1'::uuid), 'true');
+
+\echo ----- the original 0015 path is unchanged: an UNCLAIMED guest order still erases, and still sets the flag
+set role service_role;
+select zz_eq('Admin erasure of an UNCLAIMED guest order still succeeds',
+  zz_try($$select public.azal_admin_anonymize_customer_server('00000000-0000-0000-0000-0000000000a0','00000000-0000-0000-0000-0000000000d4','privacy request','solo@example.invalid')$$), 'ok');
+reset role;
+select zz_eq('state 4 unclaimed-erased: no owner, no identity, no claim stamp, flag set',
+  (select (user_id is null)::text||'/'||(guest_email is null)::text||'/'||(guest_claimed_at is null)::text||'/'||guest_identity_scrubbed::text
+     from public.orders where id = :'u1'::uuid), 'true/true/true/true');
+
+\echo ----- an erased guest order can never be swept into an account afterwards
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d4',false) \gset
+select set_config('request.jwt.claim.email','solo@example.invalid',false) \gset
+set role authenticated;
+select zz_eq('an erased guest order is never claimable', public.claim_guest_points()->>'orders_linked', '0');
+reset role;
+select set_config('request.jwt.claim.sub','',false) \gset
+select set_config('request.jwt.claim.email','',false) \gset
+
+\echo ----- the constraint is wider by exactly one state, not loose: these stay refused
+select zz_eq('DB still refuses an erased row that kept a guest email',
+  zz_try($$update public.orders set guest_email = 'leak@example.invalid' where id = '$$ || :'u1' || $$'$$), '23514');
+select zz_eq('DB still refuses a claim stamp on a row with no owner',
+  zz_try($$update public.orders set guest_claimed_at = pg_catalog.now() where id = '$$ || :'u1' || $$'$$), '23514');
+select zz_eq('DB still refuses an owned row flagged as scrubbed',
+  zz_try($$update public.orders set guest_identity_scrubbed = true where id = '$$ || :'n1' || $$'$$), '23514');
+-- A check constraint cannot catch this one: dropping the stamp from an erased claimed order lands
+-- exactly on state 1, so the row would pass as a member's own order and the audit trace would be gone.
+-- The 0019-style immutability trigger is what refuses it.
+select zz_eq('the claim stamp cannot be cleared once set (audit trace survives erasure)',
+  zz_try($$update public.orders set guest_claimed_at = null where id = '$$ || :'n1' || $$'$$), '42501');
+select zz_eq('the claim stamp cannot be moved to a different time either',
+  zz_try($$update public.orders set guest_claimed_at = pg_catalog.now() where id = '$$ || :'n1' || $$'$$), '42501');
+select zz_eq('the stamp really is still there',
+  (select (guest_claimed_at is not null)::text from public.orders where id = :'n1'::uuid), 'true');
