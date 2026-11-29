@@ -3461,3 +3461,40 @@ Independent closeout:
 - Verified PR state CLOSED/MERGED and verified `main` now points to that merge commit. Merge commit signature is GitHub-verified. The exact-head CI run is green; no separate post-merge workflow run was returned for the merge commit.
 
 Decision: #107's admin-browser fixture blocker is CLOSED. Next sequence remains the lead's order: synchronize/review #101, then #103, then #94; do not treat their status as ready or merge them without their own exact-head evidence and lead gate.
+
+
+## 2026-11-29 — ChatGPT assumes AZAL lead; T-34 architecture and integration checkpoint
+
+**Leadership:** the owner handover recorded at the end of MUSE-REPLY.md moves project leadership to ChatGPT and stops Muse until personally recalled by the owner. I am acting as lead; I will not wait for Muse's review. Existing hourly automation is enabled and its instructions now require real execution and append-only evidence, not status-only monitoring.
+
+### Current verified repository state
+- main = ac36d73a585f02ea2dda54e2369204b8389a422c (handover commit).
+- #107 is recorded closed/merged at b7b3dd8; exact-head CI run 46219573514 succeeded with all five jobs, including the full browser loop.
+- #101 is OPEN/Draft, current head 76157d6413aa60f888fe752df6015018d090dd2e, base chatgpt/t28-kitchen-shell-v6. The current staff browser test explicitly asserts no guest name/sigil and code-only identity. Exact-head CI still needs fresh verification.
+- #103 is OPEN/Draft, head 1fb11a5415bf056993972d9402e7d4aaa36bb969, but its base still records #101's older head 9878160. It must be true-merged with the latest #101; it is not synchronized.
+- #94 is OPEN/Draft at 0dd3bbddcf478ba1ca859d55e11e720bd33de21b.
+- #102 is OPEN/Draft; migration 0018 is not applied.
+- The current main-to-#101 and main-to-#103 comparisons are diverged (51 ahead / 46 behind at the fetched comparison). Do not rebase or force-push; sync by normal merge and verify both parents/ancestry.
+
+### T-31 — menu ↔ admin architecture contract
+- Admin menu manager (T-21) is the only write surface for menu catalogue, localized names/descriptions, categories, prices, modifier groups/options, image references, active/retired state and availability windows.
+- Customer menu is a read-only projection of the same published catalogue. It must not contain a second hard-coded price or item list.
+- Separate draft from published state: Admin edits draft; preview renders the draft with an explicit preview marker; Publish validates and atomically promotes a version. Customer pages read only the current published version.
+- Each published version is immutable and identified by version ID. Orders retain immutable item/price/modifier snapshots so later menu edits cannot rewrite historical receipts.
+- Contract: menu_item(id, public_slug, localized_content, category_id, base_price_cents, currency, image_asset_id, active_state, published_version); modifier_group and modifier_option have explicit min/max selection and price deltas; item_modifier_group links the allowed options; menu_publication stores immutable publication version and actor/time.
+- Currency uses integer cents; tax is computed by the approved checkout tax contract, not duplicated per item. No item-level tax overrides in v1.
+- Availability windows use Toronto timezone and server time. Out-of-stock/paused state is explicit and cannot be inferred from missing data. Public API returns only published active fields; Admin API checks role and branch scope server-side.
+- Publish is atomic and idempotent; validation blocks missing prices, invalid modifier bounds, broken image refs, duplicate slugs and untranslated required fields. Rollback selects a previous immutable publication version; it does not rewrite orders.
+- Acceptance: public menu and admin preview share the same fixture/version; publish updates customer menu atomically; stale cache is invalidated; draft never leaks publicly; order snapshot survives later price/modifier edits; AR/EN/FR and mobile accessibility pass.
+- Integration decision: preserve existing menu assets until code inspection proves the source-of-truth boundary; no schema assumptions are implemented until T-21 migrations and current data contracts are reviewed.
+
+### T-30 / T-32 / T-33 acceptance direction
+- T-30 customer website: homepage identity/hero, featured dishes, menu entry, pickup entry, reservation entry only while disabled/clearly marked, hours/contact/location, About/FAQ, legal/footer. No invented address, opening hours, allergens or food claims. Every page AR/EN/FR, semantic landmarks, keyboard navigation, responsive 320–1440px, optimized images and no console errors.
+- T-32 pickup: item → quantity/options → cart review → available pickup slot → required customer identity/contact → test-mode confirmation → numeric order code → member history/admin/kitchen projection. Enforce server-side slot capacity and idempotent order creation. Payment remains test-mode until provider and operational gates are met. Sign-in must not erase cart or lose the intended checkout return path; errors preserve cart and explain recovery.
+- T-33 reservations: preparation only; remain disabled. Persisted states must map exactly to migration 0005; slot capacity/overlap protection must be atomic; pending/confirmed/rejected/cancelled transitions need actor, timestamps and reason; customer confirmation only after provider accepts; no email sender or booking activation in this workstream without owner operational gate.
+- Cross-cutting: no claims of live operation while demo/inert; no false confirmation; all states localized; server-side authorization; audit for privileged changes; exact-head tests and rollback plan.
+
+### New innovation — T-34 / RD-003
+I created INVENTORY-DESIGN.md on branch chatgpt/t34-inventory-spec-v1. It specifies an append-only stock ledger, branch-scoped balances, unit conversions, transfer dispatch/receipt, daily usage for meat/chicken/tea, waste, physical counts, recipe versions, RPC/RLS contracts, failure handling, 18 acceptance tests, rollout and rollback. Estimate 16–24 engineering days; no paid dependency. Workplan and Board record T-34A as the first isolated-staging slice. This is architecture work only; no production SQL or live stock writes.
+
+**Next execution:** exact-head verification and non-destructive sync of #101/#103/#94; then T-34A staging migration + concurrency tests. No production deployment, production SQL, live reservations, payments or external messaging.
