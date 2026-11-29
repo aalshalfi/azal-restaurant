@@ -93,30 +93,51 @@ test("T-26 today summary is fetched through the staff-only RPC for the selected 
 });
 
 
-test("T-28 History query is limited to today's completed branch orders and omits customer contact and totals", async () => {
+test("T-28 History paginates every completed branch order with stable ordering", async () => {
   const calls = [];
   const s = T.createStaff({ config: CFG, getToken: async () => "STAFF", fetch: async (url) => {
     calls.push(url);
-    return { ok: true, json: async () => [{ id:"closed-order", fulfilment_status:"handed_over" }] };
+    const u = new URL(url);
+    const offset = Number(u.searchParams.get("offset"));
+    const limit = Number(u.searchParams.get("limit"));
+    return { ok: true, json: async () => Array.from({ length: offset === 0 ? limit : 150 }, (_, i) => ({
+      id: "closed-" + (offset + i), order_code: String(100000 + offset + i),
+      fulfilment_status: "handed_over"
+    })) };
   }});
   const rows = await s.history();
-  assert.equal(rows[0].fulfilment_status, "handed_over");
-  const u = new URL(calls[0]);
-  assert.equal(u.pathname, "/rest/v1/orders");
-  assert.equal(u.searchParams.get("branch_slug"), "eq.ottawa");
-  assert.equal(u.searchParams.get("payment_status"), "in.(paid,refunded)");
-  assert.equal(u.searchParams.get("fulfilment_status"), "in.(handed_over,cancelled)");
-  assert.ok(u.searchParams.get("placed_at").startsWith("gte."));
-  assert.ok(u.searchParams.getAll("placed_at").some(v => v.startsWith("lt.")));
-  assert.equal(u.searchParams.get("limit"), "100");
-  assert.doesNotMatch(u.searchParams.get("select"), /guest_name|contact_phone|total_cents/);
-  // T-24: a History ticket is identified by its pickup code too, so the projection must ask for it.
-  assert.match(u.searchParams.get("select"), /(^|,)order_code(,|$)/, "History must select order_code or its ticket shows an empty code");
-  const start = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("gte.")).slice(4));
-  const end = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("lt.")).slice(3));
-  assert.ok([23,24,25].includes((end-start)/3600000), "Toronto day range handles daylight-saving boundaries");
+  assert.equal(rows.length, 650, "the second page is appended; no 100-row silent truncation");
+  assert.equal(calls.length, 2);
+  const first = new URL(calls[0]), second = new URL(calls[1]);
+  assert.equal(first.pathname, "/rest/v1/orders");
+  assert.equal(first.searchParams.get("branch_slug"), "eq.ottawa");
+  assert.equal(first.searchParams.get("payment_status"), "in.(paid,refunded)");
+  assert.equal(first.searchParams.get("fulfilment_status"), "in.(handed_over,cancelled)");
+  assert.ok(first.searchParams.get("placed_at").startsWith("gte."));
+  assert.ok(first.searchParams.getAll("placed_at").some(v => v.startsWith("lt.")));
+  assert.equal(first.searchParams.get("limit"), "500");
+  assert.equal(first.searchParams.get("offset"), "0");
+  assert.equal(second.searchParams.get("offset"), "500");
+  assert.equal(first.searchParams.get("order"), "placed_at.desc,id.desc", "stable tie-breaker prevents page-boundary duplicates or omissions");
+  assert.doesNotMatch(first.searchParams.get("select"), /guest_name|contact_phone|total_cents/);
+  assert.match(first.searchParams.get("select"), /(^|,)order_code(,|$)/);
+  const startAt = Date.parse(first.searchParams.getAll("placed_at").find(v=>v.startsWith("gte.")).slice(4));
+  const endAt = Date.parse(first.searchParams.getAll("placed_at").find(v=>v.startsWith("lt.")).slice(3));
+  assert.ok([23,24,25].includes((endAt-startAt)/3600000), "Toronto day range handles daylight-saving boundaries");
 });
 
+test("T-28 History fails visibly instead of silently truncating beyond its 10,000-row safety cap", async () => {
+  const calls = [];
+  const s = T.createStaff({ config: CFG, getToken: async () => "STAFF", fetch: async (url) => {
+    calls.push(new URL(url));
+    const u = new URL(url), offset = Number(u.searchParams.get("offset")), limit = Number(u.searchParams.get("limit"));
+    return { ok: true, json: async () => Array.from({ length: offset === 10000 ? 1 : limit }, (_, i) => ({ id: "o-" + (offset + i) })) };
+  }});
+  await assert.rejects(s.history(), { code: "history_limit_reached" });
+  assert.equal(calls.length, 21, "20 bounded pages plus one-row overflow probe");
+  assert.equal(calls.at(-1).searchParams.get("offset"), "10000");
+  assert.equal(calls.at(-1).searchParams.get("limit"), "1");
+});
 test("T-24: ticket identity is the persisted numeric code alone; collisions key on that code", () => {
   const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /sigil|Sigil|guest_name/i);
