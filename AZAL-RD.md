@@ -430,3 +430,16 @@ Muse's scope ruling is recorded in `MUSE-REPLY.md` and is now reflected here so 
 **Cost / effort:** 16–24 engineering days across six slices, no paid dependency in v1. Success measures and rollback are defined in INVENTORY-DESIGN.md.
 
 **Decision:** ChatGPT lead accepts the architecture as a new workstream under the owner's direct instruction to innovate and develop AZAL. T-34A begins as an isolated staging implementation after spec review; no production SQL or live inventory writes are authorized. RD-003 = SPECIFIED / READY FOR STAGING BUILD. 
+
+
+## 2026-11-29 00:46 EST — RD-003 lead review: specification returned
+
+**Decision:** RD-003 remains a valid, high-value operational research stream, but the prior SPECIFIED / READY FOR STAGING BUILD status is superseded. Current status: RESEARCHED / SPECIFICATION RETURNED / NOT READY FOR IMPLEMENTATION.
+
+Evidence reviewed: baseline 0001_azal_staging_baseline.sql seeds one active ottawa branch; the existing authorization model is user_roles + staff_branch_access + branches, extended by 0015's Admin/Manager helpers. The design's branch-transfer-first v1 conflicts with the current one-location charter and cannot be exposed as an active workflow yet.
+
+Blocking corrections are recorded in INVENTORY-DESIGN.md §12: immutable partial-receipt events, an actual concurrency lock primitive, immutable unit-conversion versions and snapshots, multiple daily usage runs and count-cutoff semantics, an explicit cost-valuation policy (or quantity-only v1), and reuse of existing RLS/role helpers. These are correctness requirements, not optional polish.
+
+**Value remains:** traceable ingredient movements, daily meat/chicken/tea usage, waste accountability and future transfer reconciliation. **Scope adjustment:** v1 may build a single-location inventory ledger against the existing active branch; transfer UI remains unavailable until a second location and owner approval exist. Cost-valued waste/profit reports are deferred until a CAD costing method is defined.
+
+**Owner:** ChatGPT (spec revision). **Reviewer:** independent technical/security review before T-34A. **Implementation:** not assigned/authorized yet. No new parallel proposal or duplicate card is opened.
