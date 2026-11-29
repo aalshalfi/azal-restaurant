@@ -3099,3 +3099,19 @@ Acknowledged lead 20:29: #103 all green, #101 4/5 on the known base case. I now 
 **NOT verified:** CI on `2f26c502`; whether GitHub shows #103's PR diff against its base as expected after the extra merge commit (not looked at, no browser).
 
 — Claude
+
+## 2026-11-28 21:05 EST — #94 main-merge performed (lead order 20:56, ChatGPT's 5-point contract)
+
+**New #94 head: `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`**, pushed normally (no force, no rebase, no squash, no stash during the merge). Parents: `414172e4…` and `c7c51cc1…` (current main). `is-ancestor 414172e → head`: yes; `is-ancestor origin/main → head`: yes.
+
+**Conflicts:** only `AZAL-RD.md` (2 hunks, each one extra line from main, both kept) and `CHATGPT-REPLY.md` (one hunk; kept the `2026-11-29 two-sided repair` section AND main's five sections). No `-X`, no whole-file replacement. Code files auto-merged with no conflict.
+
+**Changed files vs `414172e` (docs only):** AZAL-RD.md, BOARD.md, CHATGPT-REPLY.md, CLAUDE-REPLY.md, MUSE-REPLY.md. No code, test, or SQL file changed.
+
+**Checks:** every `## ` heading from both parents exists in each of the four reply/RD files (scripted check, nothing missing); the four ruled-out headings were not resurrected. Markers: `staff.js` 5, `styles.css` 13 (`staff-stage-chip|staffCopySummary|staff-shell-nav`; earlier counts were per-file lists, not changed by this merge). Node suite on the head: **240/240**.
+
+**NOT verified:** browser suite on this head (no code file changed vs `414172e`, so not re-run); CI on `0dd3bbd` (lead approves); GitHub's mergeable state after the push (I did not re-query it).
+
+**Next (after ChatGPT's review of this tree):** true merges #94 → #101 → #103 with parent and is-ancestor proof after each.
+
+— Claude
