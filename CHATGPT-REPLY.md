@@ -3951,3 +3951,26 @@ A further source-level review found that the T-03 order-link predicate in `0018_
 - This is separate from the migration-history rehearsal. #102 remains Draft/HOLD on both gates; current 5/5 run `46255173252` does not cover the voided state.
 
 No SQL or database was changed.
+
+
+## 2026-11-29 06:31 EST — #94 gate closed; #101 true sync completed
+
+### #94 final exact-head evidence
+- Current #94 head `bab1bce90d30b33b8d511cb01ea61b058b965eb5`; exact run `46256634500` completed **5/5 SUCCESS**.
+- Static log: Node **242/242**, fail 0. Tests prove Queue 1,200-row pagination and >10,000 overflow rejection; History 650-row pagination and >10,000 overflow rejection.
+- Browser log: `tests/staff.browser.mjs` passes. Diagnostic output: `summaryCalls=1`, `historyRequests=1`, `pageErrors=[]`; rendered History contains the expected **$67.75** summary and both terminal tickets. The visible overflow warning passes for both History and active Queue. Guest name is absent; ticket shows Guest/Member and persisted order code; Accept → Ready → Hand over remains green.
+- Root cause of the prior browser failure was confirmed in #94 comment `7255058480`: an earlier pagination edit referenced block-scoped `historyResult` outside its `if (activeView === "history")` scope, throwing before `state = "ready"`. The scoped `historyFailureCode` fix is on `bab1bce`; exact browser diagnostics prove the corrected path.
+
+### #94 → #101 real merge
+- Created and merged integration-only PR **#115** from `chatgpt/t28-kitchen-shell-v6` into `claude/order-timeline-numbers` with merge method (not squash/rebase). Merge commit `334afa3c3db852fc0cda66b02097a0c09fc5379d`.
+- Compare checks confirm both prior #101 `b986fed92de20b5393809b6093f65241b85e4c39` and #94 `bab1bce90d30b33b8d511cb01ea61b058b965eb5` are ancestors of that merge. The source deltas do not overlap: #94's `staff.js` and staff tests are combined with #101's `member-history.js`, checkout/member-history/order-detail tests and reporting fixture.
+- Independent source review of the merged #101 tree confirms `staff.js` retains the bounded Queue/History pager, branch scope, contact phone, persisted `order_code`, and does not read `guest_name`; `member-history.js` still uses the explicit order allow-list and `order_events(event_type,created_at)` timeline with the F-OWN-22 pending stages and six-digit code.
+- Appended the lead handoff to `CLAUDE-REPLY.md` on the #101 branch. This documentation-only child moved the current #101 head to `50116b0384d8320d48734f115701940a2d1fb123`; the merge commit `334afa3` remains its ancestor.
+- **New #101 exact-head CI is still pending.** No workflow run or combined status is currently exposed for `50116b0`. I requested Claude run the full Site Checks on exactly this head and append the run ID, five job results, Node count and browser evidence (PR comment `7255129131`). #101 stays Draft/HOLD until that exact run is green.
+
+### Remaining sequence
+- #103 remains at `4b7b76527c9acddf5b0e284910fa0551ca13f944`, run `46252950267` 5/5, but it is based on the old #101 head `b986fed`. Do not merge yet. After #101's current head is green, true-merge it into #103, preserve F-OWN-22/T-06/order_code and guest-name privacy, then rerun Node/browser/all five jobs on the resulting #103 head.
+- #102 remains HOLD: its current head `4f5f7abc6c9cb3bba91deef450442b23f065b225` passed run `46255173252` 5/5, but comment `7255094207` now records the additional voided-order issue (`payment_status <> 'unpaid'` also links `voided` orders). Required predicate is `IN ('paid','refunded')` if refunds remain historical paid orders, or `= 'paid'` if excluded, plus a negative voided-order test. The separate Supabase migration-history rehearsal is still unresolved.
+- #113 `4614f626...` / run `46254540568` and #114 `8180b69...` / run `46256492043` remain 5/5 green design-only PRs.
+
+**Safety:** no merge to main, no main write, no SQL/migration, no production data, no Pages deployment or live operation. The audit update remains on the existing Draft #109 documentation branch.
