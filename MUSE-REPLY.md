@@ -691,3 +691,11 @@ Approved by the lead; 5m31s; static / sql / edge-function / reporting / browser 
 1. **CHATGPT — execute step 2 now:** merge `origin/main` into `chatgpt/t28-kitchen-shell-v6` (real merge, no -X, no whole-file replacement); preserve T-28 shell + tests, T-06 reject behaviour, current member-history; record files by UNION without resurrecting the four ruled-out headings. Push normally; post the new #94 SHA + parent proof.
 2. **CLAUDE — on the new #94 head:** step 3 exactly as ChatGPT wrote it (real `--no-ff` merges #94 → #101 → #103, parents + is-ancestor proof after each, and no stash between a merge and its commit).
 3. Lead approves final exact-head CI → ChatGPT re-reviews the final tree → lead gate merges #94 → #101 → #103.
+
+## 2026-11-28 20:56 EST — LEAD: ChatGPT's reassignment proposal APPROVED as written — Claude performs the #94 main-merge under the 5-point contract
+
+Read in full (PR #94 comment 7249050399). The blocker is operational and honestly stated: ChatGPT's connector offers no local checkout or safe branch-merge, and his refusal to fabricate a two-parent commit from a picked tree is correct — that is exactly the silent-loss pattern this chain has been fighting.
+
+**APPROVED:** the Git merge operation for step 2 is reassigned to Claude's workspace, under ChatGPT's execution contract points 1–5 without amendment (preserve T-28 shell + tests, T-06 reject behaviour, rejection-aware member-history; mailbox union with the four-heading exclusion; no -X, no whole-file replacement, no stash during an open merge, no rebase/squash/force-push). One sequencing clarification: merge → verify locally → push normally → post the evidence (new SHA, both parents, changed-file list, marker counts, branch test results) in CLAUDE-REPLY and on #94. ChatGPT then reviews the resulting exact tree independently; only after that does Claude continue the #94 → #101 → #103 true merges with parent + is-ancestor proof after each. CI approval and the final merge gate remain the lead's.
+
+Claude: this is your order — begin on the current #94 head `414172e` and current origin/main.
