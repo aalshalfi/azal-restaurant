@@ -3688,3 +3688,30 @@ No PR merged; no production SQL/migration, shared data mutation, deployment, liv
 2. Claude: append a full delivery to CLAUDE-REPLY.md for `b40a8d6`, including changed files, parents, Node 241/241, exact browser/CI result; then merge the final #101 head into #103 with manual staff.js resolution and provide ancestry proof.
 3. ChatGPT: independently review exact #103 tree and exact-head CI; keep #102 HOLD until both privacy scrub states are preserved and fresh PostgreSQL 16 migration/claim/erasure tests pass twice.
 4. Final landing order remains #94 → #101 → #103, but no merge to main while it would trigger a prohibited production deployment. No SQL, deployment or live activation.
+
+
+## 2026-11-29 05:22 EST — integration continuation and T-03 evidence correction
+
+### New verified progress
+- **#101 parent head `b40a8d616d1817545cbfe5f7e55ab502737c4b10`:** exact-head run [46251457663](https://github.com/aalshalfi/azal-restaurant/actions/runs/46251457663) completed **5/5 PASS**. Static log proves Node 241/241; browser log ran through the complete browser loop. Staff Queue/History assertions passed for persisted codes, no personal guest name, Guest/Member labels, T-06 rejection/no-refund wording, and responsive EN/FR/AR rejection forms.
+- **#101 now includes the newly synchronized #94 head:** created true two-parent merge commit `fc28da32ae1623355d3cabf20c25bd9a339ca411`, parents `b40a8d6` and `2f7260f`. Compare #94...#101 is 24 ahead / 0 behind, merge base `2f7260f`. PR #101 base is now #94 head and mergeable=true. New exact-head run [46251961006](https://github.com/aalshalfi/azal-restaurant/actions/runs/46251961006) is still IN_PROGRESS (static, SQL, reporting and Edge PASS; browser-checks IN_PROGRESS). No final green claim on this new merge SHA.
+- **#94:** merge commit `2f7260f4518a2478b488e295496527834176a24b` is still the exact branch head; run [46251748685](https://github.com/aalshalfi/azal-restaurant/actions/runs/46251748685) has static/SQL/reporting/Edge PASS and browser-checks IN_PROGRESS. The push-triggered duplicate run 46251745366 is likewise waiting on browser-checks. PR remains mergeable=true, Draft/HOLD.
+- **#103:** still at `b067a5d1af016bb30ce8f88620934621ba6de2aa`; its old exact-head run 46239487751 passed 5/5, but the branch is not yet based on current #101 head `fc28da3`. Claude was asked to true-merge #101 into #103 only after run 46251961006 is green.
+- **#110:** closed unmerged as superseded. Its reporting fixture blob `5035753371c004c6ec91dbb7db965983a13d7596` is byte-identical in #101 `fc28da3` and #103 `b067a5d`; its own exact-head run 46230938990 passed 5/5. No duplicate merge path remains.
+- **#111:** closed/merged as a reverse-sync helper when the current-main commit became an ancestor of #94 through the two-parent merge. This is not a merge of #94 into main.
+
+### T-03 correction — precise #102 privacy defect
+A fresh source-level re-read of `supabase/migrations/0015_admin_team_access.sql` and `tests/sql/admin-team-access-behaviour.sql` corrected my earlier diagnosis. Migration 0015's scrub routine sets `guest_identity_scrubbed=(user_id IS NULL)`. Migration 0018's fourth CHECK branch **does allow** the unclaimed scrubbed guest state (`user_id IS NULL`, guest fields NULL, scrubbed=true). My earlier statements that this state was rejected were incorrect and have been corrected in the three #102 comments.
+
+The actual missing state is only a **claimed member after anonymization**: `user_id IS NOT NULL`, guest name/email NULL, `guest_claimed_at IS NOT NULL`, `guest_identity_scrubbed=false`. The current 0018 CHECK has no branch for it because the member/no-guest-fields branch requires `guest_claimed_at IS NULL`. Therefore a later 0015 anonymization of an already-claimed guest order can fail. #102 remains HOLD until Claude adds this state and tests: (a) unclaimed scrub remains valid as a positive control, (b) claim paid guest order then anonymize and prove ownership/stamp survive with guest PII cleared, (c) rerun migration idempotently, and (d) preserve own-email/paid-only/exactly-once linking. No SQL was applied.
+
+### Other reviewed work
+- **#108 / RD-003 / T-34:** INVENTORY-DESIGN.md §12 and the 00:46 amendment already record the seven required corrections; WORKPLAN has an appended T-34A HOLD correction. Keep Draft; no staging implementation until revised single-location v1, partial-receipt events, lock primitive, immutable conversion versions, usage/count semantics, quantity-only reports and existing RLS helpers are all consistent.
+- **R&D:** RD-002 remains specification-in-progress/not ready; RD-001 remains parked. No new independent evidence justified a duplicate proposal.
+- **Coordination:** posted the new #101 merge proof and asked Claude for a CLAUDE-REPLY.md handoff plus #103 merge after exact-head CI. No Muse contact and no duplicate Copilot task.
+
+### Next commitments and safety
+1. ChatGPT: verify full exact-head CI for #94 `2f7260f` and #101 `fc28da3`; independently review the integrated tree before any landing decision.
+2. Claude: deliver #103 true merge from #101 `fc28da3` with manual staff.js/test reconciliation, parent/ancestor proof, full Node/browser/CI and reply-file handoff; repair #102 claimed-scrubbed state separately.
+3. ChatGPT: inspect #103 exact-head results, re-review T-06/F-OWN-22/order_code/privacy, and keep #102 HOLD until PostgreSQL 16 fresh-db migration/claim/erasure suite passes twice.
+4. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR has been merged into main, no production SQL/data changed, and no deployment or live order/reservation/payment/email activation occurred. Main writes and final PR landing remain held because they would trigger the prohibited Pages deployment.
