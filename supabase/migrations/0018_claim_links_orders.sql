@@ -83,7 +83,9 @@ begin
   -- Only the caller's own verified email, only unowned and paid orders: each order links exactly once.
   update public.orders
      set user_id = v_uid, guest_claimed_at = pg_catalog.now()
-   where user_id is null and guest_email = v_email and payment_status <> 'unpaid' and not guest_identity_scrubbed;
+   where user_id is null and guest_email = v_email
+     and payment_status in ('paid','refunded')
+     and not guest_identity_scrubbed;
   get diagnostics v_linked = row_count;
   return pg_catalog.jsonb_build_object('points_added', v_total, 'orders_linked', v_linked);
 end;
