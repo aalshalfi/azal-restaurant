@@ -9,7 +9,7 @@ const b = nullConfig(await chromium.launch()); const port = srv.address().port;
 async function open({ staff = true, session = true, clash = false, scheduled = false, branches = ["ottawa"], width = 390 }) {
   const page = await b.newPage({ viewport: { width, height: 844 } });
   const orders = [
-    { id: "aaaaaa11-0000-4000-8000-000000000001", order_code: "123456", pickup_slot: "2026-11-26T17:15:00Z", guest_name: "Sara", user_id: null, customer_note: "Less spice", fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }] },
+    { id: "aaaaaa11-0000-4000-8000-000000000001", order_code: "123456", pickup_slot: "2026-11-26T17:15:00Z", guest_name: "Sara", user_id: null, contact_phone: "+16135550101", customer_note: "Less spice", fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }] },
     { id: "bbbbbb22-0000-4000-8000-000000000002", order_code: "654321", pickup_slot: "2026-11-26T17:15:00Z", guest_name: null, user_id: "member-1", customer_note: null, fulfilment_status: "ready", branch_slug: "ottawa", total_cents: 451, order_items: [{ quantity: 1, item_name_en_snapshot: "Adeni Chai", item_name_fr_snapshot: "Thé adéni" }] }
   ];
   // T-24: same six-character code as Sara's order -> collision flag
@@ -66,6 +66,7 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   await page.locator(".staff-shell-nav a[href='#queue']").click();
   ok(/123456/.test(await page.textContent(".staff-order.is-placed .staff-code")) && /Less spice/.test(await page.textContent(".staff-order.is-placed")), "code and kitchen note shown");
   ok(!/Sara|Moon|Rose|🌙/.test(await page.textContent(".staff-order.is-placed")) && await page.locator(".staff-sigil").count() === 0 && await page.locator(".staff-order.is-placed .staff-who").textContent() === "Guest", "T-24: ticket carries the code only: no sigil, no guest name");
+  ok(await page.locator(".staff-order.is-placed .staff-phone").getAttribute("href") === "tel:+16135550101" && await page.locator(".staff-order.is-placed .staff-phone").isVisible(), "T-02/T-24: guest name is omitted while the required customer call link remains");
   ok(await page.locator(".staff-order.is-clash").count() === 0, "no clash flag when codes differ");
   await page.click(".staff-order.is-placed .staff-act"); await page.waitForFunction(() => /Ready/.test(document.querySelector(".staff-order.is-accepted .staff-act")?.textContent || ""));
   await page.click(".staff-order.is-accepted .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order.is-ready").length === 2);
@@ -144,6 +145,8 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
 for (const width of [320, 390, 1280]) for (const language of ["en", "fr", "ar"]) {
   const { page } = await open({ width }); await page.waitForSelector(".staff-order");
   await page.evaluate((l) => { document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr"; }, language);
+  const guestLabel = { en: "Guest", fr: "Invité", ar: "ضيف" }[language];
+  ok(await page.locator(".staff-order.is-placed .staff-who").textContent() === guestLabel && !/Sara/.test(await page.textContent(".staff-order.is-placed")), `T-24: ${language} guest ticket uses a neutral label and never exposes the personal name`);
   await page.locator(".staff-order.is-placed .staff-reject").click();
   await page.locator(".staff-reject-form textarea").fill("draft reason");
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
