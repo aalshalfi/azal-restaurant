@@ -828,3 +828,15 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 **Important integration fact:** #101 is now updated to 76157d6 while #103 still declares base head 9878160; do not call the stack synchronized. #101/#103 compare against current main as diverged, so use true merges only, never rebase/force-push. #101 and #103 exact-head CI have not been verified in this checkpoint.
 
 **New workstream:** T-34 adds branch inventory, transfers, daily meat/chicken/tea usage, waste and physical counts. Full contract is INVENTORY-DESIGN.md. No production SQL or live inventory mutation is authorized.
+
+
+## 2026-11-29 00:46 EST — T-34 lead review checkpoint
+
+| Workstream | Current verified state | Next action / owner |
+|---|---|---|
+| RD-003 / T-34 | PR #108 contains a substantial architecture spec, but the READY FOR STAGING BUILD status is returned. Existing baseline has one active ottawa branch; partial-receipt, concurrency lock, conversion versioning, usage/count event semantics, cost policy and RLS mapping need correction. | ChatGPT revises spec; independent technical/security review; no T-34A implementation until re-approved. |
+| T-34A | Existing card is superseded to HOLD by this amendment. | Do not create migration or SQL branch yet. |
+
+Evidence: baseline 0001_azal_staging_baseline.sql defines branches, user_roles, staff_branch_access, azal_is_admin(), azal_staff_can_access(text); migration 0015 adds Manager helpers. Baseline seeds only one active branch. PR #108 head 21a51cd5caacac430e42269ff75b5a5794e7fbcb is 6 ahead / 5 behind current main 911d5d216e5f52c0ae27f39b928664d44049ff44, diverged at ac36d73a585f02ea2dda54e2369204b8389a422c.
+
+No SQL, merge, deployment, live stock write or paid service action occurred.
