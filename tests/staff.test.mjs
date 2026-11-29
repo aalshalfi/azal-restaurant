@@ -8,7 +8,7 @@ const CFG = { url: "https://x.supabase.co", anonKey: "anon" };
 
 test("next action per status: accept -> ready -> hand over; closed orders have none", () => {
   assert.deepEqual(T.NEXT, { placed: "accept", accepted: "ready", preparing: "ready", ready: "hand_over" });
-  assert.equal(T.code("9f3c2a10-0000"), "9F3C2A");
+  assert.equal(T.code({ order_code: "123456" }), "123456");\n  assert.equal(T.code({ id: "9f3c2a10-0000" }), "");\n  assert.deepEqual([...T.collisions([{id:"a",order_code:"123456"},{id:"b",order_code:"123456"},{id:"c",order_code:"654321"}])].sort(), ["a","b"]);
 });
 
 test("list asks only for PAID, open orders of the branch, by pickup slot, with items", async () => {
