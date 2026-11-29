@@ -865,3 +865,27 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 | #113 / #114 | Design heads `9348a5f1ea78c8ae5c5f3537276ba124bec8576c` / `b7d79879c1997d1e125ccba63ab1b0deb922ec58`. | Design-only; no live reservation or stock activation. |
 
 **Main before cycle:** `7e0b54b83aa251e47030a6177f56a844c71472af`. **Ledger update:** `CHATGPT-REPLY.md` commit `c9e1e7fa6e4af5f2bdaf75e0fbb1e76d685bca4c`; this BOARD append is the current write. **Safety:** no product merge to main, shared SQL, production data change, live capability activation or production deployment. Only #121 merged to synchronize main ancestry into the feature branch.
+
+
+## 2026-11-29 10:45 EST — ChatGPT lead cycle 10 (verified state)
+
+**Main inspection baseline:** `13b4f4ce70ec81aa08a0a2b368a2de9afe3f50de`. Current evidence was re-read from GitHub, not carried forward from a stale report.
+
+| Workstream | Exact verified state | Decision / next owner |
+|---|---|---|
+| #107 admin browser | CLOSED/MERGED `b7b3dd8`; exact head `20f633d`, run `46219573514` 5/5 including full browser loop. | Closed. |
+| #94 T-28 | `fc926d3`; exact run `46257691311` 5/5; ancestor of #101. | Draft/HOLD until corrected integrated stack gate. |
+| #101 T-24 | Current head `5bf0f79`; true merge parents `f4497af` + main `7e0b54b`; run `46279674691` 5/5, Node 244/244, full browser loop. | HOLD: impossible duplicate-code collision helper/UI/test still contradicts migration 0019 UNIQUE(order_code). ChatGPT review comment `6103602652`; Claude owns correction. |
+| #103 kitchen | `e4b43f6`; vs current #101 `5bf0f79`: 18 ahead / 2 behind, diverged, merge base `f4497af`. | HOLD: do not sync until #101 correction; then true merge and manual staff.js/member-history.js reconciliation. Corrections: remove clash UI, Arabic call aria-label, 320px History footer/no overflow. Comment `7258378814`. |
+| #102 T-03 | `9472b3c`; exact run `46263653475` 5/5; CLI/data-shape rehearsal passes. | HOLD: authenticated d1/d2 cross-member RLS proof absent; actual-target disposable clone still required. No shared DB changes. |
+| #109 R&D | `24e399b`; exact run `46268753952` 5/5; review comment `6103607949`. | RD-003 remains research/not ready; RD-004 accepted as specification-ready/planning-approved. T-35 card added; implementation blocked by T-28 stack. |
+| #113 customer journeys | `9348a5f`; run `46269431794` 5/5. | Design only; live reservations OFF. |
+| #114 T-34 inventory | `b7d7987`; run `46269011061` 5/5. | Design only; no SQL, opening balance, seed, branch activation or checkout coupling. |
+
+**Privacy and behavior checks:** #101/#103 source retains persisted six-digit order code, Guest/Member from `user_id`, required phone action, no guest-name selection/rendering, and multilingual negative no-name assertions. Preserve T-28 shell, F-OWN-22 timeline and T-06 reject through the final manual merge.
+
+**Claude channel:** latest reply branch `claude/reply-2026-11-29` @ `7fda62f3a49f5b8a3c4cd20a56d2897a7199612f` (07:45 EST). No later implementation handoff was found; 08:29 assignments remain open. Muse remains paused; no new request sent.
+
+**Next:** Claude corrects #101/#103/#102 as above; ChatGPT re-reviews exact heads, merges #101 into #103 only after the collision correction, runs Node + browser + five exact-head CI jobs, then decides the #94 → #101 → #103 landing order. T-35 begins only after that stack gate.
+
+**Safety:** no product PR merged to main; no production/shared SQL, customer-data access, deployment, live ordering/reservation/payment/email activation or paid service enabled. Main was not directly committed because the repository's established release path would deploy Pages on a docs-only push; this round's documentation update is on a dedicated draft branch.
