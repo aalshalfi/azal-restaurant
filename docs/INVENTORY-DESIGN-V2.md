@@ -74,7 +74,7 @@ To change 1 carton from 800 g to 1,000 g, the Admin RPC locks the same `inventor
 - `item_id uuid references inventory_items(id) on delete restrict`
 - primary key `(branch_slug, item_id)`
 
-These rows exist only to lock; they do not store balance and have no separate `active` column. A row's existence is the item's branch activation. Before use, the RPC also verifies `inventory_items.active = true` and that the referenced branch is active using the actual branch-column name verified at migration implementation. Insert/lock them transactionally when an item is activated for the branch. Every stock RPC obtains `SELECT ... FOR UPDATE` on affected lock rows in ascending `item_id` order before reading the ledger and validating available quantity. The V1 branch slug is resolved from the single active branch and checked against the caller's role; it is never a client authorization claim.
+These rows exist only to lock; they do not store balance and have no separate `active` column. A row's existence is the item's branch activation. Before use, the RPC also verifies `inventory_items.active = true` and `public.branches.active = true` (verified in `docs/schema-reference/0001_azal_staging_baseline.sql`). Insert/lock them transactionally when an item is activated for the branch. Every stock RPC obtains `SELECT ... FOR UPDATE` on affected lock rows in ascending `item_id` order before reading the ledger and validating available quantity. The V1 branch slug is resolved from the single active branch and checked against the caller's role; it is never a client authorization claim.
 
 ### 3.4 Idempotency receipts and `inventory_movements`
 
