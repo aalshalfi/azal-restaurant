@@ -65,7 +65,7 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   ok(!/HST|Tax|TVH|ضريبة/.test(await page.textContent("#staffScreen-history")), "Staff summary contains no tax breakdown");
   await page.locator(".staff-shell-nav a[href='#queue']").click();
   ok(/123456/.test(await page.textContent(".staff-order.is-placed .staff-code")) && /Less spice/.test(await page.textContent(".staff-order.is-placed")), "code and kitchen note shown");
-  ok(!/Sara|Moon|Rose|🌙/.test(await page.textContent(".staff-order.is-placed")) && await page.locator(".staff-sigil").count() === 0 && await page.locator(".staff-who").textContent() === "Guest", "T-24: ticket carries the code only: no sigil, no guest name");
+  ok(!/Sara|Moon|Rose|🌙/.test(await page.textContent(".staff-order.is-placed")) && await page.locator(".staff-sigil").count() === 0 && await page.locator(".staff-order.is-placed .staff-who").textContent() === "Guest", "T-24: ticket carries the code only: no sigil, no guest name");
   ok(await page.locator(".staff-order.is-clash").count() === 0, "no clash flag when codes differ");
   await page.click(".staff-order.is-placed .staff-act"); await page.waitForFunction(() => /Ready/.test(document.querySelector(".staff-order.is-accepted .staff-act")?.textContent || ""));
   await page.click(".staff-order.is-accepted .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order.is-ready").length === 2);
