@@ -8,7 +8,9 @@ const CFG = { url: "https://x.supabase.co", anonKey: "anon" };
 
 test("next action per status: accept -> ready -> hand over; closed orders have none", () => {
   assert.deepEqual(T.NEXT, { placed: "accept", accepted: "ready", preparing: "ready", ready: "hand_over" });
-  assert.equal(T.code("9f3c2a10-0000"), "9F3C2A");
+  assert.equal(T.code({ order_code: "123456" }), "123456");
+  assert.equal(T.code({ id: "9f3c2a10-0000", order_code: 482913 }), "482913");
+  assert.equal(T.code({ id: "9f3c2a10-0000" }), "", "no persisted code: show nothing, never a UUID prefix");
 });
 
 test("list asks only for PAID, open orders of the branch, by pickup slot, with items", async () => {
@@ -20,6 +22,7 @@ test("list asks only for PAID, open orders of the branch, by pickup slot, with i
   assert.match(u, /payment_status=eq\.paid/);
   assert.match(u, /fulfilment_status=not\.in\.\(handed_over,cancelled\)/);
   assert.match(u, /branch_slug=eq\.ottawa/);
+  assert.match(u, /select=id,order_code,user_id,/, "persisted order_code identifies the ticket; user_id only distinguishes Guest/Member; guest name is never selected");
   assert.match(u, /order_items\(quantity,item_name_en_snapshot,item_name_fr_snapshot\)/);
   assert.equal(calls[0][1].headers.Authorization, "Bearer STAFF");
 });
@@ -53,7 +56,7 @@ test("signed out and server errors surface as codes", async () => {
 test("staff page is not indexed, not in the nav, inert with shipped config", () => {
   const h = readFileSync(new URL("../staff.html", import.meta.url), "utf8");
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
-  assert.match(h, /auth\.js\?v=([\w-]+)" defer><\/script><script src="sigil\.js\?v=\1" defer><\/script><script src="checkout\.js\?v=\1" defer><\/script><script src="staff\.js\?v=\1" defer><\/script>/);
+  assert.match(h, /auth\.js\?v=([\w-]+)" defer><\/script><script src="checkout\.js\?v=\1" defer><\/script><script src="staff\.js\?v=\1" defer><\/script>/);
   for (const p of ["index", "menu", "member", "reserve", "story", "404"]) assert.doesNotMatch(readFileSync(new URL(`../${p}.html`, import.meta.url), "utf8"), /href="staff\.html"/);
   assert.equal(T.createStaff({ config: { url: null, anonKey: null }, fetch: async () => {} }).enabled, false);
 });
@@ -110,4 +113,15 @@ test("T-28 History query is limited to today's completed branch orders and omits
   const start = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("gte.")).slice(4));
   const end = Date.parse(u.searchParams.getAll("placed_at").find(v=>v.startsWith("lt.")).slice(3));
   assert.ok([23,24,25].includes((end-start)/3600000), "Toronto day range handles daylight-saving boundaries");
+});
+
+test("T-24: ticket identity is the persisted numeric code alone; collisions key on that code", () => {
+  const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /sigil|Sigil|guest_name/i);
+  const a = { id: "a", order_code: "123456" }, b = { id: "b", order_code: "123456" }, c = { id: "c", order_code: "654321" };
+  assert.equal(T.code(a), "123456");
+  assert.equal(T.code({ id: "9f3c2a10-0000" }), "");
+  assert.deepEqual([...T.collisions([a, b, c])].sort(), ["a", "b"]);
+  assert.equal(T.collisions([a, c]).size, 0);
+  for (const f of ["404", "index", "member", "menu", "story", "staff"]) assert.ok(!readFileSync(new URL(`../${f}.html`, import.meta.url), "utf8").includes("sigil.js"), f);
 });

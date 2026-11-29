@@ -761,14 +761,13 @@ html[lang="ar"] em,html[lang="ar"] i,html[lang="ar"] .product-story{font-style:n
 @keyframes bread-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.bread-step{animation:none}}
 
-/* V8 Pickup sigil on the staff ticket: the spoken sigil leads; the hex code stays, and grows when two active orders share a sigil. */
-.staff-sigil{font-size:1.6rem;font-weight:700;color:#42220E;margin-inline-end:.4rem;white-space:nowrap}
-.staff-sigil-words{font-size:.85rem;color:#914820;margin-inline-end:.6rem}
+/* T-24: the 6-character code is the ticket's only identity; it grows when two active orders share it. */
+.staff-order .staff-code{font-size:1.6rem;font-weight:700;color:#42220E;letter-spacing:.08em}
 .staff-order.is-clash{outline:3px solid #CD8E2D;outline-offset:2px}
 .staff-order.is-clash .staff-code{font-size:1.4rem;font-weight:700;letter-spacing:.08em}
 .staff-clash{display:block;width:100%;font-size:.85rem;font-weight:700;color:#914820}
-.co-sigil{display:block;margin-top:.9rem;padding:.7rem 1rem;border:2px solid #CD8E2D;border-radius:12px;background:#F8F1E7;color:#42220E;font-size:1.7rem;font-weight:700;text-align:center;line-height:1.2}
-/* V8 follow-up (ChatGPT 20:56): the sigil leads; the guest's name is a quiet secondary detail, not counter-readable. */
+.co-code{display:block;margin-top:.9rem;padding:.7rem 1rem;border:2px solid #CD8E2D;border-radius:12px;background:#F8F1E7;color:#42220E;font-size:1.7rem;font-weight:700;text-align:center;line-height:1.2}
+/* The numeric code leads the ticket; the Guest/Member label beside it stays a quiet secondary detail. No guest name is rendered here (owner, 2026-11-28 15:24). */
 .staff-order .staff-who{font-size:12px;font-weight:400;color:#6B5848;opacity:.85}
 /* V7 Sufra share card (sharecard.js) */
 .share-tray{width:100%;margin-top:10px;min-height:44px;background:transparent;border:1px solid var(--brown);color:var(--brown)}
@@ -866,6 +865,7 @@ html[lang="ar"] .text-link{border-bottom:0;padding-bottom:0;text-decoration:unde
 .mh-timeline-title{margin:4px 0 0;font-size:13px;font-weight:700;color:var(--muted)}
 .mh-timeline{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
 .mh-timeline li{display:flex;gap:6px}.mh-timeline time{color:var(--muted)}
+.mh-timeline .mh-pending{opacity:.6}.mh-timeline .mh-pending em{font-style:normal;color:var(--muted)}
 /* F-OWN-4 Majlis points at checkout: real radios only for rewards the member can use; the next goal is plain text. */
 .co-points{border:1px solid rgba(66,34,14,.2);border-radius:10px;padding:10px 12px 12px;margin:8px 0 2px;display:grid;gap:6px;min-width:0}
 .co-points legend{font-weight:700;font-size:.92rem;color:#42220E;padding:0 4px}

@@ -14,7 +14,7 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?"ok   ":"FAIL ")+msg);if(!
 const U1="4d9d36ab-1111-4111-8111-111111111111",U2="22222222-2222-4222-8222-222222222222";
 const profiles=[{id:"u1",display_name:"Amal",phone:"+16135550101",member_number:10001,created_at:"2026-11-01T00:00:00Z"},{id:"u2",display_name:"Sara",phone:"+16135550102",member_number:10002,created_at:"2026-11-02T00:00:00Z"}];
 const allOrders=[
-{id:U1,user_id:"u1",branch_slug:"ottawa",fulfilment_status:"handed_over",payment_status:"paid",subtotal_cents:2499,discount_cents:0,redeemed_points:0,tax_rate_bps:1300,tax_cents:325,total_cents:2824,placed_at:"2026-11-20T10:00:00Z",contact_phone:null},
+{id:U1,order_code:402913,user_id:"u1",branch_slug:"ottawa",fulfilment_status:"handed_over",payment_status:"paid",subtotal_cents:2499,discount_cents:0,redeemed_points:0,tax_rate_bps:1300,tax_cents:325,total_cents:2824,placed_at:"2026-11-20T10:00:00Z",contact_phone:null},
 {id:U2,user_id:"u2",branch_slug:"second",fulfilment_status:"cancelled",payment_status:"refunded",subtotal_cents:599,discount_cents:0,redeemed_points:0,tax_rate_bps:1300,tax_cents:78,total_cents:677,placed_at:"2026-11-21T10:00:00Z",guest_name:null,guest_email:null,contact_phone:null},
 {id:"33333333-3333-4333-8333-333333333333",user_id:null,branch_slug:"ottawa",fulfilment_status:"placed",payment_status:"unpaid",subtotal_cents:599,discount_cents:0,redeemed_points:0,tax_rate_bps:1300,tax_cents:78,total_cents:677,placed_at:"2026-11-22T10:00:00Z",guest_name:"Guest",guest_email:"guest@example.invalid",contact_phone:"+16135550103"}
 ];
@@ -30,7 +30,7 @@ async function open({role="admin",lang="en",width=390}={}){
   if(path.endsWith("/rpc/azal_admin_audit_recent"))return r.fulfill({json:[]});
   if(path.endsWith("/rpc/azal_admin_customer_contact"))return r.fulfill({json:{user_id:"u1",display_name:"Amal",phone:"+16135550101",member_number:10001,email:"amal@example.invalid"}});
   if(path.endsWith("/rpc/azal_admin_order_customer_emails"))return r.fulfill({json:[{user_id:"u1",email:"amal@example.invalid"},{user_id:"u2",email:"sara@example.invalid"}]});
-  if(path.endsWith("/rpc/azal_manager_branch_orders"))return r.fulfill({json:[{id:"4d9d36ab-1111-4111-8111-111111111111",branch_slug:"ottawa",fulfilment_status:"placed",placed_at:"2026-11-20T10:00:00Z",items:[{quantity:1,name_en:"Lamb Mandi",name_fr:"Mandi"}]}]});
+  if(path.endsWith("/rpc/azal_manager_branch_orders"))return r.fulfill({json:[{id:"4d9d36ab-1111-4111-8111-111111111111",order_code:402913,branch_slug:"ottawa",fulfilment_status:"placed",placed_at:"2026-11-20T10:00:00Z",items:[{quantity:1,name_en:"Lamb Mandi",name_fr:"Mandi"}]}]});
   if(path.endsWith("/rpc/azal_admin_customer_directory"))return r.fulfill({json:[{user_id:"u1",display_name:"Amal",phone:"+16135550101",email:"amal@example.invalid",member_number:10001,created_at:"2026-11-01T00:00:00Z"},{user_id:"u2",display_name:"Sara",phone:"+16135550102",email:"sara@example.invalid",member_number:10002,created_at:"2026-11-02T00:00:00Z"}]});
   if(path.endsWith("/user_roles"))return r.fulfill({json:role==="admin"?[{role:"admin"}]:role==="manager"?[{role:"manager"}]:role==="staff"?[{role:"staff"}]:[]});
   if(path.endsWith("/staff_branch_access"))return r.fulfill({json:role==="staff"||role==="manager"?[{branch_slug:"ottawa"}]:[]});
@@ -59,7 +59,7 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  check(text.includes(directory)&&text.includes(orders),lang+" "+width+": directory and order history localized");
  check(text.includes("100")&&text.includes("+1")&&text.includes("Amal")&&text.includes("Sara")&&text.includes("amal@example.invalid"),lang+" "+width+": customer profiles, phone and member numbers visible");
  check(text.includes("Handed over")||text.includes("Remise")||text.includes("تم التسليم"),lang+" "+width+": handed-over order remains visible");
- check(text.includes("4D9D36"),lang+" "+width+": public six-character order code 4D9D36 is shown");
+ check(text.includes("402913"),lang+" "+width+": public six-digit order code 402913 is shown");
   check(text.includes("Page 1 of 1")||text.includes("Page 1 sur 1")||text.includes("الصفحة 1 من 1"),lang+" "+width+": directory pagination state is rendered");
  check(text.includes("Cancelled")||text.includes("Annulée")||text.includes("ملغي"),lang+" "+width+": cancelled order remains visible");
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),lang+" "+width+": no horizontal overflow");
@@ -90,14 +90,14 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  await page.waitForFunction(()=>document.querySelectorAll('#adminScreen-customers .admin-record[data-user-id="u1"] .admin-customer-anonymize').length===0);
  await page.locator('.admin-shell-nav a[href="#orders"]').click();
  const button=page.locator('#adminScreen-orders [data-admin-screen-part="orders"] .admin-record button').first();await button.click();await page.waitForSelector(".admin-order-detail");
- await page.waitForFunction(()=>location.hash==="#orders/4D9D36");
+ await page.waitForFunction(()=>location.hash==="#orders/402913");
  const detail=await page.textContent(".admin-order-detail");
- check(detail.includes("4D9D36")&&detail.includes("Lamb Mandi")&&detail.includes("Extra sauce")&&detail.includes("hand_over")&&detail.includes("No onions"),lang+" "+width+": item snapshots, options, event and note detail");
+ check(detail.includes("402913")&&detail.includes("Lamb Mandi")&&detail.includes("Extra sauce")&&detail.includes("hand_over")&&detail.includes("No onions"),lang+" "+width+": item snapshots, options, event and note detail");
  await page.goBack();
  await page.waitForFunction(()=>location.hash==="#orders");
  check(await page.locator("#adminScreen-orders").isVisible(),lang+" "+width+": browser Back returns from order detail");
  await page.goForward();
- await page.waitForFunction(()=>location.hash==="#orders/4D9D36");
+ await page.waitForFunction(()=>location.hash==="#orders/402913");
  await page.waitForSelector(".admin-order-detail");
  check(requests.some(x=>x.url.includes("/rpc/azal_admin_customer_contact")),lang+" "+width+": single-customer contact is fetched only after opening order detail");
  check(!requests.some(x=>x.url.includes("/rpc/azal_admin_order_customer_emails")),lang+" "+width+": bulk customer-email RPC is never called");
