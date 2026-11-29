@@ -6,7 +6,7 @@ const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const port = srv.address().port;
-async function open({ staff = true, session = true, clash = false, scheduled = false, branches = ["ottawa"], width = 390 }) {
+async function open({ staff = true, session = true, clash = false, scheduled = false, historyOverflow = false, branches = ["ottawa"], width = 390 }) {
   const page = await b.newPage({ viewport: { width, height: 844 } });
   const orders = [
     { id: "aaaaaa11-0000-4000-8000-000000000001", order_code: "123456", pickup_slot: "2026-11-26T17:15:00Z", guest_name: "Sara", user_id: null, customer_note: "Less spice", fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }] },
@@ -28,6 +28,16 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
       const match = u.match(/[?&]branch_slug=eq\.([^&]+)/);
       const selected = match ? decodeURIComponent(match[1]) : "";
       if (u.includes("fulfilment_status=in.")) {
+        const historyUrl = new URL(u);
+        if (historyOverflow) {
+          const offset = Number(historyUrl.searchParams.get("offset"));
+          const limit = Number(historyUrl.searchParams.get("limit"));
+          return r.fulfill({ json: Array.from({ length: offset === 10000 ? 1 : limit }, (_, i) => ({
+            id: "history-" + (offset + i), order_code: String(100000 + ((offset + i) % 900000)),
+            placed_at: new Date().toISOString(), fulfilment_status: "handed_over", branch_slug: "ottawa",
+            order_items: [{ quantity: 1, item_name_en_snapshot: "History item", item_name_fr_snapshot: "Article historique" }]
+          })) });
+        }
         const now = new Date();
         const history = [
           { id:"eeeeee55-0000-4000-8000-000000000005", order_code:"500005", placed_at:new Date(now.getTime()-3600000).toISOString(), fulfilment_status:"handed_over", branch_slug:"ottawa", order_items:[{quantity:1,item_name_en_snapshot:"Completed Mandi",item_name_fr_snapshot:"Mandi terminée"}] },
@@ -132,5 +142,15 @@ for (const width of [320, 390, 1280]) for (const language of ["en", "fr", "ar"])
   await page.close();
 }
 
+
+
+{
+  const { page } = await open({ historyOverflow: true });
+  await page.waitForSelector(".staff-order");
+  await page.locator(".staff-shell-nav a[href='#history']").click();
+  await page.waitForFunction(() => /more than 10,000 terminal orders/.test(document.querySelector("#staffScreen-history")?.textContent || ""));
+  ok(/more than 10,000 terminal orders/.test(await page.textContent("#staffScreen-history")), "T-28 overflow is explicitly visible in History; it never presents a partial list as complete");
+  await page.close();
+}
 
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);
