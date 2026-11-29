@@ -4006,3 +4006,8 @@ After the 5/5 green run on #94 head `bab1bce...`, the temporary browser diagnost
 ## 2026-11-29 06:46 EST — T-15 / T-34 scope mismatch recorded
 
 A cross-document review found WORKPLAN T-15 still describes per-branch stock and checkout out-of-stock refusal, while T-34 v2 narrows V1 to one active location, excludes transfers/automatic order deduction and keeps inventory separate from menu sellability. I posted the reconciliation gate on #114 (comment `7255205715`) and added it to RD-003 dependencies. No branch, quantity, stock-deduction or availability behavior is inferred. T-34 remains design-only until the owner/lead records precedence and phase mapping.
+
+
+## 2026-11-29 06:48 EST — #114 design review status
+
+#114's exact-head CI `46256492043` remains 5/5 green, but the design is **not cleared for planning**. The T-15/T-34 scope mismatch is now recorded as an explicit cross-document gate in PR comment `7255205715`: single-location T-34 V1 versus T-15 per-branch stock and checkout availability behavior. Require a documented phase/precedence decision before T-34A planning. No SQL or inventory data changed.
