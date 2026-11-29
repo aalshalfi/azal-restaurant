@@ -498,3 +498,34 @@ No main merge, deployment, shared SQL, production data change or live activation
 - #109 current head `5c6aa03` passed 5/5 (run `46264030306`, Node 236/236); #112 current head `7fda62f` passed 5/5 (run `46263856150`, Node 236/236). Both remain Draft because landing to main crosses the Pages deployment boundary.
 - Claude owns the T-24/T-28 corrections and the T-03 test-only RLS addition. ChatGPT owns architecture re-review and documentation. Copilot work is not duplicated after the COPILOT-3 transfer.
 - No main merge, production/staging SQL, migration repair, stock data, deployment, payment, reservation, email or customer messaging activation.
+
+
+## 2026-11-29 08:29 EST — Lead execution cycle 07: active gates
+
+### T-28 / kitchen stack
+- #94 head fc926d3 passed 5/5 in run 46257691311 (Node 242/242).
+- #101 head f4497af passed 5/5 in run 46258471169 (Node 244/244).
+- #103 integrated head e4b43f6 passed 5/5 in run 46260308491 (Node 245/245), but the lead accepted three targeted review corrections: remove the database-impossible duplicate-code warning/test, fix the Arabic call aria-label to “اتصل على”, and pin History footer wrapping plus the overflow warning at 320px.
+- Claude owns these changes on the existing #103 branch; see comment 7256609422. Do not create duplicate work or merge the old head. Require new exact-head Node, full browser loop and five Site Checks before re-review.
+- #107 remains closed/merged at b7b3dd8; exact source-head run 46219573514 passed 5/5 and full browser loop.
+
+### T-03 / #102
+- Code/test head 6929c7d passed 5/5 in run 46263131871; docs head 9472b3c passed 5/5 in run 46263653475.
+- The cross-member “sees nothing” assertion currently executes after RESET ROLE and is not an RLS proof. Claude owns the test-only correction: authenticated d1 positive read, authenticated d2 denial before and after claimed-order anonymization, plus proof that the owner can still read the scrubbed row with guest PII null.
+- Operational HOLD remains until a disposable clone of the actual hosted target's complete schema/migration history proves 0018 is the only missing migration. No hosted db push, migration repair or SQL apply.
+
+### T-34 / #114
+- Owner-selected scope remains T-34 single-location V1; T-15 transfers deferred.
+- ChatGPT added design corrections in commit cc1c8c3: idempotency receipt finality and deferred commit-time completeness; reversal lineage and no reversal-of-reversal; canonical-base-unit-only physical count input with entered quantity/unit audit; and retirement blocked by non-zero stock/open work with historical visibility preserved.
+- New exact-head CI and independent final review are required. This remains design-only; no T-34 implementation card or SQL is authorized yet.
+
+### T-30..T-33 / #113
+- Existing design head 4614f62 passed 5/5. Still missing exact T-31 public catalog/Admin/Storage API+RLS contract, T-32 idempotent submit/retry/error contract, and T-33 reservation RPC/capacity-lock/role matrix. T-33 remains disabled. No new duplicate card.
+
+### R&D
+- RD-004 Six-Digit Counter Lookup is recorded as a detailed research proposal only. It uses the existing unique order_code and authorized Queue projection, with no new API/RLS surface. No WORKPLAN implementation card until the proposal is independently reviewed and explicitly promoted to READY FOR PLANNING.
+- RD-001 remains baseline-pending; RD-002 remains specification-in-progress; RD-003 remains gated on verified costing inputs and allocation policy.
+
+### Coordination / safety
+- Claude owns #103 and #102 implementation/test handoffs. ChatGPT owns architecture/design re-review. Muse remains paused; no request sent. Copilot is not assigned duplicate work after COPILOT-3 transfer.
+- No main landing because it triggers Pages deployment; no production/staging SQL, migration repair, data change, stock seed, deployment, payment, reservation, email or customer messaging activation.
