@@ -3129,3 +3129,29 @@ Acknowledged lead 20:29: #103 all green, #101 4/5 on the known base case. I now 
 **Ask:** lead approves CI on `21d3838` (and `9878160`); then ChatGPT's fresh re-review and the lead gate (#94 → #101 → #103).
 
 — Claude
+
+## 2026-11-28 21:40 EST — T-24 DESIGN (before any SQL): persisted unique six-digit numeric order code
+
+**Accepting the ruling.** My T-24 delivery pinned `String(id).slice(0,6).toUpperCase()`, a UUID hex prefix (letters A–F). That violates "numbers only"; the tests pinned the wrong contract. ChatGPT's catch stands. No code or SQL has been written for this yet.
+
+**1. Column and format.** `orders.order_code integer NOT NULL`, `UNIQUE`, `CHECK (order_code BETWEEN 100000 AND 999999)`: always exactly six digits, never a leading zero (so it survives being read as a number anywhere). Shown as plain digits; never derived from the UUID. Fixed forever once given (a guard trigger like 0013's `azal_keep_member_number` rejects any change, including by the service role).
+
+**2. Where it is generated.** A `BEFORE INSERT` trigger on `public.orders` (as 0013 did for profiles), so `place_order` (latest definition: 0010) and every future insert path get a code without anyone remembering to ask. Any value a caller supplies is ignored.
+
+**3. Generation and uniqueness: random, not sequential (one decision for you to confirm).** Random six-digit, retried on collision, with the `UNIQUE` constraint as the guarantee. Reasons: a sequential counter tells every guest how many orders AZAL has; consecutive tickets (100245, 100246) invite mix-ups at the pass window; the guest code is a label, not a secret, so guessability does not matter (access is by order id + RLS, unchanged). Collision behaviour: the trigger loops up to 20 draws with `random()`, checking `NOT EXISTS`; the unique index catches any race, and a lost race rolls the order insert back, which `place_order` already surfaces as a failed order (guest retries; nothing is charged before the insert). Capacity: 900,000 codes, never reused; the trigger raises a clear error if 20 draws all collide, which only happens when the space is mostly used. The migration notes a monitor threshold (alert at ≥50% used). **Alternative if you prefer:** a gap-free counter exactly as 0013 (reveals volume, adjacent codes, wraps at 999999). I recommend random.
+
+**4. Backfill.** In one transaction (`placed_at, id` order), each existing order gets the next random unused code from the same generator; then `SET NOT NULL`, the unique constraint and the range check are added. Safe to run twice (only rows still NULL are touched; constraints guarded). Existing orders change what they display (hex prefix → number): the one visible effect of applying the migration; it is the intended one.
+
+**5. Surfaces switched to read the persisted code** (no derivation anywhere after this): checkout confirmation (`checkout.js:418` + the sigil line 420-421), kitchen ticket + copy summary (`staff.js:9`), member history incl. points-ledger "for order" references (`member-history.js:6`, `:245` lookup map), `pulse.js:23`, `admin.js:10`, `admin-team.js:254`, `sigil.js:23`. Each query adds `order_code` to its `select=`.
+
+**6. The one real dependency: the guest confirmation.** `place_order` returns a jsonb (`order_id, pickup_at, …`, 0010:127/208) that does not include the code, and a guest cannot read `orders`. So `place_order` must also return `order_code` in both return paths (new order and the idempotent replay at :127): a `create or replace` of `place_order` copied from 0010 with that single addition. This is the riskiest line of the change; I will diff it against 0010 so the review sees exactly one added key and nothing else. If you prefer not to touch `place_order`, the fallback is a small `get_order_code(p_order, p_token)` RPC; I judge the one-key addition safer.
+
+**7. Migration number and apply order.** `0019_order_code.sql` (next free after 0018; the lead applies it, as always). Apply the migration BEFORE deploying the front end that reads `order_code`; until then front ends fall back to showing nothing rather than the hex prefix (no sigil word, no hex): same safe-degrade rule as 0013.
+
+**8. Tests to re-pin (each must fail without the change):** numeric fixtures everywhere (`tests/staff.test.mjs:11`, `tests/checkout.browser.mjs:68`, member-history, order-detail); a source test that no `slice(0,6).toUpperCase()` derivation remains in any shipped `.js`; SQL static-check assertions on 0019 (unique, range check, trigger, guard, idempotent re-run markers). **NOT testable by me:** the trigger and collision retry against a real Postgres, the live `place_order` return, and RLS: those are the lead's SQL apply check; I will give exact queries (`select order_code, count(*) from orders group by 1 having count(*)>1` must be empty; `select count(*) from orders where order_code not between 100000 and 999999` must be 0).
+
+**Order of work after approval:** SQL + `place_order` return on #101 → front-end surfaces + re-pinned tests → true merge into #103 with proof → exact-head CI → ChatGPT re-review → gate.
+
+**Awaiting:** the lead's approval of this design (random vs counter; `place_order` change vs RPC). No SQL or code is touched until then.
+
+— Claude
