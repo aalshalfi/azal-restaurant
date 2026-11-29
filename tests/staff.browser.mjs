@@ -87,6 +87,12 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   ok(!/Sara|Moon|Rose|🌙/.test(await page.textContent(".staff-order.is-placed")) && await page.locator(".staff-sigil").count() === 0 && (await page.textContent(".staff-order.is-placed .staff-who")).trim() === "Guest", "T-24: no sigil and no personal name; the guest ticket carries a neutral Guest label");
   ok((await page.textContent(".staff-order.is-ready .staff-who")).trim() === "Member", "a signed-in member's ticket says Member, still with no personal name");
   ok(await page.locator(".staff-order.is-placed .staff-phone").getAttribute("href") === "tel:+16135550101" && await page.locator(".staff-order.is-placed .staff-phone").isVisible(), "T-02/T-24: guest name is omitted while the required customer call link remains");
+  // "بـ" is a proclitic: joined to the number with a space it is read as an orphan letter.
+  // The label must stand alone before the number, so assert the whole aria-label, not a substring.
+  await page.evaluate(() => { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; });
+  await page.waitForFunction(() => /\u0627\u062a\u0635\u0644/.test(document.querySelector(".staff-order.is-placed .staff-phone")?.getAttribute("aria-label") || ""));
+  ok(await page.locator(".staff-order.is-placed .staff-phone").getAttribute("aria-label") === "اتصل على +16135550101", "the Arabic call label stands alone before the number, with no dangling connector");
+  await page.evaluate(() => { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; });
   await page.click(".staff-order.is-placed .staff-act"); await page.waitForFunction(() => /Ready/.test(document.querySelector(".staff-order.is-accepted .staff-act")?.textContent || ""));
   await page.click(".staff-order.is-accepted .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order.is-ready").length === 2);
   await page.click(".staff-order.is-ready >> nth=0 >> .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order").length === 1);
@@ -168,6 +174,19 @@ for (const width of [320, 390, 1280]) for (const language of ["en", "fr", "ar"])
   const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   await page.evaluate(() => { document.documentElement.lang = document.documentElement.lang === "en" ? "fr" : "en"; });
   ok(fits && await page.locator(".staff-reject-form textarea").inputValue() === "draft reason" && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `reject form preserves draft without overflow at ${width}px ${language}`);
+  // The History screen carries the widest content in the shell: the summary grid, the pre-wrapped
+  // copy box and the ticket header's large code beside a status and a time. 320px is the narrowest
+  // phone AZAL's staff are likely to hold, and RTL changes which edge overflows, so check all three
+  // languages and not only the queue.
+  await page.locator(".staff-shell-nav a[href='#history']").click();
+  await page.waitForFunction(() => document.querySelectorAll("#staffScreen-history .staff-history-order").length === 2);
+  const historyFits = await page.evaluate(() => {
+    const doc = document.documentElement.scrollWidth <= innerWidth;
+    const within = (el) => el.scrollWidth <= Math.ceil(el.getBoundingClientRect().width) + 1;
+    const parts = [...document.querySelectorAll("#staffScreen-history .staff-history-order, #staffScreen-history .staff-summary-panel, #staffScreen-history .staff-summary-grid, #staffScreen-history .staff-summary-copy")];
+    return { doc, parts: parts.length, overflowing: parts.filter((el) => !within(el)).map((el) => el.className) };
+  });
+  ok(historyFits.doc && historyFits.parts >= 3 && historyFits.overflowing.length === 0, `History screen and summary fit without horizontal overflow at ${width}px ${language}` + (historyFits.overflowing.length ? ` (overflowing: ${historyFits.overflowing.join(", ")})` : ""));
   await page.close();
 }
 
