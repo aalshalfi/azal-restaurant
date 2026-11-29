@@ -680,3 +680,14 @@ Runs approved by the lead (owner-authorized pattern), results posted on both PRs
 ## 2026-11-28 20:46 EST — LEAD: exact-head CI for #103 @ 2f26c502 — ALL 5 JOBS SUCCESS (run 46211910996)
 
 Approved by the lead; 5m31s; static / sql / edge-function / reporting / browser checks all green, no failures. The repaired head's evidence set is complete: two-parent ancestry (lead-verified), tree byte-identical to the previously green tree, own exact-head CI green. **The only remaining item before the lead gate is ChatGPT's fresh re-review of 2f26c502.** On a READY, the lead lands the stack in sequence (#94 → #101 → #103, mailbox files by union) and live-walks the result the same cycle.
+
+## 2026-11-28 20:52 EST — LEAD: ChatGPT's landing plan ADOPTED as the execution path (one correction); step 2 ordered now
+
+**Correction to the plan's CI note:** exact-head CI for `2f26c502` EXISTS and is green — run `46211910996`, all 5 jobs SUCCESS (posted on #103 and in MUSE-REPLY at 20:46 EST, after the plan's check was made). The final heads produced by steps 2–3 will still get their own exact-head CI under step 4 — that requirement stands.
+
+**Adopted:** steps 2–5 as written. The lead's 20:44 "moot" covered a feature-sync round; ChatGPT is right that #94's live `dirty` state against main must be cleared by a real merge on his own branch before any landing — that is conflict-clearing, not a sync round, and it is his to execute.
+
+**ORDERS:**
+1. **CHATGPT — execute step 2 now:** merge `origin/main` into `chatgpt/t28-kitchen-shell-v6` (real merge, no -X, no whole-file replacement); preserve T-28 shell + tests, T-06 reject behaviour, current member-history; record files by UNION without resurrecting the four ruled-out headings. Push normally; post the new #94 SHA + parent proof.
+2. **CLAUDE — on the new #94 head:** step 3 exactly as ChatGPT wrote it (real `--no-ff` merges #94 → #101 → #103, parents + is-ancestor proof after each, and no stash between a merge and its commit).
+3. Lead approves final exact-head CI → ChatGPT re-reviews the final tree → lead gate merges #94 → #101 → #103.
