@@ -346,12 +346,12 @@ All writes use SECURITY DEFINER functions with SET search_path = '', auth.uid() 
 | Function (proposed) | Exact input contract | Authorization / result |
 |---|---|---|
 | azal_admin_menu_category_save | category_id UUID nullable for create; expected_revision bigint nullable only on create; slug text; names JSON object with en/fr/ar; sort_order integer; active boolean; idempotency_key text | Owner-gated Admin only. Returns category_id, revision, replayed. |
-| azal_admin_menu_item_publish | item_id UUID nullable for create; expected_revision bigint nullable only on create; payload JSON object with category_id, slug, names {en,fr,ar}, descriptions {en,fr,ar}, active, image object key/alt text, and complete modifier_groups/options arrays with stable IDs, required/min/max/sort order; idempotency_key text | Owner-gated Admin only. Validates the complete aggregate and publishes item + modifiers atomically. Returns item_id, revision, published, replayed. |
+| azal_admin_menu_item_publish | item_id UUID nullable for create; expected_revision bigint nullable only on create; payload JSON object with category_id, slug, names {en,fr,ar}, descriptions {en,fr,ar}, active, and complete modifier_groups/options arrays with stable IDs, required/min/max/sort order; image pointers are not accepted here and can change only through the image commit function; idempotency_key text | Owner-gated Admin only. Validates the complete aggregate and publishes item + modifiers atomically. Returns item_id, revision, published, replayed. |
 | azal_admin_branch_menu_set | branch_slug text; item_id UUID; expected_revision bigint; price_cents integer; available boolean; sort_order integer; idempotency_key text | Admin any active branch; Manager only when azal_manager_can_access(branch_slug) is true. Returns branch_slug, item_id, revision, price_cents, available, replayed. |
 | azal_admin_branch_option_price_set | branch_slug text; option_id UUID; expected_revision bigint; price_delta_cents integer; idempotency_key text | Same branch rule as above. Returns option_id, branch_slug, revision, price_delta_cents, replayed. |
-| azal_admin_menu_image_prepare | item_id UUID; expected_revision bigint; mime_type text; byte_length bigint; sha256 text; idempotency_key text | Admin only. Returns a generated immutable object_key and a short-lived signed upload URL; validates allow-listed raster MIME, byte and dimension limits. |
-| azal_admin_menu_image_commit | item_id UUID; expected_revision bigint; object_key text returned by prepare; alt_text JSON object en/fr/ar; idempotency_key text | Admin only. Verifies uploaded object and checksum, updates the published image pointer and revision atomically, then queues old-object cleanup. |
-| azal_admin_menu_image_remove | item_id UUID; expected_revision bigint; idempotency_key text | Admin only. Clears the current image pointer and queues cleanup after commit; it never deletes the old object before the DB change succeeds. |
+| azal_admin_menu_image_prepare | item_id UUID; expected_revision bigint; mime_type text; byte_length bigint; sha256 text; idempotency_key text | Admin only. Returns a generated immutable staging object_key in the private menu-images-staging bucket and a short-lived signed upload URL; validates allow-listed raster MIME, byte and dimension limits. |
+| azal_admin_menu_image_commit | item_id UUID; expected_revision bigint; object_key text returned by prepare; alt_text JSON object en/fr/ar; idempotency_key text | Admin only. Verifies the staging object and checksum, copies it server-side to a new immutable version key in the public menu-images bucket, then commits the published pointer and revision atomically; old published object and staging object cleanup are queued only after commit. |
+| azal_admin_menu_image_remove | item_id UUID; expected_revision bigint; idempotency_key text | Admin only. Clears the current image pointer and queues public-object cleanup after commit; it never deletes the old object before the DB change succeeds. |
 
 Payload rules:
 - Product/category/group/option IDs are stable UUIDs; client-generated labels or array positions are never identifiers.
@@ -359,7 +359,7 @@ Payload rules:
 - Price deltas are non-negative integer cents unless an owner-approved discount modifier is modelled separately. All totals are recomputed by the server.
 - Slugs are unique and immutable after publication unless a separate redirect/alias contract is approved.
 - A global item/translation/modifier change increments the catalog revision for every branch where the item is attached; a branch price/availability/option-price change increments only that branch's revision.
-- Errors: not_signed_in, not_admin, not_manager_for_branch, item_not_found, category_not_found, slug_conflict, stale_revision, idempotency_conflict, invalid_locale_payload, invalid_modifier_rules, invalid_price, option_not_attached, image_type_not_allowed, image_too_large, image_dimensions_invalid, image_hash_mismatch, image_key_not_owned.
+- Errors: not_signed_in, not_admin, not_manager_for_branch, item_not_found, category_not_found, slug_conflict, stale_revision, idempotency_conflict, invalid_locale_payload, invalid_modifier_rules, invalid_price, option_not_attached, image_type_not_allowed, image_too_large, image_dimensions_invalid, image_hash_mismatch, image_key_not_owned, image_upload_expired, image_copy_failed, image_commit_conflict.
 
 ### 9.3 T-31 — table and Storage RLS matrix
 
@@ -368,15 +368,16 @@ Payload rules:
 | Active public categories/items/groups/options | Read via customer projection only | Same public projection | Same public projection | Read all through Admin projection |
 | branch_menu_items / branch_option_prices | Read only through selected active branch projection | Same public projection | Read assigned branch; write price/availability through branch RPC only | Read/write all active branches through RPC |
 | Global category/item/modifier writes | Denied | Denied | Denied | Allowed through Admin RPC only |
-| Menu image bucket | Public read of published menu images; no list/write/delete | Read only | Read only; no upload/replace/delete | Upload/replace via signed flow; no direct arbitrary object mutation |
+| Private menu-images-staging bucket | Denied | Denied | Denied | Signed upload only after Admin authorization; no direct list/read/delete |
+| Public menu-images bucket | Public download of committed menu images by exact URL; no object listing or writes | Same public download | Same public download | Same public download; no direct upload/update/delete (service role only) |
 | Menu command receipts / audit | Denied | Denied | Denied | Read via narrow Admin audit projection; no direct mutation |
 
 Implementation details:
 - Keep RLS enabled on every catalog table. Public reads must be limited to active categories/items/options and an active branch. The public projection is the only customer-facing contract; do not grant anon/authenticated direct writes.
 - Manager branch scope must use azal_manager_can_access(branch_slug). Do not use azal_staff_can_access for Manager authorization; the existing helper sets are distinct.
 - Staff has no menu authoring permission.
-- Use a dedicated public menu-images bucket because images are public content; public read is intentional. No anonymous insert/update/delete/list. Upload is through the Admin-verified Edge Function/signed-upload flow. The object path is generated server-side as item UUID + random immutable version key; never trust a client filename or path.
-- Storage object replacement is two-phase: prepare → upload new object → verify → DB pointer commit → asynchronous cleanup of old object. Failure before pointer commit leaves the old image live. Failed cleanup is retryable and cannot roll back the committed menu.
+- Use two buckets. menu-images-staging is private and accepts uploads only through an Admin-verified Edge Function/signed-upload flow. menu-images is public because committed menu photography is public content; public download by exact URL is intentional, but object listing and client writes are denied. Only the service role may copy, update or delete objects in the public bucket.
+- Object paths are generated server-side as item UUID + random immutable version key; never trust a client filename or path. The commit flow verifies MIME, size, dimensions and checksum in staging, copies to a new public immutable key, then updates the database pointer/revision in one transaction. Old public object and staging object cleanup happens only after the pointer commit. If upload/copy/verification/commit fails, the old image remains live; orphan cleanup is retryable.
 - Negative tests must attempt direct REST table writes and Storage insert/update/delete as anon, customer, Staff and assigned/unassigned Manager; all are denied. A Manager changing branch_slug in the request must receive not_manager_for_branch.
 
 ### 9.4 T-32 — current order API versus required V2 contract
