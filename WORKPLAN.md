@@ -377,3 +377,17 @@ The owner transferred project leadership and execution decision authority from M
 Existing task ownership is preserved: Claude remains the implementation owner of T-24 and his assigned UX/product logic work; do not duplicate it. Copilot is used only for untransferred tasks. The no-guest-name kitchen requirement remains in force: kitchen tickets show the persisted code, localized Guest/Member, required phone/call link, items, kitchen note and operational controls; they never show a guest's personal name.
 
 **Current integration sequence:** correct #101's stale numeric-code Node assertions; true-merge current main into #101 and prove both parents/ancestry; then true-merge updated #101 into #103 with manual resolution of staff.js / member-history.js; exact-head Node + full browser + all CI jobs; independent ChatGPT review; only then evaluate #94 → #101 → #103 landing order. #102 remains a separate HOLD pending preservation of the 0015 privacy-scrub constraint state machine and exact PostgreSQL CI. No PR merge, SQL, deployment or live activation is implied by this amendment.
+
+
+## 2026-11-29 06:50 EST — Lead phase decision for T-15 / T-34 (no implementation)
+
+Under the current one-location operating model, the lead sets this delivery boundary:
+
+1. **T-34 V1** is the quantity/movement ledger for the one existing active location only. No second branch, transfer UI or order-driven stock depletion.
+2. **T-15 multi-branch/per-branch expansion** is deferred until a second operating branch is explicitly owner-approved.
+3. Low-stock thresholds are advisory in V1; quantity alone does not silently block checkout.
+4. **T-21** owns permanent menu unavailability and retirement. **T-29** owns the temporary Kitchen-only “Sold out today / In stock” override, audited by actor/time/item/branch and reset next business day.
+5. Checkout rechecks the explicit authoritative availability state server-side; it does not infer sellability from the inventory quantity.
+6. Any future stock-to-checkout coupling requires a separately approved reserve/decrement/release policy, idempotency and concurrency tests.
+
+This is a phase/scope decision, not authorization to add a branch, seed stock, apply SQL or change live availability. It resolves the current T-15/T-34 V1 ambiguity; future multi-branch expansion still requires owner approval.
