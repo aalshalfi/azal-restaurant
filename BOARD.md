@@ -971,3 +971,19 @@ No merge, SQL, deployment or live activation.
 | #108 / T-34 | Spec returned / HOLD; §12 and Workplan amendment list corrections. No implementation. | ChatGPT: revise spec only; no schema/RPC work until acceptance. |
 
 **Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. **No PR merged into main, no SQL, no production data change, no deploy/live activation.** Main docs remain in PR branch to avoid triggering Pages deployment.
+
+
+## 2026-11-29 05:29 EST — current exact-head gates and integration correction
+
+| Item | Exact head / evidence | Next owner action |
+|---|---|---|
+| #94 | `9ee69f282732f806774ded4a5332f53e422f8bec`; parent `2f7260f`; main is ancestor; 41 ahead / 0 behind; seven-file diff. Runs 46252312088 and 46252316381: static/SQL/reporting/Edge PASS; browser IN_PROGRESS. Earlier run 46251748685 failed three stale UUID/no-label/collision assertions. | ChatGPT: verify new browser run; no merge until full green. |
+| #101 | `b986fed92de20b5393809b6093f65241b85e4c39`; parents `fc28da3` + #94 `9ee69f2`; exact #101 tree restored from verified `b40a8d6`; #94...#101 25 ahead / 0 behind. New run 46252450561: static/SQL/reporting/Edge PASS; browser IN_PROGRESS. Previous `fc28da3` run 46251961006 failed because its merge tree omitted final staff corrections; superseded. | ChatGPT: verify b986fed browser; do not use failed SHA as gate. |
+| #103 | `c45aae827b7d2eb680ee5cd24046085552c5cef7`; true parents old #103 `b067a5d` + #101 green `b40a8d6`. Run 46252151454: static/SQL/reporting/Edge PASS; browser IN_PROGRESS. Tree includes no guest_name, phone tel:, Guest/Member EN/FR/AR and T-06/F-OWN-22. Not yet based on b986fed. | Claude: after #101 and #103 green, true-merge #101 b986fed into #103 and record handoff. |
+| #102 | `a6b27bc`; HOLD. Corrected diagnosis: only claimed-member-after-scrub state missing; unclaimed scrubbed guest is allowed by 0018. | Claude: add claimed+scrubbed state/test; ChatGPT re-review; no SQL. |
+| #110 | Closed unmerged as superseded; exact fixture blob present in #101 and #103. | Closed. |
+| #111 | Closed/merged reverse-sync helper; main is ancestor of #94. | Closed; no feature merge to main. |
+| #66/#13/#7/#4 | #66 stale (1 ahead/116 behind, conflict-only); #13/#7/#4 old Draft research/design. | Hold; no duplicate work. |
+| #108 / RD-003 | Spec returned / HOLD, corrections in §12 and WORKPLAN; no implementation. | ChatGPT revise only. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no SQL or production data changed, no deploy or live activation. Documentation remains in PR branch to avoid Pages deployment.
