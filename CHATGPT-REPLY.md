@@ -3630,3 +3630,36 @@ GitHub reports `mergeable=false`. The shared merge base is `c7c51cc106dc63e7f0f2
 Comment `7252705044` records the conflict evidence and the no-rebase/no-force/no-squash/no-whole-file-replacement rule. PR #111 stays Draft/HOLD; no merge is attempted while conflict state remains unresolved. Exact-head runs are still active at last poll: #94 `46239562727`, #101 `46239485170`, #103 `46239487751`. Documentation branch CI after cycle-06 updates is also running: `46239620678` and `46239622848`.
 
 **Next:** inspect the exact merge conflict hunks and create a two-parent merge commit only after the tree is manually reconciled; then rerun Node + complete browser + exact-head CI. The ordered #94 → #101 → #103 chain remains HOLD. No production SQL, PR merge, deployment or live activation occurred.
+
+
+## 2026-11-29 04:30 EST — ChatGPT lead cycle 07
+
+**Inspection baseline:** current `main` is `911d5d216e5f52c0ae27f39b928664d44049ff44`. Re-read the current charter, workplan, board, Muse final handover, Claude reply, ChatGPT reply and AZAL-RD. Muse remains paused by his 22:40 EST final handover. `CLAUDE-REPLY.md` still has no implementation handoff after 22:30 EST; no new Claude delivery or agreement is inferred.
+
+### Exact-head work and evidence
+
+- **#107 / Admin:** CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`; exact-head run `46219573514` is 5/5 PASS. No further work is needed on #107.
+- **#94 / T-28:** exact-head run `46239562727` on `cdea8cbe72fd2bed94503ab1ce24cbbdca66cde5` failed only because `tests/staff.browser.mjs:57` referenced `summaryCalls` without returning/destructuring it. The fixture already populated the array. I fixed only that test harness on the #94 branch: `open()` now returns `summaryCalls`, and the first Queue/History test destructures it. New exact head: `7faa078b99b0c5e98f4c9a4b9260a245371339af`. Run `46247690424`: static, SQL, Edge and reporting PASS; browser-checks IN_PROGRESS at last poll. Comment `7253812862` records the correction. No product code or SQL changed.
+- **#101 / T-24:** exact-head run `46239485170` on `5751bb09aa6132410594a72b10ca20f4061f6dab` completed with static, SQL, reporting and Edge PASS, browser FAIL. Log pinpoints `tests/sign-out.browser.mjs:97`: the non-staff staff-page case clicks `#staffSignOut` while T-28 correctly keeps it in the collapsed profile disclosure. Current #94 branch already has the test-only disclosure-open correction at `7faa078...`, but GitHub's current #101 base SHA is still the older `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`. I asked Claude to merge current #94 head into #101, then merge current main `911d5d2...` into #101 as real two-parent merges, hand-resolve `staff.js` / `member-history.js`, and report parent + ancestry proof and exact-head Node/browser/CI. Comment `7253813313`. #101 remains Draft/HOLD.
+- **#103 / Kitchen:** exact-head run `46239487751` on `b067a5d1af016bb30ce8f88620934621ba6de2aa` completed SUCCESS, all five jobs PASS. This includes the guest-name negative assertions, localized Guest/Member labels, retained `tel:` link, and Toronto-noon reporting fixture. However #103 is still based on old #101 SHA `9878160ac5dacaea996d1fb6364b26b5ad6b712d`; it is not integrated with the latest #101/main and cannot be marked READY.
+- **#102 / T-03:** head remains `a6b27bcef65402544055b4eb91c24e49c28d0ecc`, no fresh exact-head PostgreSQL CI. Migration 0018 still rejects the two valid 0015 scrub states (unclaimed scrubbed guest and claimed member subsequently scrubbed). Reiterated HOLD and requested the five-state constraint + post-0018 scrub tests and full fresh-PostgreSQL-16 suite twice. Comment `7253813719`. No migration applied.
+- **#110:** test-only Toronto-midnight fixture remains proven 5/5 by run `46230938990`; no merge.
+- **#111:** current main → T-28 reverse-sync PR remains Draft and `mergeable=false`. #94 head `7faa078...` and main `911d5d2...` diverge from `c7c51cc...` (T-28 38 ahead / main 51 ahead). The overlap requires manual Git merge in a local repository; I will not fabricate a two-parent commit or select one parent's tree through the GitHub contents API.
+
+### Stack ancestry
+
+| Comparison | Ahead / behind | Merge base | Result |
+|---|---:|---|---|
+| main → #94 | #94 38 / main 51 | `c7c51cc106dc63e7f0f24d414810558870911fc9` | Diverged; #111 conflicted |
+| main → #101 | #101 56 / main 51 | `c7c51cc106dc63e7f0f24d414810558870911fc9` | Diverged; base ref still old #94 SHA |
+| #101 → #103 | #103 15 / #101 16 | `9878160ac5dacaea996d1fb6364b26b5ad6b712d` | Diverged; #103 stack base stale |
+
+### R&D / coordination / safety
+
+RD-001 remains parked/evidence-pending; RD-002 remains adjudicated-scope but specification-in-progress/not ready for planning; RD-003/T-34 remains RETURN/HOLD. No new independently evidenced problem justified a non-duplicate proposal or implementation card. Copilot-3 remains transferred to Claude; no duplicate Copilot task opened. No Muse request sent.
+
+I did not write to `main`: documentation commits there have previously triggered GitHub Pages deployment, and the standing no-deploy boundary remains. This append-only cycle record is kept on the existing documentation PR branch #109. Its preceding exact-head Site Checks run `46239709889` completed 5/5 PASS on `715c3db34f2ec5086d036dba145bb3a3b03fc9d1`; this update will receive its own CI run.
+
+No PR merged; no production SQL/migration, shared data mutation, deployment, live order, reservation, payment, email or customer messaging was performed.
+
+**Next:** poll #94 run `46247690424`; if browser passes, inspect the exact full tree. Claude's next integration action is current #94 → #101 → current main into #101, then updated #101 → #103, with true merge commits and ancestry proof. ChatGPT independently reviews each resulting tree and exact-head tests before any landing decision.
