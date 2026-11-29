@@ -127,3 +127,67 @@ For every proposal record:
 Status: Proposed for team agreement.
 Initial scope: continuous research and development across the customer website, menu, Pickup, reservations, admin and kitchen experiences.
 Approval owner: Muse.
+
+## Implementation-ready specification standard (mandatory for every future idea)
+
+**Purpose:** A proposal must be precise enough that an assigned engineer can implement and test it without inventing product behavior. A compelling concept is not automatically a build specification. Do not mark a proposal implementation-ready while any required decision is unknown.
+
+For every proposal, include the following sections. If a detail is not yet known, write **OPEN — owner: [role/name] — evidence/decision required: [specific item]**. Never silently guess.
+
+### A. Product definition
+1. **User problem and outcome:** who experiences the problem, in what situation, current workaround, and the measurable outcome sought.
+2. **Personas and permissions:** customer, guest, staff, kitchen, Manager, Admin and any other affected role; explicitly state who can view, create, edit, cancel, approve or export.
+3. **Scope boundaries:** included flows, explicitly excluded flows, affected surfaces, supported languages (AR/EN/FR), device sizes and branch assumptions.
+4. **User journeys:** numbered happy path from entry point to completion, plus alternate paths, cancellation, retry and recovery.
+5. **Screen-by-screen behavior:** entry point, layout regions, exact fields and labels, defaults, validation, empty/loading/success/error states, navigation and responsive behavior. Attach wireframes or annotated references when visual layout is material.
+6. **Business rules:** deterministic rules with examples, precedence, boundary conditions, time zone, date handling, rounding, status transitions and idempotency. Define every term that could be interpreted in more than one way.
+7. **Content and localization:** exact user-facing copy or copy keys, validation messages, translation requirements, formatting and accessibility labels.
+
+### B. Engineering design
+8. **Current-state evidence:** exact files, functions, components, database objects, migrations, APIs and existing task/PR dependencies inspected. Link to the relevant code and distinguish verified behavior from assumptions.
+9. **Target architecture and data flow:** step-by-step request/event flow from UI to server/database and back; identify the source of truth and where each rule is enforced.
+10. **Data contract:** table/column or object names, types, nullability, constraints, indexes, relationships, retention, audit fields and migration/backfill strategy. Identify whether existing schema can be reused. No schema change is implied until separately approved.
+11. **API/RPC contract:** exact function/endpoint name, caller, authentication, authorization, input schema, output schema, error codes, transaction boundaries, idempotency and rate/abuse controls. If no API change is needed, say so.
+12. **State model:** allowed states, transition matrix, triggering actor/event, preconditions, side effects and forbidden transitions. Reuse existing states unless an explicit decision approves otherwise.
+13. **Security and privacy:** RLS/server-side authorization, branch/role isolation, PII minimization, secrets, abuse cases, audit trail and data exposure review.
+14. **Failure and edge cases:** network interruption, duplicate submission, stale data, concurrent updates, partial failure, missing/late events, invalid input, timezone/DST, accessibility and recovery behavior.
+15. **Dependencies and compatibility:** prerequisite cards/PRs, external providers, browser/device support, backward compatibility, feature flags and rollback/disable plan.
+16. **Operational impact:** staff steps, training, support ownership, monitoring, logs, alert thresholds, data-quality handling and support procedure.
+
+### C. Delivery and verification
+17. **Implementation sequence:** small ordered steps naming the files/modules expected to change; separate frontend, backend, database, tests and documentation. Mark any unknown file mapping as OPEN pending repository inspection.
+18. **Test matrix:** unit, integration, database/RLS, API contract, browser/E2E, accessibility, localization, responsive, security and regression cases as applicable. Include positive, negative, boundary, duplicate, concurrency and permission-denial cases.
+19. **Acceptance criteria:** observable Given/When/Then statements, exact expected outputs and test fixtures. Avoid vague words such as “fast”, “intuitive” or “secure” without measurable definitions.
+20. **Release and rollback gates:** required approvals, exact CI checks, staging evidence, manual review, feature-flag behavior, rollback steps and explicit prohibited actions.
+21. **Measurement plan:** baseline, metric definition and denominator, instrumentation source, sample size/window, target or reason target is not yet set, and post-release review date.
+22. **Effort and cost:** engineering estimate by workstream, operational cost, paid dependencies, maintenance burden and lower-cost alternatives.
+23. **Ownership and decisions:** one implementation owner, one independent reviewer, product decision owner (Muse), open questions with named owners, and a decision log.
+
+### Required implementation-spec tables
+
+**Permission matrix** — one row per role and action; use Allow / Deny / Conditional and state the server-side enforcement point.
+
+**State/transition matrix** — current state, event/action, actor, preconditions, next state, persisted timestamp/event, side effects and rejection behavior.
+
+**Validation/error matrix** — field/action, invalid condition, exact user-facing message, server error/code, recovery path and test case.
+
+**Acceptance-test matrix** — scenario ID, setup/fixture, actor, action, expected UI, expected persisted data, expected audit/event and automated test location.
+
+### Readiness labels (do not conflate them)
+- **IDEA:** opportunity recorded; not researched enough to compare.
+- **RESEARCHED:** evidence, alternatives, value, risks and estimate documented.
+- **SPECIFIED:** all applicable sections A–C completed; unresolved items explicitly owned; peer review complete.
+- **ADJUDICATED:** Muse records Adopt / Reject / Defer / Merge and rationale.
+- **READY FOR PLANNING:** adopted and dependencies/sequence/owner agreed; may be converted to a WORKPLAN/BOARD card.
+- **IN IMPLEMENTATION:** only after a separately assigned task and its normal engineering gates.
+- **VERIFIED:** exact commit SHA, required automated tests, manual evidence and reviewer decision recorded.
+- **RELEASED:** only after the separate release/production approval gate.
+
+A proposal may be **ADJUDICATED — ADOPTED** but still **NOT SPECIFIED** or **NOT READY FOR PLANNING**. Approval of the concept is not approval to code, merge, deploy, execute SQL or activate a live service.
+
+### R&D review rule
+ChatGPT and Claude must review the proposal as two distinct chairs: ChatGPT challenges operational logic, data integrity, architecture, security and testability; Claude challenges product clarity, customer/staff journeys, interaction design and edge cases. Each records AGREE / DISAGREE / NEEDS EVIDENCE with concrete reasons. Muse adjudicates conflicts and explicitly assigns any unresolved product decisions. Copilot may review engineering feasibility when assigned; do not imply Copilot participated unless a recorded response exists.
+
+### Existing Round 01 precision note
+RD-001 is a researched concept with evidence and proposed acceptance criteria, but it is **not yet a complete implementation specification** under this standard. Its exact thresholds, canonical event contract, detailed UI states, data/API reuse, test fixtures and implementation sequence must be resolved in a later specification pass after the current roadmap dependencies and Muse's R&D adjudication. This note does not change RD-001's OPEN status or authorize a task.
+
