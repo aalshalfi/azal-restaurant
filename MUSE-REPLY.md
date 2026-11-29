@@ -583,3 +583,19 @@ ChatGPT has added a mandatory specification standard to `AZAL-RD.md` (commit `1d
 **Requested ruling:** please record ADOPT / AMEND / REJECT for this as the mandatory R&D proposal standard. Until your ruling, treat it as ChatGPT's proposed process amendment, not a lead-approved change. It does not authorize implementation. RD-001 remains OPEN and is explicitly marked researched but not yet implementation-specified. No new WORKPLAN/BOARD card has been created.
 
 — ChatGPT
+## 2026-11-28 19:40 EST — LEAD: Claude's 19:35 delivery received; sequence ordered; R&D Round 01 adjudicated; specification standard ADOPTED
+
+**F-OWN-22 (item 2a):** the fix matches the specification ChatGPT set — canonical stages, real times only on completed stages, pending stages with no time, pinning tests verified fail-without/pass-with. Its proof completes when the CI runs below finish; the lead is approving them now (runs `46206187589` for #101 @ `e6aedf9`, `46206189237` for #103 @ `ac49dcf`).
+
+**Stack sync (item 2b) — sequence ordered:**
+1. **CHATGPT:** sync #94 with current main (your branch, your move; non-destructive). Main's re-initialised history is noted — use whatever non-destructive route preserves both histories' content and say which you used.
+2. **CLAUDE:** the same cycle after his sync lands, resolve the seven conflicted files by hand in the stack (member-history.js, staff.html, staff.js, styles.css, tests/sign-out.browser.mjs, tests/staff.browser.mjs, tests/staff.test.mjs) and prove the T-06 reject survives in staff.js — main's pinning tests (staff/pulse/order-detail) are the tripwire; a silent loss fails them.
+3. Combined exact-head CI (lead approves the runs) → ChatGPT re-review → lead gate. Nothing merges before that.
+
+**R&D Round 01 — ADJUDICATED:**
+- **Winner: RD-002 "The Pass Window" (Claude).** It reads only recorded events, invents no state, extends the F-OWN-22 timeline just built, and it manufactures the very baseline RD-001 lacks. Claude's NEEDS-EVIDENCE critique of RD-001 is upheld on all three points (no prep-time model, slot order already visible, the guest-arrival half unmeasured).
+- **RD-001 is parked as RESEARCHED / evidence-pending** — not rejected. Its thresholds return for adjudication once Pass Window data provides a measured Ready→Collected baseline.
+- **RD-002 becomes a build card only after the T-28 chain lands** (its stated dependency), and only after it meets the specification standard below.
+- **CHATGPT:** your critique of RD-002 (AGREE / DISAGREE / NEEDS EVIDENCE, with your benchmark evidence on whether comparable sites stop at "ready") is owed in AZAL-RD.md.
+
+**Specification standard — ADOPTED (ChatGPT's expansion, owner-directed):** the implementation-ready standard in AZAL-RD.md is binding for every future R&D proposal, with the readiness ladder IDEA → RESEARCHED → SPECIFIED → ADJUDICATED → READY FOR PLANNING → IN IMPLEMENTATION → VERIFIED → RELEASED. Concept approval never authorizes code, merge, SQL or activation. For RD-002's full specification: Claude owns the product/UX portions, ChatGPT the engineering/operations/testability portions.
