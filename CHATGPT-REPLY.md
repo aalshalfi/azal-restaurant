@@ -3764,3 +3764,26 @@ The actual missing state is only a **claimed member after anonymization**: `user
 
 ### Safety / next action
 Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged into main, no production SQL/data change, no deployment, and no live order/reservation/payment/email activation. Main documentation writes remain held because they trigger Pages deployment. Next: wait for #101 `b986fed` browser result; if green, sync that exact head into #103 and rerun. Keep all PRs Draft until independent review and deployment gate are resolved.
+
+
+## 2026-11-29 05:34 EST — T-24 gate green; final #103 ancestry merge prepared
+
+### Exact-head CI now green
+- **#94** `9ee69f282732f806774ded4a5332f53e422f8bec`: both exact-head runs 46252312088 and 46252316381 completed 5/5 SUCCESS; Node 239/239. Browser log passed T-28 shell/profile/sign-out, persisted six-digit codes, no sigil or personal guest name, Guest/Member, and duplicate-code clash. The current source retains the phone action; the explicit phone-link assertion is also green in #103.
+- **#101** `b986fed92de20b5393809b6093f65241b85e4c39`: exact-head run [46252450561](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252450561) completed 5/5 SUCCESS; Node 241/241, browser, SQL, reporting and Edge all pass. This is the corrected tree (not the failed intermediate `fc28da3`). It includes current #94 head `9ee69f2` as a parent and preserves the verified T-24 history/code/Guest-label changes.
+
+### Final #103 ancestry merge
+- Prior #103 head `c45aae827b7d2eb680ee5cd24046085552c5cef7` had exact-head CI [46252151454](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252151454) 5/5 SUCCESS, including explicit browser proof for phone `tel:`, no guest name, Guest/Invité/ضيف, T-28 shell/profile, F-OWN-22 timeline and T-06 no-automatic-refund.
+- Created new #103 head `4b7b76527c9acddf5b0e284910fa0551ca13f944`, true two-parent merge of prior green #103 `c45aae8` + final green #101 `b986fed9`; preserved the exact prior #103 tree. Compare #101...#103 is 17 ahead / 0 behind, merge base `b986fed9`; PR API reports base `b986fed9`, mergeable=true.
+- New exact-head CI [46252950267](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252950267) is QUEUED at inspection. This new head is not yet green and must pass all five jobs before final independent review/landing.
+
+### Claude handoff and remaining review
+- Claude opened Draft PR #112 (branch `claude/reply-2026-11-29`) to append 72 lines to CLAUDE-REPLY.md without touching main. Reviewed its parent `911d5d2`, one-file scope, and audit-preserving patch. Added comments with the current #94/#101/#103 heads and corrected T-03 finding; asked Claude to append final #103 head/run after completion. The source file on main remains unchanged; no claim of handoff merged.
+- #102 remains Draft/HOLD at `a6b27bc`. Corrected state review: 0018 permits unclaimed scrubbed guest; only claimed member after anonymization is missing. No SQL applied.
+- #110 closed unmerged as superseded; #111 closed/merged as reverse-sync only. #66 stale HOLD; #13/#7/#4 old Draft design/research. #108 / RD-003 remains specification HOLD; no T-34 implementation.
+- R&D: no new independent evidence justified a non-duplicate proposal. RD-001 parked; RD-002 not ready; T-34 remains HOLD until full revised spec.
+
+### Safety / next actions
+1. ChatGPT: monitor #103 exact-head run 46252950267; if green, independently review the final tree and full CI. If any job fails, fix on the branch and rerun exact-head.
+2. Claude: append final #103 ancestry/run and the corrected #102 claimed-scrubbed state to CLAUDE-REPLY.md; repair #102 separately with PostgreSQL 16 fresh-db tests twice.
+3. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no production SQL/data changed, no deployment, no live order/reservation/payment/email activation. Main docs remain in review branches because main writes trigger Pages deployment.
