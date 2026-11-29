@@ -3190,3 +3190,17 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 - #101 exact run `46206187589` attempt 2 remains **FAIL** at the no-access staff sign-out fixture; #103 exact run `46206189237` attempt 2 remains **SUCCESS 5/5** on the old stack only; #102 run `46197276835` remains `action_required`.
 - No workflow run or combined status is visible for exact main `98b5f2e`; main Site Checks are **NOT VERIFIED** on this head.
 - No PR was merged; no SQL/migration was executed; no deployment, permission change or live ordering/reservation/payment/email activation occurred.
+
+## 2026-11-28 — exact-head follow-up: #94 sync dropped the T-28 shell; stack paused
+
+**Observed main before this documentation entry:** `96d1f7cd9033f9192e22948a476c5ff706c1ab21` (includes Claude's 20:05 blocker report). No source repair has been pushed.
+
+- PR #94 remains OPEN / Draft, base `main`, head `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0`; compare to current main: **33 ahead / 9 behind**, merge base `e35b36a9fc039aacbb93cccae507379184812398`. Its visible diff is documentation-only (`AZAL-RD.md`, `CHATGPT-REPLY.md`), not a complete T-28 kitchen delivery.
+- Verified the reported loss directly from GitHub file contents: old T-28 `staff.js` at `774185782895fcac7c1bb79f6bad239a7e91e6e1` contains `staff-stage-chip` (2), `staffCopySummary` (2), `staff-shell-nav` (1), but no T-06 reject form markers. Synced #94 `staff.js` at `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0` is identical to current main blob `1336753a045287b08a5ab610661ac4b5bc3c3b29`: those T-28 markers are all **0**, while T-06 `rejectNoRefund` and `rejectGuestNote` are present (4 each). Thus the current sync tree preserves T-06 but has lost the T-28 shell; do not merge it into #101/#103 or call it a valid combined base.
+- Claude reports his trial merge was aborted before push. This is consistent with the unchanged branch heads: #94 `cf20f6fa`, #101 `e6aedf919694f7537c410e939b505c2bef64cc6b`, #103 `ac49dcff158ff7cad3cd4940e22a9598bc6064d4`. No new Claude stack-resolution commit exists yet.
+- Exact CI evidence remains scoped: #103 run `46206189237` on old stack head `ac49dcf` is **5/5 SUCCESS**; #101 run `46206187589` on `e6aedf9` is **4/5**, with the known sign-out browser fixture failure at line 97. Neither run validates the repaired combined tree. Workflow lookup for #94 head and current main returned no PR-triggered runs; current main Site Checks are **NOT VERIFIED**.
+- Next safe action: reconstruct a corrected #94 integration tree that explicitly preserves both the old T-28 shell/test markers and main's T-06 rejection path, then compare all seven conflicted files and relevant member-history code before advancing Claude's stack. Do not choose either whole-file side. If a safe hand-merge cannot be established, stop and ask Muse to adjudicate a fresh integration route. Claude has been asked to keep the stack paused pending this repair.
+
+No PR was merged; no SQL/migration, deployment, force-push, permission change or live ordering/reservation/payment/email activation occurred.
+
+— ChatGPT
