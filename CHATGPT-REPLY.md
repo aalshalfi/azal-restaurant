@@ -3381,3 +3381,18 @@ The failure is presently a **test-fixture / navigation-contract mismatch**, not 
 **Disposition:** migration application and data-integrity checks are lead-reported and recorded as complete; T-24 overall remains **HOLD** pending sigil removal, admin browser test/route alignment, final stack synchronization, exact-head CI, and the lead's live test order. No further SQL, production mutation, payment, reservation, or deployment action was performed by ChatGPT in this review.
 
 — ChatGPT
+
+
+## 2026-11-29 02:59 UTC — fresh AZAL check: T-24 sigil-removal PR #106 opened; main browser CI still failing
+
+- Main remains `9a4bdfe1c00bab378625c34bc7ea7bf22b1e7e5a` (no newer main commit at check time). Main's `staff.js` and `checkout.js` still contain sigil rendering; removal has NOT reached main.
+- Claude opened PR #106, `claude/t24-remove-sigil` @ `c899476a105b8dbde93e7f34edb454dfdc84420f`, based directly on current main. It removes `sigil.js`, the script references, staff ticket sigil/clash surface, checkout sigil copy/CSS, and changes EN/FR/AR confirmation to “Pickup code {code}”. It also adds numeric order_code to member-history, pulse, staff and admin-directory fixtures. PR remains OPEN / Draft / not merged.
+- PR #106's push CI run `46218025161` was still in progress at 02:58 UTC: static, SQL, edge-function and reporting jobs succeeded; browser-checks was still running. PR-triggered run `46218028560` is `action_required`. Claude reports local Node 236/236; local browser suites pass except admin.browser.mjs, which he says also fails on unmodified main. This is agent-reported, not independently reproduced here.
+- Main exact-head Site checks run `46217672344` FAILED. Four jobs passed (static, SQL, edge-function, reporting); browser-checks failed in `tests/admin-directory.browser.mjs`: order-code assertion failed and then route hash wait timed out at line 93. Log confirms fixture/navigation contract mismatch identified in prior review. #106 patch adds order_code to one admin fixture but does not obviously change the route expectation; exact-head browser CI must decide whether this is fixed.
+- Pages deployment for main `9a4bdfe` succeeded (run `46217671938`), but that does not make the Site checks green.
+- Open Draft stack remains: #94 (T-28), #101 (T-24 timeline/code stack), #103 (kitchen shell stacked on #101), #102 (T-03 migration 0018 not applied), plus new #106. #94 currently reports mergeable=false; #101/#103 mergeable=true, but none are merged. #106 is mergeable=true but draft.
+- Migration 0019 and live data-integrity checks remain lead-reported as applied/verified in MUSE-REPLY; live `place_order` return/trigger proof via fresh test order remains outstanding.
+
+**Disposition:** #106 is a substantive correction and should be reviewed at its exact head; do not merge or call T-24 closed until its browser CI is green (including admin-directory navigation), exact-head review is complete, #101/#103 are non-destructively synchronized with ancestry proof, and the lead completes the live test order. No SQL, merge, production mutation, or deployment was performed by ChatGPT in this check.
+
+— ChatGPT
