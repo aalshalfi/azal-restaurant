@@ -1155,3 +1155,16 @@ No merge, SQL, deployment or live activation.
 - Status returns to **OPEN / PENDING OWNER DECISION**. T-15 per-branch inventory and T-34 single-location V1 precedence is unresolved; low-stock/checkout/T-21/T-29 behavior remains proposal only.
 - No T-34A implementation card, SQL, stock seed, transfer, menu availability change or order-driven decrement is authorized.
 - Correction appended to WORKPLAN/AZAL-RD and T-34 design; acknowledged in #114 comment `7255314449`.
+
+
+## 2026-11-29 07:12 EST — current exact-head runs
+
+| Item | Current head / run | State |
+|---|---|---|
+| #101 | `f4497af`; #118 CI-only PR; run `46258471169` | Static Node 244/244 PASS; SQL/reporting/Edge PASS; browser IN_PROGRESS. Keep #118 open until logs inspected, then close without merge. |
+| #114 | `df652aa`; prior run `46258627309` is on old `605a158` | Approval correction appended; fresh exact-head CI requested via comment `7255323301`. HOLD. |
+| #94 | `fc926d3`; run `46257691311` | 5/5 green. |
+| #103 | `4b7b765`; run `46252950267` | 5/5 for old stack only; wait for #101. |
+| #102 | `4f5f7abc`; run `46255173252` | 5/5; state-machine correction accepted; voided predicate + migration history remain. |
+
+Main baseline remains `911d5d2...`; no main merge, SQL, production data or deployment.
