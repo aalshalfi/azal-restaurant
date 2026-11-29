@@ -657,3 +657,8 @@ RD-003 depends on the eventual T-15/T-34 inventory source, but it must not recre
 5. Only after the owner approves a later integration should inventory quantity become an input to checkout availability, with a defined reserve/decrement/release policy and concurrency tests.
 
 This recommendation resolves the current product boundary without inventing a second branch or making the stock ledger an implicit menu switch. Until accepted/rejected, T-15/T-34 planning remains gated.
+
+
+### 2026-11-29 — Lead decision resolving the T-15 / T-34 V1 phase boundary
+
+The current single-location phase is now defined: T-34 V1 owns the one active location's quantity ledger; T-15's multi-branch expansion is deferred until a second branch is owner-approved; low-stock is advisory; T-21 owns permanent availability; T-29 owns the temporary audited Kitchen sold-out override; checkout checks explicit server-side availability, not stock balance. No order-driven decrement or transfer is included. This resolves the previously OPEN cross-document dependency for the current V1 scope, but does not authorize implementation or future branch creation. The same lead decision is recorded in WORKPLAN and on PR #114 comment `7255242272`.
