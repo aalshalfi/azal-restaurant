@@ -181,6 +181,34 @@ RLS is enabled on every table. Parent and child policies must be explicit: a chi
 
 Every mutating RPC, including item creation, conversion version changes, usage draft/line edits and count start/submit, claims a receipt in `inventory_idempotency`. The same key and payload returns the original result; the same key with a different request hash rejects. No mutating RPC is exempt merely because it does not directly post a stock movement.
 
+### 5.1 Exact RPC signatures and response contract
+
+All RPCs below return `jsonb` unless a read-only table result is explicitly documented. All write functions are `SECURITY DEFINER`, use `set search_path = ''`, qualify every relation/function, require `auth.uid()`, and revoke execution from `PUBLIC` and `anon`. Grant only the authenticated role after the internal role/branch checks are tested. Clients never submit an authoritative `branch_slug`; the server resolves the one active branch and the caller's scope.
+
+| Slice | RPC signature (PostgreSQL types) | Authorization and result |
+|---|---|---|
+| T-34A | `inventory_catalogue_list(p_search text default null, p_category text default null, p_cursor text default null, p_limit integer default 50) returns jsonb` | Admin, assigned Manager, assigned Staff; returns a bounded page of item names, SKU, category, base unit, active state and current unit conversions; no balance/cost fields in this slice |
+| T-34A | `inventory_item_create(p_sku text, p_name_en text, p_name_fr text, p_name_ar text, p_category text, p_base_unit text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; atomically creates item and its lock/activation row for the one server-resolved active branch; no opening quantity is accepted |
+| T-34A | `inventory_item_update(p_item_id uuid, p_name_en text, p_name_fr text, p_name_ar text, p_category text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; changes descriptive metadata only; SKU and canonical base unit are immutable after creation |
+| T-34A | `inventory_unit_version_create(p_item_id uuid, p_unit_code text, p_base_quantity numeric(18,6), p_idempotency_key text) returns jsonb` | Owner-gated Admin only; creates the next immutable version and moves the current pointer atomically while holding the same item lock used by stock writes; base unit itself is not versioned |
+| T-34B | `inventory_list(p_search text default null, p_category text default null, p_cursor text default null, p_limit integer default 50) returns jsonb` | Admin, assigned Manager, assigned Staff; keyset-paged item projection including current on-hand and last movement; Staff receives quantity-only fields |
+| T-34B | `inventory_receive(p_item_id uuid, p_entered_quantity numeric(18,6), p_unit_version_id uuid, p_idempotency_key text, p_note text default null) returns jsonb` | Admin/assigned Manager; positive receipt; version may be NULL only for canonical base-unit entry |
+| T-34B | `inventory_usage_draft_create(p_business_date date, p_shift text, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; server validates Toronto business date and creates a draft run |
+| T-34B | `inventory_usage_line_set(p_run_id uuid, p_line_key text, p_item_id uuid, p_entered_quantity numeric(18,6), p_unit_version_id uuid, p_note text, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; edits only an authorized draft; each line mutation is independently idempotent |
+| T-34B | `inventory_usage_post(p_run_id uuid, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; locks all item rows in sorted UUID order and posts all usage movements atomically |
+| T-34B | `inventory_waste_record(p_item_id uuid, p_entered_quantity numeric(18,6), p_unit_version_id uuid, p_reason text, p_note text, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; reason required; waste record and negative movement commit atomically |
+| T-34C | `inventory_count_start(p_item_ids uuid[], p_idempotency_key text) returns jsonb` | Admin/assigned Manager only; creates one active count for the branch and captures cutoff snapshots under sorted item locks |
+| T-34C | `inventory_count_submit(p_count_id uuid, p_lines jsonb, p_idempotency_key text) returns jsonb` | Admin/assigned Manager/assigned Staff; branch is resolved from count ID; records physical quantities only, no ledger mutation |
+| T-34C | `inventory_count_post(p_count_id uuid, p_idempotency_key text) returns jsonb` | Admin/assigned Manager reviewer only; recomputes cutoff variance and posts all adjustments atomically |
+| T-34B | `inventory_movement_reverse(p_movement_id bigint, p_reason text, p_idempotency_key text) returns jsonb` | Owner-gated Admin only; equal/opposite linked movement, one reversal maximum |
+
+**Common write response:** `{"ok":true,"operation":"...","entity_id":"...","replayed":false}`; operation-specific responses may add movement IDs, count/run IDs, or `orders_linked`-style counts but must not expose cost or unrelated PII. A same-key/same-payload retry returns the stored original JSON with `replayed:true`; same key with a different request hash raises `idempotency_conflict`. A failed transaction leaves no receipt or partial write.
+
+**Common list response:** `{"items":[...],"next_cursor":"..."}`; enforce `p_limit` in the range 1–100, cap search length, use stable keyset ordering, and never accept client-supplied branch scope. Invalid cursor, inactive item, wrong branch, wrong role, malformed unit version and invalid quantity fail closed.
+
+**T-34A/T-34B dependency:** T-34A creates the minimal `inventory_idempotency` receipt substrate needed to make its metadata writes safe to retry. T-34B extends the same table/protocol to movement, usage and waste writes; it must not create a competing idempotency system.
+
+
 All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity, zero/negative entered quantities, unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must use the idempotency receipt protocol above; same key with a different request hash is a hard conflict.
 
 ## 6. Operational journeys
