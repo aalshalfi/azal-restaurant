@@ -4091,3 +4091,8 @@ Current stack status remains: #94 clean head `fc926d3...` 5/5; #101 current bran
 - New #114 head `605a158` has no exact-head workflow run/status visible yet. Claude was asked in comment `7255304625` to run all five Site Checks on this head. Keep Draft/HOLD until exact-head CI and independent review pass.
 
 #101 remains at `f4497af...` with no exact-head CI; Claude's request is comment `7255272027`. #94 clean head `fc926d3...` is 5/5 green. #103 still waits on #101.
+
+
+## 2026-11-29 07:08 EST — Owner approval boundary respected
+
+The owner clarified in #114 comment `7255298469` that the T-15/T-34 phase recommendation is **unapproved pending an explicit owner decision**. My earlier 06:50 “lead decision” wording was too strong. I acknowledged this in #114 comment `7255314449`, appended a correction to the T-34 design, and superseded the WORKPLAN/AZAL-RD notes: the phase mapping is a proposal only; T-15/T-34 precedence remains OPEN; no low-stock/checkout/availability behavior is accepted or authorized. No implementation or data action occurred.
