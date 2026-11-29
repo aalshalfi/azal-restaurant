@@ -43,7 +43,8 @@ async function open({ lang = "en", rates = [0, 1000, 1500, 1800, 2000], hst = "1
     }
     if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: b.p_order, outcome: "paid", reason: null, total_cents: placed.total_cents } });
     if (u.endsWith("/rpc/azal_receipt")) {
-      if (!receipt) return r.fulfill({ status: 404, json: {} });
+      if (receipt === "missing") return r.fulfill({ status: 404, json: {} });          // a server still without 0021
+      if (!receipt) return r.fulfill({ status: 500, json: { message: "boom" } });      // a receipt that should have come
       return r.fulfill({ json: {
         order: { id: placed.order_id, order_code: 482913, placed_at: "2026-11-26T17:00:00Z", pickup_at: placed.pickup_at, status: "placed", payment_status: "paid", currency: "CAD", note: null },
         branch: { slug: "ottawa", name_en: "AZAL Ottawa", name_fr: "AZAL Ottawa", name_ar: "مطعم أزال أوتاوا", city: "Ottawa",
@@ -67,14 +68,15 @@ async function open({ lang = "en", rates = [0, 1000, 1500, 1800, 2000], hst = "1
   return { browser, page, sent, placedNow: () => placed };
 }
 
-async function payWith(page, bps) {
+async function payWith(page, bps, waitFor = "#coReceipt") {
   if (bps !== null) await page.check("#coTip" + bps);
   await page.fill("#coName", "Test Guest");
   await page.fill("#coEmail", "guest@example.invalid");
   await page.fill("#coPhone", "343 999 0002");
   await page.fill("#coCard", "4242 4242 4242 4242");
   await page.locator("#placeOrder").click();
-  await page.waitForSelector("#coReceipt", { timeout: 5000 });
+  if (waitFor) await page.waitForSelector(waitFor, { timeout: 5000 });
+  else await page.waitForFunction(() => /482913/.test(document.getElementById("checkoutMessage").textContent));
 }
 
 { // the options come from the server, and the amounts are the server's arithmetic
@@ -150,12 +152,21 @@ async function payWith(page, bps) {
   ok(await page.locator(".co-tip-choice").count() === 0, "and no tip control exists at all");
   await browser.close();
 }
-{ // a receipt that cannot be loaded says so, and still gives the guest their code
+{ // a receipt that should have come and did not says so, and still gives the guest their code
   const { browser, page } = await open({ receipt: false });
   await payWith(page, 1500);
   const txt = await page.locator("#checkoutMessage").textContent();
   ok(/could not be loaded/i.test(await page.locator("#coReceipt").textContent()), "a failed receipt is admitted, not faked");
   ok(txt.includes("482913"), "the pickup code is still there");
+  await browser.close();
+}
+{ // a server still without 0021 has no azal_receipt: the page says nothing about a receipt at all
+  const { browser, page } = await open({ receipt: "missing" });
+  await payWith(page, 1500, null);
+  await page.waitForTimeout(400);
+  ok(await page.locator("#coReceipt").count() === 0, "no receipt and no complaint when the server has no receipt to give");
+  const txt = await page.locator("#checkoutMessage").textContent();
+  ok(txt.includes("482913") && /Paid/i.test(txt), "the paid confirmation and the pickup code stand on their own");
   await browser.close();
 }
 for (const [lang, rx] of [["fr", /Pourboire/], ["ar", /إكرامية/]]) { // every language, and the receipt in it

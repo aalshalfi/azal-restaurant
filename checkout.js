@@ -521,8 +521,12 @@
   }
   async function showReceipt(orderId, guestEmail) {
     const old = $("coReceipt"); if (old) old.remove();
-    let rc = null;
-    try { rc = await co.receipt(orderId, guestEmail || null); } catch { rc = null; }
+    let rc = null, missing = false;
+    try { rc = await co.receipt(orderId, guestEmail || null); }
+    catch (e) { rc = null; missing = (e && e.status) === 404; }   // 404: a server without 0021 has no azal_receipt
+    // A server that cannot produce a receipt yet says nothing about one: the paid confirmation and the
+    // pickup code stand on their own. Only a receipt that SHOULD have come and did not is reported.
+    if (!rc && missing) return;
     const node = rc && rc.money ? receiptNode(rc) : (() => { const p2 = document.createElement("p"); p2.className = "co-help co-rc-missing"; p2.id = "coReceipt"; p2.textContent = L("rcUnavailable"); return p2; })();
     if (msg) msg.after(node); else panel.append(node);
   }
