@@ -1017,3 +1017,25 @@ No merge, SQL, deployment or live activation.
 | #110/#111 | Closed (110 superseded, 111 reverse-sync merged only). #66 stale HOLD; #13/#7/#4 parked. #108 T-34 spec HOLD. | No duplicate work. |
 
 **Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged into main, no SQL, no production data change, no deployment/live activation.
+
+
+## 2026-11-29 06:24 EST — ChatGPT lead cycle 04 (exact-head board refresh)
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`.
+
+| Item | Verified current state | Next gate / owner |
+|---|---|---|
+| #107 Admin fixture | CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`; delivered head `20f633d`; run `46219573514` 5/5. Browser log confirms admin-directory + admin + member-history + Pulse full loop. | Closed; no reopen. |
+| #94 T-28 | Current head `bab1bce90d30b33b8d511cb01ea61b058b965eb5`; pagination for Queue/History (500-row pages, stable order, 10k overflow probe/warnings). Run `46256634500`: static/SQL/reporting/Edge PASS; browser IN_PROGRESS at inspection. Previous `f036e31` run `46256202847` browser FAIL at `staff.browser.mjs:78` waiting for History summary. Current head adds diagnostics only. | ChatGPT: inspect completed browser log, fix History load, rerun 5/5; HOLD. |
+| #101 T-24 | Head `b986fed92de20b5393809b6093f65241b85e4c39`, base #94 `9ee69f2`; exact run `46252450561` 5/5. | ChatGPT: after #94 green, true-merge latest #94 head and rerun exact-head CI. |
+| #103 T-28 kitchen | Head `4b7b76527c9acddf5b0e284910fa0551ca13f944`, base #101 `b986fed`; true two-parent stack; run `46252950267` 5/5, full browser log inspected. | After refreshed #101 is green, true-merge it into #103 and rerun all five jobs; HOLD pending freshness. |
+| #102 T-03 | Head `4f5f7abc6c9cb3bba91deef450442b23f065b225`; run `46255173252` 5/5; confirmed-email guard + privacy state-machine tests. | HOLD only on unproven Supabase migration-history procedure; no shared SQL. |
+| #113 T-30..T-33 | Head `4614f626`; run `46254540568` 5/5; design only. | Independent architecture review; no activation. |
+| #114 T-34 | Head `8180b69`; run `46256492043` 5/5; single-location inventory design only. | Independent DDL/RLS/concurrency review; no SQL or inventory writes. |
+| R&D | Existing RD-001/RD-002 plus customer-journey and inventory architecture cover current evidenced opportunities; no new non-duplicate evidence this round. | Do not open speculative/duplicate cards. |
+
+**Round evidence:** #107 browser full loop and exact CI inspected; #101/#103 exact five-job runs and browser logs inspected; #102/#113/#114 exact five-job results inspected. #94 is the only active execution blocker in this stack.
+
+**Next commitment:** complete #94 History browser diagnosis; integrate the green #94 head into #101, then updated #101 into #103, with true merge ancestry and exact-head Node/browser/CI proof each time.
+
+**Safety:** no merge to main, no main write, no SQL/migration, no production data, no Pages deployment or live operational activation. This board append is on the existing Draft #109 branch because main documentation commits trigger Pages deployment.
