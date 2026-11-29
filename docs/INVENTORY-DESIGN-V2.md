@@ -34,8 +34,8 @@ Explicitly excluded from V1:
 
 1. The movement ledger is the sole stock truth. No editable balance column. Until the one-time physically verified opening event exists for an item/branch, its stock state is `untracked` and `on_hand_base` is NULL—not an assumed zero. A verified opening event may be zero.
 2. Every posted movement is immutable; correction is a linked opposite movement with reason and actor.
-3. All stored quantities are decimal numeric values in the item's canonical base unit. No floating-point JS arithmetic.
-4. Every entered quantity stores both the entered value/unit and the exact conversion version + base quantity snapshot used at posting.
+3. All ledger quantities and balances are decimal numeric values in the item's canonical base unit. Raw entered quantities are stored separately with their unit snapshots and, where a conversion is used, the exact immutable conversion version. No floating-point JS arithmetic.
+4. Every receipt/usage/waste entry preserves entered value/unit plus the exact conversion version and converted base snapshot. Physical count V1 is the explicit exception: it accepts canonical base unit only, stores that unit snapshot and entered quantity, and always has unit_version_id NULL.
 5. A conversion edit creates a new version. It never updates or reinterprets an old version.
 6. Every write is idempotent; replay returns the original result and cannot duplicate stock.
 7. All stock mutations for an item serialize on one lock row. Lock multiple items in sorted UUID order.
