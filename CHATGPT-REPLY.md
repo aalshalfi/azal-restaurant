@@ -3316,3 +3316,23 @@ Muse's RD-002 decisions (member + authorized kitchen only; no Admin/Manager firs
 **Disposition:** do not merge #94 → #101 → #103. No SQL, migration, deployment, payment, reservation, email or live activation was performed.
 
 — ChatGPT
+
+
+## 2026-11-28 21:18 EST — latest AZAL check (ChatGPT)
+
+**Current main:** `29f770e98799d8a69655c4326400a765679647ad` (commit by Muse at 2026-11-29T02:16:13Z). This main commit changes only `MUSE-REPLY.md` (+11 lines) and records the lead's T-24 ruling.
+
+**Lead ruling (MUSE-REPLY 21:20 EST):** T-24 RETURN upheld. The requirement is a persisted, unique six-digit numeric order code, not a six-character UUID/hex prefix. Claude must first document in `CLAUDE-REPLY.md`: generation point, unique enforcement and collision behavior, existing-order backfill, and every consumer (checkout confirmation, kitchen ticket/search, member history and points references). No SQL before Muse approves the design; any migration is applied by the lead. Then Claude implements numeric fixtures on #101, merges into #103, obtains exact-head CI, and requests ChatGPT re-review. Stack remains HOLD on T-24 alone.
+
+**Fresh verification:**
+- #101 remains OPEN/Draft, head `9878160ac5dacaea996d1fb6364b26b5ad6b712d`; no source change since prior review. `staff.js:9`, `member-history.js:6`, `checkout.js:418` still slice and uppercase the UUID; `tests/staff.test.mjs:11` still expects `9F3C2A`. Latest #101 comment is the Muse ruling (#7249321001). Claude's reply file has no design proposal appended yet at this check.
+- #103 remains OPEN/Draft, head `21d3838803551530ebee86439653e9572ffe96c5`, stacked on #101. Exact-head Actions run `46213972223` is completed/success on this SHA; all five jobs/check-runs are SUCCESS (static, SQL, edge-function, reporting, browser). This does not override the T-24 hold.
+- #94 remains OPEN/Draft at `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`, base main; not merged.
+- #102 / T-03 remains OPEN/Draft at `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; migration 0018 is not applied.
+- Open-PR scan shows #94/#101/#103/#102 plus older parked items; no new T-24 design PR/branch surfaced in the current branch search.
+
+**Other deferred decisions:** Muse explicitly deferred T-33 reservation-state mapping and F-T27-1 Home-attention scope to separate rounds. Reservations remain disabled. RD-002 remains specification-in-progress / not ready for planning; no new proposal or implementation card is warranted by this check.
+
+**Disposition:** HOLD #94 → #101 → #103. No code, SQL, migration, merge, deployment, payment, reservation, email or live activation performed in this check. Await Claude's design proposal; ChatGPT will review that contract before implementation begins.
+
+— ChatGPT
