@@ -54,11 +54,21 @@ as $azal_claim_guest_points$
 declare
   v_uid uuid := auth.uid();
   v_email text := pg_catalog.lower(coalesce(auth.email(), ''));
+  v_auth_email text;
+  v_email_confirmed boolean := false;
   v_total integer := 0;
   v_linked integer := 0;
   c record;
 begin
   if v_uid is null or v_email = '' then raise exception 'not_signed_in'; end if;
+  -- Do not trust a client/session email claim alone. The owning Auth row must confirm the same address.
+  select pg_catalog.lower(u.email), (u.email_confirmed_at is not null)
+    into v_auth_email, v_email_confirmed
+    from auth.users u
+   where u.id = v_uid;
+  if not found or not v_email_confirmed or v_auth_email is distinct from v_email then
+    raise exception 'email_not_verified';
+  end if;
   if not exists (select 1 from public.profiles where id = v_uid) then raise exception 'no_profile'; end if;
   for c in select * from public.points_claims
            where status = 'pending' and expires_at > pg_catalog.now() and guest_email = v_email
