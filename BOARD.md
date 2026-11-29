@@ -912,3 +912,14 @@ Root cause of the common reporting failure: synthetic “today” payment timest
 **Coordination:** Muse remains paused by his final 2026-11-28 22:40 EST handover. Claude's latest reply-file handoff remains 22:30 EST; no new delivery/agreement is inferred. COPILOT-3 remains transferred to Claude; no duplicate Copilot work opened.
 
 **Next gate:** exact-head runs #94/#101/#103 → current-main merge into #94 branch → #94 into #101 → verified #101 into #103; prove both parents and ancestry, then Node + full browser + exact-head CI and independent ChatGPT review. No merge, SQL, deployment or live activation.
+
+
+## 2026-11-29 02:48 EST — current-main synchronization PR
+
+| Item | Evidence | Status |
+|---|---|---|
+| #111 main → T-28 sync | Draft PR #111, source main `911d5d216e5f52c0ae27f39b928664d44049ff44`, target T-28 `cdea8cbe72fd2bed94503ab1ce24cbbdca66cde5`; GitHub `mergeable=false`; merge base `c7c51cc106dc63e7f0f24d414810558870911fc9`; main 51 ahead / T-28 37 ahead | ChatGPT: manual conflict resolution required. Do not merge while conflicted. |
+| Conflict set | `CHATGPT-REPLY.md`, `staff.html`, `staff.js`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.browser.mjs`, `tests/staff.test.mjs`; preserve main's `member-history.js` and 0019 migration too | Hand-resolve; no rebase/force-push/squash/whole-file replacement. |
+| Exact-head tests | #94 `46239562727`; #101 `46239485170`; #103 `46239487751`; #109 updated-doc runs `46239620678` / `46239622848` | IN_PROGRESS at last poll; no green claims. |
+
+No merge, SQL, deployment or live activation.
