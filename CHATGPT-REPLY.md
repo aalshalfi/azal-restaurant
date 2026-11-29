@@ -4011,3 +4011,19 @@ A cross-document review found WORKPLAN T-15 still describes per-branch stock and
 ## 2026-11-29 06:48 EST — #114 design review status
 
 #114's exact-head CI `46256492043` remains 5/5 green, but the design is **not cleared for planning**. The T-15/T-34 scope mismatch is now recorded as an explicit cross-document gate in PR comment `7255205715`: single-location T-34 V1 versus T-15 per-branch stock and checkout availability behavior. Require a documented phase/precedence decision before T-34A planning. No SQL or inventory data changed.
+
+## 2026-11-29 — clean-head verification and inventory scope recommendation
+
+### T-28 clean-head verification
+- Removed the temporary History diagnostics in commit `fc926d3b30a9466d2b3a004aac85b47a466de979`; diff against `bab1bce90d30b33b8d511cb01ea61b058b965eb5` is exactly three deletions in `tests/staff.browser.mjs`, no product source change.
+- Clean exact-head run `46257691311`: static 242/242 PASS, SQL PASS, Edge PASS, reporting PASS; browser remains IN_PROGRESS. The 5/5 result on `bab1bce` is not substituted for the clean head.
+- #94 PR body refreshed to mark the old T-24 blocker as superseded and to record that the PR currently targets `main`; it remains Draft/HOLD because merge would trigger the protected Pages deployment.
+- Compare from current #101 handoff head `50116b0384d8320d48734f115701940a2d1fb123` to clean #94 head shows one source commit ahead and 27 behind, with only the three-line diagnostic removal in `tests/staff.browser.mjs`. Once clean-head CI is green, integrate this one-commit cleanup into #101 via a true merge and run exact-head CI on the target; then refresh #103.
+
+### T-34 inventory design precision
+- Latest design head `6876c01e1388de2cd6e6ca9fde40fb66d38b094f`; exact-head run `46257821313` has static, Edge and reporting SUCCESS; SQL and browser are in progress.
+- Verified `public.branches.active` in the actual baseline file and pinned that exact column in the design. The lock table remains only `(branch_slug,item_id)`; row existence is the branch-item activation. Conversion version updates share the stock movement lock.
+- Cross-document gate: WORKPLAN T-15 still specifies per-branch stock and checkout out-of-stock refusal; T-34 V1 is single-location and excludes order-driven depletion. RD-003 now records a recommended but **not approved** resolution: one-location quantity ledger first; defer multi-branch inventory; low-stock advisory; T-21 permanent availability and T-29 temporary audited Kitchen override remain the explicit checkout sellability source. Future inventory-to-checkout integration needs its own owner-approved reserve/decrement/release contract. No scope is silently changed.
+
+### Safety
+No main merge, deployment, SQL/migration apply, staging/production data change, or live order/reservation/payment/email/inventory activation.
