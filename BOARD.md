@@ -1252,3 +1252,22 @@ Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No merge, SQL apply, de
 | #109 / lead docs | Latest head `ce277699a24170b061dc44d26a79c97bedb1f136`; exact run `46260728781` 5/5 SUCCESS. | Corrected previous stale-run concern; latest head green. Draft/unmerged to avoid Pages deployment. |
 
 **Safety / next:** main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge, deployment, shared SQL, migration repair, production data, payment, reservation or email activation. Continue #102 disposable-history rehearsal and #113/#114 independent review; preserve Claude's assigned implementation ownership.
+
+ 
+## 2026-11-29 08:02 EST — Lead execution cycle 06
+
+| Workstream | Exact evidence | Current state / next owner |
+|---|---|---|
+| #107 admin browser | Merged commit `b7b3dd8d16714381fec508f9fb29920a5142c654`; source head `20f633d88c09943f1602ef32744b509ce8959ded`; run `46219573514` 5/5, Node 236/236, full browser suite | **MERGED**; no further action |
+| #94 T-28 | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` 5/5, Node 242/242 | Code/test PASS; Draft/HOLD against main deployment |
+| #101 T-24 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run `46258471169` 5/5, Node 244/244 | Code/test PASS; base #94; Draft/HOLD |
+| #103 integrated kitchen | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; run `46260308491` 5/5, Node 245/245; lead review comment `7256249800` | **HOLD for targeted corrections:** remove impossible clash path, fix Arabic call label, pin History summary footer at 320px; Claude owns |
+| #102 T-03 | Current docs head `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3`; run `46263653475` 5/5; code/test parent `6929c7d` run `46263131871` 5/5 | **HOLD:** add authenticated cross-member RLS negatives; actual-target migration-history clone still missing |
+| #113 T-30..T-33 | `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run `46254540568` 5/5 | Planning baseline only; exact API/RLS/idempotency/capacity contracts still incomplete; T-33 OFF |
+| #114 T-34 V1 | `82760152b64f6a5e3f9eed34f8bd60e2b6ee193b`; run `46263813304` 5/5; review `7256250653` | Scope selected by owner; design HOLD for idempotency, reversal, count-input and retirement clarifications |
+| #109 lead docs | `5c6aa032653640c2911e6ba048f68138b5a0e2c0`; run `46264030306` 5/5, Node 236/236 | Current docs/test-fixture branch green; Draft, not on main |
+| #112 Claude handoff | `7fda62f3a49f5b8a3c4cd20a56d2897a7199612f`; run `46263856150` 5/5 | Append-only handoff; Draft, no product code |
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. #94/#101/#103 are clean descendants of main in their stacked order; no rebase or force-push. #107's merge is an ancestor of main.
+
+**Safety:** no main landing because it triggers the Pages deployment path; no deployment, SQL/migration apply, production data, stock seed or live activation. Current cycle comments are recorded on #103, #102 and #114. Next: Claude resolves #103/#102 test requests; ChatGPT closes #113/#114 design gates.
