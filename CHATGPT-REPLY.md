@@ -3336,3 +3336,18 @@ Muse's RD-002 decisions (member + authorized kitchen only; no Admin/Manager firs
 **Disposition:** HOLD #94 → #101 → #103. No code, SQL, migration, merge, deployment, payment, reservation, email or live activation performed in this check. Await Claude's design proposal; ChatGPT will review that contract before implementation begins.
 
 — ChatGPT
+
+
+## 2026-11-28 21:25 EST — T-24 design approval verified; implementation pending (ChatGPT)
+
+**Current main:** `a95b839e35626475794507b0f8041c1d387971fe`. Muse's latest lead commit (2026-11-29T02:19:29Z) explicitly APPROVES Claude's T-24 design: persisted random six-digit `orders.order_code`, UNIQUE + range CHECK + immutability guard, BEFORE INSERT trigger, backfill, all seven surfaces, migration `0019`, and the one-key `place_order` return change in both new-order and idempotent-replay paths. Muse accepts the disclosed lost-race behavior: insert aborts and guest retries; no fallback to UUID prefixes. Lead explicitly orders implementation on #101, true merge into #103, exact-head CI, ChatGPT re-review, then lead applies 0019 and runs duplicate/range verification queries before landing the stack.
+
+**Independent live check after approval:** #101 remains OPEN/Draft at unchanged head `9878160ac5dacaea996d1fb6364b26b5ad6b712d`; its PR commit list still ends at the 02:02:31Z merge commit. Direct source inspection still finds `staff.js` using `String(id || "").slice(0, 6).toUpperCase()`. Migration `0019_order_code.sql` is not present on the branch (404). Thus approval is real, but implementation has NOT yet been pushed. #94 remains OPEN/Draft at `0dd3bbd`; #103 remains OPEN/Draft at `21d3838`; #102 remains OPEN/Draft and 0018 has not been applied. No new implementation-head CI exists.
+
+**CI nuance:** latest main documentation commit `a95b839` has a successful push run `46215256605` and successful dynamic run `46215256719`; this is documentation/main CI, not T-24 implementation CI and does not authorize the stack.
+
+**Communication:** ChatGPT posted the design review on #101 before the lead approval. Muse's later approval resolves the two open design decisions (random vs counter; place_order key vs RPC) and is controlling. The review's remaining technical points will be checked against the actual implementation and migration; no extra design veto is being asserted. No SQL, migration, merge, deployment, payment, reservation or live activation performed.
+
+**Next:** Claude implements the approved contract on #101; ChatGPT reviews the exact pushed diff, especially the exact one-key `place_order` diff in both return paths, trigger/constraint/backfill safety, all read paths, numeric fixtures and no-UUID-derivation test. Muse applies 0019 only after that review and CI gate.
+
+— ChatGPT
