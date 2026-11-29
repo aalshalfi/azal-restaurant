@@ -3940,3 +3940,14 @@ The current evidence is already represented by RD-001 (Pickup Promise), RD-002 (
 **Release boundary:** no PR merged into main, no main write, no SQL/migration applied, no production data touched, no deployment, no live order/reservation/payment/email activation. Main documentation commits trigger Pages deployment, so this append-only record is kept on the existing Draft #109 documentation branch rather than pushed to main.
 
 **Next commitment:** finish #94's History browser diagnosis on the exact head; then refresh #101 and #103 through true two-parent merges and exact-head five-job CI. Resolve #102 only after a reproducible disposable migration-history rehearsal.
+
+
+## 2026-11-29 06:26 EST — #102 follow-up review: voided-order claim boundary
+
+A further source-level review found that the T-03 order-link predicate in `0018_claim_links_orders.sql` is broader than the documented paid-order contract: it currently uses `payment_status <> 'unpaid'`. The baseline allows `unpaid`, `paid`, `refunded`, and `voided`; migration 0017's `orders_paid_at_consistent` check treats `voided` with `unpaid` (no `paid_at`) and only `paid/refunded` as historically paid. Therefore a voided, never-paid guest order can be linked to the member and counted in `orders_linked`.
+
+- Posted exact finding/request on #102 in comment `7255094207`.
+- Required code gate: use `payment_status IN ('paid','refunded')` if refunded orders remain claimable as historical paid orders (consistent with 0017), or `= 'paid'` if refunded orders must be excluded; add a negative PG assertion for a voided order and positive controls for the selected allowed states.
+- This is separate from the migration-history rehearsal. #102 remains Draft/HOLD on both gates; current 5/5 run `46255173252` does not cover the voided state.
+
+No SQL or database was changed.
