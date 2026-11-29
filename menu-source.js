@@ -1,0 +1,119 @@
+/* AZAL menu source (Claude, 2026-11-29).
+ *
+ * The database is the menu's single source of truth. The storefront reads menu.json, which
+ * tools/build-menu.mjs generates from the same seed the database is loaded from, so the page paints
+ * the menu with no network round-trip: instant on a phone, and the menu never goes blank because
+ * Supabase is slow or unreachable. tests/menu-source.test.mjs fails if the two ever drift.
+ *
+ * The ids in menu.json are the real database uuids, so the cart and place_order carry database ids.
+ * Nothing is derived, mapped or padded. The old synthetic "a2a10000-…" + integer formula is gone.
+ *
+ * Availability can change during service, so refresh() re-reads price and the Sold Out flag from the
+ * database. It is called when the guest opens the cart — the moment it matters — never on page load,
+ * and it is silent on failure: the page already has a correct menu. place_order refuses an
+ * unavailable item server-side regardless, so this is a courtesy to the guest, not the guard.
+ *
+ * The refresh is skipped on localhost so that running the site locally, and the browser suites in CI,
+ * never read the live project. Set window.AZAL_MENU_LIVE = true to opt in locally.
+ */
+(function (root) {
+  "use strict";
+  const LANGS = ["en", "fr", "ar"];
+  const pick = (map, lang) => (map && (map[lang] || map.en)) || "";
+
+  function normalize(doc) {
+    const categories = (doc.categories || []).slice().sort((a, b) => a.sortOrder - b.sortOrder);
+    const byCategory = new Map(categories.map((c) => [c.slug, c]));
+    const items = (doc.items || []).slice().sort((a, b) => a.sortOrder - b.sortOrder).map((raw) => {
+      const category = byCategory.get(raw.category);
+      const i18n = {};
+      for (const lang of LANGS) i18n[lang] = {
+        name: pick(raw.name, lang), description: pick(raw.description, lang),
+        story: pick(raw.story, lang), tag: pick(raw.badge, lang),
+        say: pick(raw.say, lang), type: category ? pick(category.name, lang) : "",
+      };
+      return {
+        id: String(raw.id), slug: raw.slug, category: raw.category,
+        priceCents: raw.priceCents, available: raw.available !== false,
+        image: raw.image || "", i18n,
+        // The renderer reads these flat English fields directly; i18n carries the rest.
+        name: i18n.en.name, description: i18n.en.description, story: i18n.en.story,
+        tag: i18n.en.tag, say: i18n.en.say, type: i18n.en.type,
+        price: raw.priceCents / 100,
+      };
+    });
+    return { categories, items, provisionalPrices: doc.provisionalPrices !== false };
+  }
+
+  const state = { items: [], categories: [], loaded: false, provisionalPrices: true, refreshedAt: null };
+
+  const liveAllowed = () => {
+    if (root.AZAL_MENU_LIVE === true) return true;
+    const h = root.location && root.location.hostname;
+    return !(h === "localhost" || h === "127.0.0.1" || h === "" || h === "[::1]");
+  };
+
+  async function load() {
+    if (state.loaded) return state;
+    try {
+      const res = await fetch("menu.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error("menu_http_" + res.status);
+      const doc = normalize(await res.json());
+      state.items = doc.items; state.categories = doc.categories;
+      state.provisionalPrices = doc.provisionalPrices; state.loaded = true;
+    } catch (err) {
+      state.items = []; state.categories = []; state.loaded = false; state.error = String(err && err.message || err);
+    }
+    return state;
+  }
+
+  // Re-read price and availability for the dishes already on the page. Never adds or removes a dish:
+  // a menu change is a release, while Sold Out is a switch the kitchen flips during service.
+  async function refresh() {
+    const cfg = root.AZAL_SUPABASE;
+    if (!state.loaded || !cfg || !cfg.url || !cfg.anonKey || !liveAllowed() || typeof fetch !== "function") return false;
+    try {
+      const url = String(cfg.url).replace(/\/+$/, "") +
+        "/rest/v1/branch_menu_items?select=menu_item_id,price_cents,available&branch_slug=eq.ottawa";
+      const res = await fetch(url, { headers: { apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey } });
+      if (!res.ok) return false;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return false;
+      const live = new Map(rows.map((r) => [String(r.menu_item_id), r]));
+      let changed = false;
+      for (const item of state.items) {
+        const row = live.get(item.id);
+        if (!row) continue;
+        const available = row.available !== false;
+        const priceCents = Number.isInteger(row.price_cents) ? row.price_cents : item.priceCents;
+        if (available !== item.available || priceCents !== item.priceCents) changed = true;
+        item.available = available; item.priceCents = priceCents; item.price = priceCents / 100;
+      }
+      state.refreshedAt = Date.now();
+      return changed;
+    } catch { return false; }
+  }
+
+  // Hand the menu in directly, with no network: used by the test harness, and by any page that ever
+  // renders the menu server-side. Same state as a successful load().
+  function prime(doc) {
+    const n = normalize(doc || {});
+    state.items = n.items; state.categories = n.categories;
+    state.provisionalPrices = n.provisionalPrices; state.loaded = n.items.length > 0;
+    return state;
+  }
+
+  const api = {
+    LANGS, load, refresh, normalize, prime,
+    get items() { return state.items; },
+    get categories() { return state.categories; },
+    get loaded() { return state.loaded; },
+    get provisionalPrices() { return state.provisionalPrices; },
+    // Ordering is only ever possible against database ids. If the menu did not load there is nothing
+    // the server could price, so the storefront keeps the cart but refuses to start a checkout.
+    get orderable() { return state.loaded && state.items.length > 0; },
+    byId(id) { return state.items.find((i) => i.id === String(id)) || null; },
+  };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.AZAL_MENU = api;
+})(typeof window === "undefined" ? globalThis : window);

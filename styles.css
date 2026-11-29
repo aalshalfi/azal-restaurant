@@ -1071,3 +1071,11 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 /* T-27B: order detail is a dedicated view, not a panel below the order list. */
 .admin-order-detail-view{margin:0;max-width:100%}
 .admin-shell-screen .admin-panel[hidden]{display:none!important}
+
+/* Sold Out is shown, not hidden (owner, 2026-11-29): a guest who saw a dish yesterday can see that it
+   is sold out today instead of wondering whether it is gone. The card stays, the Add button does not.
+   place_order refuses an unavailable item server-side, so this styling is honesty, not the guard. */
+.product-card.is-sold-out{opacity:.62}
+.product-card.is-sold-out .product-image img{filter:grayscale(1)}
+.product-tag-out{background:var(--clay);color:var(--ivory)}
+.sold-out-note{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--clay)}

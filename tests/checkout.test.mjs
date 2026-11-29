@@ -1,5 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+// The cart keys ARE the database ids: menu.json is generated from the seed the database is loaded
+// from, so nothing here derives or pads an id. The old synthetic formula is gone from checkout.js.
+const MENU = JSON.parse(readFileSync(new URL("../menu.json", import.meta.url), "utf8")).items;
+const A = MENU[0].id, B = MENU[5].id;
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
@@ -15,7 +19,7 @@ test("only the three published test cards map to tokens; anything else is refuse
 test("a non-test card sends nothing", async () => {
   const calls = [];
   const co = C.createCheckout({ config: { url: "https://x.supabase.co", anonKey: "anon" }, fetch: async (u, o) => { calls.push([u, o]); return { ok: true, json: async () => ({ order_id: "abc", total_cents: 100, pickup_at: "2026-11-27T17:00:00Z" }) }; } });
-  await co.place({ cart: new Map([[1, 1]]), choice: "asap", day: "today", nowMs: Date.now() });
+  await co.place({ cart: new Map([[A, 1]]), choice: "asap", day: "today", nowMs: Date.now() });
   assert.equal(calls.length, 1);
   await assert.rejects(co.pay("4111 1111 1111 1111"), { code: "not_test_card" });
   assert.equal(calls.length, 1);
@@ -23,8 +27,8 @@ test("a non-test card sends nothing", async () => {
 });
 
 test("payload carries ids and quantities only: no price, tax or total (U2)", () => {
-  const b = C.buildOrder({ cart: new Map([[1, 2], [6, 1]]), choice: "asap", day: "today", note: "  less spice ", key: "k".repeat(20), nowMs: Date.now() });
-  assert.deepEqual(b.p_items, [{ menu_item_id: "a2a10000-0000-4000-8000-000000000001", quantity: 2 }, { menu_item_id: "a2a10000-0000-4000-8000-000000000006", quantity: 1 }]);
+  const b = C.buildOrder({ cart: new Map([[A, 2], [B, 1]]), choice: "asap", day: "today", note: "  less spice ", key: "k".repeat(20), nowMs: Date.now() });
+  assert.deepEqual(b.p_items, [{ menu_item_id: A, quantity: 2 }, { menu_item_id: B, quantity: 1 }]);
   assert.equal(b.p_pickup_at, null);
   assert.equal(b.p_note, "less spice");
   assert.doesNotMatch(JSON.stringify(b), /price|total|tax|cents/);
@@ -51,7 +55,7 @@ test("same idempotency key on retry; a placed order is not placed twice", async 
   const bodies = [];
   let fail = true;
   const co = C.createCheckout({ config: { url: "https://x.supabase.co", anonKey: "anon" }, fetch: async (u, o) => { bodies.push(JSON.parse(o.body)); if (fail) { fail = false; throw new Error("offline"); } return { ok: true, json: async () => ({ order_id: "o1", total_cents: 6325 }) }; } });
-  const args = { cart: new Map([[1, 1]]), choice: "asap", day: "today", nowMs: Date.now() };
+  const args = { cart: new Map([[A, 1]]), choice: "asap", day: "today", nowMs: Date.now() };
   await assert.rejects(co.place(args), { code: "network" });
   await co.place(args); await co.place(args);
   assert.equal(bodies.length, 2);
@@ -60,7 +64,7 @@ test("same idempotency key on retry; a placed order is not placed twice", async 
 
 test("server error codes pass through", async () => {
   const co = C.createCheckout({ config: { url: "https://x.supabase.co", anonKey: "anon" }, fetch: async () => ({ ok: false, status: 400, json: async () => ({ message: "slot_full" }) }) });
-  await assert.rejects(co.place({ cart: new Map([[1, 1]]), choice: "asap", day: "today", nowMs: Date.now() }), { code: "slot_full" });
+  await assert.rejects(co.place({ cart: new Map([[A, 1]]), choice: "asap", day: "today", nowMs: Date.now() }), { code: "slot_full" });
 });
 
 test("inert without config; the shipped config is null or publishable-only", () => {
@@ -80,7 +84,7 @@ test("every page with the order sheet loads checkout.js after auth.js; the table
 });
 
 test("kitchen note: 500 characters pass unchanged; 501 are refused, never cut in silence (ChatGPT #29 review)", () => {
-  const base = { cart: new Map([[1, 1]]), choice: "asap", day: "today", key: "k".repeat(20), nowMs: Date.now() };
+  const base = { cart: new Map([[A, 1]]), choice: "asap", day: "today", key: "k".repeat(20), nowMs: Date.now() };
   const five = "ب".repeat(500);
   assert.equal(C.buildOrder({ ...base, note: five }).p_note, five, "500 Arabic characters arrive exactly");
   assert.equal(C.buildOrder({ ...base, note: "  " + "x".repeat(500) + "  " }).p_note.length, 500, "surrounding spaces do not count");
@@ -92,7 +96,7 @@ test("kitchen note: 500 characters pass unchanged; 501 are refused, never cut in
 });
 
 test("F-OWN-4: buildOrder sends p_redeem_points only for a member who chose a reward", () => {
-  const base = { cart: new Map([[1, 1]]), choice: "asap", key: "k".repeat(20), nowMs: Date.parse("2026-11-26T17:00:00Z") };
+  const base = { cart: new Map([[A, 1]]), choice: "asap", key: "k".repeat(20), nowMs: Date.parse("2026-11-26T17:00:00Z") };
   assert.equal(C.buildOrder(Object.assign({}, base, { redeem: 10000 })).p_redeem_points, 10000);
   assert.ok(!("p_redeem_points" in C.buildOrder(Object.assign({}, base, { redeem: 5000 }))), "legacy 5,000-point requests are never sent by the client");
   assert.ok(!("p_redeem_points" in C.buildOrder(Object.assign({}, base, { redeem: 0 }))), "0 is not sent (old servers keep working)");
@@ -146,7 +150,7 @@ test("0007 is forward-only and pins the server redemption invariant", () => {
 test("T-02: guest mobile rule (same as profiles) and the request body", () => {
   const n = C.normalizePhone;
   assert.deepEqual(["(343) 999-0002", "1 343 999 0002", "+44 20 7946 0958", "343abc9990002", "++1 343 999 0002", "٣٤٣٩٩٩٠٠٠٢", "", null].map(n), ["+13439990002", "+13439990002", "+442079460958", null, null, null, null, null]);
-  const base = { cart: new Map([[1, 1]]), choice: "asap", key: "k".repeat(20), nowMs: Date.parse("2026-11-26T17:00:00Z") };
+  const base = { cart: new Map([[A, 1]]), choice: "asap", key: "k".repeat(20), nowMs: Date.parse("2026-11-26T17:00:00Z") };
   assert.equal(C.buildOrder({ ...base, guest: { name: "A", email: "a@example.invalid" }, phone: "+13439990002" }).p_guest_phone, "+13439990002");
   assert.ok(!("p_guest_phone" in C.buildOrder(base)), "no phone given: not sent");
   assert.equal(C.joinHref("Amal@Example.invalid "), "member.html#join=amal%40example.invalid", "email only in the fragment, normalised");

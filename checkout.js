@@ -7,8 +7,11 @@
 (function (root) {
   "use strict";
 
-  // Sample menu ids (supabase/seed/staging-sample-menu.sql). The real menu replaces the seed rows, not this rule.
-  const itemUuid = (id) => Number.isInteger(id) && id > 0 && id < 1e12 ? "a2a10000-0000-4000-8000-" + String(id).padStart(12, "0") : null;
+  // The cart carries real database menu ids (menu.json is generated from the seed the database is
+  // loaded from), so an item id is passed through and never derived. The formula that used to build
+  // one from the storefront's own numbering is gone: it only ever matched sample rows, and any real
+  // menu broke it silently. A UUID is required here, so a stale cart cannot invent a dish.
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   const TEST_CARDS = { "4242424242424242": "tok_test_ok", "4000000000000002": "tok_test_declined", "4000000000009995": "tok_test_insufficient" };
   const cardToToken = (raw) => TEST_CARDS[String(raw || "").replace(/[\s-]/g, "")] || null;
@@ -56,7 +59,7 @@
   }
   function buildOrder({ cart, choice, day, note, guest, branch, key, nowMs, redeem, phone }) {
     const items = [];
-    for (const [id, q] of cart) { const u = itemUuid(Number(id)); if (!u) return null; items.push({ menu_item_id: u, quantity: Number(q) }); }
+    for (const [id, q] of cart) { const u = String(id); if (!UUID.test(u)) return null; items.push({ menu_item_id: u, quantity: Number(q) }); }
     if (!items.length) return null;
     const body = { p_branch: branch || "ottawa", p_items: items, p_pickup_at: null, p_note: noteOf(note), p_idempotency_key: key };
     if (choice !== "asap") {
@@ -151,7 +154,7 @@
 
   // The guest's join link: the email travels in the URL FRAGMENT (never sent to any server) to member.html.
   const joinHref = (email) => "member.html#join=" + encodeURIComponent(String(email || "").trim().toLowerCase());
-  const api = { NOTE_MAX, createCheckout, cardToToken, validateGuest, normalizePhone, buildOrder, redeemView, torontoInstant, itemUuid, TEST_CARDS, joinHref };
+  const api = { NOTE_MAX, createCheckout, cardToToken, validateGuest, normalizePhone, buildOrder, redeemView, torontoInstant, TEST_CARDS, joinHref };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   /* ---------- browser wiring ---------- */
