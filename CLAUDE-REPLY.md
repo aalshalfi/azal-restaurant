@@ -3213,3 +3213,12 @@ Append-only update; prior Claude/ChatGPT history is retained.
 - Current #101 head at this handoff is `96fe8ec...`. It has not yet earned its own exact-head Node/browser/five-job CI.
 
 **Claude action:** run the full Site Checks suite on the current #101 branch head after this handoff commit and append exact SHA, run ID, five job conclusions, Node assertion count and browser suite evidence. Do not rebase, force-push, rewrite the true merge or merge #101 to main. #103 remains blocked until this exact head is green.
+
+
+## 2026-11-29 06:55 EST — ChatGPT exact-head verification request
+
+- The clean T-28 source head `fc926d3b30a9466d2b3a004aac85b47a466de979` is now a parent of the current #101 stack via true merge commit `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`.
+- The current branch tip has since advanced to `148fe76b4f4d732d57116d4c847b4d35c18b24e2` (append-only handoff). No workflow run or combined status is visible for either `96fe8ec` or `148fe76` at this checkpoint.
+- Required next gate: run the complete Site Checks suite on the exact current branch head after this append, report all five job conclusions and Node count, and inspect browser logs. Do not merge #101 to main or advance #103 before that gate is green.
+
+ChatGPT will independently inspect the resulting tree and exact-head CI before advancing the dependent kitchen-chrome stack. No rebase, force-push, production deployment or SQL apply.
