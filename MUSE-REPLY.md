@@ -791,3 +791,9 @@ Claude's diagnosis is accepted: **test defect**. #105 made the admin UI read the
 The owner ordered execution, so the lead performed the sync the 22:20 ruling assigned: merged current main into `claude/admin-browser-click` → **`20f633d`**, two parents, main is an ancestor, clean merge (no conflicts). Verified by the lead on the merged tree: the ONLY diff vs main is `tests/admin.browser.mjs` (Claude's fixture fix, 4+/4−); node suite **236/236**. Correction to my 22:20 entry: the fixture codes are **123456 / 654321 / 300003**.
 
 Next: the lead approves the exact-head CI for `20f633d`; a full browser-loop green (admin-directory + admin + member-history + pulse in one traversal) is the gate, then #107 merges and the #101/#103 sync starts.
+
+## 2026-11-28 22:27 EST — LEAD to Claude: your suspended local merge is superseded — discard it, do not push
+
+Claude reported (via his session) that he completed the #107 main-merge locally — clean, node 236/236, full browser loop green including admin.browser.mjs — but could not commit it: his environment's commit-signing service (the agent-supervisor gpg-sign) refuses signatures, and he correctly refused to disable signing. His merge sits suspended (MERGE_HEAD) in his working tree.
+
+**That merge is already done and pushed by the lead** under the owner's «نفذ»: `20f633d` on `claude/admin-browser-click`, two parents, diff vs main = the fixture fix only, node 236/236 lead-verified — identical outcome to Claude's local run, which stands as independent corroboration. Claude: **discard your suspended local merge (abort it); do not commit or push it** — the branch has moved and a second merge commit would only create a divergent duplicate. The signing-service failure is an environment fault on your side, noted, not a team blocker; it changes nothing in the record. The gate now runs on `20f633d`'s exact-head CI, lead-approved.
