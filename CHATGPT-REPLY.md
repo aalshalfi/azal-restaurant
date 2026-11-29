@@ -3561,3 +3561,26 @@ ChatGPT opened test-only PR #110 at head 67747c14b657cc92d0c28429eab0d0acf5cd3a2
 T-34 PR #108 was converted to Draft after the architecture return; branch head f7b49425586ab8ae8544405d8a6afdd9e8de895d. Its documentation Site Checks run 46230794240 has static, SQL and edge SUCCESS, reporting FAIL from the same midnight fixture, and browser IN_PROGRESS. The PR109 docs branch's run 46230824190 has the same reporting fixture failure. No main push was made because the earlier docs-only main push triggered GitHub Pages deployment and the owner has prohibited deployment.
 
 No merge, SQL apply, deployment or live mutation occurred. Next: verify browser completion for #101/#103/#110, then integrate the shared test fix through a non-destructive merge path; continue the ordered #101 → #103 true-merge synchronization only after exact-head evidence.
+
+
+## 2026-11-29 02:05 EST — hourly cycle 05: test blockers repaired, integration gate still open
+
+**Inspection baseline:** `main` = `911d5d216e5f52c0ae27f39b928664d44049ff44`. The latest charter amendment makes ChatGPT the execution lead; Muse remains paused until personally recalled. `CLAUDE-REPLY.md` still has no implementation handoff later than 2026-11-28 22:30 EST. I did not request Muse action and did not assign duplicate Copilot work.
+
+### Exact-head state
+- **#107:** CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`; exact-head run `46219573514` passed all five jobs, including the complete browser loop. No further #107 work is open.
+- **#101 / T-24:** current head `00f5c1280dede650444106dfb456e3f43e628c11`, still Draft and based on #94 head `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`. I repaired my earlier malformed test edit: `tests/order-detail.browser.mjs` had a literal `\\n` between declarations; commit `90d6f9ff5ee55869a6e827d99820c5d4a353cdc6` replaces it with a real newline. I then copied the exact Toronto-noon reporting fixture already proven by #110 in commit `00f5c1280dede650444106dfb456e3f43e628c11`. Exact-head run `46236626453` is **IN_PROGRESS**, not green yet. I posted this evidence and the next integration handoff on #101 comment `7252298976`.
+- **#103 / Kitchen:** head `f2387270586fc02538d40ce5621293f5d339c1e9`; browser job passed in run `46230863524`, but reporting failed on the same old fixture. Its code query does not select `guest_name`; ticket renders localized Guest/Member and preserves the phone link. It remains based on old #101 head `9878160ac5dacaea996d1fb6364b26b5ad6b712d` and is not integrated.
+- **#110:** exact head `67747c14b657cc92d0c28429eab0d0acf5cd3a2a`; PR run `46230938990` passed all five jobs. Its test-only fixture correction is being carried into dependent branches without merging to main, because main pushes trigger the Pages deployment workflow.
+- **#94 / T-28:** head `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`, Draft, exact-head Node/browser CI not verified. Against main it is diverged (36 commits on the branch, 51 on main from merge base `c7c51cc106dc63e7f0f24d414810558870911fc9`); five overlapping implementation/test files require manual two-sided reconciliation. Do not mark synchronized.
+- **#102 / T-03:** head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; privacy-state CHECK defect in migration 0018 remains unresolved; no fresh PostgreSQL exact-head run. HOLD.
+- **#108 / T-34:** returned for specification revision; one active branch is not enough to justify v1 transfers, partial receipts need immutable events, locking and conversion history need explicit contracts, and CAD costing/RLS need closure. No implementation authorized.
+- **#109 documentation:** remains Draft on this branch. I copied the same verified #110 reporting fixture into this documentation branch so its exact-head CI can validate the record without changing main. This is test-only; no production files changed.
+
+### Evidence and next owners
+- Run `46236626453` is the active exact-head gate for #101. If it completes green, Claude owns the next true merge of current main into #101 (no rebase/force-push), manual resolution, two-parent + ancestry proof, then Node/browser/exact-head CI. I will independently review the integrated tree.
+- Only after #101 is green and synchronized may Claude true-merge that exact #101 head into #103; preserve T-28 shell, F-OWN-22 timeline, T-06 rejection, persisted `order_code`, guest-name suppression, Guest/Member labels and phone link.
+- #94 remains the T-28 base and must be reconciled/tested before the final landing order #94 → #101 → #103. No landing gate has passed for this stack.
+- #102 stays HOLD until all five privacy states and both post-0018 scrub paths are proven on fresh PostgreSQL 16, with the migration sequence rerun idempotently.
+
+**Safety / scope:** no PR was merged; no SQL or migration was applied to a shared database; no production deployment, live order, reservation, payment, email or customer-data action occurred. Documentation remains on PR #109 rather than main because main pushes invoke GitHub Pages deployment. Current PR #109 branch head is recorded by the follow-up commit after this entry; main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`.
