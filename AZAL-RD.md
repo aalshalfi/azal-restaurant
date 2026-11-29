@@ -422,3 +422,409 @@ The owner transferred project leadership and execution decision authority to Cha
 From this point, ChatGPT adjudicates R&D proposals as project lead. Claude and Copilot may be asked for independent AGREE / DISAGREE / NEEDS EVIDENCE positions through their existing reply files, but silence is not agreement and no member's agreement is fabricated. A proposal still cannot become implementation work until the specification is complete and an explicit task card with owner, reviewer, dependencies, acceptance criteria, target date and risk gates is recorded in WORKPLAN.md and BOARD.md.
 
 This cycle's R&D scan found no new independently evidenced problem that is not already represented by RD-001 or RD-002. No duplicate proposal or implementation card was opened.
+
+
+---
+
+## RD-003 · Contribution Margin Ledger — profitability measurement without customer data
+
+**Date:** 2026-11-29 (Toronto)  
+**Chair:** ChatGPT — research, operations and engineering architecture  
+**Product reviewer:** Claude — product journey, usability and localization (review requested; not yet received)  
+**Status:** **RESEARCH PROPOSAL / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING**  
+**Implementation:** Not authorized. No WORKPLAN implementation card, schema, SQL, cost entry or report activation is created by this proposal.
+
+### A. Product definition
+
+#### A1. Problem, user and outcome
+
+The owner needs to understand which menu items contribute to the restaurant's gross contribution after discounts and refunds, without exposing customer names, email addresses, phone numbers, order notes or other customer identity. The current system can record selling prices and sales/payment events, but it has no verified ingredient/packaging recipe cost and no approved CAD valuation method.
+
+This is a **data-readiness gap**, not proof that any item is unprofitable. A report must never manufacture a zero cost when a recipe, yield, purchase price or unit conversion is missing.
+
+The proposed outcome is a private, branch-authorized report of **estimated item contribution**, with an explicit coverage percentage and an audit trail to the effective recipe and purchase-cost versions. It must not call this number “net profit”: labor, rent, utilities, payment fees, delivery-platform fees, marketing, tax and other overhead are outside this first scope.
+
+#### A2. Evidence and current-state boundary
+
+Verified repository evidence:
+- The T-34 v2 inventory design in PR #114 explicitly excludes cost, margin and waste-dollar reporting because no approved CAD valuation method exists. It already proposes canonical base units, immutable conversion versions, an append-only movement ledger and branch authorization; RD-003 must consume those structures rather than create a second stock ledger.
+- The order/catalog path stores customer-facing item name and selling-price snapshots, not ingredient-cost snapshots. Historical selling prices therefore cannot be used as a substitute for cost of goods.
+- Reporting migration 0017 derives paid/refund revenue from payment and order events; it does not derive ingredient cost.
+- T-21 owns the menu item identity and authoring contract. T-34 owns inventory quantity and conversions. RD-003 is a separate costing/reporting layer and must not silently turn menu availability into an inventory count or auto-deduct stock.
+
+Evidence limitation: no verified recipe cards, portion yields, supplier invoices, purchase costs, packaging costs or waste valuation data were found in the current repository. Those inputs must be supplied and approved by the owner before any implementation estimate becomes committed.
+
+#### A3. Proposed business metric and exclusions
+
+Primary metric: **estimated gross contribution per fulfilled menu item**.
+
+Proposed calculation for each order-item snapshot:
+1. Net item revenue = the stored item selling-price snapshot, less the deterministically allocated order discount / redeemed-points discount and less the applicable refund amount, excluding HST.
+2. Estimated recipe COGS = the versioned recipe quantities per sold portion multiplied by the effective-dated CAD cost per canonical base unit, plus the versioned packaging cost.
+3. Estimated contribution = net item revenue − estimated recipe COGS.
+4. Contribution margin % = estimated contribution ÷ net item revenue, only when net item revenue is greater than zero.
+
+**Proposed eligibility:** include handed-over orders only. A full or partial refund after hand-over reduces net revenue but does not erase the recipe cost already incurred. Orders cancelled or rejected before hand-over are excluded from sales contribution; any ingredients actually consumed or wasted remain a separate T-34 waste/usage fact and are not silently attributed to a sale. Unpaid and voided orders are excluded.
+
+**Not included:** labor, rent, utilities, payment fees, delivery-platform commissions, marketing, income tax, HST, owner drawings or any claim of net profit. The UI must label every output “Estimated contribution” and “Not net profit.”
+
+**Open decision:** allocation of order-level discounts and points to individual lines. Proposal: proportional allocation by pre-tax line revenue, with integer-cent largest-remainder rounding and a stable order-item ID tie-break. Owner approval is required before implementation.
+
+#### A4. User journeys
+
+**Admin / owner**
+1. Open Admin → Costing & Contribution.
+2. See a readiness summary: active menu items, recipe coverage, current cost coverage, stale-cost count, missing conversion count and the latest effective date.
+3. Open Cost Inputs; select an existing T-34 inventory item, record the supplier purchase unit, pack quantity, CAD purchase amount, receipt/effective date and the exact T-34 conversion version.
+4. Open Recipe Editor; choose a T-21 menu item, enter ingredient quantities in canonical base units, packaging, batch yield and portions per batch; preview cost per portion.
+5. Save a new immutable recipe version. Review the cost breakdown and effective date before activating it for future orders.
+6. Open the report; choose a date range and authorized branch; inspect revenue, estimated COGS, contribution, margin, data coverage and exclusions.
+7. Export an aggregate item/daypart report. No customer or order identity is included.
+
+**Manager**
+1. Open the branch's Costing report.
+2. See only the branch(es) allowed by the existing Manager authorization helper.
+3. View item-level aggregate results and data-quality gaps.
+4. No cost or recipe edits in v1 unless the owner explicitly approves a separate write permission.
+
+**Staff / kitchen / customer / anonymous**
+- No costing screens, recipe costs, supplier prices or contribution reports. The kitchen remains an operational order surface; customers see only their own order and loyalty data.
+
+#### A5. Screens, controls and states
+
+| Screen | Required content and behavior | States |
+|---|---|---|
+| Costing overview | Date range, branch selector (authorized branches only), revenue, estimated COGS, contribution, margin, coverage and last cost update | Loading, empty period, no cost data, partial coverage, stale data, unauthorized, network error |
+| Cost input | Existing inventory item, purchase unit, quantity, CAD amount, receipt/effective date, conversion-version preview, source note | Validation error, unknown unit, missing conversion, duplicate receipt/idempotency replay, stale conversion |
+| Recipe editor | Menu item, immutable recipe version, ingredients, base quantities, packaging, batch yield, portions per batch, cost per portion and effective date | Draft, incomplete recipe, zero/invalid yield, missing cost, conflict, activated, superseded |
+| Item contribution detail | Selling-price snapshot, allocated discount, refund, ingredient/packaging cost lines, recipe version and cost version references | Fully costed, partially costed, uncosted, refunded, excluded |
+| Aggregate report/export | Item/category/daypart totals, sample count, coverage and exclusion reasons; export only approved aggregate columns | Empty, stale, partial, export unavailable, permission denied |
+
+No customer names, email, phone, free-text notes, raw order UUIDs, payment tokens or authentication identifiers may appear in the report or export.
+
+#### A6. Data contract and API proposal
+
+Names are proposed and must be checked for collisions against the actual post-T-34 schema before migration.
+
+**Reuse, do not duplicate**
+- T-21 menu item IDs and published menu snapshots.
+- T-34 inventory item IDs, canonical base units, immutable conversion versions and branch-item lock rows.
+- Existing order-item selling-price/name snapshots, order lifecycle events and payment/refund events.
+
+**New versioned records (proposed)**
+- `inventory_item_cost_versions`: inventory item, currency CAD, purchase quantity/unit, exact conversion-version reference, purchase amount, derived CAD cost per base unit, effective-from timestamp, source label, actor and immutable version.
+- `menu_recipe_versions`: menu item, version, batch yield, portions per batch, effective-from timestamp, status and actor.
+- `menu_recipe_lines`: recipe version, inventory item, base quantity per batch, line role (ingredient / packaging) and stable ordering.
+- `order_item_cost_snapshots`: order-item reference, recipe version, costed-at timestamp, estimated COGS cents, currency and explicit cost status.
+- `order_item_cost_snapshot_lines`: item-cost-version reference, recipe-line reference, quantity snapshot, unit-cost snapshot and line-cost cents.
+- Optional idempotency receipt for every cost/recipe mutation; no mutable balance or mutable historical cost row.
+
+At order placement, the server—not the browser—selects the effective recipe and cost versions and writes the cost snapshot in the same transaction as the order item. If any required ingredient, conversion, yield or cost is missing, the order still follows the existing ordering contract; the cost snapshot is marked `uncosted` with a reason. The order must not be rejected merely because management has not completed its costing data.
+
+**Proposed read APIs**
+- `azal_admin_cost_readiness(p_branch)`
+- `azal_admin_cost_catalog(p_branch)`
+- `azal_admin_recipe_versions(p_branch, p_menu_item)`
+- `azal_admin_contribution_report(p_from, p_to, p_branch, p_group_by)`
+- Equivalent Manager read functions only after branch-scope review.
+
+No client-side cost calculation is authoritative. Mutating RPCs are not specified for implementation until the owner approves the metric and write permissions.
+
+#### A7. Permissions and RLS
+
+| Role | Read | Write |
+|---|---|---|
+| Owner / Admin | All authorized branches and aggregate item cost detail | Create cost versions and recipe versions; activate/supersede versions |
+| Manager | Aggregate and item-level cost report for assigned branch only | None in v1; owner decision required for any later edit permission |
+| Staff | No cost/recipe/report access | None |
+| Customer / anonymous | No cost/recipe/report access | None |
+| Server ordering function | Read effective recipe/cost versions; write immutable order-item cost snapshots | Snapshot only, inside the existing order transaction |
+
+Security requirements:
+- RLS on every cost, recipe and snapshot table; no broad authenticated read.
+- Admin checks use the actual `azal_is_admin()` owner-aware helper. Manager scope uses `azal_manager_can_access`; do not use `azal_staff_my_branches` because it deliberately excludes Managers.
+- Branch identity is resolved and authorized server-side; a client-supplied branch slug is not authority.
+- Security-definer functions use an empty `search_path`, fully qualified objects, narrow grants and explicit `auth.uid()` / role checks.
+- No customer PII is copied into cost tables or returned by report RPCs.
+- Staff, customer and anon negative tests must prove access is denied, not merely hidden by the UI.
+
+#### A8. Failure, recovery and edge cases
+
+- Missing recipe, cost, purchase conversion or yield: mark the item uncosted; show the reason and reduce coverage; never substitute zero.
+- Stale purchase price: preserve the prior version and flag age; never rewrite historic order snapshots.
+- Recipe change: create a new version; old orders retain the old snapshot.
+- Duplicate submission: idempotency receipt returns the original result and creates no duplicate version.
+- Concurrent cost edits: serialize on the inventory item lock/version constraint; one activation wins and the other receives a conflict with refresh guidance.
+- Refund after hand-over: reduce net revenue by recorded refund amount; retain estimated COGS.
+- Cancel/reject before hand-over: exclude from sales contribution; any actual waste remains in the T-34 waste ledger.
+- Void/unpaid order: exclude.
+- Discount allocation rounds to integer cents deterministically; totals must reconcile exactly.
+- Zero or negative net revenue: margin percentage is unavailable, not infinity/NaN.
+- Currency other than CAD: reject until a separately approved FX policy exists.
+- Unauthorized branch: return the existing authorization error/empty policy without leaking whether another branch has cost data.
+- Report timeout/offline: preserve the last visible date range, mark it stale and allow retry; never present a partial report as complete.
+
+#### A9. Localization and accessibility
+
+Required languages: Arabic, English and French. Proposed core labels:
+
+| English | French | Arabic |
+|---|---|---|
+| Estimated contribution | Contribution estimée | المساهمة التقديرية |
+| Estimated cost | Coût estimé | التكلفة التقديرية |
+| Cost coverage | Couverture des coûts | تغطية التكاليف |
+| Missing recipe | Recette manquante | الوصفة غير متاحة |
+| Cost data is stale | Données de coût périmées | بيانات التكلفة قديمة |
+| Not net profit | Ce n’est pas le bénéfice net | ليس صافي الربح |
+| Excluded from report | Exclu du rapport | مستبعد من التقرير |
+
+Use CAD formatting consistently, preserve two-decimal currency precision, isolate currency values LTR in RTL contexts, support keyboard-only editing, visible focus, labelled inputs, semantic error summaries, accessible table headers and 44px touch targets. Color cannot be the only indicator of missing/stale cost.
+
+#### A10. Acceptance tests (proposal; not yet implementation tests)
+
+1. **Calculation:** fixture with net item revenue CAD 14.00, ingredient cost CAD 5.00 and packaging CAD 0.50 produces estimated contribution CAD 8.50 and margin 60.71%; tax is excluded.
+2. **Exact reconciliation:** allocated discounts and refunds sum to the order-level source amounts exactly to the cent.
+3. **Historical immutability:** changing a supplier cost or recipe version does not change an already-created order-item cost snapshot or prior-period report.
+4. **Refund after hand-over:** revenue is reduced by the refund; estimated COGS remains because the fulfilled food cost was incurred.
+5. **Pre-handover cancellation/rejection:** no sold-item contribution is counted; any recorded waste remains in the separate inventory report.
+6. **Missing data:** missing recipe, cost or conversion is shown as uncosted and excluded from the margin denominator; coverage falls and the report never treats it as zero.
+7. **Authorization:** Admin can read all permitted branches; Manager can read only assigned branches; Staff, Customer and anon cannot read cost or recipe tables/RPCs.
+8. **Privacy:** report RPC and CSV contain no customer name, email, phone, note, payment token, auth ID or raw order UUID.
+9. **Concurrency/idempotency:** simultaneous cost-version writes and duplicate submissions cannot create two active versions or duplicate receipts.
+10. **Localization/accessibility:** EN/FR/AR labels, Arabic RTL, keyboard navigation, visible focus, screen-reader labels and 320/390/1280px layouts pass.
+11. **Performance:** report result is complete or fails visibly; no partial aggregate is presented as final.
+12. **CAD-only boundary:** non-CAD cost inputs are rejected with a clear message until FX policy is separately approved.
+
+#### A11. Dependencies, risks and cost
+
+**Dependencies**
+- T-21 stable menu item identity and immutable selling-price/order snapshots.
+- T-34 implemented and independently reviewed inventory items, canonical units, conversion versions and branch lock rows.
+- T-24 order lifecycle and payment/refund event semantics.
+- Owner-supplied recipe cards, portion yields, packaging quantities, supplier purchase prices and update cadence.
+- Explicit owner decision on discount allocation, refund treatment and Manager read/write scope.
+
+**Risks**
+- Incomplete or stale recipes create false confidence; coverage and freshness must be prominent.
+- Supplier price changes can make historical estimates wrong if versions are overwritten; immutability is mandatory.
+- Estimated recipe cost is not actual usage; T-34 waste/usage remains separate until a later measured reconciliation design.
+- Contribution is not net profit; labels and training must prevent that interpretation.
+- Cost data is commercially sensitive; RLS and aggregate-only export are release blockers.
+- No supplier integration, paid analytics service or external data feed is proposed.
+
+**Preliminary effort/cost:** approximately 12–18 engineering days after T-21 and T-34 are stable, plus owner/manager data-entry and recipe verification (roughly 1–3 days initially, depending on menu size). No new paid service is required if existing Postgres and hosting are used. These are planning ranges only; re-estimate after the owner supplies a representative recipe and supplier invoice sample.
+
+#### A12. Success metrics and ownership
+
+- At least 95% of handed-over order revenue has a complete, current cost snapshot before a period is labelled “cost coverage complete” (proposed threshold; owner to approve).
+- 100% of report totals reconcile to the underlying order, refund and cost snapshots.
+- 0 customer PII fields in cost/report RPC responses and exports.
+- 100% of historical cost snapshots remain unchanged after a later recipe or supplier-cost update.
+- Missing/stale cost is visible and never silently treated as zero.
+- Manager branch-scope negative tests pass for every read API.
+
+**Owner:** ChatGPT — architecture, data contract, security and measurement.  
+**Product reviewer:** Claude — workflow, screen design, AR/EN/FR copy and operational usability.  
+**Data owner:** restaurant owner / authorized manager — approved recipe, yield, packaging and supplier-cost evidence.  
+**Independent reviewer:** ChatGPT or a separately assigned reviewer; Copilot has no active assignment unless the owner delegates a bounded review.
+
+### B. Readiness decision
+
+**Label: RESEARCHED / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING.**
+
+The problem is evidenced as a missing capability in the current architecture, and the proposal is detailed enough to review. It is not implementation-ready because the restaurant has not yet supplied verified recipe/yield/cost data and the owner has not approved the discount/refund policy, Manager permissions or the meaning of “cost coverage.” No implementation card is created. No SQL, inventory movement, supplier record, order snapshot or live report is authorized.
+
+### C. Review and decision record
+
+- **ChatGPT initial position:** PROPOSE — pursue only after T-21 and T-34 data contracts are stable; keep it separate from inventory quantity and never call it net profit.
+- **Claude product critique:** PENDING — requested through the existing PR/reply channel; no agreement is inferred.
+- **Owner decisions required:** sample recipe + invoice evidence; discount allocation; refunded-order semantics; Manager read scope; cost freshness threshold.
+- **Muse:** paused under the owner's governance amendment; no review requested.
+- **Copilot:** no assignment.
+
+
+### RD-003 scope clarification — T-15 / T-34 dependency (2026-11-29)
+
+WORKPLAN T-15 (ADM-5) still specifies inventory **per branch**, per-branch quantities, manual adjustments, checkout refusal for out-of-stock items and low-stock thresholds. T-34 v2 deliberately specifies a **single-location V1**, excludes transfers and automatic order deduction, and keeps inventory quantity separate from menu sellability.
+
+RD-003 depends on the eventual T-15/T-34 inventory source, but it must not recreate either system. Before planning, the owner/lead must record whether T-34 is the single-location foundation with T-15's multi-branch behavior deferred, or whether T-34 supersedes/revises T-15. Also define whether low-stock is advisory and whether menu availability remains an explicit manual switch. This cross-document mismatch is an OPEN dependency, not an implementation assumption. I posted the same review finding on PR #114 (comment `7255205715`). No second branch, stock deduction, or availability automation is proposed by RD-003.
+
+**ChatGPT recommended resolution for the owner/lead to accept or reject (NOT approved):**
+1. Keep T-34 V1 as the single existing active location's quantity ledger; no transfers or order-driven depletion.
+2. Treat T-15's per-branch inventory and multi-branch stock as a later phase after a second operating branch is explicitly approved.
+3. Keep low-stock thresholds advisory in V1; a quantity threshold alone must not silently block checkout.
+4. Keep sellability as an explicit, audited menu-availability state: T-21 owns permanent unavailability; T-29 owns the temporary Kitchen-only "Sold out today / In stock" override with next-business-day reset. Checkout checks that authoritative state server-side, not an inferred stock balance.
+5. Only after the owner approves a later integration should inventory quantity become an input to checkout availability, with a defined reserve/decrement/release policy and concurrency tests.
+
+This recommendation resolves the current product boundary without inventing a second branch or making the stock ledger an implicit menu switch. Until accepted/rejected, T-15/T-34 planning remains gated.
+
+
+### 2026-11-29 — Lead decision resolving the T-15 / T-34 V1 phase boundary
+
+The current single-location phase is now defined: T-34 V1 owns the one active location's quantity ledger; T-15's multi-branch expansion is deferred until a second branch is owner-approved; low-stock is advisory; T-21 owns permanent availability; T-29 owns the temporary audited Kitchen sold-out override; checkout checks explicit server-side availability, not stock balance. No order-driven decrement or transfer is included. This resolves the previously OPEN cross-document dependency for the current V1 scope, but does not authorize implementation or future branch creation. The same lead decision is recorded in WORKPLAN and on PR #114 comment `7255242272`.
+
+
+### Approval-status correction — 2026-11-29
+
+The phase mapping described in the preceding RD-003/T-15/T-34 addenda is **proposed, not approved**. The owner explicitly marked it unapproved pending an owner decision in PR #114 comment `7255298469`. Supersede the earlier “lead decision” wording: the T-15/T-34 scope conflict remains OPEN until the owner approves a mapping. RD-003 must not assume the proposed low-stock, checkout, T-21 or T-29 behavior as accepted. No implementation card or data change is authorized.
+---
+
+## 2026-11-29 06:56 EST — R&D cycle 04 review
+
+The current scan found no new independently evidenced operational problem that is not already represented by RD-001 (Pickup Promise), RD-002 (Pass Window / Ready-age visibility), RD-003 (Contribution Margin Ledger), T-34 inventory design, or the T-30..T-33 customer-journey architecture. No RD-004 proposal or duplicate implementation card is opened.
+
+- RD-001 remains researched/evidence-pending: no verified AZAL service-time or on-time handoff baseline exists yet.
+- RD-002 remains adjudicated in scope but its implementation specification is still in progress; it must consume the current T-24 event/timestamp contract and T-28 workflow rather than create a competing timeline.
+- RD-003 remains researched/specification-in-progress, not ready for planning: verified recipes, yields, packaging, supplier invoices, discount/refund policy and Manager cost-read scope are still missing. It must consume T-21/T-34 sources and never be called net profit.
+- T-34 v2 in #114 is a useful quantity-ledger proposal, but independent review found DDL/role/effort clarifications still needed. The owner has explicitly left the T-15/T-34 phase mapping unapproved; that scope conflict remains OPEN.
+- No team consensus is inferred. Muse remains paused under the owner's governance amendment; Claude's independent critique remains pending where not supplied.
+
+
+ 
+## 2026-11-29 08:02 EST — R&D status correction after owner T-34 scope decision
+
+The owner-authored `docs/INVENTORY-SCOPE-DECISION.md` in PR #114 is now the binding scope record: **T-34 single-location Inventory V1 is selected; T-15 multi-branch inventory/transfers are deferred until a second operating location is established and explicitly approved.** This supersedes the earlier Round 04 line that said the T-15/T-34 phase mapping remained open. It does not authorize SQL, migrations, branch activation, stock seeding, deployment or checkout coupling.
+
+RD-003 remains a distinct research proposal for estimated contribution measurement, not an inventory ledger replacement. It must consume T-21 menu identities and T-34 item/unit versions, and it must keep missing recipe/cost data explicitly uncosted. The owner has not yet supplied verified recipes, yields, packaging costs, supplier invoices or a discount/refund allocation policy. Therefore RD-003 remains **RESEARCH / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING**; no WORKPLAN/BOARD implementation card is created.
+
+Current scan: RD-001 remains evidence-pending for a measured pickup-promise baseline; RD-002 remains specification-in-progress and must consume the current T-24 event/timestamp contract; RD-003 remains gated on verified costing inputs; T-30..T-33 and T-34 cover the current architecture gaps. No RD-004 is justified this cycle, and no team agreement is inferred from silence.
+
+
+---
+
+## RD-004 — Six-Digit Counter Lookup (Type-to-Pick)
+
+**Status:** RESEARCH PROPOSAL / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING / NOT APPROVED FOR IMPLEMENTATION  
+**Origin:** Claude independently suggested the type-to-pick interaction in his 2026-11-29 07:45 EST source review of PR #103. This is ChatGPT's expanded product/engineering specification. The suggestion is not treated as Claude's agreement with this specification, and no team consensus is claimed.
+
+### 1. Problem and evidence
+
+During a busy Pickup handoff, a guest reads a six-digit pickup code and staff must locate the matching kitchen ticket. A long visual scan becomes slower as the queue grows and increases the chance of opening the wrong ticket.
+
+Current implementation evidence:
+- Migration 0019 persists a unique six-digit numeric order_code; it is the stable ticket identity and is not derived from the order UUID.
+- T-28's Queue already renders that code and holds the authorized branch's active rows.
+- staff.js already applies stage filters to those rows. There is no dedicated exact-code-to-ticket interaction in the current Queue contract.
+- The #103 branch uses bounded 500-row pages and a 10,000-row overflow guard. Search must respect that guard and must never imply that an incomplete Queue has no matching ticket.
+- Evidence: [0019 order-code migration](https://github.com/aalshalfi/azal-restaurant/blob/main/supabase/migrations/0019_order_code.sql), [staff.js](https://github.com/aalshalfi/azal-restaurant/blob/main/staff.js), [T-28 / #103](https://github.com/aalshalfi/azal-restaurant/pull/103), and [Claude's source-review note](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7256039057).
+
+**Evidence limitation:** no measured AZAL counter lookup-time baseline or wrong-ticket rate is available. This is a reproducible workflow observation, not a quantified performance claim. Measure a baseline before deciding whether the feature meets its target.
+
+### 2. Proposed solution and alternatives
+
+Add one compact numeric lookup field to the Queue. It filters the existing authorized in-memory rows by the persisted six-digit code. Partial digits narrow the visible Queue; a complete six-digit exact match scrolls to and highlights the unique ticket.
+
+This is intentionally type-to-pick, not a new results page:
+- no new order state, RPC, table, migration or background polling;
+- no automatic accept, prepare, ready or hand-over action;
+- no action is auto-armed or clicked;
+- no customer name, email, guest identity or other PII is added;
+- stage chips and live counts keep their existing meaning.
+
+Alternatives:
+1. A generic server-side search RPC is not justified for V1 because the code is already in the authorized Queue projection; local matching avoids another request and authorization surface.
+2. A separate results panel duplicates the Queue.
+3. Automatically triggering the primary action after six digits is rejected as unsafe; lookup must never mutate order status.
+
+### 3. User journey
+
+1. Authorized staff opens Queue for the branch selected through the existing server-authorized branch flow.
+2. Staff taps/focuses the Pickup code field or uses a physical keyboard/scanner that emits ordinary keystrokes.
+3. Digits 1–5 prefix-filter the visible Queue; stage counts and order status do not change.
+4. At digit 6, the client performs an exact match. Because order_code is unique, one matching row is expected; the Queue scrolls it into view and briefly highlights it.
+5. Staff reads the ticket and manually chooses an existing permitted action. Lookup performs no order mutation.
+6. Staff clears the field to restore the Queue. Branch change, sign-out, loss of authorization or a refresh that invalidates the selected ticket also clears the lookup.
+
+### 4. Screens and states
+
+**Placement:** one labelled field above stage chips and the ticket list. It must not overlay the profile control, branch selector, reject form, bottom navigation or ticket actions.
+
+| State | Required behavior |
+|---|---|
+| Idle | Empty field, localized hint, full Queue visible |
+| Partial (1–5 digits) | Prefix-filter current authorized rows; no “not found” claim |
+| Exact match (6 digits) | Scroll to the unique ticket, highlight it, announce one polite result; no status change |
+| No match | Only when Queue data is complete and current: show “No active ticket with this code” |
+| Search incomplete | If the 10,000-row overflow guard is active, or Queue data failed/is stale, do not claim no match; explain that the current Queue is incomplete |
+| Integrity anomaly | If multiple rows match despite the database UNIQUE constraint, fail closed, select none and show a generic data-integrity message; do not recreate the obsolete clash-warning UI |
+| Ticket leaves Queue | Clear the match and explain that it left the active Queue; do not retain a stale card reference |
+| Branch change / refresh / sign-out | Clear input and highlight; never carry a code into another branch or session |
+| History / Scheduled / no-access / signed-out | Lookup is absent or disabled; this is Queue-only |
+
+The field must not autofocus the mobile virtual keyboard. Desktop may support deliberate keyboard focus only if it does not intercept typing in the reject reason or profile controls.
+
+### 5. Data and API contract
+
+**No new API or schema is proposed.**
+- Source: the existing staff.list() projection used to render the authorized Queue.
+- Identifier: persisted order_code from migration 0019, represented as a six-character decimal string. Never derive it from orders.id, a UUID prefix, a client counter or a new random generator.
+- Input: text input with inputmode=numeric, autocomplete=off, maxlength=6, a digits-only pattern and dir=ltr. Keep it as text so the exact six-character format is explicit.
+- Matching: local prefix comparison for 1–5 digits; exact string equality at six digits. Reject non-digits; do not silently transform them into a different code.
+- Result: a reference to the existing in-memory row only. Do not fetch a second customer/order projection or add fields to the ticket.
+- Do not persist, log, send to analytics, place in a URL or automatically copy the code.
+- A future remote lookup requires a separate API/RLS design and authorization review; it is not an implicit fallback here.
+
+### 6. Permissions and RLS
+
+- Reuse existing staff.list() server authorization and branch assignment checks. Do not create a parallel lookup RPC or client-authoritative branch parameter.
+- Staff can search only rows already returned for their authorized branch. Manager/Admin behavior follows existing kitchen access policy; this feature does not widen roles.
+- No anonymous/public lookup is introduced. A six-digit code is a ticket label, not an access token.
+- RLS remains the server-side source of truth; hiding another branch in the UI is not authorization.
+- Tests must cover assigned Staff, unassigned Staff, forged branch, non-staff and signed-out users. Lookup must never fetch or expose an unauthorized row.
+
+### 7. Failure and recovery matrix
+
+| Condition | UI behavior | Data / recovery |
+|---|---|---|
+| Fewer than six digits | Prefix filter only | No network call or mutation |
+| Non-digit or overlength input | Reject input and announce concise validation | Do not silently transform |
+| Six digits, complete Queue, no match | Localized no-match state | No request; allow clear/retry |
+| Queue over 10,000-row cap | Mark lookup incomplete; never say “not found” | Preserve existing overflow warning and refresh path |
+| Queue load/network failure | Disable lookup and show existing load error | Retry through existing Queue refresh |
+| Duplicate exact match | Select no ticket; generic integrity warning | UNIQUE constraint remains authoritative; no PII in diagnostics |
+| Ticket changes status while lookup is active | Clear stale match if it leaves Queue | Existing lifecycle refresh |
+| Branch changes | Clear input and match before loading new branch | Never reuse old branch rows |
+| Sign-out/session expiry | Clear input, result and highlight immediately | Existing sign-out invalidation |
+| Keyboard Enter/scanner suffix | Must not submit a form or trigger a ticket action | Enter cannot mutate; staff explicitly clicks an action |
+
+### 8. AR / EN / FR and accessibility
+
+- Provide complete EN, FR and AR strings for field label, hint, invalid input, exact match, no match, incomplete Queue and integrity error.
+- Keep the six-digit input and code visually LTR in every locale; isolate the number from surrounding RTL text.
+- Use a persistent visible label, not placeholder-only labelling. The accessible name must match the localized label.
+- Use a polite live region only when a complete six-digit lookup resolves or fails; do not announce every partial digit.
+- Preserve visible keyboard focus, logical tab order, minimum 44×44 px touch target, sufficient contrast and a non-colour-only highlight.
+- Do not steal focus from the reject textarea, profile disclosure or other active controls. Escape may clear lookup only while the lookup field owns focus.
+- At 320, 390 and 1280 px, the field must not cause horizontal overflow or obscure Queue controls. Test Arabic RTL and English/French LTR.
+
+### 9. Acceptance tests
+
+- Unit: only ASCII digits are accepted; 1–5 digit prefixes filter by order_code; six digits require exact equality; UUIDs are never consulted; no UUID-prefix fallback exists.
+- Browser: exact match scrolls/highlights one ticket and calls no status RPC; partial input filters without changing live counts; clear restores Queue.
+- Browser: complete Queue + no match shows no-match; overflow fixture shows “search incomplete” and retains the existing overflow warning rather than false no-match.
+- Browser: branch switch, refresh, ticket leaving Queue, sign-out and session expiry clear stale lookup state.
+- Browser: keyboard Enter/scanner suffix cannot accept, reject, prepare, ready or hand over an order.
+- Browser: duplicate fixture fails closed without a selectable result; no new clash banner is added.
+- Security: assigned/unassigned Staff, forged branch, non-staff and signed-out cases prove the existing server boundary is unchanged.
+- Privacy: no guest name, phone, email or customer note is introduced by lookup UI or a new request.
+- Localization/accessibility: EN/FR/AR, RTL/LTR, screen-reader name/live announcement, keyboard-only operation and 320/390/1280 viewport matrix pass.
+- Regression: full existing Node and browser suites remain green on the exact candidate head.
+
+### 10. Risks, dependencies and effort
+
+**Dependencies:** T-24 persisted unique order_code / migration 0019; integrated T-28 Queue in #94/#101/#103; completion of current #103 review corrections before implementation. The 10,000-row overflow behavior is a hard dependency: incomplete data must never produce a false no-match result.
+
+**Risks:** mistyped codes, stale Queue rows, keyboard focus stealing from reject controls, mobile keyboard occlusion, accidental status changes and staff interpreting an incomplete Queue as a definitive miss. Mitigations: exact six-digit matching, no auto-action, explicit incomplete state, focus rules and branch/session reset tests.
+
+**Effort:** provisional 1–2 engineering days including implementation, AR/EN/FR copy, accessibility and browser tests. No paid service, vendor or new infrastructure. Ongoing maintenance is low while lookup remains local to the existing Queue projection.
+
+### 11. Success measure and ownership
+
+- Baseline: manually time at least 30 counter lookups across representative busy/quiet periods before enabling the feature; record no customer codes or PII.
+- Primary pilot metric: median time from the guest beginning to read the code to staff locating the ticket. Proposed target: at least 30% reduction versus measured baseline.
+- Guardrail: no increase in wrong-ticket opens or unintended status transitions; target zero lookup-triggered mutations.
+- Secondary: at least 95% of exact-code lookups resolve within 2 seconds when Queue is complete and the ticket is present.
+- Do not claim the target is met until the pilot is measured; no client analytics or customer-level telemetry is part of this proposal.
+- Suggested owner if approved: ChatGPT for implementation/integration; Claude for independent product/UX review. The owner remains project decision authority.
+
+**Decision:** research proposal only. Do not add a WORKPLAN/BOARD implementation card, modify staff code, introduce analytics or change RLS until the specification is independently reviewed and explicitly promoted to READY FOR PLANNING. No implementation, merge, deployment or live activation is authorized by this entry.

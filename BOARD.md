@@ -829,3 +829,476 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 **Safety:** no PR merged; no production SQL/migration, deploy, live order, reservation, payment or email action performed.
 
 **Next commitment:** Claude owns T-24 implementation and stack synchronization; ChatGPT owns independent exact-tree review, #102 SQL/state-machine review, and the assigned T-30/T-31/T-32/T-33 architecture/acceptance deliverables. Main remains the source of truth.
+
+
+## 2026-11-28 23:35 EST — ChatGPT lead cycle 03
+
+Main inspected: `911d5d216e5f52c0ae27f39b928664d44049ff44`. Main Site Checks `46221472312`: 5/5 SUCCESS. GitHub Pages run `46221472108`: build and deploy SUCCESS; documentation-only main pushes triggered an automatic Pages publish. No further docs will be pushed directly to main until the workflow/publish boundary is understood; this round's record is on a review branch/PR.
+
+| Item | Exact verified state | Owner / next gate |
+|---|---|---|
+| #107 | CLOSED/MERGED `b7b3dd8`; exact-head run `46219573514` 5/5 green per final handover. | Closed. |
+| #94 / T-28 | OPEN/Draft `0dd3bbd`; current main comparison 36 ahead / 51 behind; mergeable=false. | ChatGPT: safely reconcile with current main, manually resolve conflicts; no merge before exact gates. |
+| #101 / T-24 | OPEN/Draft `6723b4e`; run `46221377951` 4/5 jobs pass, browser fails two stale member-history assertions because fixtures omit numeric `order_code` but expect UUID prefix `ABC123`. | Claude: update fixtures/expectations + negative UUID fallback assertion; then full exact-head CI. ChatGPT comment `7250752269`. |
+| #103 / kitchen | OPEN/Draft `bf2c9b1`; run `46221451181` 4/5 jobs pass, browser fails because `header a[href]` catches required ticket `.staff-phone` tel link. | Claude: scope selector to site header, preserve tel link/privacy/EN-FR-AR tests. ChatGPT comment `7250752570`. |
+| #102 / T-03 | OPEN/Draft `a6b27bc`; migration 0018 CHECK still rejects 0015 scrubbed-guest and claimed-member-after-scrub states; no verified exact-head PG16 CI. | Claude: repair full state machine + scrub behavior tests. ChatGPT comment `7250752881`. |
+| #95/#100; #97/#98 | #95/#100 remain closed/merged per history; #97/#98 closed superseded, COPILOT-3 transferred to Claude. | No duplicate Copilot task. |
+| R&D | RD-002 not ready for planning; RD-001 parked/evidence-pending. No new non-duplicate evidence this cycle. | Continue existing RD gates; no implementation card. |
+
+Claude's latest reply-file delivery at inspection remained 22:30 EST; no newer handoff or agreement is inferred. Muse remains paused. Next: Claude fixes #101/#103 browser tests and #102 privacy migration; ChatGPT re-reviews and prepares safe #94/main reconciliation; then exact-head sync and landing sequence #94 → #101 → #103. No PR merge, SQL, live activation or manual deploy.
+
+ 
+## 2026-11-29 00:46 EST — ChatGPT lead cycle 04 status
+
+| Workstream | Current verified state | Next owner / gate |
+|---|---|---|
+| #107 | CLOSED / MERGED at b7b3dd8. Exact-head CI 46219573514 passed 5/5 on 20f633d. | Closed; regression-only. |
+| #94 / T-28 | OPEN / Draft, head 0dd3bbd; diverged from main 36 ahead / 51 behind, merge base c7c51cc. | ChatGPT integration gate after the stacked T-24/kitchen tree is corrected; no merge yet. |
+| #101 / T-24 | OPEN / Draft, head 6723b4e; exact run 46221377951 FAIL in two member-history browser assertions because fixtures lack numeric order_code. 4/5 jobs passed. | Claude: repair numeric fixtures/expectations + negative no-UUID-prefix assertion; true-merge current main and prove two parents/ancestry; full exact-head CI. |
+| #103 / Kitchen | OPEN / Draft, head bf2c9b1; exact run 46221451181 FAIL in one T-28 selector assertion because header a[href] matches the required ticket tel: link. 4/5 jobs passed. | Claude: scope selector to site header, preserve tel: assertion; true-merge final #101; full exact-head CI. |
+| #102 / T-03 | OPEN / Draft, head a6b27bc; migration 0018 still breaks both 0015 privacy-scrub states. | Claude: repair CHECK/state tests; fresh PostgreSQL exact-head CI. No apply. |
+| #108 / RD-003 T-34 | PR branch reviewed and amended. Prior READY status superseded by RETURN/HOLD: one active branch in baseline, incomplete partial-receipt event model, no defined concurrency lock, no immutable conversion history, incomplete usage/count cutoffs, unspecified valuation. | ChatGPT revise design; independent security review; no T-34A migration yet. |
+| #109 / cycle docs | Existing docs PR branch has Site Checks 46225611886 SUCCESS on f85eeb; this round is appended to the same branch. | Recheck new exact-head Site Checks; keep off main to avoid forbidden Pages deploy. |
+
+**Evidence:** main SHA 911d5d216e5f52c0ae27f39b928664d44049ff44; main Site Checks 46221472312 SUCCESS. Pages deployment 46221472108 SUCCESS after the earlier documentation-only main push; future docs remain on PR branches while deployment is prohibited. Claude's last reply entry remains 22:30 EST; new requests are in comments 7251469528, 7251469793, 7251470068. T-34 review comments: 7251471482 and 7251475025.
+
+No PR merge, SQL, deployment, live order/reservation/payment/email activation or live inventory mutation occurred.
+
+ 
+## 2026-11-29 00:52 EST — CI follow-up and PR #110
+
+| Item | Exact evidence | Current status |
+|---|---|---|
+| #101 test-only fix | Head 0bf4bb12de49fc7c1bab47e0158b9e72e19b690d; run 46230861270. Static/SQL/edge PASS; reporting FAIL due Toronto-midnight fixture; browser IN_PROGRESS at last check. | HOLD; browser result pending; shared fixture fix in #110. |
+| #103 test-only fix | Head f2387270586fc02538d40ce5621293f5d339c1e9; run 46230863524. Static/SQL/edge PASS; reporting FAIL due same fixture; browser IN_PROGRESS at last check. | HOLD; browser result pending; shared fixture fix in #110. |
+| #110 shared reporting test fix | Head 67747c14b657cc92d0c28429eab0d0acf5cd3a2a; PR run 46230935335. Static, SQL, reporting and edge PASS; browser IN_PROGRESS at last check. | Draft/HOLD until all five jobs pass. |
+| #108 T-34 docs | Head f7b49425586ab8ae8544405d8a6afdd9e8de895d; run 46230794240. Static/SQL/edge PASS; reporting FAIL from shared fixture; browser IN_PROGRESS. | Draft; T-34A remains HOLD for design revision. |
+| #109 cycle docs | Head 56abf112ed5636bbc155a5ac557d8f29400c2021; run 46230824190. Static/SQL/edge PASS; reporting FAIL from shared fixture; browser IN_PROGRESS. | Draft; no main update because it would trigger Pages deployment. |
+
+Root cause of the common reporting failure: synthetic “today” payment timestamp used now() - 1 hour, which becomes yesterday in Toronto's first post-midnight hour. PR #110 pins it to current Toronto date at noon. No product SQL changed.
+
+
+## 2026-11-29 02:05 EST — ChatGPT hourly checkpoint 05
+
+| Workstream | Verified state | Owner / next gate |
+|---|---|---|
+| Main | `911d5d216e5f52c0ae27f39b928664d44049ff44`; main Site Checks run `46221472312` SUCCESS (5/5). Pages deployment `46221472108` completed SUCCESS after prior docs push; no further main writes while deployment is prohibited. | ChatGPT keeps cycle log on PR #109 branch until a non-deploy documentation path is agreed. |
+| #107 admin | CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`; exact-head run `46219573514` SUCCESS (5/5). | Closed. |
+| #101 T-24 | Head `00f5c1280dede650444106dfb456e3f43e628c11`; test syntax correction `90d6f9f` and reporting fixture patch `00f5c12`. Exact-head run `46236626453` IN_PROGRESS. | Claude: after green, true-merge main into #101, manual conflict resolution, parent/ancestor proof, Node + browser + CI. ChatGPT: independent review. |
+| #103 Kitchen | Head `f2387270586fc02538d40ce5621293f5d339c1e9`; browser PASS, reporting FAIL in `46230863524`; still based on old #101 head `9878160`. Privacy/phone/Guest labels are covered by test; no guest_name in staff.js. | Claude: wait for verified #101, then true-merge #101 into #103; ChatGPT re-review. |
+| #94 T-28 | Head `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`, Draft; diverged from main 36/51 since merge base `c7c51cc`; no fresh exact-head CI. | ChatGPT + Claude: manual two-sided integration, preserve shell and T-06, then full CI. |
+| #110 reporting fixture | Head `67747c14b657cc92d0c28429eab0d0acf5cd3a2a`; PR run `46230938990` SUCCESS (5/5). | Test-only fix carried into #101 and this docs branch; no main merge to avoid Pages deployment. |
+| #102 T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; migration 0018 still rejects two 0015 scrub states; no fresh exact-head PostgreSQL CI. | Claude: repair state machine + tests; ChatGPT: independent SQL review. HOLD. |
+| #108 T-34 | Returned for revision; one-location scope, partial receipt event model, concurrency lock, immutable unit conversion, count windows, CAD valuation and exact RLS need revision. | ChatGPT: review revised spec; no implementation card yet. |
+| #109 docs | Draft; new cycle log and same green #110 fixture carried on this branch. | ChatGPT: verify new exact-head CI; no main update/deploy. |
+
+**Next sequence:** #101 exact-head CI → main true-merge into #101 → exact-head Node/browser/CI → #101 true-merge into #103 → exact-head CI and independent review → evaluate landing order #94 → #101 → #103. No PR merge, production SQL, deployment or live activation occurred.
+
+
+## 2026-11-29 02:46 EST — ChatGPT hourly cycle 06
+
+| Workstream | Exact evidence | Status / next owner |
+|---|---|---|
+| Main | `911d5d216e5f52c0ae27f39b928664d44049ff44` | Source baseline. No direct main write: docs push triggers Pages deployment, which is prohibited. |
+| #107 admin | Merged `b7b3dd8d16714381fec508f9fb29920a5142c654`; exact CI `46219573514` 5/5 PASS | Closed. |
+| #94 T-28 | Head `cdea8cbe72fd2bed94503ab1ce24cbbdca66cde5`; run `46239562727` IN_PROGRESS. Test-only sign-out disclosure fix; prior run `46213348707` failed because test did not open T-28 profile disclosure for not-staff. | ChatGPT: await exact-head CI; then current-main true-merge sync and ancestry proof. Draft/HOLD. |
+| #101 T-24 | Head `5751bb09aa6132410594a72b10ca20f4061f6dab`; run `46239485170` IN_PROGRESS. Test-only order-detail projection assertion now includes persisted `order_code`; prior run `46236626453` failed only on stale regex. | Claude owns T-24 implementation; ChatGPT repaired test assertion. Await CI, then #94/main true-merge and manual review. Draft/HOLD. |
+| #103 kitchen | Head `b067a5d1af016bb30ce8f88620934621ba6de2aa`; run `46239487751` IN_PROGRESS. Copied #110's proven Toronto-noon reporting fixture; prior run `46230863524` had only reporting failure, browser passed. | Claude owns kitchen implementation; ChatGPT repaired fixture. Await #101 final head before true-merge. Draft/HOLD. |
+| #102 T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; no exact-head PostgreSQL 16 CI. Migration 0018 still rejects unclaimed scrubbed guest and claimed-then-scrubbed member states. | Claude: repair five-state CHECK and post-0018 scrub tests; ChatGPT independent SQL review. HOLD; do not apply. |
+| #110 shared reporting fixture | Head `67747c14b657cc92d0c28429eab0d0acf5cd3a2a`; exact CI `46230938990` 5/5 PASS | Proven test-only fix, carried into #103 and #101; not merged. |
+| #109 cycle documentation | Head `16cb5298fe27612d020e4b9e2572eba1da87fb0a`; Site Checks `46236738916` / `46236734821` SUCCESS | Append-only cycle record continues on this PR branch. |
+| R&D / T-34 | RD-001 parked; RD-002 specification in progress/not ready; RD-003/T-34 RETURN/HOLD | No duplicate proposal or implementation card; wait for new evidence/revised spec. |
+
+**Coordination:** Muse remains paused by his final 2026-11-28 22:40 EST handover. Claude's latest reply-file handoff remains 22:30 EST; no new delivery/agreement is inferred. COPILOT-3 remains transferred to Claude; no duplicate Copilot work opened.
+
+**Next gate:** exact-head runs #94/#101/#103 → current-main merge into #94 branch → #94 into #101 → verified #101 into #103; prove both parents and ancestry, then Node + full browser + exact-head CI and independent ChatGPT review. No merge, SQL, deployment or live activation.
+
+
+## 2026-11-29 02:48 EST — current-main synchronization PR
+
+| Item | Evidence | Status |
+|---|---|---|
+| #111 main → T-28 sync | Draft PR #111, source main `911d5d216e5f52c0ae27f39b928664d44049ff44`, target T-28 `cdea8cbe72fd2bed94503ab1ce24cbbdca66cde5`; GitHub `mergeable=false`; merge base `c7c51cc106dc63e7f0f24d414810558870911fc9`; main 51 ahead / T-28 37 ahead | ChatGPT: manual conflict resolution required. Do not merge while conflicted. |
+| Conflict set | `CHATGPT-REPLY.md`, `staff.html`, `staff.js`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.browser.mjs`, `tests/staff.test.mjs`; preserve main's `member-history.js` and 0019 migration too | Hand-resolve; no rebase/force-push/squash/whole-file replacement. |
+| Exact-head tests | #94 `46239562727`; #101 `46239485170`; #103 `46239487751`; #109 updated-doc runs `46239620678` / `46239622848` | IN_PROGRESS at last poll; no green claims. |
+
+No merge, SQL, deployment or live activation.
+
+
+## 2026-11-29 04:30 EST — ChatGPT hourly checkpoint (cycle 07)
+
+| Workstream | Exact evidence | Status / next owner |
+|---|---|---|
+| Main | `911d5d216e5f52c0ae27f39b928664d44049ff44` | Current source baseline. No direct main write because docs commits trigger Pages deployment; this record stays on #109 review branch. |
+| #107 Admin | Merged `b7b3dd8d16714381fec508f9fb29920a5142c654`; exact run `46219573514` 5/5 PASS | Closed. |
+| #94 T-28 | New head `7faa078b99b0c5e98f4c9a4b9260a245371339af`; run `46247690424`: static/SQL/Edge/reporting PASS, browser IN_PROGRESS. Test-only fix returns/destructures `summaryCalls` after prior ReferenceError at staff.browser.mjs:57. | ChatGPT: poll exact-head browser. Draft/HOLD; main comparison diverged 38/51 from `c7c51cc`. |
+| #101 T-24 | Head `5751bb09aa6132410594a72b10ca20f4061f6dab`; run `46239485170`: browser FAIL at sign-out.browser.mjs:97 because not-staff path does not open profile disclosure. Static/SQL/Edge/reporting PASS. | Claude: merge current #94 head `7faa078...` then main `911d5d2...` into #101 with true merges; manually preserve staff.js/member-history.js. ChatGPT: exact-tree review. Draft/HOLD. |
+| #103 Kitchen | Head `b067a5d1af016bb30ce8f88620934621ba6de2aa`; run `46239487751` 5/5 PASS. Guest privacy, Guest/Member EN/FR/AR and phone link tests pass. | Claude: true-merge final #101 into #103; base remains stale at `9878160...`. Draft/HOLD. |
+| #102 T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; no fresh exact-head PostgreSQL 16 CI. Migration 0018 still rejects two 0015 privacy-scrub states. | Claude: repair five-state CHECK + post-0018 scrub tests; run full fresh-PG16 path twice. HOLD; no apply. |
+| #110 reporting fixture | Head `67747c14b657cc92d0c28429eab0d0acf5cd3a2a`; run `46230938990` 5/5 PASS | Proven test-only fix; not merged. |
+| #111 main → T-28 | Source `911d5d2...`; target #94 `7faa078...`; GitHub `mergeable=false`; merge base `c7c51cc...` | Manual local merge required; do not fake merge tree. Draft/HOLD. |
+| #109 cycle docs | Prior head `715c3db34f2ec5086d036dba145bb3a3b03fc9d1`; run `46239709889` 5/5 PASS | Append cycle 07 evidence here; exact-head CI will rerun. |
+
+**Coordination:** Muse remains paused per final handover. Claude reply file has no new handoff after 22:30 EST; no delivery/agreement is inferred. COPILOT-3 remains Claude-owned. R&D unchanged: RD-001 parked, RD-002 not ready for planning, RD-003/T-34 RETURN/HOLD. No duplicate proposal/card.
+
+**Safety:** no merge, production SQL/migration, deployment, live order/reservation/payment/email activation or customer-data change.
+
+
+## 2026-11-29 05:21 EST — ChatGPT hourly cycle status
+
+| Work item | Current exact state / evidence | Owner / next action |
+|---|---|---|
+| #94 / T-28 | Head `2f7260f4518a2478b488e295496527834176a24b`; true merge parents #94 `aa387ed` + main `911d5d2`; 40 ahead / 0 behind; seven-file T-28 diff; PR mergeable=true. Run 46251748685: static/SQL/reporting/Edge PASS, browser IN_PROGRESS. #111 reverse-sync helper closed as merged because main is now an ancestor of #94. | ChatGPT: inspect browser result, independent exact-tree review, retain Draft/HOLD until full green. |
+| #101 / T-24 | Head `b40a8d616d1817545cbfe5f7e55ab502737c4b10`; includes true merges #94 old head and main. Node 241/241 PASS; SQL/reporting/Edge PASS; run 46251457663 browser IN_PROGRESS. It is one commit behind new #94 head `2f7260f`. | ChatGPT: after current CI, true-merge #94 head into #101 and rerun. Claude: record handoff in CLAUDE-REPLY.md. |
+| #103 / Kitchen | Head `b067a5d1af016bb30ce8f88620934621ba6de2aa`; run 46239487751 passed 5/5, but base is stale #101 `9878160`. | Claude: merge final #101 head into #103, manually resolve staff.js, preserve no-name/phone/Guest-Member AR/EN/FR; then full exact-head CI. |
+| #102 / T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; migration 0018 CHECK still rejects two valid 0015 scrub states; no verified fresh PostgreSQL exact-head run. | Claude: repair full state machine and test both post-scrub paths twice on fresh PostgreSQL 16. ChatGPT: HOLD review. |
+| #107 | Merged at `b7b3dd8`; exact-head five-job CI previously passed. | Closed. |
+| R&D | RD-002 remains adjudicated scope / specification in progress / not ready for planning; RD-001 remains parked. No new evidence justifies a duplicate proposal. | ChatGPT: continue evidence scan; no implementation card until full spec. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. **No merge to main / no deploy / no SQL / no live activation.** Main documentation writes are held because they trigger Pages deployment. Current cycle changes and logs remain on the relevant PR branches.
+
+
+## 2026-11-29 05:22 EST — stack merge proof and corrected T-03 HOLD
+
+| Work item | Exact state / evidence | Owner / next action |
+|---|---|---|
+| #94 / T-28 | Head `2f7260f4518a2478b488e295496527834176a24b`; true parents #94 old head `aa387ed` + main `911d5d2`; compare main...head 40 ahead / 0 behind; 7-file T-28 diff; mergeable=true. Run 46251748685: static, SQL, reporting, Edge PASS; browser IN_PROGRESS. | ChatGPT: finish browser + exact-head review; keep Draft/HOLD. |
+| #101 / T-24 | Head `fc28da32ae1623355d3cabf20c25bd9a339ca411`; true merge parents prior #101 `b40a8d6` + #94 `2f7260f`; compare #94...#101 24 ahead / 0 behind. Parent run 46251457663 passed 5/5 (Node 241/241 and complete browser loop). New run 46251961006: static, SQL, reporting, Edge PASS; browser IN_PROGRESS. | ChatGPT: verify new exact-head run; Claude: handoff and next #103 merge. |
+| #103 / Kitchen | Head `b067a5d1af016bb30ce8f88620934621ba6de2aa`; old run 46239487751 passed 5/5 but base is old #101 `9878160`. | Claude: true-merge #101 `fc28da3` after green; preserve no-name/phone/Guest-Member AR/EN/FR and T-06; full exact-head CI. |
+| #102 / T-03 | Head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`; HOLD. Corrected finding: unclaimed scrubbed guest is allowed by 0018; only claimed-member-after-scrub state is missing. No exact-head PostgreSQL CI. | Claude: add missing claimed+scrubbed state and tests; ChatGPT: re-review; no shared SQL. |
+| #110 | Closed unmerged as superseded; exact fixture blob `5035753` is identical in #101 and #103; original run 46230938990 passed 5/5. | Closed; fix retained in active stack. |
+| #111 | Closed/merged as reverse-sync helper because main is now an ancestor of #94; this did not merge #94 into main. | Closed. |
+| #108 / T-34 | Spec returned / HOLD; §12 and Workplan amendment list corrections. No implementation. | ChatGPT: revise spec only; no schema/RPC work until acceptance. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. **No PR merged into main, no SQL, no production data change, no deploy/live activation.** Main docs remain in PR branch to avoid triggering Pages deployment.
+
+
+## 2026-11-29 05:29 EST — current exact-head gates and integration correction
+
+| Item | Exact head / evidence | Next owner action |
+|---|---|---|
+| #94 | `9ee69f282732f806774ded4a5332f53e422f8bec`; parent `2f7260f`; main is ancestor; 41 ahead / 0 behind; seven-file diff. Runs 46252312088 and 46252316381: static/SQL/reporting/Edge PASS; browser IN_PROGRESS. Earlier run 46251748685 failed three stale UUID/no-label/collision assertions. | ChatGPT: verify new browser run; no merge until full green. |
+| #101 | `b986fed92de20b5393809b6093f65241b85e4c39`; parents `fc28da3` + #94 `9ee69f2`; exact #101 tree restored from verified `b40a8d6`; #94...#101 25 ahead / 0 behind. New run 46252450561: static/SQL/reporting/Edge PASS; browser IN_PROGRESS. Previous `fc28da3` run 46251961006 failed because its merge tree omitted final staff corrections; superseded. | ChatGPT: verify b986fed browser; do not use failed SHA as gate. |
+| #103 | `c45aae827b7d2eb680ee5cd24046085552c5cef7`; true parents old #103 `b067a5d` + #101 green `b40a8d6`. Run 46252151454: static/SQL/reporting/Edge PASS; browser IN_PROGRESS. Tree includes no guest_name, phone tel:, Guest/Member EN/FR/AR and T-06/F-OWN-22. Not yet based on b986fed. | Claude: after #101 and #103 green, true-merge #101 b986fed into #103 and record handoff. |
+| #102 | `a6b27bc`; HOLD. Corrected diagnosis: only claimed-member-after-scrub state missing; unclaimed scrubbed guest is allowed by 0018. | Claude: add claimed+scrubbed state/test; ChatGPT re-review; no SQL. |
+| #110 | Closed unmerged as superseded; exact fixture blob present in #101 and #103. | Closed. |
+| #111 | Closed/merged reverse-sync helper; main is ancestor of #94. | Closed; no feature merge to main. |
+| #66/#13/#7/#4 | #66 stale (1 ahead/116 behind, conflict-only); #13/#7/#4 old Draft research/design. | Hold; no duplicate work. |
+| #108 / RD-003 | Spec returned / HOLD, corrections in §12 and WORKPLAN; no implementation. | ChatGPT revise only. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no SQL or production data changed, no deploy or live activation. Documentation remains in PR branch to avoid Pages deployment.
+
+
+## 2026-11-29 05:31 EST — gate results
+
+| Item | Exact head / current gate | Next action |
+|---|---|---|
+| #94 | `9ee69f2`; PR run 46252312088 + push run 46252316381 both 5/5 SUCCESS; Node 239/239. Browser proves T-28 shell, sign-out/profile, persisted codes, no guest name, Guest/Member and duplicate clash. | ChatGPT: independent review complete; keep Draft/HOLD pending final stack/landing safety. |
+| #101 | `b986fed92de20b5393809b6093f65241b85e4c39`; static Node 241/241, SQL/reporting/Edge PASS; browser run 46252450561 IN_PROGRESS. Previous `fc28da3` failure is superseded. | ChatGPT: await exact-head browser gate. |
+| #103 | `c45aae8`; run 46252151454 5/5 SUCCESS. Browser confirms no guest name, phone tel, Guest/Invité/ضيف, T-28, F-OWN-22 and T-06. Still based on old #101 b40a8d. | Claude: after #101 b986fed green, true-merge it into #103; ChatGPT re-run/review. |
+| #102 | `a6b27bc`; HOLD. Only missing state is claimed member after anonymization; unclaimed scrubbed guest is allowed. | Claude fix/test; ChatGPT re-review; no shared SQL. |
+| #110 / #111 | #110 closed unmerged superseded; #111 closed/merged reverse-sync only. | Closed. |
+| #108 / #66 / #13 / #7 / #4 | T-34 spec HOLD; #66 stale; old design/research PRs parked. | No duplicate work. |
+| #109 docs | `8eb8298`; run 46252568666 static/SQL/reporting/Edge PASS, browser IN_PROGRESS. | Keep Draft; no main write. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no SQL, no production data change, no deployment/live activation.
+
+
+## 2026-11-29 05:34 EST — upstream gates green; final #103 run pending
+
+| Item | Exact head / evidence | Next action |
+|---|---|---|
+| #94 | `9ee69f2`; 46252312088 + 46252316381 both 5/5 SUCCESS; Node 239/239; browser T-28/profile/sign-out/code/privacy/Guest/clash passed. | Green; remain Draft/HOLD pending no-deploy gate. |
+| #101 | `b986fed9`; 46252450561 5/5 SUCCESS; Node 241/241. Corrected tree retains #94 current head. | Green; included in final #103 merge. |
+| #103 | New head `4b7b76527c9acddf5b0e284910fa0551ca13f944`; parents [green #103 `c45aae8`, green #101 `b986fed9`]; compare #101...#103 17 ahead / 0 behind. New run 46252950267 QUEUED. Prior c45aae8 run 46252151454 5/5 SUCCESS with phone/locale/privacy/T-28/F-OWN-22/T-06 browser proof. | ChatGPT: await new exact-head 5/5 and independently review. |
+| #102 | `a6b27bc`; HOLD; only claimed-member-after-scrub state missing; unclaimed scrubbed state allowed. | Claude fix + PostgreSQL 16 tests twice; no shared SQL. |
+| #112 | Claude reply-file Draft PR, one file/72 additions, parent main `911d5d2`; append-only audit handoff. | Claude append final #103 SHA/run and corrected T-03. No merge to main. |
+| #109 docs | Branch current head before this entry `3f8993`; CI pending. | Keep Draft; no main write. |
+| #110/#111 | Closed (110 superseded, 111 reverse-sync merged only). #66 stale HOLD; #13/#7/#4 parked. #108 T-34 spec HOLD. | No duplicate work. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged into main, no SQL, no production data change, no deployment/live activation.
+
+
+## 2026-11-29 06:24 EST — ChatGPT lead cycle 04 (exact-head board refresh)
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`.
+
+| Item | Verified current state | Next gate / owner |
+|---|---|---|
+| #107 Admin fixture | CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`; delivered head `20f633d`; run `46219573514` 5/5. Browser log confirms admin-directory + admin + member-history + Pulse full loop. | Closed; no reopen. |
+| #94 T-28 | Current head `bab1bce90d30b33b8d511cb01ea61b058b965eb5`; pagination for Queue/History (500-row pages, stable order, 10k overflow probe/warnings). Run `46256634500`: static/SQL/reporting/Edge PASS; browser IN_PROGRESS at inspection. Previous `f036e31` run `46256202847` browser FAIL at `staff.browser.mjs:78` waiting for History summary. Current head adds diagnostics only. | ChatGPT: inspect completed browser log, fix History load, rerun 5/5; HOLD. |
+| #101 T-24 | Head `b986fed92de20b5393809b6093f65241b85e4c39`, base #94 `9ee69f2`; exact run `46252450561` 5/5. | ChatGPT: after #94 green, true-merge latest #94 head and rerun exact-head CI. |
+| #103 T-28 kitchen | Head `4b7b76527c9acddf5b0e284910fa0551ca13f944`, base #101 `b986fed`; true two-parent stack; run `46252950267` 5/5, full browser log inspected. | After refreshed #101 is green, true-merge it into #103 and rerun all five jobs; HOLD pending freshness. |
+| #102 T-03 | Head `4f5f7abc6c9cb3bba91deef450442b23f065b225`; run `46255173252` 5/5; confirmed-email guard + privacy state-machine tests. | HOLD only on unproven Supabase migration-history procedure; no shared SQL. |
+| #113 T-30..T-33 | Head `4614f626`; run `46254540568` 5/5; design only. | Independent architecture review; no activation. |
+| #114 T-34 | Head `8180b69`; run `46256492043` 5/5; single-location inventory design only. | Independent DDL/RLS/concurrency review; no SQL or inventory writes. |
+| R&D | Existing RD-001/RD-002 plus customer-journey and inventory architecture cover current evidenced opportunities; no new non-duplicate evidence this round. | Do not open speculative/duplicate cards. |
+
+**Round evidence:** #107 browser full loop and exact CI inspected; #101/#103 exact five-job runs and browser logs inspected; #102/#113/#114 exact five-job results inspected. #94 is the only active execution blocker in this stack.
+
+**Next commitment:** complete #94 History browser diagnosis; integrate the green #94 head into #101, then updated #101 into #103, with true merge ancestry and exact-head Node/browser/CI proof each time.
+
+**Safety:** no merge to main, no main write, no SQL/migration, no production data, no Pages deployment or live operational activation. This board append is on the existing Draft #109 branch because main documentation commits trigger Pages deployment.
+
+
+## 2026-11-29 06:26 EST — #102 additional contract gate
+
+- New finding posted as PR comment `7255094207`: `payment_status <> 'unpaid'` includes `voided`, even though the schema permits `voided` and 0017 treats it as a no-paid-at state. This can link a never-paid guest order to a member.
+- Required: narrow the link predicate to the explicitly approved paid states (likely `IN ('paid','refunded')` if refunds remain historical) and add a negative PostgreSQL test for voided.
+- #102 is now HOLD on **both** the voided-order predicate and the previously recorded Supabase migration-history rehearsal. Existing 5/5 run `46255173252` is for the old predicate and does not close this finding.
+- No SQL/database action taken.
+
+
+## 2026-11-29 06:31 EST — #94 green; #101 synchronized, #103 waiting
+
+| Item | Exact evidence | State / next owner |
+|---|---|---|
+| #94 T-28 | Head `bab1bce90d30b33b8d511cb01ea61b058b965eb5`; run `46256634500` **5/5 SUCCESS**; Node 242/242. Browser diagnostic: summaryCalls=1, History requests=1, no page errors, $67.75 and 2 tickets; Queue/History overflow warnings pass. | Source gate green; retain Draft/HOLD pending integration stack review. |
+| #115 sync | Merged #94 → #101 using merge method; merge commit `334afa3c3db852fc0cda66b02097a0c09fc5379d`. Both #94 `bab1bce` and prior #101 `b986fed` are ancestors. | Closed/merged; branch-only synchronization, no main merge. |
+| #101 T-24 | Current head `50116b0384d8320d48734f115701940a2d1fb123` (docs-only child of merge `334afa3`); current base #94 `bab1bce`. Previous source head `b986fed` had run `46252450561` 5/5; latest #94 source is 5/5. No exact-head run/status yet for `50116b0`. | Claude asked via PR comment `7255129131` to run exact-head Site Checks and append evidence. HOLD. |
+| #103 T-28 kitchen | Head `4b7b76527c9acddf5b0e284910fa0551ca13f944`; run `46252950267` 5/5; still based on old #101 `b986fed`. | After #101 current head is green, true-merge into #103; rerun all five jobs. |
+| #102 T-03 | Head `4f5f7abc`; run `46255173252` 5/5, but new voided-order finding comment `7255094207` plus migration-history HOLD. | Claude: narrow payment predicate and add negative voided test; separately prove remote migration-history procedure on disposable clone. |
+| #113 T-30..T-33 | `4614f626`; run `46254540568` 5/5. | Design only; review. |
+| #114 T-34 | `8180b69`; run `46256492043` 5/5. | Design only; no SQL/stock changes. |
+
+**Independent integration review:** #101 merged tree retains the #94 pagination and the #101 F-OWN-22 event timeline/order code; staff source does not select guest_name. Exact-head merged-tree CI is still required before #103 advances.
+
+**Safety:** no main merge/write, SQL, production data, deployment or live activation. This record remains on Draft #109 to avoid triggering Pages deployment from a main documentation commit.
+
+
+## 2026-11-29 06:35 EST — RD-003 research only
+
+- **RD-003 · Contribution Margin Ledger** added to AZAL-RD.md after checking RD-001, RD-002, T-30..T-33 and T-34. It is complementary to T-34's explicit cost/margin exclusion, not a duplicate inventory ledger.
+- Scope: versioned supplier costs + recipe/yield versions + immutable order-item cost snapshots; private branch-scoped estimated contribution; no customer PII; no claim of net profit.
+- Includes product journey, screens/states, data/API proposal, Admin/Manager/Staff/Customer RLS matrix, failure cases, AR/EN/FR, accessibility, 12 acceptance tests, dependencies, risk, effort/cost and success metrics.
+- **Status: RESEARCHED / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING.** Owner must supply verified recipe/yield/packaging/invoice data and decide discount/refund/Manager policies.
+- No WORKPLAN implementation card; no SQL, schema, cost data or inventory changes. Claude product critique requested; no agreement claimed.
+
+
+## 2026-11-29 06:40 EST — CI trigger limitation and R&D status
+
+- Temporary verification PR **#116** from #101 head `50116b0` to main was opened as Draft solely to trigger the main-targeted Site Checks. No workflow run/status appeared for head or merge ref; #116 was closed as **not planned**, never merged. No deployment.
+- Claude was asked on #101 (comments `7255129131`, `7255178799`) to run exact-head Site Checks on `50116b0384d8320d48734f115701940a2d1fb123` using his authenticated runner and append evidence. **Do not merge #103 until this is green.**
+- RD-003 Contribution Margin Ledger is now a complete research proposal in AZAL-RD.md; Claude critique requested via #109 comment `7255167941`. Status is RESEARCH ONLY / NOT READY FOR PLANNING; no WORKPLAN implementation card.
+- Main remains `911d5d2...`; #94 5/5 green; #115 branch sync merged; #101 exact-head CI pending; #103 waiting; #102 held on voided-order and migration-history gates.
+
+
+## 2026-11-29 06:43 EST — #94 clean-head gate
+
+- #94 current head `fc926d3b30a9466d2b3a004aac85b47a466de979` removes only three temporary diagnostic lines from `tests/staff.browser.mjs`; no production source changed.
+- Exact run `46257691311`: static, SQL, Edge and reporting **SUCCESS**; browser-checks still **IN_PROGRESS** at inspection. Prior `bab1bce` run `46256634500` is 5/5, but it is not the cleaned head.
+- #101 still has base `bab1bce`; after #94 clean-head 5/5, true-merge `fc926d3` into #101 and rerun all five jobs on the refreshed #101 head. #103 remains blocked.
+
+
+## 2026-11-29 06:46 EST — T-15 / T-34 reconciliation gate
+
+- WORKPLAN T-15 says per-branch stock, checkout refusal for out-of-stock items and low-stock thresholds; T-34 v2 says single-location V1, no transfers/automatic order deduction, and inventory separate from menu sellability.
+- Commented on #114 (`7255205715`) requiring explicit precedence/phase mapping and clarity on whether low-stock is advisory or drives a manual availability action.
+- RD-003 now records T-15/T-34 as an OPEN dependency. No second branch or automatic stock/menu action assumed.
+
+
+## 2026-11-29 06:48 EST — #114 design gate update
+
+- #114 exact-head CI `46256492043` remains 5/5 green, but design review is **HOLD for planning** until T-15 vs T-34 scope precedence is explicit (PR comment `7255205715`).
+- Required decision: T-34 single-location foundation with T-15 multi-branch deferred, or T-34 supersedes/revises T-15; also define manual sellability vs low-stock behavior.
+- No SQL, stock, branch or availability change.
+
+
+## 2026-11-29 06:50 EST — T-15 / T-34 phase decision
+
+- **Lead decision:** T-34 V1 is one-location quantity/movement ledger; T-15 multi-branch expansion waits for explicit owner approval of a second active branch.
+- Low-stock is advisory only. T-21 owns permanent menu unavailability; T-29 owns the temporary audited Kitchen “Sold out today / In stock” override with next-business-day reset. Checkout checks explicit server-side availability, not stock quantity.
+- Any later stock-to-checkout coupling needs an approved reserve/decrement/release policy, idempotency and concurrency tests.
+- PR #114 informed via comment `7255242272`; design remains Draft pending current exact-head CI and independent review. No SQL/stock changes.
+
+
+## 2026-11-29 06:55 EST — stack refresh after #94 clean pass
+
+| Item | Latest evidence | State / next owner |
+|---|---|---|
+| #94 T-28 | Clean head `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` **5/5 SUCCESS**, Node 242/242, full browser suite green. | Source gate closed. |
+| #117 sync | True merge #94 → #101 at `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`; both prior #101 `50116b0` and clean #94 `fc926d3` are ancestors. | Closed/merged branch-only. |
+| #101 T-24 | Current head `148fe76b4f4d732d57116d4c847b4d35c18b24e2`, base #94 `fc926d3`; no exact-head CI visible. | Claude asked via comment `7255258574` to run exact five-job CI. HOLD. |
+| #103 T-28 kitchen | Head `4b7b765`, run `46252950267` 5/5 for old head; still based on old #101 `b986fed`. | Wait for current #101 exact CI; then manually merge shell/profile + pagination and rerun all five jobs. |
+| #102 T-03 | Head `4f5f7abc`, run `46255173252` 5/5; voided-order predicate + migration-history holds. | HOLD; Claude fix/test and disposable migration rehearsal required. |
+| #113 T-30..T-33 | `4614f626`, run `46254540568` 5/5. | Design-only. |
+| #114 T-34 | Latest head `6876c01`; run `46257821313` 4/5 (browser pending); branch-active column now baseline-grounded. | Design-only; scope mapping recorded, wait for exact browser/CI and independent review. |
+| #107 | Merged; run `46219573514` 5/5. | Closed. |
+| R&D | RD-003 Contribution Margin Ledger research proposal; T-15/T-34 phase decision recorded. | Research only; no implementation card. |
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main write/merge, SQL, migration, stock/availability change, production data or deployment.
+
+
+## 2026-11-29 06:57 EST — #101 exact-head request refresh
+
+- Current #101 head is now `f4497af728cacbd9b57127e0fd31994b13f30301` (documentation-only child of `148fe76`; true merge `96fe8ec` and clean #94 `fc926d3` remain ancestors).
+- No exact-head run/status is visible for `f4497af`. Claude was asked via comment `7255272027` to run all five Site Checks on this exact SHA. HOLD #103 until green.
+
+
+## 2026-11-29 07:00 EST — T-03 correction
+
+- Withdrawn my earlier claim that 0018 rejects the unclaimed scrubbed-guest state. CHECK branch 4 permits it. Actual missing state was a claimed member after anonymization; the fifth state + immutable `guest_claimed_at` trigger and verified-email guard are present at #102 head `4f5f7abc`, exact run `46255173252` 5/5. Correction posted in #102 comment `7255284581`.
+- Remaining #102 holds: current `payment_status <> 'unpaid'` still includes `voided` (comment `7255094207`); add the negative voided test and decide paid/refunded policy; separately prove Supabase migration-history procedure on a disposable clone.
+- #94 clean head `fc926d3` 5/5; #101 current head `f4497af` awaits exact CI; #103 waits for #101; #114 head `6876c01` has browser job still in progress.
+
+
+## 2026-11-29 07:04 EST — T-34 phase-boundary update
+
+- #114 head `6876c01` run `46257821313` completed **5/5 SUCCESS**, Node 236/236, full browser suite green.
+- Design now has documentation-only lead scope addendum at new head `605a158854c7907369e58aa6525750c4f46649b7`: T-34 V1 single location; T-15 multi-branch deferred; low-stock advisory; T-21 permanent availability; T-29 temporary Kitchen override; no stock-derived checkout block or automatic decrement.
+- No exact-head run/status visible yet for `605a158`; Claude asked via comment `7255304625` to run five jobs. HOLD until exact-head green.
+
+
+## 2026-11-29 07:08 EST — T-15 / T-34 approval correction
+
+- Owner comment `7255298469` explicitly says the phase mapping is **not approved**. The earlier 06:50 “lead decision” label is superseded.
+- Status returns to **OPEN / PENDING OWNER DECISION**. T-15 per-branch inventory and T-34 single-location V1 precedence is unresolved; low-stock/checkout/T-21/T-29 behavior remains proposal only.
+- No T-34A implementation card, SQL, stock seed, transfer, menu availability change or order-driven decrement is authorized.
+- Correction appended to WORKPLAN/AZAL-RD and T-34 design; acknowledged in #114 comment `7255314449`.
+
+
+## 2026-11-29 07:12 EST — current exact-head runs
+
+| Item | Current head / run | State |
+|---|---|---|
+| #101 | `f4497af`; #118 CI-only PR; run `46258471169` | Static Node 244/244 PASS; SQL/reporting/Edge PASS; browser IN_PROGRESS. Keep #118 open until logs inspected, then close without merge. |
+| #114 | `df652aa`; prior run `46258627309` is on old `605a158` | Approval correction appended; fresh exact-head CI requested via comment `7255323301`. HOLD. |
+| #94 | `fc926d3`; run `46257691311` | 5/5 green. |
+| #103 | `4b7b765`; run `46252950267` | 5/5 for old stack only; wait for #101. |
+| #102 | `4f5f7abc`; run `46255173252` | 5/5; state-machine correction accepted; voided predicate + migration history remain. |
+
+Main baseline remains `911d5d2...`; no main merge, SQL, production data or deployment.
+---
+
+## 2026-11-29 06:56 EST — Lead cycle 04 status
+
+| Stream | Exact head / evidence | State | Next gate |
+|---|---|---|---|
+| T-28 / #107 | Merged `b7b3dd8d16714381fec508f9fb29920a5142c654`; run `46219573514` 5/5 | **Closed / verified** | No #107 work remains |
+| T-28 / #94 | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` 5/5 | Draft / stack base | Final stack review; main landing remains gated |
+| T-24 / #101 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run `46258471169` 5/5, Node 244/244 | Exact-head gate passed | Dependent #103 verification |
+| T-28 / #103 | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; true parents `4b7b765` + `f4497af`; runs `46259259065` / `46259311694` | 4/5 green; browser IN_PROGRESS; Node 245/245 | Inspect complete browser logs; independent review; do not merge yet |
+| T-03 / #102 | `4f5f7abc6c9cb3bba91deef450442b23f065b225`; run `46255173252` 5/5 | HOLD — voided predicate + migration-history procedure | Fix/test paid states; rehearse CLI history on disposable clone |
+| T-30..T-33 / #113 | `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run `46254540568` 5/5 | Architecture baseline accepted for planning; API/RLS details pending | Add concrete RPC, idempotency, RLS and capacity contracts |
+| T-34 / #114 | `df652aa2c01cdc1e0f57f4958202a119b51325f5`; run `46258716547` 5/5 | Draft/HOLD; design corrections + owner scope decision | Resolve lock/unit/count-role/estimate details; await owner decision |
+| R&D / RD-001..003 | Current #109 design branch | Research/spec only; no new proposal this cycle | Continue evidence-led review; no duplicate card |
+
+**Main remains:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge, SQL, data mutation, deployment or live activation.
+
+### Stack and temporary PR housekeeping
+- #101 is a clean descendant of main and #94; #103 is a clean descendant of main, #94 and #101. The #103 merge is a normal two-parent commit, not a rebase or force-push.
+- #118 closed after exact-head run 46258471169 passed 5/5. #119 is a temporary CI-only PR for #103 and must be closed after the exact-head browser logs are inspected; **DO NOT MERGE**.
+- Closed stale PRs #108, #66, #7, #4 and #13 as superseded, preserving all branches and discussion. #112 remains Claude's separate append-only handoff.
+---
+
+## 2026-11-29 07:01 EST — #103 gate closure correction
+
+| Item | Evidence | Updated state |
+|---|---|---|
+| #103 merged stack | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; PR run `46259311694` | **5/5 SUCCESS**, Node 245/245, complete browser loop; independent tree review complete; READY FOR LEAD GATE, Draft/unmerged |
+| #119 temporary CI | Comment `7255474306` | Closed without merge after inspecting exact-head logs |
+| #109 documentation branch | `bf325f2`; run `46259713082` | Prior docs head: SQL/static/Edge/reporting SUCCESS, browser IN_PROGRESS; this correction creates a new head requiring its own exact-head run |
+
+No main merge, deployment, SQL or live activation.
+
+
+
+## 2026-11-29 07:03 EST — refreshed exact-head status
+
+| Stream | Exact head / evidence | State | Next gate |
+|---|---|---|---|
+| #94 T-28 shell | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` 5/5; Node 242/242 | Exact-head green; Draft | Preserve as stack base; no main landing before deployment window |
+| #101 T-24 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run `46258471169` 5/5; Node 244/244 | Exact-head green; Draft | Dependent #103 now verified |
+| #103 integrated kitchen | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; run `46259311694` 5/5; Node 245/245 | **READY FOR LEAD GATE**, Draft/unmerged; independent source review complete | Owner-controlled landing window; do not trigger Pages deployment in this cycle |
+| Stack ancestry | main→#94 51/0; #94→#101 30/0; #101→#103 18/0 | Linear; no divergence or history rewrite | Keep stack order #94 → #101 → #103 |
+| #102 T-03 | `43d963c4397a97947cefc367ae1edb20880f46ea`; runs `46260179345` / `46260183182` | Static + Edge green; SQL/reporting/browser in progress | Verify exact-head result; migration-history rehearsal still required |
+| #113 T-30..T-33 | `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run `46254540568` 5/5 | Planning baseline only | Add exact RPC/RLS/idempotency/capacity contracts; reservations OFF |
+| #114 T-34 v2 | `df652aa2c01cdc0e1f57f4958202a119b51325f5`; run `46258716547` 5/5 | Draft/HOLD; review corrections + owner scope decision | Resolve lock/unit/count-role/effort; T-15/T-34 mapping remains OPEN |
+| R&D | AZAL-RD cycle 04 | No new RD-004; RD-001..003 remain research/specification only | Continue evidence-led review; no duplicate card |
+
+#118 and #119 temporary CI-only PRs are closed without merge. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge, SQL, production data, deployment or live activation.
+
+
+## 2026-11-29 07:06 EST — T-03 exact-head test correction
+
+- #102 is now open / Ready for review at exact head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`; operational disposition remains **HOLD**.
+- The first run on the prior head failed in SQL because synthetic orders collided with the test branch's pickup-slot capacity (`slot_full`), before the new voided-order assertion. This was a fixture failure, not a predicate failure.
+- The fixture was corrected: Noor and Solo use distinct future slots; the synthetic voided order uses a separate +2-day slot. No production code beyond the allow-list predicate changed.
+- Corrected exact-head PR run `46260430457` has SQL in progress and other jobs queued; push run `46260424474` has browser in progress and other jobs queued. **No green claim yet.**
+- The migration-history rehearsal for missing 0018 after recorded 0019 remains outstanding; no shared apply or migration repair.
+
+Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No merge, SQL apply, deployment or live mutation.
+
+
+## 2026-11-29 07:08 EST — T-03 SQL proof and T-34 design corrections
+
+| Item | Exact evidence | State |
+|---|---|---|
+| #102 T-03 | Head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`; PR run `46260430457` | SQL + static SUCCESS; Node 236/236; SQL log confirms voided-order assertion and `claim-history-behaviour.sql` has no SQL errors/FAIL. Edge/reporting/browser still queued. **HOLD, not 5/5.** |
+| #114 T-34 v2 | New design head `d6264f80767dadd2944264d1730bb0df93183e55`; runs `46260573173` / `46260576436` | Four review gaps are addressed in the document: active-item checks vs lock-row existence, canonical/non-base conversion tuple, count-submit role/branch negatives, and per-slice effort/recurring-cost assumptions. Exact-head CI queued; Draft/HOLD. |
+| #94/#101/#103 | Runs `46257691311`, `46258471169`, `46259311694` | All exact-head 5/5 green; stack remains linear and unmerged. |
+
+#102's earlier SQL failure was a synthetic pickup-slot collision; fixtures were separated into distinct future slots. The separate 0018-after-0019 Supabase CLI migration-history rehearsal remains open. #114 Section 10 remains a proposal only; T-15/T-34 precedence still needs explicit owner approval. No SQL, stock, deployment or shared-data action.
+
+
+## 2026-11-29 07:27 EST — ChatGPT lead cycle 05 (verified exact heads)
+
+| Workstream | Current verified state | Lead disposition / next gate |
+|---|---|---|
+| #94 / T-28 | Head `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` 5/5 SUCCESS; Node 242/242 and browser suites pass. OPEN/Draft, base main. | Code/test gate PASS. Do not merge to main while Pages deployment is prohibited. |
+| #101 / T-24 | Head `f4497af728cacbd9b57127d0fd31994b13f30301`; base #94 head. No standalone workflow run returned for this SHA. | Included as second parent in #103's tested integration tree. Keep evidence distinction; do not claim standalone #101 CI. |
+| #103 / integrated T-24 + T-28 | Head `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; true merge parents previous #103 `4b7b765...` + #101 `f4497af...`; runs `46260308491` and `46259311694` both 5/5 SUCCESS. | Independent code review PASS; privacy, phone link, order_code, Guest/Member EN/FR/AR, pagination, T-06 reject and T-28 header/profile tests verified. Review comment 6102870646. Draft/HOLD for main landing due deployment boundary. |
+| #102 / T-03 | Head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`; run `46260430457` 5/5 SUCCESS; Node 236/236; PostgreSQL voided negative passes. | Code review PASS; review comment 6102871084. Operational HOLD: disposable clone must prove Supabase CLI history reconciliation (0019 recorded, 0018 missing). No db push/repair/apply. |
+| #109 / lead docs | Latest head `ce277699a24170b061dc44d26a79c97bedb1f136`; exact run `46260728781` 5/5 SUCCESS. | Corrected previous stale-run concern; latest head green. Draft/unmerged to avoid Pages deployment. |
+
+**Safety / next:** main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge, deployment, shared SQL, migration repair, production data, payment, reservation or email activation. Continue #102 disposable-history rehearsal and #113/#114 independent review; preserve Claude's assigned implementation ownership.
+
+ 
+## 2026-11-29 08:02 EST — Lead execution cycle 06
+
+| Workstream | Exact evidence | Current state / next owner |
+|---|---|---|
+| #107 admin browser | Merged commit `b7b3dd8d16714381fec508f9fb29920a5142c654`; source head `20f633d88c09943f1602ef32744b509ce8959ded`; run `46219573514` 5/5, Node 236/236, full browser suite | **MERGED**; no further action |
+| #94 T-28 | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` 5/5, Node 242/242 | Code/test PASS; Draft/HOLD against main deployment |
+| #101 T-24 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run `46258471169` 5/5, Node 244/244 | Code/test PASS; base #94; Draft/HOLD |
+| #103 integrated kitchen | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; run `46260308491` 5/5, Node 245/245; lead review comment `7256249800` | **HOLD for targeted corrections:** remove impossible clash path, fix Arabic call label, pin History summary footer at 320px; Claude owns |
+| #102 T-03 | Current docs head `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3`; run `46263653475` 5/5; code/test parent `6929c7d` run `46263131871` 5/5 | **HOLD:** add authenticated cross-member RLS negatives; actual-target migration-history clone still missing |
+| #113 T-30..T-33 | `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run `46254540568` 5/5 | Planning baseline only; exact API/RLS/idempotency/capacity contracts still incomplete; T-33 OFF |
+| #114 T-34 V1 | `82760152b64f6a5e3f9eed34f8bd60e2b6ee193b`; run `46263813304` 5/5; review `7256250653` | Scope selected by owner; design HOLD for idempotency, reversal, count-input and retirement clarifications |
+| #109 lead docs | `5c6aa032653640c2911e6ba048f68138b5a0e2c0`; run `46264030306` 5/5, Node 236/236 | Current docs/test-fixture branch green; Draft, not on main |
+| #112 Claude handoff | `7fda62f3a49f5b8a3c4cd20a56d2897a7199612f`; run `46263856150` 5/5 | Append-only handoff; Draft, no product code |
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. #94/#101/#103 are clean descendants of main in their stacked order; no rebase or force-push. #107's merge is an ancestor of main.
+
+**Safety:** no main landing because it triggers the Pages deployment path; no deployment, SQL/migration apply, production data, stock seed or live activation. Current cycle comments are recorded on #103, #102 and #114. Next: Claude resolves #103/#102 test requests; ChatGPT closes #113/#114 design gates.
+
+
+## 2026-11-29 08:29 EST — ChatGPT lead cycle 07
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`.
+
+| Workstream | Verified current state | Lead disposition / next owner |
+|---|---|---|
+| #107 | CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`; source head `20f633d`; exact run 46219573514 5/5, Node 236/236, full browser loop | Closed; no further action |
+| #94 | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run 46257691311 5/5, Node 242/242 | Code/test PASS; Draft/HOLD pending main landing window |
+| #101 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run 46258471169 5/5, Node 244/244 | Code/test PASS; stacked on #94; Draft/HOLD |
+| #103 | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; run 46260308491 5/5, Node 245/245, full browser | HOLD reopened for three accepted corrections: remove unreachable clash path/test, Arabic call label, History summary footer at 320px. Claude assigned on comment 7256609422; exact new-head CI/re-review required |
+| #102 | Code/test `6929c7d` run 46263131871 5/5; docs `9472b3c` run 46263653475 5/5 | HOLD: add authenticated cross-member RLS negatives after claim and after anonymization (comment 7256610730); actual-target clone still required |
+| #114 | New design commit `cc1c8c3c372e3ecd413438c0fa7ee5a99bfc1771` | Four review corrections added to design; exact-head CI pending; no SQL or implementation |
+| #113 | `4614f626`; run 46254540568 5/5 | Planning baseline only; API/RLS/idempotency/capacity contract still incomplete; T-33 OFF |
+| #109 | New docs/R&D head `753a50429a9b18d1c9de9c1773ad7303940ef534`; parent `4cb815c` run 46265541885 5/5 | New exact-head CI required; Draft/not on main |
+| RD-004 | Six-Digit Counter Lookup proposal appended to AZAL-RD.md | Research only; no implementation card, no inferred team agreement |
+
+**Stack order:** #94 → #101 → #103 remains a true-merge ancestry chain; no rebase/force-push. #94/#101/#103 have green exact-head evidence at their current code heads, but #103's three new findings reopen its final gate. No landing to main until the deployment boundary is authorized.
+
+**Next owners:** Claude — #103 implementation corrections and #102 authenticated RLS tests; ChatGPT — exact-head re-review, #114 final design review after CI, and #113 API/RLS completion.
+
+**Safety:** no main write because it triggers Pages deployment; no PR merge, SQL/migration apply or repair, hosted database access, production data, stock seed, deployment, live order/reservation/payment/email activation.
+
+ 
+### 2026-11-29 08:42 EST — cycle 07 follow-up
+
+- **#113:** added the implementation-grade T-31/T-32/T-33 API/RLS/concurrency contract at `1bd7d2a8ee613ec6ce11ec891810e714648774ec`. It distinguishes current migrations from proposed functions, records that current place_order does not support modifiers and pay_order_test is test-only/no idempotency key, and explicitly blocks the proposed pending reservation workflow from legacy 0005 (which creates confirmed immediately). Exact-head Site Checks runs [46268674087](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268674087) and [46268667505](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268667505) are IN_PROGRESS. Requested Claude's independent AGREE/DISAGREE/NEEDS EVIDENCE critique in [#113 comment 7256715047](https://github.com/aalshalfi/azal-restaurant/pull/113#issuecomment-7256715047); no agreement is claimed.
+- **#114:** exact head `cc1c8c3c372e3ecd413438c0fa7ee5a99bfc1771` had 4/5 in run [46268027405](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268027405); browser failed only in the FR 1280 admin-directory fixture (three related data/RPC assertions). I re-ran only browser job 141362314768; run attempt 2 is IN_PROGRESS. Do not close the design gate until retry is green; if repeatable, repair the test deterministically.
+- **#109:** the four-file cycle-07 documentation/RD append is now at `4e9dd61192f74a1bb5018d6eaebab5f4e1843287`. Exact-head run [46268245551](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268245551) is IN_PROGRESS; the earlier green run on parent 4cb815 is not evidence for this head.
+- Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`; no main write, merge, deployment, SQL or live activation.

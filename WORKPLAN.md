@@ -377,3 +377,163 @@ The owner transferred project leadership and execution decision authority from M
 Existing task ownership is preserved: Claude remains the implementation owner of T-24 and his assigned UX/product logic work; do not duplicate it. Copilot is used only for untransferred tasks. The no-guest-name kitchen requirement remains in force: kitchen tickets show the persisted code, localized Guest/Member, required phone/call link, items, kitchen note and operational controls; they never show a guest's personal name.
 
 **Current integration sequence:** correct #101's stale numeric-code Node assertions; true-merge current main into #101 and prove both parents/ancestry; then true-merge updated #101 into #103 with manual resolution of staff.js / member-history.js; exact-head Node + full browser + all CI jobs; independent ChatGPT review; only then evaluate #94 → #101 → #103 landing order. #102 remains a separate HOLD pending preservation of the 0015 privacy-scrub constraint state machine and exact PostgreSQL CI. No PR merge, SQL, deployment or live activation is implied by this amendment.
+
+
+## 2026-11-29 06:50 EST — Lead phase decision for T-15 / T-34 (no implementation)
+
+Under the current one-location operating model, the lead sets this delivery boundary:
+
+1. **T-34 V1** is the quantity/movement ledger for the one existing active location only. No second branch, transfer UI or order-driven stock depletion.
+2. **T-15 multi-branch/per-branch expansion** is deferred until a second operating branch is explicitly owner-approved.
+3. Low-stock thresholds are advisory in V1; quantity alone does not silently block checkout.
+4. **T-21** owns permanent menu unavailability and retirement. **T-29** owns the temporary Kitchen-only “Sold out today / In stock” override, audited by actor/time/item/branch and reset next business day.
+5. Checkout rechecks the explicit authoritative availability state server-side; it does not infer sellability from the inventory quantity.
+6. Any future stock-to-checkout coupling requires a separately approved reserve/decrement/release policy, idempotency and concurrency tests.
+
+This is a phase/scope decision, not authorization to add a branch, seed stock, apply SQL or change live availability. It resolves the current T-15/T-34 V1 ambiguity; future multi-branch expansion still requires owner approval.
+
+
+## 2026-11-29 — Approval-status correction for T-15 / T-34
+
+**Correction to the 06:50 lead phase note:** the phase mapping recorded there is a **proposal only**, not an approved decision. The owner explicitly stated in PR #114 comment `7255298469` that the T-15/T-34 recommendation remains unapproved pending the owner's decision. The earlier “lead decision” wording is superseded.
+
+Until the owner explicitly approves or changes the mapping, T-15's per-branch inventory scope and T-34's single-location V1 boundary remain an OPEN scope conflict. The low-stock / checkout / T-21 / T-29 mapping is not accepted behavior and must not be implemented. No T-34A card, schema, SQL, stock seed, transfer, menu availability change or order-driven decrement is authorized by the proposal.
+---
+
+## 2026-11-29 06:56 EST — Execution gate refresh
+
+### T-28 / T-24 stack
+- #107 is merged and verified at exact head `20f633d` by run `46219573514` (5/5); merge `b7b3dd8` is already an ancestor of main.
+- #94 clean head `fc926d3` passed run `46257691311` (5/5).
+- #101 head `f4497af728cacbd9b57127e0fd31994b13f30301` passed exact-head run `46258471169` (5/5; Node 244/244; complete browser loop).
+- #103 now contains #101 through true two-parent merge `e4b43f6939b182f658056f3a2dc976c04ef9de7c` (parents: old #103 `4b7b765`, then #101 `f4497af`). #101 is an ancestor; no rebase/force-push. Three shared source/test files were three-way merged from `b986fed`; member-history timeline source was identical on both tips and remains unchanged. Exact-head static/SQL/Edge/reporting pass; Node 245/245; browser is still in progress. Keep #103 Draft/HOLD until browser logs and independent review pass.
+- #103 integration preserves T-28 shell, T-24 persisted `order_code`, F-OWN-22 member timeline, T-06 rejection, no guest name, phone link and EN/FR/AR Guest/Member labels.
+
+### T-03 / #102
+- Five-state owner/guest privacy constraint and immutable claim stamp remain present. The current paid-order predicate still includes `voided`; see review comment `7255421226`. Add a voided negative SQL fixture and settle paid/refunded policy.
+- Disposable PostgreSQL 16 CI applying 0019 before 0018 does not prove Supabase CLI migration-history reconciliation. No shared DB apply, `db push`, or `migration repair` until reproduced on a disposable clone of the target migration history.
+
+### T-30..T-34 architecture
+- #113 is a planning baseline; add exact T-31/T-32/T-33 RPC, idempotency, RLS and reservation-capacity contracts before implementation readiness. T-33 remains OFF.
+- #114 is a stronger T-34 v2 proposal but still needs lock-row, conversion tuple, count-submit role and per-slice effort/cost corrections. T-15/T-34 phase mapping remains OPEN pending explicit owner decision.
+- RD-001..RD-003 remain research/specification work; no new independently evidenced proposal or duplicate implementation card was opened this cycle.
+---
+
+## 2026-11-29 07:01 EST — T-24 / T-28 final exact-head gate
+
+#103's merged head `e4b43f6939b182f658056f3a2dc976c04ef9de7c` passed exact-head Site Checks run `46259311694` **5/5**, Node 245/245, and the full browser suite. Independent source/test review is complete. The requested T-28 shell, T-24 persisted order code, F-OWN-22 member timeline, T-06 reject, no guest name, required phone, Guest/Member localization and pagination/overflow assertions all pass. #103 is READY FOR LEAD GATE but remains Draft/unmerged until the owner-controlled landing window; no main deployment in this cycle.
+
+The #109 documentation record is now corrected append-only. Its preceding head `bf325f2` run `46259713082` has four jobs green and browser in progress; the correction commit below requires a fresh exact-head check.
+
+
+
+## 2026-11-29 07:03 EST — lead execution gate refresh
+
+### T-28 / T-24 stack
+- #94 `fc926d3`: exact-head run `46257691311` 5/5, Node 242/242.
+- #101 `f4497af`: exact-head run `46258471169` 5/5, Node 244/244.
+- #103 `e4b43f6`: exact-head run `46259311694` 5/5, Node 245/245; complete browser suite and independent source review pass.
+- Ancestry is proven: main is an ancestor of #94; #94 is an ancestor of #101; #101 is an ancestor of #103. #103 preserves persisted order code, F-OWN-22 member timeline, T-06 rejection/no-refund, no guest name, required phone link, Guest/Member localization and bounded Queue/History pagination.
+- **Disposition:** #103 READY FOR LEAD GATE; #94/#101/#103 remain Draft/unmerged. No main merge because GitHub Pages is enabled and this run is not authorized to deploy.
+
+### T-03 / #102
+- Lead corrected 0018's paid-order predicate to `payment_status IN ('paid','refunded')` and added a voided-order negative fixture on head `43d963c4397a97947cefc367ae1edb20880f46ea`.
+- Exact-head runs `46260179345` and `46260183182` are in progress; static and Edge have passed, SQL/reporting/browser remain pending. Do not mark READY until all five jobs pass and the SQL log confirms the new voided assertion.
+- Supabase CLI migration-history rehearsal remains a separate HOLD. It must be tested against a disposable clone; no shared `db push`, migration repair or staging apply.
+
+### T-30..T-34 / R&D
+- #113 is a planning baseline only; exact document CI is green, but T-31/T-32/T-33 API/RLS/idempotency/capacity contracts are incomplete. T-33 reservations remain disabled.
+- #114 is green as a document, not implementation-ready. Lock-row, base-unit conversion, count-submit role and effort/cost details remain open; owner has not approved the T-15/T-34 phase mapping.
+- AZAL-RD cycle 04 found no new independently evidenced proposal. RD-001 remains evidence-pending; RD-002 and RD-003 remain specification/research only.
+
+No main merge, SQL, deployment, stock mutation, live order, reservation, payment or email activation.
+
+
+## 2026-11-29 07:06 EST — T-03 CI correction
+
+#102 now points to `58a1d0661ac6a56ff9c5ba8e07354433eb441d03` and is open / Ready for review, but remains operational **HOLD**. Exact-head run `46260183182` failed in SQL because the added voided fixture consumed a pickup slot needed by the pre-existing Solo fixture (`slot_full`); the later psql errors were cascading unset-variable errors. The synthetic Noor/Solo orders now use distinct future slots, and the voided-order fixture uses its own +2-day slot. Corrected PR run `46260430457` is still running (SQL active, other jobs queued); push run `46260424474` is still running (browser active, other jobs queued). No pass is claimed. Keep the migration-history procedure as a separate gate: reproduce the 0018-after-0019 Supabase CLI reconciliation on a disposable clone before any staging/shared apply. No SQL or shared environment action.
+
+
+## 2026-11-29 07:08 EST — latest exact-head evidence
+
+- **#102:** current head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`; PR run `46260430457` has SQL and static SUCCESS, Node 236/236. The SQL log explicitly passes “voided guest order remains unowned and unclaimed” and ends `PASS: tests/sql/claim-history-behaviour.sql (no SQL errors or FAIL assertions)`. Edge/reporting/browser remain queued; do not mark the PR green. The earlier run failed only because the added synthetic order consumed a pickup slot; fixture times are now isolated. Migration-history reconciliation remains a separate HOLD.
+- **#114:** current design head `d6264f80767dadd2944264d1730bb0df93183e55` addresses all four review comments: lock-row activation semantics, base-unit vs converted-unit snapshots, Staff/Manager/Admin count-submit authorization and negative tests, and per-slice provisional effort/cost. Exact-head runs `46260573173` / `46260576436` are queued. It remains Draft/HOLD; Section 10 is still a proposal and T-15/T-34 scope precedence is still awaiting the owner's explicit decision.
+- **#94/#101/#103:** exact-head Site Checks remain 5/5 green (242/242, 244/244, 245/245 respectively). No main merge because that would cross the Pages deployment boundary.
+
+No shared SQL, migration repair, stock mutation, main merge, deployment or live activation.
+
+
+## 2026-11-29 07:27 EST — Lead evidence refresh (cycle 05)
+
+- **#94:** exact head `fc926d3b30a9466d2b3a004aac85b47a466de979`, run `46257691311` 5/5; remains OPEN/Draft.
+- **#101:** exact head `f4497af728cacbd9b57127d0fd31994b13f30301` is included as the second parent of #103's true merge. No standalone workflow run is returned for this SHA; downstream integrated full-tree tests are green.
+- **#103:** exact integration head `e4b43f6939b182f658056f3a2dc976c04ef9de7c`, parents `4b7b765...` + `f4497af...`; runs `46260308491` and `46259311694` both 5/5. Independent source/test review PASS; review comment 6102870646. No main merge while Pages deployment is prohibited.
+- **#102:** exact head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`, run `46260430457` 5/5, Node 236/236 and voided-order SQL negative passes. Code-review PASS; operational HOLD pending Supabase CLI migration-history rehearsal against a disposable clone. No db push, migration repair or shared apply.
+- **#109:** latest docs head `ce277699a24170b061dc44d26a79c97bedb1f136`, exact run `46260728781` 5/5. Draft/unmerged to avoid Pages deployment.
+
+No main merge, deployment, shared SQL, production data change or live activation. Existing ownership and R&D readiness gates unchanged.
+
+ 
+## 2026-11-29 08:02 EST — Lead execution cycle 06: current gates
+
+### Kitchen / T-24 + T-28
+- #94 `fc926d3`: exact-head 5/5 (run `46257691311`, Node 242/242).
+- #101 `f4497af`: exact-head 5/5 (run `46258471169`, Node 244/244); it is the base parent for #103.
+- #103 `e4b43f6`: exact-head 5/5 (run `46260308491`, Node 245/245), but lead review now requests removal of the impossible duplicate-code warning/test, Arabic call-label correction and History-summary-footer overflow assertion at 320px. Claude owns the patch and exact-head rerun. No main merge.
+- #107 is closed/merged at `b7b3dd8`; its exact source-head CI passed 5/5, Node 236/236 and the full browser suite including admin-directory, admin, member-history and Pulse.
+
+### T-03 / #102
+- Current documentation head `9472b3c` passed 5/5 (run `46263653475`); code/test head `6929c7d` passed 5/5 (run `46263131871`) with CLI 3.4.0 history rehearsal and populated pre-existing-order rehearsal on disposable PostgreSQL 16.
+- Source review accepts the paid/refunded allow-list, verified-email gate, five-state constraint, immutable claim stamp and voided-order negative.
+- Claude must add authenticated cross-member SELECT-denial assertions after claim and after claimed-order anonymization; the existing “other member sees nothing” assertion executes after RESET ROLE and is not RLS evidence.
+- Operational HOLD remains until a disposable clone of the actual hosted target's complete migration history proves 0018 is the only missing migration. No hosted db push, migration repair or SQL apply.
+
+### T-30..T-34 architecture
+- #113 `4614f626`: document CI 5/5. Accepted as planning baseline only; T-31 exact catalog/Admin RPC and Storage RLS, T-32 submit/retry contract and T-33 reservation RPC/capacity-lock/idempotency/role matrix remain incomplete. Reservations stay OFF.
+- #114 `8276015`: document CI 5/5; owner selected T-34 single-location V1 and deferred T-15 transfers. Close idempotency receipt finality, reversal-of-reversal, physical-count input audit and retirement-with-stock semantics before implementation readiness. No SQL or stock activation.
+- RD-003 remains research/specification in progress; no implementation card. It requires verified recipes, yields, packaging and supplier costs plus an approved discount/refund allocation policy. Do not call it net profit.
+- No RD-004 or duplicate card opened.
+
+### Documentation and ownership
+- #109 current head `5c6aa03` passed 5/5 (run `46264030306`, Node 236/236); #112 current head `7fda62f` passed 5/5 (run `46263856150`, Node 236/236). Both remain Draft because landing to main crosses the Pages deployment boundary.
+- Claude owns the T-24/T-28 corrections and the T-03 test-only RLS addition. ChatGPT owns architecture re-review and documentation. Copilot work is not duplicated after the COPILOT-3 transfer.
+- No main merge, production/staging SQL, migration repair, stock data, deployment, payment, reservation, email or customer messaging activation.
+
+
+## 2026-11-29 08:29 EST — Lead execution cycle 07: active gates
+
+### T-28 / kitchen stack
+- #94 head fc926d3 passed 5/5 in run 46257691311 (Node 242/242).
+- #101 head f4497af passed 5/5 in run 46258471169 (Node 244/244).
+- #103 integrated head e4b43f6 passed 5/5 in run 46260308491 (Node 245/245), but the lead accepted three targeted review corrections: remove the database-impossible duplicate-code warning/test, fix the Arabic call aria-label to “اتصل على”, and pin History footer wrapping plus the overflow warning at 320px.
+- Claude owns these changes on the existing #103 branch; see comment 7256609422. Do not create duplicate work or merge the old head. Require new exact-head Node, full browser loop and five Site Checks before re-review.
+- #107 remains closed/merged at b7b3dd8; exact source-head run 46219573514 passed 5/5 and full browser loop.
+
+### T-03 / #102
+- Code/test head 6929c7d passed 5/5 in run 46263131871; docs head 9472b3c passed 5/5 in run 46263653475.
+- The cross-member “sees nothing” assertion currently executes after RESET ROLE and is not an RLS proof. Claude owns the test-only correction: authenticated d1 positive read, authenticated d2 denial before and after claimed-order anonymization, plus proof that the owner can still read the scrubbed row with guest PII null.
+- Operational HOLD remains until a disposable clone of the actual hosted target's complete schema/migration history proves 0018 is the only missing migration. No hosted db push, migration repair or SQL apply.
+
+### T-34 / #114
+- Owner-selected scope remains T-34 single-location V1; T-15 transfers deferred.
+- ChatGPT added design corrections in commit cc1c8c3: idempotency receipt finality and deferred commit-time completeness; reversal lineage and no reversal-of-reversal; canonical-base-unit-only physical count input with entered quantity/unit audit; and retirement blocked by non-zero stock/open work with historical visibility preserved.
+- New exact-head CI and independent final review are required. This remains design-only; no T-34 implementation card or SQL is authorized yet.
+
+### T-30..T-33 / #113
+- Existing design head 4614f62 passed 5/5. Still missing exact T-31 public catalog/Admin/Storage API+RLS contract, T-32 idempotent submit/retry/error contract, and T-33 reservation RPC/capacity-lock/role matrix. T-33 remains disabled. No new duplicate card.
+
+### R&D
+- RD-004 Six-Digit Counter Lookup is recorded as a detailed research proposal only. It uses the existing unique order_code and authorized Queue projection, with no new API/RLS surface. No WORKPLAN implementation card until the proposal is independently reviewed and explicitly promoted to READY FOR PLANNING.
+- RD-001 remains baseline-pending; RD-002 remains specification-in-progress; RD-003 remains gated on verified costing inputs and allocation policy.
+
+### Coordination / safety
+- Claude owns #103 and #102 implementation/test handoffs. ChatGPT owns architecture/design re-review. Muse remains paused; no request sent. Copilot is not assigned duplicate work after COPILOT-3 transfer.
+- No main landing because it triggers Pages deployment; no production/staging SQL, migration repair, data change, stock seed, deployment, payment, reservation, email or customer messaging activation.
+
+ 
+### 2026-11-29 08:42 EST — cycle 07 follow-up
+
+- **#113:** added the implementation-grade T-31/T-32/T-33 API/RLS/concurrency contract at `1bd7d2a8ee613ec6ce11ec891810e714648774ec`. It distinguishes current migrations from proposed functions, records that current place_order does not support modifiers and pay_order_test is test-only/no idempotency key, and explicitly blocks the proposed pending reservation workflow from legacy 0005 (which creates confirmed immediately). Exact-head Site Checks runs [46268674087](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268674087) and [46268667505](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268667505) are IN_PROGRESS. Requested Claude's independent AGREE/DISAGREE/NEEDS EVIDENCE critique in [#113 comment 7256715047](https://github.com/aalshalfi/azal-restaurant/pull/113#issuecomment-7256715047); no agreement is claimed.
+- **#114:** exact head `cc1c8c3c372e3ecd413438c0fa7ee5a99bfc1771` had 4/5 in run [46268027405](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268027405); browser failed only in the FR 1280 admin-directory fixture (three related data/RPC assertions). I re-ran only browser job 141362314768; run attempt 2 is IN_PROGRESS. Do not close the design gate until retry is green; if repeatable, repair the test deterministically.
+- **#109:** the four-file cycle-07 documentation/RD append is now at `4e9dd61192f74a1bb5018d6eaebab5f4e1843287`. Exact-head run [46268245551](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268245551) is IN_PROGRESS; the earlier green run on parent 4cb815 is not evidence for this head.
+- Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`; no main write, merge, deployment, SQL or live activation.
