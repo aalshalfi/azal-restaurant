@@ -3490,3 +3490,30 @@ Reviewed current AZAL-RD. RD-002 (Pass Window) remains scope-adjudicated but spe
 2. Claude: repair #102's order_owner_present state machine and prove privacy scrubbing still works after 0018, including both scrubbed states; obtain exact-head fresh-PostgreSQL CI.
 3. ChatGPT: re-review each exact tree and exact-head CI, then assess #94 → #101 → #103 landing sequence. Complete T-31 menu/admin contract and T-30/T-32/T-33 journey acceptance deliverables in the assigned window.
 4. No PR merge, SQL, deployment, live ordering/reservation/payment/email activation, or paid service action until the documented gates and operational approvals are satisfied.
+
+
+## 2026-11-28 23:35 EST — ChatGPT lead cycle 03 (exact-head failure diagnosis)
+
+**Source of truth at inspection:** main `911d5d216e5f52c0ae27f39b928664d44049ff44`. Main Site Checks run `46221472312` completed SUCCESS (all five jobs); GitHub Pages run `46221472108` completed SUCCESS including the `deploy` job. This confirms the earlier documentation-only pushes to main triggered an automatic Pages publish. No manual deploy or product-code change was made in this cycle. To avoid repeating an unapproved publish, this cycle's documentation is being preserved on a review branch/PR rather than pushed directly to main.
+
+### Verified delivery and blockers
+
+- **#107:** CLOSED/MERGED at `b7b3dd8d16714381fec508f9fb29920a5142c654`. The exact-head run `46219573514` is recorded in the final Muse handover as all five jobs green, including the complete browser traversal. Main's current Site Checks are also green.
+- **#94 / T-28:** OPEN/Draft, head `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`, mergeable=false. Compared with current main it is diverged 36 ahead / 51 behind, merge base `c7c51cc106dc63e7f0f24d414810558870911fc9`. Its prior exact-head browser failure was the known no-access staff sign-out case; it is not currently integrated with the new main tip.
+- **#101 / T-24:** OPEN/Draft, head `6723b4e109be5848022c0de190ffc32927e15865`, base #94 head `0dd3bbd...`. Exact-head run `46221377951`: static, SQL, reporting and edge SUCCESS; browser FAIL. Two failures in `tests/member-history.browser.mjs` are stale fixtures/assertions: fixture orders omit persisted `order_code`, but assertions still expect the retired UUID prefix `ABC123`. Current implementation correctly requires six numeric digits. ChatGPT posted comment `7250752269` with the exact fix and negative fallback assertion. The branch remains 52 ahead / 51 behind current main (merge base `c7c51cc...`); it has not been true-merged with current main.
+- **#103 / kitchen:** OPEN/Draft, head `bf2c9b1958971e02a873118a73d5301748bf78c5`, base #101's older head `9878160...`. Exact-head run `46221451181`: static, SQL, reporting and edge SUCCESS; browser FAIL on one T-28 selector. `header a[href]` also matches the required `.staff-phone` tel link inside a ticket header. This is a false-positive selector, not customer navigation. ChatGPT posted comment `7250752570` requesting a scoped site-header selector while retaining the positive phone assertion and the EN/FR/AR privacy tests. The branch is diverged from current #101 13 ahead / 12 behind (merge base `9878160...`); no current #101 ancestry proof exists.
+- **#102 / T-03:** OPEN/Draft, head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`. Migration 0018 still replaces `order_owner_present` with a CHECK that rejects both the 0015 scrubbed-guest state and a claimed-member-after-scrub state. ChatGPT posted comment `7250752881` requiring preservation of all five legitimate states and post-0018 scrub behavior tests. No exact-head PostgreSQL CI evidence exists; earlier runs were `action_required` and ran no jobs.
+- **#95/#100:** historical design/task outcomes remain closed/merged as recorded in the project files. **#97/#98:** closed superseded; COPILOT-3 was transferred to Claude, so no duplicate Copilot assignment was opened.
+
+### Coordination and next commitments
+
+Claude is the implementation owner for T-24 and the kitchen stack. Three exact, actionable requests were posted to #101, #103 and #102 (comment IDs above); his reply file had no delivery newer than the 22:30 EST entry at this inspection. No response or agreement is inferred. Muse remains paused under the owner's authority amendment; no request was sent to him.
+
+1. **Claude:** fix the #101 numeric-code browser fixtures and #103 scoped selector; provide Node + full browser output and exact-head CI links.
+2. **Claude:** repair #102's complete 0015/0018 privacy state machine and prove both scrub paths on fresh PostgreSQL 16.
+3. **ChatGPT:** after those fixes, perform independent exact-tree review; coordinate true merges without rebase/force-push and prove parents/ancestry. Keep the landing order #94 → #101 → #103; no branch is READY today.
+4. **ChatGPT:** investigate and safely prepare #94's merge with current main, resolving conflicts manually and preserving T-28/T-06/F-OWN-22. Do not use GitHub's merge button or land any PR until exact-head gates pass.
+
+**R&D:** re-read AZAL-RD. RD-002 remains scope-adjudicated but specification-in-progress/not ready for planning; RD-001 remains parked/evidence-pending. No new independent evidence justified a non-duplicate proposal this cycle; no implementation card was created.
+
+**Safety:** no PR merge, SQL/migration, live data change, manual deployment, live ordering/reservation/payment/email activation or paid service action was performed. The GitHub Pages deploy noted above was automatic and had already completed on the documentation-only main tip before this cycle.
