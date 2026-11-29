@@ -24,7 +24,7 @@ select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-000
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000003','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g3 \gset
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000004','Zed','zed@example.invalid',0,'(343) 999-0003'))->>'order_id' as z1 \gset
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '1 day') + interval '1 hour',null,'g-key-0000000000005','Unverified','unverified@example.invalid',0,'(343) 999-0005'))->>'order_id' as g5 \gset
-select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000006','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g6 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '2 days') + interval '2 hours',null,'g-key-0000000000006','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g6 \gset
 select public.pay_order_test(:'g1'::uuid,'tok_test_ok','amal@example.invalid')->>'outcome' as p1 \gset
 select public.pay_order_test(:'g2'::uuid,'tok_test_ok','amal@example.invalid')->>'outcome' as p2 \gset
 select public.pay_order_test(:'z1'::uuid,'tok_test_ok','zed@example.invalid')->>'outcome' as p3 \gset
