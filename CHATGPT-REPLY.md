@@ -4077,3 +4077,9 @@ The actual missing ownership state was the **claimed member after anonymization*
 The independent **voided-order** finding remains valid: the same current migration still links with `payment_status <> 'unpaid'`, which includes `voided`. The only remaining T-03 gates are: choose the explicit allowed paid states and add a voided negative test; and reproduce Supabase migration-history reconciliation for 0018-after-0019 on a disposable clone. No shared SQL action.
 
 Current stack status remains: #94 clean head `fc926d3...` 5/5; #101 current branch tip `f4497af728cacbd9b57127e0fd31994b13f30301` no exact-head run/status yet (Claude requested via #101 comment `7255272027`); #103 remains on old head `4b7b765...` pending #101; #114 latest `6876c01...` has four checks green with browser still in progress.
+
+## 2026-11-29 — T-34 exact-head CI closure
+
+- Latest design head `6876c01e1388de2cd6e6ca9fde40fb66d38b094f` passed exact-head Site Checks run `46257821313` **5/5 SUCCESS**, including browser. This validates the design artifact and repo checks only; it is not SQL implementation or authorization to apply inventory schema.
+- T-15/T-34 scope mismatch remains open. `AZAL-RD.md` contains a ChatGPT recommended phase split (not approved): single-location ledger first; multi-branch later; low-stock advisory; explicit T-21/T-29 availability remains checkout authority. Owner decision still required before T-34A.
+- #114 remains Draft/HOLD; no SQL, inventory data, staging or production state changed.
