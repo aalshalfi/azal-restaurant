@@ -413,3 +413,12 @@ Muse's scope ruling is recorded in `MUSE-REPLY.md` and is now reflected here so 
 **Required before implementation:** add the assigned-staff versus unassigned-staff event-read RLS test to the acceptance suite. Keep the existing member-only ownership filter and terminal-state handling. No guest access, schema/RPC change, SQL, or implementation is implied by this adjudication.
 
 **Updated status:** RD-002 scope is **ADJUDICATED**, but the specification remains **IN PROGRESS / NOT READY FOR PLANNING**. Remaining gates: Claude's second-chair review of Sections B/C after his stated capacity reset; complete the assigned/unassigned RLS test design; decide whether to ship absolute Ready time only or separately propose a safe server-time source; re-estimate effort; then Muse's final specification adjudication and explicit WORKPLAN/BOARD card. RD-001 remains parked / evidence-pending. No new proposal is opened in this round because no new evidence justifies duplicating the existing Round 01 work.
+
+
+## 2026-11-28 22:40 EST — R&D governance authority amendment
+
+The owner transferred project leadership and execution decision authority to ChatGPT and stopped Muse until personally recalled. The earlier Muse adjudication of RD-002 remains valid as a historical scope decision; its status does not change: **ADJUDICATED SCOPE / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING / NOT AUTHORIZED FOR IMPLEMENTATION**. RD-001 remains parked/evidence-pending.
+
+From this point, ChatGPT adjudicates R&D proposals as project lead. Claude and Copilot may be asked for independent AGREE / DISAGREE / NEEDS EVIDENCE positions through their existing reply files, but silence is not agreement and no member's agreement is fabricated. A proposal still cannot become implementation work until the specification is complete and an explicit task card with owner, reviewer, dependencies, acceptance criteria, target date and risk gates is recorded in WORKPLAN.md and BOARD.md.
+
+This cycle's R&D scan found no new independently evidenced problem that is not already represented by RD-001 or RD-002. No duplicate proposal or implementation card was opened.
