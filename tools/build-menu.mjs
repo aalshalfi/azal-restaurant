@@ -48,6 +48,35 @@ const prices = new Map();
 for (const m of seed.matchAll(/insert into public\.branch_menu_items[\s\S]*?values \('ottawa', \(select id from public\.menu_items where slug = ('(?:[^']|'')*')\), (\d+), (\w+), (\d+)\)/g))
   prices.set(unq(m[1]), { priceCents: Number(m[2]), available: m[3] === "true", sortOrder: Number(m[4]) });
 
+// Options and extras (0022): supabase/seed/azal-menu-options.sql is their source, keyed on the dish slug.
+// The storefront needs them to show the choices and an honest running price; place_order still prices
+// every option from the database and refuses any choice the dish does not offer.
+const optionSeed = readFileSync(root + "supabase/seed/azal-menu-options.sql", "utf8");
+const groupsBySlug = new Map(), groupsById = new Map();
+for (const m of optionSeed.matchAll(/insert into public\.menu_item_option_groups [^\n]*\nselect ([^\n]*)\nfrom public\.menu_items mi where mi\.slug = ('(?:[^']|'')*')/g)) {
+  const [id, , en, fr, ar, required, min, max, sort] = fields(m[1]);
+  const g = { id, name: { en, fr, ar }, required: required === "true", min: Number(min), max: Number(max), sortOrder: Number(sort), choices: [] };
+  const slug = unq(m[2]);
+  if (!groupsBySlug.has(slug)) groupsBySlug.set(slug, []);
+  groupsBySlug.get(slug).push(g); groupsById.set(id, g);
+}
+const choicesById = new Map();
+for (const m of optionSeed.matchAll(/insert into public\.menu_item_options [^\n]*\nselect ([^\n]*)\nfrom public\.menu_item_option_groups g where g\.id = ('(?:[^']|'')*')/g)) {
+  const [id, , en, fr, ar, maxQty, active, sort] = fields(m[1]);
+  const g = groupsById.get(unq(m[2]));
+  if (!g) throw new Error("option " + id + " names an unknown group");
+  if (active !== "true") continue;
+  const c = { id, name: { en, fr, ar }, maxQty: Number(maxQty), deltaCents: null, sortOrder: Number(sort) };
+  g.choices.push(c); choicesById.set(id, c);
+}
+for (const m of optionSeed.matchAll(/select 'ottawa', o\.id, (-?\d+) from public\.menu_item_options o where o\.id = ('(?:[^']|'')*')/g)) {
+  const c = choicesById.get(unq(m[2]));
+  if (c) c.deltaCents = Number(m[1]);
+}
+for (const c of choicesById.values()) if (c.deltaCents === null) throw new Error("no ottawa price for option " + c.id);
+const optionsOf = (slug) => (groupsBySlug.get(slug) || []).slice().sort((a, b) => a.sortOrder - b.sortOrder)
+  .map((g) => ({ ...g, choices: g.choices.slice().sort((a, b) => a.sortOrder - b.sortOrder) }));
+
 const lang = (row, key) => ({ en: row[key + "_en"], fr: row[key + "_fr"], ar: row[key + "_ar"] });
 const menu = {
   generated: "tools/build-menu.mjs from supabase/seed/azal-menu-provisional.sql — do not edit by hand",
@@ -64,6 +93,7 @@ const menu = {
       image: row.image_url,
       name: lang(row, "name"), description: lang(row, "description"),
       story: lang(row, "story"), badge: lang(row, "badge"), say: lang(row, "pronunciation"),
+      ...(optionsOf(row.slug).length ? { options: optionsOf(row.slug) } : {}),
     };
   }).sort((a, b) => a.sortOrder - b.sortOrder),
 };

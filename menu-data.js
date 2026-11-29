@@ -77,7 +77,164 @@ window.AZAL_MENU_DOC = {
     "en": "MAN-dee",
     "fr": "MANN-di",
     "ar": ""
-   }
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000017",
+     "name": {
+      "en": "Size",
+      "fr": "Taille",
+      "ar": "الحجم"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000051",
+       "name": {
+        "en": "Single",
+        "fr": "Simple",
+        "ar": "فردي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000052",
+       "name": {
+        "en": "Double",
+        "fr": "Double",
+        "ar": "مزدوج"
+       },
+       "maxQty": 1,
+       "deltaCents": 840,
+       "sortOrder": 20
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000018",
+     "name": {
+      "en": "Extra toppings",
+      "fr": "Garnitures supplémentaires",
+      "ar": "إضافات علوية"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 20,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000053",
+       "name": {
+        "en": "Fried Onions",
+        "fr": "Oignons frits",
+        "ar": "بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000054",
+       "name": {
+        "en": "Sliced Almonds",
+        "fr": "Amandes effilées",
+        "ar": "لوز شرائح"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000055",
+       "name": {
+        "en": "Raisins",
+        "fr": "Raisins secs",
+        "ar": "زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000019",
+     "name": {
+      "en": "Remove toppings",
+      "fr": "Retirer des garnitures",
+      "ar": "إزالة إضافات"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 30,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000056",
+       "name": {
+        "en": "No Almonds",
+        "fr": "Sans amandes",
+        "ar": "بدون لوز"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000057",
+       "name": {
+        "en": "No Fried Onions",
+        "fr": "Sans oignons frits",
+        "ar": "بدون بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000058",
+       "name": {
+        "en": "No Raisins",
+        "fr": "Sans raisins secs",
+        "ar": "بدون زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000020",
+     "name": {
+      "en": "Extra Sahawiq (hot sauce)",
+      "fr": "Sahawiq supplémentaire (sauce piquante)",
+      "ar": "سحاوق إضافي (صلصة حارة)"
+     },
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "sortOrder": 40,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000059",
+       "name": {
+        "en": "Extra Sahawiq",
+        "fr": "Sahawiq supplémentaire",
+        "ar": "سحاوق إضافي"
+       },
+       "maxQty": 10,
+       "deltaCents": 95,
+       "sortOrder": 10
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "a7a10000-0000-4000-8000-000000000002",
@@ -111,7 +268,175 @@ window.AZAL_MENU_DOC = {
     "en": "MAN-dee",
     "fr": "MANN-di",
     "ar": ""
-   }
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000013",
+     "name": {
+      "en": "Size",
+      "fr": "Taille",
+      "ar": "الحجم"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000041",
+       "name": {
+        "en": "Quarter",
+        "fr": "Quart",
+        "ar": "ربع"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000042",
+       "name": {
+        "en": "Half",
+        "fr": "Moitié",
+        "ar": "نصف"
+       },
+       "maxQty": 1,
+       "deltaCents": 840,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000043",
+       "name": {
+        "en": "Whole",
+        "fr": "Entier",
+        "ar": "كامل"
+       },
+       "maxQty": 1,
+       "deltaCents": 3000,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000014",
+     "name": {
+      "en": "Extra toppings",
+      "fr": "Garnitures supplémentaires",
+      "ar": "إضافات علوية"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 20,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000044",
+       "name": {
+        "en": "Fried Onions",
+        "fr": "Oignons frits",
+        "ar": "بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000045",
+       "name": {
+        "en": "Sliced Almonds",
+        "fr": "Amandes effilées",
+        "ar": "لوز شرائح"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000046",
+       "name": {
+        "en": "Raisins",
+        "fr": "Raisins secs",
+        "ar": "زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000015",
+     "name": {
+      "en": "Remove toppings",
+      "fr": "Retirer des garnitures",
+      "ar": "إزالة إضافات"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 30,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000047",
+       "name": {
+        "en": "No Almonds",
+        "fr": "Sans amandes",
+        "ar": "بدون لوز"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000048",
+       "name": {
+        "en": "No Fried Onions",
+        "fr": "Sans oignons frits",
+        "ar": "بدون بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000049",
+       "name": {
+        "en": "No Raisins",
+        "fr": "Sans raisins secs",
+        "ar": "بدون زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000016",
+     "name": {
+      "en": "Extra Sahawiq (hot sauce)",
+      "fr": "Sahawiq supplémentaire (sauce piquante)",
+      "ar": "سحاوق إضافي (صلصة حارة)"
+     },
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "sortOrder": 40,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000050",
+       "name": {
+        "en": "Extra Sahawiq",
+        "fr": "Sahawiq supplémentaire",
+        "ar": "سحاوق إضافي"
+       },
+       "maxQty": 10,
+       "deltaCents": 95,
+       "sortOrder": 10
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "a7a10000-0000-4000-8000-000000000003",

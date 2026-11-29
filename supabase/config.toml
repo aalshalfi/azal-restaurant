@@ -1,2 +1,9 @@
 [functions.admin-team-access]
 verify_jwt = true
+
+[functions.stripe-checkout]
+verify_jwt = true
+
+# Stripe sends no Supabase token; the Stripe-Signature header is verified inside the function instead.
+[functions.stripe-webhook]
+verify_jwt = false

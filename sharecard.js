@@ -99,7 +99,7 @@
   document.addEventListener("click", (e) => { if (e.target && e.target.closest && e.target.closest("#placeDemoOrder")) tray = [...cart.entries()].filter(([, q]) => q > 0); }, true);
   function paint() { btn.textContent = L("btn"); btn.hidden = !(tray.length && msgBox.textContent.trim()); if (btn.hidden) status.textContent = ""; }
 
-  const slugOf = (id) => { try { const p = products.find((x) => String(x.id) === String(id)); return p ? p.slug : ""; } catch { return ""; } };
+  const slugOf = (id) => { try { const base = String(id).split("~")[0]; const p = products.find((x) => String(x.id) === base); return p ? p.slug : ""; } catch { return ""; } };
   const idOf = (slug) => { try { const p = products.find((x) => x.slug === slug); return p ? p.id : ""; } catch { return ""; } };
   const trayLink = () => { const code = encodeTray(tray, slugOf); if (!code) return ""; const u = new URL("menu.html", location.href); u.hash = "tray=" + code; return u.href; };
   function loadImage(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }

@@ -66,9 +66,26 @@
     if ([...t].length > NOTE_MAX) throw Object.assign(new Error("note_too_long"), { code: "note_too_long" });
     return t || null;
   }
+  // 0022: a cart key is a dish id, or "<dish id>~<option id>[*count].<option id>..." for a dish with chosen
+  // options (dish-options.js). The options travel as ids and counts; place_order prices them.
+  function lineOf(key, q) {
+    const [id, rest] = String(key).split("~");
+    if (!UUID.test(id)) return null;
+    const line = { menu_item_id: id, quantity: Number(q) };
+    if (rest) {
+      const options = [];
+      for (const part of rest.split(".")) {
+        const [o, n] = part.split("*"), c = n === undefined ? 1 : Number(n);
+        if (!UUID.test(o) || !Number.isInteger(c) || c < 1 || c > 20) return null;
+        options.push(c === 1 ? { option_id: o } : { option_id: o, quantity: c });
+      }
+      line.options = options;
+    }
+    return line;
+  }
   function buildOrder({ cart, choice, day, note, guest, branch, key, nowMs, redeem, phone, tipBps, tipCents }) {
     const items = [];
-    for (const [id, q] of cart) { const u = String(id); if (!UUID.test(u)) return null; items.push({ menu_item_id: u, quantity: Number(q) }); }
+    for (const [id, q] of cart) { const l = lineOf(id, q); if (!l) return null; items.push(l); }
     if (!items.length) return null;
     const body = { p_branch: branch || "ottawa", p_items: items, p_pickup_at: null, p_note: noteOf(note), p_idempotency_key: key };
     if (choice !== "asap") {
@@ -170,6 +187,30 @@
         }
         return order;
       },
+      // 0022: which payment flow the server runs. A server without 0022 has no azal_payments_mode and
+      // runs the fake-card test mode, so a 404 means "test".
+      async paymentsMode() {
+        if (!enabled) return null;
+        try { const r = await rpc("azal_payments_mode", {}); return (r && r.mode) || "off"; }
+        catch (e) { if (e.status === 404) return "test"; throw e; }
+      },
+      // Stripe Checkout (test mode): the Edge Function creates the session from the ORDER ROW and returns
+      // Stripe's hosted page. Only the order id (and a guest's order email) is sent: never an amount.
+      async stripeSession({ guestEmail, returnPath, lang } = {}) {
+        if (!order) throw Object.assign(new Error("no_order"), { code: "no_order" });
+        const token = (getToken && (await getToken())) || config.anonKey;
+        const body = { order_id: order.order_id, return_path: returnPath, lang };
+        if (guestEmail) body.guest_email = guestEmail;
+        let res;
+        try { res = await fetchFn(base + "/functions/v1/stripe-checkout", { method: "POST", headers: { apikey: config.anonKey, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+        catch { throw Object.assign(new Error("network"), { code: "network" }); }
+        let data = null; try { data = await res.json(); } catch {}
+        if (!res.ok || !data || typeof data.url !== "string" || !/^https:\/\/checkout\.stripe\.com\//.test(data.url)) {
+          const m = String((data && data.error) || "stripe_unavailable");
+          throw Object.assign(new Error(m), { code: /^[a-z_]+$/.test(m) ? m : "stripe_unavailable", status: res.status });
+        }
+        return data;
+      },
       async pay(cardNumber, guestEmail) {
         if (!order) throw Object.assign(new Error("no_order"), { code: "no_order" });
         const tok = cardToToken(cardNumber);
@@ -183,7 +224,7 @@
 
   // The guest's join link: the email travels in the URL FRAGMENT (never sent to any server) to member.html.
   const joinHref = (email) => "member.html#join=" + encodeURIComponent(String(email || "").trim().toLowerCase());
-  const api = { NOTE_MAX, createCheckout, cardToToken, validateGuest, normalizePhone, buildOrder, redeemView, tipAmount, torontoInstant, TEST_CARDS, joinHref };
+  const api = { NOTE_MAX, createCheckout, cardToToken, validateGuest, normalizePhone, buildOrder, lineOf, redeemView, tipAmount, torontoInstant, TEST_CARDS, joinHref };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   /* ---------- browser wiring ---------- */
@@ -220,6 +261,18 @@
       rcSubtotal: "Subtotal", rcDiscount: "Points reward", rcTax: "HST {pct}% on {base}", rcTip: "Tip", rcTipRate: "Tip ({pct}%)",
       rcTotal: "Total paid", rcNoTaxOnTip: "No HST is charged on the tip.", rcOrder: "Pickup code {code}",
       rcPickup: "Ready at {time}", rcPaid: "Paid", rcUnpaid: "Not paid yet", rcQty: "× {n}",
+      textStripe: "Payment is in test mode on Stripe’s secure page. Use the test card 4242 4242 4242 4242 with any future date and any CVC. No real money moves.",
+      payStripe: "Continue to secure payment", payStripeTotal: "Continue to secure payment · {total}", stripeGoing: "Opening Stripe’s secure payment page…",
+      stripeChecking: "Payment received by Stripe. Confirming your order…", stripePending: "Stripe is still confirming your payment. Your pickup code is {code}: this page updates when it is confirmed.",
+      stripeCancelled: "Payment was not completed and nothing was charged. Your order is still in your cart.",
+      e_price_changed: "A price in your order changed. Check your order and try again. Nothing was charged.",
+      e_option_unavailable: "One of your choices for a dish is no longer offered. Remove the dish and add it again.",
+      e_options_required: "A dish in your order needs a choice (such as a size). Remove it and add it again.",
+      e_options_too_many: "A dish in your order has more extras than it allows. Remove it and add it again.",
+      e_invalid_options: "A dish in your order has choices we could not read. Remove it and add it again.",
+      e_stripe_unavailable: "The secure payment page could not be opened. Nothing was charged. Please try again.",
+      e_stripe_test_key_missing: "Online payment is not set up yet. Nothing was charged.", e_payments_not_in_stripe_test_mode: "Online payment is off right now. Nothing was charged.",
+      e_already_paid: "This order is already paid.", e_order_closed: "This order can no longer be paid. Start again.",
       rcUnavailable: "The receipt could not be loaded. Your order is placed: the code above is what the counter needs."  },
     fr: { kicker: "MODE TEST", title: "Votre commande", text: "Le paiement est en mode test : utilisez une carte test ci-dessous. Aucun paiement réel n’est effectué.",
       guestName: "Votre nom", guestEmail: "Courriel pour le reçu et les points", phone: "Numéro de cellulaire (pour que la cuisine puisse vous appeler)", phoneMember: "Cellulaire pour cette commande (pour que la cuisine puisse vous appeler)", whoTitle: "Comment souhaitez-vous commander\u00a0?", whoSignIn: "Se connecter", whoJoin: "Créer un compte", whoGuest: "Continuer en invité", whoBack: "Vous avez un compte\u00a0? Connectez-vous plutôt", inSignInGo: "Se connecter et continuer", inJoinGo: "Créer le compte et continuer", inBack: "Retour", inToJoin: "Nouveau\u00a0? Créer un compte", inToSignIn: "Vous avez un compte\u00a0? Se connecter", inWelcome: "Vous êtes connecté. Votre commande est telle que vous l’avez laissée.", inSentTitle: "Vérifiez vos courriels", inSent: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous ici\u00a0: votre commande reste ouverte. Ou continuez en invité.", inSentPaid: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous\u00a0: les points de cette commande s’ajouteront alors à votre compte.", inSignInNow: "J’ai confirmé\u00a0: me connecter", whoGuestNote: "En invité, vous payez le même prix et le retrait est le même. Les points sont réservés aux membres\u00a0: pour récupérer ceux de cette commande plus tard, inscrivez-vous avec le même courriel.", joinBtn: "S’inscrire et recevoir ces points", e_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", e_phone_required: "Veuillez indiquer votre numéro de cellulaire.", e_invalid_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", signedAs: "Commande au nom de {email}",
@@ -246,6 +299,18 @@
       rcSubtotal: "Sous-total", rcDiscount: "Récompense en points", rcTax: "TVH {pct}\u00a0% sur {base}", rcTip: "Pourboire", rcTipRate: "Pourboire ({pct}\u00a0%)",
       rcTotal: "Total payé", rcNoTaxOnTip: "Aucune TVH n’est perçue sur le pourboire.", rcOrder: "Code de retrait {code}",
       rcPickup: "Prêt à {time}", rcPaid: "Payé", rcUnpaid: "Non payé", rcQty: "× {n}",
+      textStripe: "Le paiement est en mode test sur la page sécurisée de Stripe. Utilisez la carte test 4242 4242 4242 4242, une date future et n’importe quel CVC. Aucun paiement réel n’est effectué.",
+      payStripe: "Continuer vers le paiement sécurisé", payStripeTotal: "Continuer vers le paiement sécurisé · {total}", stripeGoing: "Ouverture de la page de paiement sécurisée de Stripe…",
+      stripeChecking: "Paiement reçu par Stripe. Confirmation de votre commande…", stripePending: "Stripe confirme encore votre paiement. Votre code de retrait est {code} : cette page se met à jour dès la confirmation.",
+      stripeCancelled: "Le paiement n’a pas été effectué et rien n’a été débité. Votre commande est toujours dans votre panier.",
+      e_price_changed: "Un prix de votre commande a changé. Vérifiez votre commande et réessayez. Rien n’a été débité.",
+      e_option_unavailable: "Un de vos choix pour un plat n’est plus offert. Retirez le plat et ajoutez-le de nouveau.",
+      e_options_required: "Un plat de votre commande demande un choix (par exemple une taille). Retirez-le et ajoutez-le de nouveau.",
+      e_options_too_many: "Un plat de votre commande a plus de suppléments que permis. Retirez-le et ajoutez-le de nouveau.",
+      e_invalid_options: "Un plat de votre commande a des choix illisibles. Retirez-le et ajoutez-le de nouveau.",
+      e_stripe_unavailable: "La page de paiement sécurisée n’a pas pu s’ouvrir. Rien n’a été débité. Veuillez réessayer.",
+      e_stripe_test_key_missing: "Le paiement en ligne n’est pas encore configuré. Rien n’a été débité.", e_payments_not_in_stripe_test_mode: "Le paiement en ligne est désactivé pour l’instant. Rien n’a été débité.",
+      e_already_paid: "Cette commande est déjà payée.", e_order_closed: "Cette commande ne peut plus être payée. Recommencez.",
       rcUnavailable: "Le reçu n’a pas pu être chargé. Votre commande est passée\u00a0: le code ci-dessus est ce qu’il faut au comptoir."  },
     ar: { kicker: "وضع التجربة", title: "طلبك", text: "الدفع هنا تجريبي: استخدم إحدى البطاقات التجريبية أدناه، ولن تُنقل أي أموال حقيقية.",
       guestName: "اسمك", guestEmail: "البريد لإيصالك ونقاطك", phone: "رقم الجوال (ليتصل بك المطبخ عند الحاجة)", phoneMember: "رقم الجوال لهذا الطلب (ليتصل بك المطبخ عند الحاجة)", whoTitle: "كيف تحب أن تطلب؟", whoSignIn: "تسجيل الدخول", whoJoin: "إنشاء حساب", whoGuest: "المتابعة كضيف", whoBack: "لديك حساب؟ سجّل الدخول بدلاً من ذلك", inSignInGo: "سجّل الدخول وتابع", inJoinGo: "أنشئ الحساب وتابع", inBack: "رجوع", inToJoin: "جديد هنا؟ أنشئ حساباً", inToSignIn: "لديك حساب؟ سجّل الدخول", inWelcome: "دخلت إلى حسابك، وطلبك كما تركته.", inSentTitle: "افتح بريدك", inSent: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول هنا، وطلبك يبقى مفتوحاً. أو تابع كضيف.", inSentPaid: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول، فتُضاف نقاط هذا الطلب إلى حسابك.", inSignInNow: "أكّدت بريدي: سجّل الدخول", whoGuestNote: "كضيف تدفع السعر نفسه ويصلك الطلب بالطريقة نفسها. النقاط للأعضاء فقط، ولتحصل على نقاط هذا الطلب لاحقاً سجّل عضويتك بالبريد الإلكتروني نفسه.", joinBtn: "انضم واجمع نقاط هذا الطلب", e_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", e_phone_required: "اكتب رقم جوالك.", e_invalid_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", signedAs: "تطلب بحسابك {email}",
@@ -272,6 +337,18 @@
       rcSubtotal: "المجموع الفرعي", rcDiscount: "مكافأة النقاط", rcTax: "ضريبة HST {pct}% على {base}", rcTip: "الإكرامية", rcTipRate: "الإكرامية ({pct}%)",
       rcTotal: "المبلغ المدفوع", rcNoTaxOnTip: "لا تُفرض ضريبة HST على الإكرامية.", rcOrder: "رمز الاستلام {code}",
       rcPickup: "جاهز في {time}", rcPaid: "مدفوع", rcUnpaid: "غير مدفوع", rcQty: "× {n}",
+      textStripe: "الدفع تجريبي على صفحة Stripe الآمنة. استخدم البطاقة التجريبية 4242 4242 4242 4242 بأي تاريخ مستقبلي وأي رمز CVC، ولن تُنقل أي أموال حقيقية.",
+      payStripe: "تابع إلى الدفع الآمن", payStripeTotal: "تابع إلى الدفع الآمن · {total}", stripeGoing: "نفتح صفحة الدفع الآمنة من Stripe…",
+      stripeChecking: "وصل الدفع إلى Stripe. نؤكّد طلبك الآن…", stripePending: "ما زالت Stripe تؤكّد دفعتك. رمز الاستلام {code}، وتتحدّث هذه الصفحة حين يتأكّد الدفع.",
+      stripeCancelled: "لم يكتمل الدفع ولم يُخصم شيء. طلبك ما زال في سلتك.",
+      e_price_changed: "تغيّر سعر في طلبك. راجع طلبك وحاول مجدداً. لم يُخصم شيء.",
+      e_option_unavailable: "أحد اختياراتك لطبق لم يعد متاحاً. أزل الطبق وأضفه من جديد.",
+      e_options_required: "طبق في طلبك يحتاج إلى اختيار (مثل الحجم). أزله وأضفه من جديد.",
+      e_options_too_many: "طبق في طلبك فيه إضافات أكثر من المسموح. أزله وأضفه من جديد.",
+      e_invalid_options: "تعذّرت قراءة اختيارات طبق في طلبك. أزله وأضفه من جديد.",
+      e_stripe_unavailable: "تعذّر فتح صفحة الدفع الآمنة. لم يُخصم شيء. حاول مجدداً.",
+      e_stripe_test_key_missing: "الدفع الإلكتروني لم يُجهَّز بعد. لم يُخصم شيء.", e_payments_not_in_stripe_test_mode: "الدفع الإلكتروني متوقف الآن. لم يُخصم شيء.",
+      e_already_paid: "هذا الطلب مدفوع بالفعل.", e_order_closed: "لم يعد ممكناً دفع هذا الطلب. ابدأ من جديد.",
       rcUnavailable: "لم يتمكّن الإيصال من التحميل. طلبك مُسجَّل، والرمز أعلاه هو ما يحتاجه الكاونتر."  },
   };
   const lang = () => { const l = document.documentElement.lang; return l === "fr" || l === "ar" ? l : "en"; };
@@ -336,6 +413,10 @@
   // T-30: tipRates stays null until the server states which rates the owner offers; while it is null the
   // section is not shown at all, so no guest is offered a tip the server would refuse.
   let tipRates = null, tipBps = 0;
+  // 0022: "test" = fake test cards on this page (pay_order_test); "stripe_test" = Stripe's hosted page in test
+  // mode; "off" = the server takes no payments. Until the server answers, the page keeps today's test flow.
+  let payMode = "test";
+  const stripeMode = () => payMode === "stripe_test";
   // Inline auth state: authMode null | "signin" | "join" | "sent" (join done, email confirmation pending);
   // authFrom "who" (the choice) | "guest" (the guest form's link) | "paid" (after a guest order); lockedEmail = that order's.
   let signedEmail = "";
@@ -421,7 +502,7 @@
   function paint() {
     if (kicker) kicker.textContent = L("kicker");
     if (title) title.textContent = L("title");
-    if (intro) intro.textContent = L("text");
+    if (intro) intro.textContent = L(stripeMode() ? "textStripe" : "text");
     if (demoNote) demoNote.hidden = true;
     box.querySelector("label[for=coName]").textContent = L("guestName");
     box.querySelector("label[for=coEmail]").textContent = L("guestEmail");
@@ -429,9 +510,12 @@
     box.querySelector("label[for=coNote]").textContent = L("note");
     $("coNote").placeholder = L("notePh");
     box.querySelector("label[for=coCard]").textContent = L("card");
+    // On Stripe's page the card is typed THERE: this page shows no card field at all.
+    box.querySelector("label[for=coCard]").hidden = $("coCard").hidden = $("coCardHelp").hidden = stripeMode();
     $("coCard").setAttribute("aria-describedby", "coCardHelp");
     $("coCardHelp").textContent = L("cardHelp");
-    btn.textContent = busy ? L("working") : co.order ? L("pay", { total: money(co.order.total_cents) }) : L("payPlain");
+    btn.textContent = busy ? L(redirecting ? "stripeGoing" : "working") : stripeMode() ? (co.order ? L("payStripeTotal", { total: money(co.order.total_cents) }) : L("payStripe"))
+      : co.order ? L("pay", { total: money(co.order.total_cents) }) : L("payPlain");
     paintPoints();
     paintTip();
     paintWho();
@@ -489,6 +573,13 @@
       const nm = (l === "ar" && it.name_ar) || (l === "fr" && it.name_fr) || it.name_en || "";
       const q = document.createElement("span"); q.className = "co-rc-item";
       q.textContent = nm + " " + L("rcQty", { n: nf().format(Number(it.quantity) || 0) });
+      // 0022: the options chosen for the dish, as the order recorded them.
+      const ops = Array.isArray(it.options) ? it.options : [];
+      if (ops.length) {
+        const sm = document.createElement("small"); sm.className = "co-rc-options";
+        sm.textContent = ops.map((x) => ((l === "ar" && x.name_ar) || (l === "fr" && x.name_fr) || x.name_en || "") + (Number(x.quantity) > 1 ? " \u00d7\u00a0" + nf().format(Number(x.quantity)) : "")).join(" \u00b7 ");
+        q.append(document.createElement("br"), sm);
+      }
       const amt = document.createElement("span"); amt.className = "co-rc-amount"; amt.textContent = money(Number(it.line_total_cents) || 0);
       li.append(q, amt); ul.append(li);
     }
@@ -541,7 +632,11 @@
     paint();
     await loadPoints();
     await loadTip();
+    try { const m = await co.paymentsMode(); if (m) payMode = m; } catch { /* keep the current flow */ }
+    paint();
   }
+  const PENDING = "azal-stripe-pending";
+  let redirecting = false;
   const unlock = () => { $("coName").disabled = $("coEmail").disabled = $("coPhone").disabled = false; };
   const showError = (code) => { $("coError").textContent = L("e_" + code) === "e_" + code ? L("e_error") : L("e_" + code); };
 
@@ -563,42 +658,92 @@
     const phone = rawPhone ? normalizePhone(rawPhone) : null;
     if (guestMode && !rawPhone) { showError("phone_required"); $("coPhone").focus(); return; }
     if (rawPhone && !phone) { showError("phone"); $("coPhone").focus(); return; }
-    if (!cardToToken($("coCard").value)) { showError("not_test_card"); $("coCard").focus(); return; }
+    if (!stripeMode() && !cardToToken($("coCard").value)) { showError("not_test_card"); $("coCard").focus(); return; }
     busy = true; paint();
     try {
       // script.js keeps `cart` and `pickupState` as top-level bindings shared across classic scripts.
       const c = typeof cart !== "undefined" ? cart : null;
+      const oc = typeof cartForOrder === "function" ? cartForOrder() : c;
       const ps = typeof pickupState !== "undefined" ? pickupState : { choice: "asap", plan: { day: "today" } };
       placedSig = sig();
-      await co.place({ cart: c, choice: ps.choice || "asap", day: ps.plan && ps.plan.day, note: $("coNote").value, guest, nowMs: Date.now(), redeem: guest ? 0 : redeem, phone, tipBps });
+      await co.place({ cart: oc, choice: ps.choice || "asap", day: ps.plan && ps.plan.day, note: $("coNote").value, guest, nowMs: Date.now(), redeem: guest ? 0 : redeem, phone, tipBps });
       $("coName").disabled = $("coEmail").disabled = $("coPhone").disabled = true; // the order is tied to these details now
+      // 0022: a cart with options must come back at the price the guest saw. A server still on place_order v4
+      // takes the same arguments but ignores options, so it would price a Half chicken as a Quarter: stop
+      // before any payment instead of charging something the guest did not choose.
+      if (c && [...c.keys()].some((k) => String(k).includes("~")) && Number(co.order.subtotal_cents) !== subtotalNow()) {
+        throw Object.assign(new Error("price_changed"), { code: "price_changed" });
+      }
       paint();
+      if (stripeMode()) {
+        const sess = await co.stripeSession({ guestEmail: guest && guest.email, returnPath: root.location.pathname, lang: lang() });
+        // The return trip: which order to confirm, and (for a guest) the email its receipt is read with.
+        // sessionStorage only: this tab, gone when it closes. The cart stays until the payment is confirmed.
+        try { root.sessionStorage.setItem(PENDING, JSON.stringify({ order_id: co.order.order_id, email: guest ? guest.email : "", code: co.order.order_code, pickup_at: co.order.pickup_at })); } catch {}
+        redirecting = true; paint();
+        root.location.assign(sess.url);
+        return;
+      }
       const r = await co.pay($("coCard").value, guest && guest.email);
       $("coCard").value = "";
       if (r.outcome === "paid") {
-        const o = co.order;
-        if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: o.order_code != null ? String(o.order_code) : "" }) + (guest ? " " + L("paidGuest", { email: guest.email }) : "");
-        // The persisted code in large type, so the guest can just show the phone at the counter.
-        if (msg && o.order_code != null) { const big = document.createElement("span"); big.className = "co-code"; big.textContent = String(o.order_code); msg.append(big); }
-        // T-02 / F-OWN-16: the join line is a real action for guests: the join form with this order's email, locked.
-        // T-22: it opens the join form right here, with that email locked (no page change).
-        if (msg && guest) { const a = document.createElement("button"); a.type = "button"; a.className = "button button-gold co-join"; a.id = "coJoin"; a.textContent = L("joinBtn"); const em = guest.email, nm = guest.name, ph = phone; a.addEventListener("click", () => { a.hidden = true; openAuth("join", "paid", em, { name: nm, phone: ph }); }); msg.append(a); }
-        root.AZAL_REDEEM_CENTS = 0; redeem = 0; tipBps = 0;
-        // The receipt is fetched after the payment, so it states the paid order, tip and HST number.
-        showReceipt(o.order_id, guest && guest.email);
-        try { c.clear(); if (typeof renderCart === "function") renderCart(); } catch {}
-        co.reset(); unlock(); box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true;
+        showPaid(co.order, guest, phone);
       } else {
         $("coError").textContent = L(r.reason === "insufficient_funds" ? "insufficient" : "declined");
       }
     } catch (e) {
       const code = (e && e.code) || "error";
-      if (["slot_full", "closed", "too_soon", "payment_window_expired", "item_unavailable", "invalid_items", "idempotency_conflict", "note_too_long", "points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only", "phone_required", "invalid_phone", "invalid_tip", "tip_exceeds_order", "tip_unavailable"].includes(code)) { co.reset(); unlock(); }
+      if (["slot_full", "closed", "too_soon", "payment_window_expired", "item_unavailable", "invalid_items", "idempotency_conflict", "note_too_long", "points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only", "phone_required", "invalid_phone", "invalid_tip", "tip_exceeds_order", "tip_unavailable", "price_changed", "option_unavailable", "options_required", "options_too_many", "invalid_options", "order_closed"].includes(code)) { co.reset(); unlock(); }
       if (["invalid_tip", "tip_exceeds_order"].includes(code)) { tipBps = 0; loadTip(); }
       if (["points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only"].includes(code)) { setRedeem(0, 0); loadPoints(); }
       showError(code);
-    } finally { busy = false; paint(); }
+    } finally { if (!redirecting) { busy = false; paint(); } }
   });
+  function showPaid(o, guest, phone) {
+    if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: o.order_code != null ? String(o.order_code) : "" }) + (guest ? " " + L("paidGuest", { email: guest.email }) : "");
+    // The persisted code in large type, so the guest can just show the phone at the counter.
+    if (msg && o.order_code != null) { const big = document.createElement("span"); big.className = "co-code"; big.textContent = String(o.order_code); msg.append(big); }
+    // T-02 / F-OWN-16: the join line is a real action for guests: the join form with this order's email, locked.
+    // T-22: it opens the join form right here, with that email locked (no page change).
+    if (msg && guest) { const a = document.createElement("button"); a.type = "button"; a.className = "button button-gold co-join"; a.id = "coJoin"; a.textContent = L("joinBtn"); const em = guest.email, nm = guest.name, ph = phone; a.addEventListener("click", () => { a.hidden = true; openAuth("join", "paid", em, { name: nm, phone: ph }); }); msg.append(a); }
+    root.AZAL_REDEEM_CENTS = 0; redeem = 0; tipBps = 0;
+    // The receipt is fetched after the payment, so it states the paid order, tip and HST number.
+    showReceipt(o.order_id, guest && guest.email);
+    try { const c = typeof cart !== "undefined" ? cart : null; c.clear(); if (typeof renderCart === "function") renderCart(); } catch {}
+    co.reset(); unlock(); box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true;
+  }
+  // 0022: back from Stripe. ?azal_pay=success|cancel&order=<id>. The page never trusts the URL for the
+  // outcome: "success" only means Stripe sent the guest back, so the order is read from the database
+  // (azal_receipt) until the webhook has marked it paid. The cart is cleared only then.
+  async function stripeReturn() {
+    let q; try { q = new URLSearchParams(root.location.search); } catch { return; }
+    const state = q.get("azal_pay"), orderId = q.get("order") || "";
+    if (!state) return;
+    try { const u = new URL(root.location.href); u.searchParams.delete("azal_pay"); u.searchParams.delete("order"); root.history.replaceState(null, "", u.pathname + u.search + u.hash); } catch {}
+    let pend = null; try { pend = JSON.parse(root.sessionStorage.getItem(PENDING) || "null"); } catch {}
+    if (!pend || pend.order_id !== orderId || !UUID.test(orderId)) return; // not this tab's order: say nothing
+    if (modal) { modal.classList.add("open"); document.body.classList.add("locked"); }
+    box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true;
+    if (state !== "success") {
+      try { root.sessionStorage.removeItem(PENDING); } catch {}
+      box.hidden = false; btn.hidden = false; if (pk) pk.hidden = false;
+      $("coError").textContent = L("stripeCancelled");
+      return;
+    }
+    if (msg) msg.textContent = L("stripeChecking");
+    const guest = pend.email ? { email: pend.email } : null;
+    for (let i = 0; i < 15; i++) {
+      let rc = null; try { rc = await co.receipt(orderId, pend.email || null); } catch {}
+      const o = rc && rc.order;
+      if (o && o.payment_status === "paid") {
+        try { root.sessionStorage.removeItem(PENDING); } catch {}
+        showPaid({ order_id: orderId, order_code: o.order_code, pickup_at: o.pickup_at }, guest, null);
+        return;
+      }
+      await new Promise((r) => setTimeout(r, i < 5 ? 1000 : 2000));
+    }
+    if (msg) msg.textContent = L("stripePending", { code: pend.code != null ? String(pend.code) : "" });
+  }
   $("coWhoGuest").addEventListener("click", () => { guestChosen = true; paint(); $("coName").focus(); });
   $("coWhoSignIn").addEventListener("click", () => openAuth("signin", "who"));
   $("coWhoJoin").addEventListener("click", () => openAuth("join", "who"));
@@ -683,5 +828,5 @@
   });
   // Reopening after success shows the form again.
   document.getElementById("checkoutButton")?.addEventListener("click", () => { box.hidden = false; btn.hidden = false; const pk = $("pickup"); if (pk) { pk.hidden = false; pk.before(authBox); } authGen++; authMode = null; authBusy = false; welcome = ""; });
-  prepare();
+  prepare().then(stripeReturn);
 })(typeof window !== "undefined" ? window : globalThis);

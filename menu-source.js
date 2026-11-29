@@ -40,6 +40,15 @@
         name: i18n.en.name, description: i18n.en.description, story: i18n.en.story,
         tag: i18n.en.tag, say: i18n.en.say, type: i18n.en.type,
         price: raw.priceCents / 100,
+        // 0022: the dish's option groups (size, extras, removals), as the database holds them. The
+        // storefront shows them and a running price; place_order prices them again and is the authority.
+        groups: (Array.isArray(raw.options) ? raw.options : []).map((g) => ({
+          id: String(g.id), name: g.name || {}, required: g.required === true,
+          min: Number.isInteger(g.min) ? g.min : 0, max: Number.isInteger(g.max) ? g.max : 1,
+          choices: (Array.isArray(g.choices) ? g.choices : []).filter((c) => Number.isInteger(c.deltaCents)).map((c) => ({
+            id: String(c.id), name: c.name || {}, deltaCents: c.deltaCents, maxQty: Number.isInteger(c.maxQty) && c.maxQty > 0 ? c.maxQty : 1,
+          })),
+        })).filter((g) => g.choices.length),
       };
     });
     return { categories, items, provisionalPrices: doc.provisionalPrices !== false };

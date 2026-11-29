@@ -23,7 +23,8 @@ test("list asks only for PAID, open orders of the branch, by pickup slot, with i
   assert.match(u, /fulfilment_status=not\.in\.\(handed_over,cancelled\)/);
   assert.match(u, /branch_slug=eq\.ottawa/);
   assert.match(u, /select=id,order_code,user_id,/, "user_id marks a guest order (null) for the reject call-note; the guest's name is never selected");
-  assert.match(u, /order_items\(quantity,item_name_en_snapshot,item_name_fr_snapshot\)/);
+  // 0022: the kitchen also gets each dish's options (size, extras, what to leave off).
+  assert.match(u, /order_items\(quantity,item_name_en_snapshot,item_name_fr_snapshot,order_item_options\(quantity,option_name_en_snapshot,option_name_fr_snapshot\)\)/);
   assert.match(u, /limit=500/);
   assert.match(u, /offset=0/);
   assert.match(u, /order=pickup_slot.asc.nullslast,placed_at.asc,id.asc/);
