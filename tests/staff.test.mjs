@@ -8,7 +8,7 @@ const CFG = { url: "https://x.supabase.co", anonKey: "anon" };
 
 test("next action per status: accept -> ready -> hand over; closed orders have none", () => {
   assert.deepEqual(T.NEXT, { placed: "accept", accepted: "ready", preparing: "ready", ready: "hand_over" });
-  assert.equal(T.code("9f3c2a10-0000"), "9F3C2A");
+  assert.equal(T.code({ order_code: "123456" }), "123456");
 });
 
 test("list asks only for PAID, open orders of the branch, by pickup slot, with items", async () => {
@@ -20,7 +20,7 @@ test("list asks only for PAID, open orders of the branch, by pickup slot, with i
   assert.match(u, /payment_status=eq\.paid/);
   assert.match(u, /fulfilment_status=not\.in\.\(handed_over,cancelled\)/);
   assert.match(u, /branch_slug=eq\.ottawa/);
-  assert.match(u, /select=id,user_id,/, "user_id marks a guest order (null) for the reject call-note; the guest's name is never selected");
+  assert.match(u, /select=id,order_code,user_id,/, "persisted order_code identifies the ticket; user_id only distinguishes Guest/Member; guest name is never selected");
   assert.match(u, /order_items\(quantity,item_name_en_snapshot,item_name_fr_snapshot\)/);
   assert.equal(calls[0][1].headers.Authorization, "Bearer STAFF");
 });
