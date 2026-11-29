@@ -128,6 +128,7 @@ select zz_eq('state 4 unclaimed-erased: no owner, no identity, no claim stamp, f
 
 \echo ----- an erased guest order can never be swept into an account afterwards
 insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000d6','solo@example.invalid',now());
+insert into public.profiles(id) values ('00000000-0000-0000-0000-0000000000d6') on conflict (id) do nothing;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d6',false) \gset
 select set_config('request.jwt.claim.email','solo@example.invalid',false) \gset
 set role authenticated;
