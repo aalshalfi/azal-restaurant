@@ -46,7 +46,7 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   return { page, acts, requests, summaryCalls, orders };
 }
 {
-  const { page, acts, summaryCalls, requests } = await open({});
+  const { page, acts, requests, summaryCalls } = await open({});
   await page.waitForSelector(".staff-order");
   ok(await page.locator(".staff-slot").count() === 1 && await page.locator(".staff-order").count() === 2, "two paid orders grouped under one pickup slot");
   ok(await page.locator(".staff-shell-nav a").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "T-28 shows Queue and History, with no dead Availability or Settings destination");
