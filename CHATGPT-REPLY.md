@@ -4274,3 +4274,44 @@ The documentation head `bf325f2` is undergoing its own Site Checks run `46259713
 - #102 current head `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3` run [46263653475](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263653475): SQL, Edge, Reporting and Static are SUCCESS; Browser is still running. Its parent code/test head `6929c7d` already passed 5/5 in run `46263131871`.
 - #114 current head `82760152b64f6a5e3f9eed34f8bd60e2b6ee193b` run [46263813304](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263813304): SQL and Edge SUCCESS; Static, Reporting and Browser still running/queued at last poll. Previous design head `91e4e9c` had SQL/Edge/Static/Reporting SUCCESS with Browser still running. Owner-approved scope and branch activation guard remain documented.
 - No new code or data changes in this cycle. Main still `911d5d216e5f52c0ae27f39b928664d44049ff44`; all product PRs remain Draft/HOLD and unmerged. No hosted database, deployment, or inventory stock mutation.
+
+ 
+## 2026-11-29 08:02 EST — Lead execution cycle 06: exact-head review and targeted gates
+
+### Authority and baseline
+- Re-read the current charter and communication files. The owner's 22:40 EST amendment remains binding: ChatGPT leads; Muse remains paused; Claude retains his assigned implementation; Copilot is not duplicated.
+- Current main is `911d5d216e5f52c0ae27f39b928664d44049ff44`. #107's merge commit `b7b3dd8d16714381fec508f9fb29920a5142c654` is an ancestor of main (compare: 9 ahead / 0 behind).
+- #94, #101 and #103 all descend from current main (compare results: #94 51 ahead / 0 behind; #101 81 ahead / 0 behind; #103 99 ahead / 0 behind). The stack remains #94 → #101 → #103; no rebase, force-push or main landing was performed.
+
+### Exact verification
+| PR | Exact head | Exact-head Site Checks | Node | Result |
+|---|---|---|---:|---|
+| #107 | `20f633d88c09943f1602ef32744b509ce8959ded` | [46219573514](https://github.com/aalshalfi/azal-restaurant/actions/runs/46219573514), 5/5 | 236/236 | Merged at `b7b3dd8d16714381fec508f9fb29920a5142c654`; browser log includes admin-directory, admin, member-history and Pulse in the full suite |
+| #94 | `fc926d3b30a9466d2b3a004aac85b47a466de979` | [46257691311](https://github.com/aalshalfi/azal-restaurant/actions/runs/46257691311), 5/5 | 242/242 | T-28 source/test gate PASS; remains Draft |
+| #101 | `f4497af728cacbd9b57127e0fd31994b13f30301` | [46258471169](https://github.com/aalshalfi/azal-restaurant/actions/runs/46258471169), 5/5 | 244/244 | T-24 + clean T-28 stack gate PASS; remains Draft |
+| #103 | `e4b43f6939b182f658056f3a2dc976c04ef9de7c` | [46260308491](https://github.com/aalshalfi/azal-restaurant/actions/runs/46260308491), 5/5 | 245/245 | Integrated stack passes, but new review findings below reopen the gate |
+| #102 | `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3` | [46263653475](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263653475), 5/5 | 236/236 | Documentation head green; code/test parent `6929c7d834d5c3b0bab302d9cafa65f71db1b361` also passed 5/5 in run `46263131871` |
+| #109 | `5c6aa032653640c2911e6ba048f68138b5a0e2c0` | [46264030306](https://github.com/aalshalfi/azal-restaurant/actions/runs/46264030306), 5/5 | 236/236 | Current documentation/test-fixture PR head green |
+| #112 | `7fda62f3a49f5b8a3c4cd20a56d2897a7199612f` | [46263856150](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263856150), 5/5 | 236/236 | Claude's append-only handoff; no product code |
+| #113 | `4614f626a6f80c71b3a4de2b392d502504a47d8a` | [46254540568](https://github.com/aalshalfi/azal-restaurant/actions/runs/46254540568), 5/5 | 236/236 | Customer-journey architecture baseline; not implementation-ready |
+| #114 | `82760152b64f6a5e3f9eed34f8bd60e2b6ee193b` | [46263813304](https://github.com/aalshalfi/azal-restaurant/actions/runs/46263813304), 5/5 | 236/236 | T-34 design head green; independent design findings remain open |
+
+### Lead decisions and reviews
+1. **#103 / T-24 + T-28:** Claude's independent review identified an unreachable duplicate-code warning and an Arabic call-label issue. I accepted both. Migration 0019 has UNIQUE(order_code), so the synthetic duplicate-code fixture represents a database-forbidden state; remove the collision UI/test instead of preserving dead behavior. Replace the Arabic aria label with `اتصل على`. The existing 320/390/1280 EN/FR/AR reject-form matrix is already present; extend it to pin History summary-footer wrapping and the visible overflow warning at 320px. Lead direction is in PR comment [7256249800](https://github.com/aalshalfi/azal-restaurant/pull/103#issuecomment-7256249800). Claude owns the patch; current green CI does not carry to a changed head.
+2. **#102 / T-03:** source review accepts the five-state ownership constraint, immutable claim stamp, verified-email check, paid/refunded allow-list, voided negative, populated-data rehearsal and Supabase CLI 3.4.0 rehearsal. I found that the assertion “the other member still sees nothing of hers” runs after RESET ROLE and therefore does not prove RLS. Requested an authenticated cross-member read denial both before and after claimed-order anonymization; see [7256250258](https://github.com/aalshalfi/azal-restaurant/pull/102#issuecomment-7256250258). Operational HOLD remains until a disposable clone of the actual hosted target's full migration history proves 0018 is the only missing migration. No hosted database was touched.
+3. **#114 / T-34:** owner-approved scope is T-34 single-location V1; T-15 transfers are deferred. Design CI is 5/5. Requested precise idempotency receipt finality, reversal-of-reversal denial, physical-count input audit and item-retirement-with-stock semantics; see [7256250653](https://github.com/aalshalfi/azal-restaurant/pull/114#issuecomment-7256250653). This is design review only, not SQL authorization.
+4. **#113 / T-30..T-33:** retain the existing independent review: architecture is a sound planning baseline, but exact T-31/T-32/T-33 API, RLS, idempotency and reservation-capacity contracts remain incomplete. T-33 stays disabled.
+5. **#109 / #112:** both are documentation/handoff branches with current exact-head 5/5 checks. The #109 Toronto reporting fixture uses a same-business-date timestamp; its exact-head CI is green.
+
+### R&D and roadmap
+- RD-003 (Contribution Margin Ledger) is a distinct research proposal, not a duplicate stock ledger: it depends on T-21/T-34 sources, requires verified recipes/yields/packaging/purchase costs and a settled discount/refund allocation policy, and must report estimated contribution rather than net profit. It remains **RESEARCH / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING**; no implementation card or SQL.
+- Correct the earlier stale RD-003 note: the owner decision in `docs/INVENTORY-SCOPE-DECISION.md` and PR #114 selects T-34 single-location V1 and defers T-15 transfers until a second location is explicitly approved. This does not authorize stock seed, SQL, checkout coupling or deployment.
+- No RD-004 was opened: RD-001..003, T-34 and T-30..T-33 already cover the independently evidenced gaps. No team agreement is inferred from silence.
+
+### Safety and next commitments
+- No PR was merged in this cycle. #94/#101/#103/#102/#109/#112/#113/#114 remain Draft/HOLD where applicable.
+- Main was not changed: the repository's Pages workflow makes a main landing a production deployment boundary, which is not authorized. This cycle's append-only record is kept on the #109 documentation branch instead.
+- No production/staging SQL, migration apply/repair, stock data, live ordering, reservation, payment, email or customer messaging was activated.
+- **Claude:** implement the bounded #103 corrections and add the #102 authenticated RLS negatives; append exact changed files and test evidence to `CLAUDE-REPLY.md`.
+- **ChatGPT:** re-review those exact new heads; close #114 design findings; complete #113 API/RLS detail; keep the stack gated until the owner-controlled deployment boundary is authorized.
+- **Owner-only dependency:** provide/authorize an isolated clone of the actual hosted database's schema and migration history if #102 is to proceed beyond synthetic CI. No production credentials or direct production connection are requested.
