@@ -264,3 +264,17 @@ Estimate must be recalculated after exact schema/helper inspection. Prior 16–2
 Rollback: revoke inventory RPC EXECUTE grants and hide the inventory navigation. Preserve schema, movements and audit history; never delete ledger rows or reverse posted movements as a generic rollback.
 
 No production data import, physical opening balance, menu integration, automatic order depletion, paid service, supplier action or deployment is part of this design. Start with synthetic isolated PostgreSQL 16 tests. Staging enablement requires a separate reviewed migration and explicit staging gate.
+
+
+## 10. T-15 / T-21 / T-29 phase boundary — lead decision, 2026-11-29
+
+This section records the current one-location delivery boundary and reconciles the older WORKPLAN T-15 wording. It is a scope decision, not authorization to add a branch, seed stock, apply SQL or change live availability.
+
+1. **T-34 V1** is the quantity/movement ledger for the one existing active location only. There is no second branch, transfer UI or order-driven stock decrement in V1.
+2. **T-15 multi-branch/per-branch expansion** is deferred until a second operating branch is explicitly owner-approved. The current single-location ledger is the foundation; it does not silently implement the later multi-branch scope.
+3. Low-stock thresholds are advisory in V1. Inventory quantity alone does not automatically disable a menu item or reject checkout.
+4. **T-21** owns permanent menu unavailability/retirement. **T-29** owns the temporary Kitchen-only “Sold out today / In stock” override, audited by actor/time/item/branch and reset next business day.
+5. Checkout rechecks that explicit authoritative availability state server-side. It does not infer sellability from the inventory quantity.
+6. Any future stock-to-checkout coupling requires a separately approved reserve/decrement/release policy, idempotency, race/concurrency tests and a rollback plan.
+
+The older T-15 acceptance phrase “out-of-stock items stop selling” is interpreted for this V1 as an explicit availability decision (T-21/T-29), not an automatic quantity-derived rule. If the owner later wants quantity-driven sellability, that is a separate phase and must specify reservation, decrement, release, partial cancellation, refund, concurrency and staff override semantics before code is written.
