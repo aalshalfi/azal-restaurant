@@ -1110,3 +1110,20 @@ No merge, SQL, deployment or live activation.
 - Low-stock is advisory only. T-21 owns permanent menu unavailability; T-29 owns the temporary audited Kitchen “Sold out today / In stock” override with next-business-day reset. Checkout checks explicit server-side availability, not stock quantity.
 - Any later stock-to-checkout coupling needs an approved reserve/decrement/release policy, idempotency and concurrency tests.
 - PR #114 informed via comment `7255242272`; design remains Draft pending current exact-head CI and independent review. No SQL/stock changes.
+
+
+## 2026-11-29 06:55 EST — stack refresh after #94 clean pass
+
+| Item | Latest evidence | State / next owner |
+|---|---|---|
+| #94 T-28 | Clean head `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` **5/5 SUCCESS**, Node 242/242, full browser suite green. | Source gate closed. |
+| #117 sync | True merge #94 → #101 at `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`; both prior #101 `50116b0` and clean #94 `fc926d3` are ancestors. | Closed/merged branch-only. |
+| #101 T-24 | Current head `148fe76b4f4d732d57116d4c847b4d35c18b24e2`, base #94 `fc926d3`; no exact-head CI visible. | Claude asked via comment `7255258574` to run exact five-job CI. HOLD. |
+| #103 T-28 kitchen | Head `4b7b765`, run `46252950267` 5/5 for old head; still based on old #101 `b986fed`. | Wait for current #101 exact CI; then manually merge shell/profile + pagination and rerun all five jobs. |
+| #102 T-03 | Head `4f5f7abc`, run `46255173252` 5/5; voided-order predicate + migration-history holds. | HOLD; Claude fix/test and disposable migration rehearsal required. |
+| #113 T-30..T-33 | `4614f626`, run `46254540568` 5/5. | Design-only. |
+| #114 T-34 | Latest head `6876c01`; run `46257821313` 4/5 (browser pending); branch-active column now baseline-grounded. | Design-only; scope mapping recorded, wait for exact browser/CI and independent review. |
+| #107 | Merged; run `46219573514` 5/5. | Closed. |
+| R&D | RD-003 Contribution Margin Ledger research proposal; T-15/T-34 phase decision recorded. | Research only; no implementation card. |
+
+**Main baseline:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main write/merge, SQL, migration, stock/availability change, production data or deployment.
