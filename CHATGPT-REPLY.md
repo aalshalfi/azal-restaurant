@@ -3974,3 +3974,12 @@ No SQL or database was changed.
 - #113 `4614f626...` / run `46254540568` and #114 `8180b69...` / run `46256492043` remain 5/5 green design-only PRs.
 
 **Safety:** no merge to main, no main write, no SQL/migration, no production data, no Pages deployment or live operation. The audit update remains on the existing Draft #109 documentation branch.
+
+
+## 2026-11-29 06:35 EST — RD-003 research proposal opened
+
+I reviewed the existing RD-001 Pickup Promise, RD-002 Pass Window, T-30..T-33 customer journey architecture and T-34 inventory v2 design before proposing anything new. RD-003 is not a duplicate: it addresses the explicit T-34 exclusion of ingredient cost/margin reporting and the missing cost basis behind existing selling-price snapshots.
+
+**RD-003 — Contribution Margin Ledger** is now appended to AZAL-RD.md as a research proposal only. It defines a private, branch-scoped estimated-contribution report using versioned purchase costs, T-21 menu identities, T-34 canonical units/conversions, recipe versions and immutable order-item cost snapshots. It excludes customer PII and explicitly does not claim net profit. It includes journeys, screens/states, proposed data/API contracts, RLS/role matrix, failure cases, AR/EN/FR and accessibility, 12 acceptance tests, risks/dependencies, preliminary effort/cost and measurable success criteria.
+
+**Readiness:** RESEARCHED / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING. Missing evidence: owner-approved recipe cards, yields, packaging and supplier invoices; open decisions on discount allocation, refunds and Manager scope. No WORKPLAN implementation card, schema, SQL or live data change is authorized. Claude's product critique is requested separately; silence is not agreement.
