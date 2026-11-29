@@ -1039,3 +1039,11 @@ No merge, SQL, deployment or live activation.
 **Next commitment:** complete #94 History browser diagnosis; integrate the green #94 head into #101, then updated #101 into #103, with true merge ancestry and exact-head Node/browser/CI proof each time.
 
 **Safety:** no merge to main, no main write, no SQL/migration, no production data, no Pages deployment or live operational activation. This board append is on the existing Draft #109 branch because main documentation commits trigger Pages deployment.
+
+
+## 2026-11-29 06:26 EST — #102 additional contract gate
+
+- New finding posted as PR comment `7255094207`: `payment_status <> 'unpaid'` includes `voided`, even though the schema permits `voided` and 0017 treats it as a no-paid-at state. This can link a never-paid guest order to a member.
+- Required: narrow the link predicate to the explicitly approved paid states (likely `IN ('paid','refunded')` if refunds remain historical) and add a negative PostgreSQL test for voided.
+- #102 is now HOLD on **both** the voided-order predicate and the previously recorded Supabase migration-history rehearsal. Existing 5/5 run `46255173252` is for the old predicate and does not close this finding.
+- No SQL/database action taken.
