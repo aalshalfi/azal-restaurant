@@ -139,20 +139,45 @@
       const h=screens[id].querySelector("h2")||title;
       if(h){if(!h.hasAttribute("tabindex"))h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}
     }
-    nav.addEventListener("click",e=>{const a=e.target.closest("a[data-destination]");if(!a)return;e.preventDefault();activate(a.dataset.destination,true);});
+    nav.addEventListener("click",e=>{const a=e.target.closest("a[data-destination]");if(!a)return;e.preventDefault();activate(a.dataset.destination,true);routeFromHash();});
     function routeFromHash(){
       const parts=location.hash.slice(1).split("/"),id=parts[0]||destinations[0],sub=parts[1]||"";
       activate(destinations.includes(id)?id:destinations[0],false);
       if(id==="orders"&&["active","scheduled","history"].includes(sub)){
-        const tab=rootEl.querySelector('[data-order-view="'+sub+'"]');if(tab){root.__AZALAdminRouting=true;tab.click();root.__AZALAdminRouting=false;}
+        const detail=rootEl.querySelector(".admin-order-detail");
+        if(detail){
+          const back=detail.querySelector(":scope > button");
+          if(back){root.__AZALAdminRouting=true;back.click();root.__AZALAdminRouting=false;requestAnimationFrame(routeFromHash);return;}
+        }
+        root.__AZALAdminOrderReturnView=sub;
+        const tab=rootEl.querySelector('[data-order-view="'+sub+'"]');
+        if(tab&&tab.getAttribute("aria-pressed")!=="true"){root.__AZALAdminRouting=true;tab.click();root.__AZALAdminRouting=false;}
       } else if(id==="orders"&&sub){
         const detail=rootEl.querySelector(".admin-order-detail");
         const card=[...rootEl.querySelectorAll('#adminScreen-orders [data-order-card="1"]')].find(x=>x.dataset.orderCode===sub.toUpperCase());
-        if(card&&!detail){const button=card.querySelector("button");if(button)button.click();}
+        if(detail){
+          const current=detail.dataset.orderCode||"";
+          if(current!==sub.toUpperCase()){
+            const back=detail.querySelector(":scope > button");
+            if(back){root.__AZALAdminRouting=true;back.click();root.__AZALAdminRouting=false;requestAnimationFrame(routeFromHash);return;}
+          }
+        }
+        if(card&&!rootEl.querySelector(".admin-order-detail")){
+          const view=card.dataset.scheduled==="true"?"scheduled":["handed_over","cancelled"].includes(card.dataset.status)?"history":"active";
+          root.__AZALAdminOrderReturnView=view;
+          const tab=rootEl.querySelector('[data-order-view="'+view+'"]');
+          if(tab&&tab.getAttribute("aria-pressed")!=="true"){root.__AZALAdminRouting=true;tab.click();root.__AZALAdminRouting=false;}
+          const button=card.querySelector("button");if(button)button.click();
+        }
       } else if(id==="orders"&&!sub){
-        const detail=rootEl.querySelector(".admin-order-detail");const close=detail&&detail.querySelector(":scope > button");
-        if(close)close.click();
-        const tab=rootEl.querySelector('[data-order-view="active"]');if(tab&&tab.getAttribute("aria-pressed")!=="true"){root.__AZALAdminRouting=true;tab.click();root.__AZALAdminRouting=false;}
+        const detail=rootEl.querySelector(".admin-order-detail");
+        if(detail){
+          const back=detail.querySelector(":scope > button");
+          if(back){root.__AZALAdminRouting=true;back.click();root.__AZALAdminRouting=false;requestAnimationFrame(routeFromHash);return;}
+        }
+        root.__AZALAdminOrderReturnView="active";
+        const tab=rootEl.querySelector('[data-order-view="active"]');
+        if(tab&&tab.getAttribute("aria-pressed")!=="true"){root.__AZALAdminRouting=true;tab.click();root.__AZALAdminRouting=false;}
       } else if(id==="customers"&&sub){
         const card=[...rootEl.querySelectorAll('#adminScreen-customers .admin-record[data-user-id]')].find(x=>x.dataset.userId===decodeURIComponent(sub));
         const detail=rootEl.querySelector(".admin-customer-detail");
@@ -161,7 +186,11 @@
         const detail=rootEl.querySelector(".admin-customer-detail");const back=detail&&detail.querySelector(":scope > button");
         if(back&&!detail.hidden)back.click();
       } else if(id==="more"&&sub){
-        const moreTargets={team:"adminTeamMembersTitle","orders-accounts":"adminOrdersAccounts","access-history":"adminTeamAudit"};
+        const moreTargets={team:"adminTeamMembersTitle","pending-invitations":"adminTeamInvitesTitle","orders-accounts":"adminOrdersAccounts","access-history":"adminTeamAudit"};
+        if(sub==="pending-invitations"){
+          const status=rootEl.querySelector("#adminTeamStatus");
+          if(status&&status.value!=="pending"){status.value="pending";status.dispatchEvent(new Event("change",{bubbles:true}));}
+        }
         const target=rootEl.querySelector("#"+(moreTargets[sub]||sub));if(target){target.scrollIntoView({block:"start"});target.setAttribute("tabindex","-1");target.focus({preventScroll:true});}
       }
     }
@@ -214,51 +243,102 @@
     const orderPanel=orders&&orders.querySelector('[data-admin-screen-part="orders"]');
     const home=rootEl.querySelector("#adminScreen-home");
     if(orderPanel){
+      if(!orderPanel.querySelector(".admin-order-tabs")){
+        const form=orderPanel.querySelector("form.admin-filter");
+        const tabs=make("div","admin-report-tabs admin-order-tabs");
+        for(const [id,label] of [["active",L("active")],["scheduled",L("scheduled")],["history",L("history")]]){
+          const b=make("button","button admin-detail-button",label);b.type="button";b.dataset.orderView=id;
+          b.addEventListener("click",()=>{
+            root.__AZALAdminOrderReturnView=id;
+            for(const x of tabs.querySelectorAll("button"))x.setAttribute("aria-pressed",String(x===b));
+            if(!root.__AZALAdminRouting&&location.hash!=="#orders/"+id)history.pushState(null,"","#orders/"+id);
+            const cards=[...orderPanel.querySelectorAll(".admin-record")].filter(x=>x.dataset.orderCard==="1");
+            for(const card of cards){
+              const status=card.dataset.status,scheduled=card.dataset.scheduled==="true";
+              card.hidden=id==="active"?(scheduled||["handed_over","cancelled"].includes(status)):id==="scheduled"?!scheduled:!["handed_over","cancelled"].includes(status);
+            }
+            if(form)form.hidden=false;
+          });
+          tabs.append(b);
+        }
+        orderPanel.prepend(tabs);
+      }
+      const routeParts=location.hash.slice(1).split("/");
+      const routeView=routeParts[0]==="orders"&&["active","scheduled","history"].includes(routeParts[1])?routeParts[1]:null;
+      const initialView=routeView||root.__AZALAdminOrderReturnView||"active";
+      const initialTab=orderPanel.querySelector('[data-order-view="'+initialView+'"]');
+      if(initialTab&&initialTab.getAttribute("aria-pressed")!=="true"){root.__AZALAdminRouting=true;initialTab.click();root.__AZALAdminRouting=false;}
       for(const card of orderPanel.querySelectorAll(".admin-record[data-order-card='1']")){
         const button=card.querySelector("button");
-        if(button&&!button.dataset.hashBound){
-          button.dataset.hashBound="1";
-          button.addEventListener("click",()=>{const code=card.dataset.orderCode;if(code&&location.hash!=="#orders/"+code)history.pushState(null,"","#orders/"+code);});
+        if(button&&!button.dataset.t27bHashBound){
+          button.dataset.t27bHashBound="1";
+          button.addEventListener("click",()=>{
+            if(!root.__AZALAdminOrderReturnView){
+              const selected=orderPanel.querySelector('.admin-order-tabs [aria-pressed="true"]');
+              root.__AZALAdminOrderReturnView=selected&&selected.dataset.orderView||"active";
+            }
+            const code=card.dataset.orderCode;
+            if(code&&location.hash!=="#orders/"+code)history.pushState(null,"","#orders/"+code);
+          });
         }
       }
-      const attention=[...orderPanel.querySelectorAll(".admin-record[data-order-card='1']")].filter(card=>card.dataset.paymentStatus==="paid"&&["placed","accepted","preparing","ready"].includes(card.dataset.status));
-      if(home&&attention.length&&!home.querySelector(".admin-needs-attention")){
-        const panel=make("section","admin-panel admin-needs-attention");panel.append(make("h2",null,L("needsAttention")));
-        for(const card of attention.slice(0,8)){
-          const link=make("a","admin-more-link",(card.querySelector("strong")?.textContent||"Order")+" · "+card.dataset.status);
-          link.href="#orders/"+card.dataset.orderCode;
-          link.addEventListener("click",e=>{e.preventDefault();history.pushState(null,"",link.href);const button=card.querySelector("button");if(button)button.click();});
-          panel.append(link);
-        }
-        home.append(panel);
-      }
-    }
-    const orderDetail=rootEl.querySelector(".admin-order-detail");
-    const orderClose=orderDetail&&orderDetail.querySelector(":scope > button");
-    if(orderClose&&!orderClose.dataset.hashBound){
-      orderClose.dataset.hashBound="1";
-      orderClose.addEventListener("click",()=>{if(location.hash!=="#orders")history.pushState(null,"","#orders");});
-    }
-    if(orderPanel&&!orderPanel.querySelector(".admin-order-tabs")){
-      const form=orderPanel.querySelector("form.admin-filter");
-      const tabs=make("div","admin-report-tabs admin-order-tabs");
-      for(const [id,label] of [["active",L("active")],["scheduled",L("scheduled")],["history",L("history")]]){
-        const b=make("button","button admin-detail-button",label);b.type="button";b.dataset.orderView=id;
-        b.addEventListener("click",()=>{
-          for(const x of tabs.querySelectorAll("button"))x.setAttribute("aria-pressed",String(x===b));
-          if(!root.__AZALAdminRouting&&location.hash!=="#orders/"+id)history.pushState(null,"","#orders/"+id);
-          const cards=[...orderPanel.querySelectorAll(".admin-record")].filter(x=>x.dataset.orderCard==="1");
-          for(const card of cards){
-            const status=card.dataset.status,scheduled=card.dataset.scheduled==="true";
-            card.hidden=id==="active"?(scheduled||["handed_over","cancelled"].includes(status)):id==="scheduled"?!scheduled:!["handed_over","cancelled"].includes(status);
+      const actionableOrders=[...orderPanel.querySelectorAll(".admin-record[data-order-card='1']")].filter(card=>card.dataset.paymentStatus==="paid"&&["placed","accepted","preparing","ready"].includes(card.dataset.status));
+      const pendingInvites=[...rootEl.querySelectorAll("#adminTeamInvites .admin-record")];
+      const alertItems=[
+        ...pendingInvites.slice(0,8).map(card=>({type:"invitation",card,text:card.querySelector("strong")?.textContent||"",href:"#more/pending-invitations"})),
+        ...actionableOrders.slice(0,8).map(card=>({type:"order",card,text:(card.querySelector("strong")?.textContent||"Order")+" · "+card.dataset.status,href:"#orders/"+card.dataset.orderCode}))
+      ];
+      if(home){
+        let panel=home.querySelector(".admin-needs-attention");
+        if(alertItems.length){
+          if(!panel){panel=make("section","admin-panel admin-needs-attention");home.append(panel);}
+          const signature=JSON.stringify(alertItems.map(item=>[item.type,item.text,item.href]));
+          if(panel.dataset.signature!==signature){
+            panel.replaceChildren(make("h2",null,L("needsAttention")));
+            for(const item of alertItems){
+              const link=make("a","admin-more-link",item.text);link.href=item.href;link.dataset.attentionType=item.type;
+              link.addEventListener("click",e=>{
+                e.preventDefault();
+                if(item.type==="invitation"){
+                  const moreNav=rootEl.querySelector('.admin-shell-link[data-destination="more"]');
+                  if(moreNav)moreNav.click();
+                }else{
+                  const ordersNav=rootEl.querySelector('.admin-shell-link[data-destination="orders"]');
+                  if(ordersNav)ordersNav.click();
+                  const view=item.card.dataset.scheduled==="true"?"scheduled":"active";
+                  const tab=orderPanel.querySelector('[data-order-view="'+view+'"]');
+                  if(tab&&tab.getAttribute("aria-pressed")!=="true")tab.click();
+                }
+                history.pushState(null,"",link.href);
+                if(root.__AZALAdminShellRouteHandler)root.__AZALAdminShellRouteHandler();
+              });
+              panel.append(link);
+            }
+            panel.dataset.signature=signature;
           }
-          if(form)form.hidden=false;
-        });
-        tabs.append(b);
+        }else if(panel)panel.remove();
       }
-      orderPanel.prepend(tabs);
-      const activeTab=tabs.querySelector('[data-order-view="active"]');
-      if(activeTab){root.__AZALAdminRouting=true;activeTab.click();root.__AZALAdminRouting=false;}
+      const orderDetail=orders&&orders.querySelector(".admin-order-detail");
+      if(orderDetail){
+        orderPanel.hidden=true;
+        orderDetail.classList.add("admin-order-detail-view");
+        const heading=orderDetail.querySelector("h2");
+        const codeMatch=String(heading&&heading.textContent||"").match(/([A-Z0-9]{6})\s*$/i);
+        if(codeMatch)orderDetail.dataset.orderCode=codeMatch[1].toUpperCase();
+        if(heading&&!orderDetail.dataset.focused){heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true});orderDetail.dataset.focused="1";}
+        orderDetail.setAttribute("role","region");
+        if(heading)orderDetail.setAttribute("aria-label",heading.textContent.trim());
+      }else{
+        orderPanel.hidden=false;
+      }
+      const orderClose=orderDetail&&orderDetail.querySelector(":scope > button");
+      if(orderClose&&!orderClose.dataset.t27bBackBound){
+        orderClose.dataset.t27bBackBound="1";
+        orderClose.addEventListener("click",()=>{
+          const returnView=root.__AZALAdminOrderReturnView||"active";
+          if(!root.__AZALAdminRouting&&location.hash!=="#orders/"+returnView)history.replaceState(null,"","#orders/"+returnView);
+        });
+      }
     }
     const morePanel=more&&more.querySelector("#adminTeamPanel");
     if(morePanel&&!morePanel.querySelector(".admin-more-links")){

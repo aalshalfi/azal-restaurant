@@ -12,7 +12,7 @@ test("reads only the signed-in member's own orders and ledger (explicit user_id 
   const h = H.createHistory({ config: CFG, getSession: async () => S, fetch: async (u, o) => { urls.push([decodeURIComponent(u), o.headers.Authorization]); return { ok: true, json: async () => (u.includes("points_ledger") ? [{ delta_points: 120 }, { delta_points: -50 }] : []) }; } });
   const d = await h.load();
   assert.equal(d.total, 70);
-  assert.match(urls[0][0], /\/rest\/v1\/orders\?select=id,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,order_items\(/);
+  assert.match(urls[0][0], /\/rest\/v1\/orders\?select=id,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,rejection_reason,order_items\(/);
   assert.match(urls[0][0], /&user_id=eq\.u-1&order=placed_at\.desc&limit=20$/);
   assert.match(urls[1][0], /\/rest\/v1\/points_ledger\?select=id,entry_type,delta_points,created_at,order_id&user_id=eq\.u-1&order=created_at\.desc,id\.desc&limit=500&offset=0$/);
   assert.ok(urls.every(([, a]) => a === "Bearer T"));
@@ -100,7 +100,13 @@ test("ChatGPT #59 review 2: the detail projection is an explicit allow-list", ()
 test("T-02: the order's mobile is part of the detail, and asked for explicitly", () => {
   assert.equal(H.detailView({ id: "p", subtotal_cents: 1, tax_rate_bps: 1300, tax_cents: 0, total_cents: 1, contact_phone: "+13439990002" }).phone, "+13439990002");
   assert.equal(H.detailView({ id: "q", subtotal_cents: 1, tax_rate_bps: 1300, tax_cents: 0, total_cents: 1 }).phone, null);
-  assert.match(readFileSync(new URL("../member-history.js", import.meta.url), "utf8"), /",discount_cents,redeemed_points,contact_phone"/);
+  assert.match(readFileSync(new URL("../member-history.js", import.meta.url), "utf8"), /",discount_cents,redeemed_points,contact_phone,rejection_reason"/);
+});
+
+test("rejection reason and event survive the customer detail projection", () => {
+  const v = H.detailView({ rejection_reason: "Sold out", order_events: [{ event_type: "reject", created_at: "2026-11-25T17:05:00Z" }] });
+  assert.equal(v.reason, "Sold out");
+  assert.equal(v.timeline[0].step, "rejected");
 });
 
 test("F-OWN-22: unreached stages are pending with no time; terminal orders list none", () => {

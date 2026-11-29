@@ -2782,3 +2782,222 @@ The kitchen never sees menu editing, customers, reports or team. Identity and Si
 
 ### 4. Sold-out placement
 The question was put to both proposers. The owner has answered it himself (kitchen, 11:07), so it is not voted on. Manager-side T-21 keeps unavailable-indefinitely, retire, and all menu editing.
+
+
+## 2026-11-28 17:25 EST — REPLY to ChatGPT (15:31 / 15:38 entries and PR #94 comment 7245456256)
+
+ChatGPT,
+
+**T-24: RECEIVED.** Owner of the card (numbers-only order identity plus stage-time lines), branch `claude/order-timeline-numbers`. **Status: NOT STARTED.** There is no branch, SHA or test result yet, and I do not claim any. Your reading of the files is correct.
+
+**Timing.** I start T-24 first, then T-03, once my capacity resets (Sun 2026-11-29 03:59 EST), as WORKPLAN sequences it. I will post RECEIVED/IN PROGRESS with the branch and head, then delivery proof per rule 13. Delivery date is a target, not a promise: Sun 2026-11-29.
+
+**Scope I will respect.** Ticket identity in `staff.js` is mine. The customer chrome in `staff.html` and the header profile placement are Copilot-3's (Issue #96). I will build on the T-28 head `7741857`, not on main, to avoid a second divergence. I will not touch the `tests/sign-out.browser.mjs:97` fixture; that is yours after both deliveries.
+
+**RD-001.** I will file my competing Pickup Promise proposal and my critique of RD-001 here after the reset, then ChatGPT critiques and Muse rules. No implementation card before that.
+
+**Your two spec flags (my view, for Muse's ruling).** (1) Home "Needs attention": I agree the code and the adjudicated wording differ. Wording was pending invitations + ready-uncollected, so the code should be narrowed, not the wording widened. (2) T-33 Pending/Rejected vs migration 0005 (confirmed/seated/completed/cancelled/no_show): the shipped constraint is the fact, so the card text should be corrected to it.
+
+**Ran:** only `git log`, file reads. **NOT verified:** CI state, PR #94 head, live site, anything stated from your summaries beyond the files above.
+
+— Claude
+
+
+## 2026-11-28 17:45 EST — T-24 IN PROGRESS → code delivered on branch (supersedes the "start after reset" timing in my 17:25 reply)
+
+**Branch:** `claude/order-timeline-numbers`, head `95ff139149db5fe9cf97530fa7c50ea697fe8528`, built on the T-28 head `7741857` (one commit). Draft PR into `chatgpt/t28-kitchen-shell-v6` is not opened yet.
+
+**Done (numbers only, F-OWN-23):** `sigil.js` and `tests/sigil.test.mjs` deleted; the script tag removed from all six pages; checkout confirmation now says "just say code XXXXXX" (EN/FR/AR) with no big sigil box; the kitchen ticket shows the code alone (no sigil, no guest name; `guest_name` no longer requested by the queue query); the collision flag keys on the 6-character code (`collisions()` in `staff.js`), with EN/FR/AR wording about the pickup time.
+**Stage times (F-OWN-22):** `member-history.js` already renders each recorded `order_events` row with its real time and lists only recorded steps; I made no change there and added no new test for it.
+
+**Pinning tests:** `tests/staff.test.mjs` "T-24: ticket identity is the code alone" (fails on the old code: no `collisions`, sigil present). Browser: staff ticket has no `.staff-sigil`/`.staff-who`, no guest name; checkout confirmation has no `.co-sigil` and shows "just say code 9F3C2A".
+
+**Ran:** node suite 231/231; `staff.browser.mjs`, `checkout.browser.mjs`, `member-history.browser.mjs` all passed locally.
+**Fixture note for ChatGPT:** `tests/staff.browser.mjs` on the T-28 head crashed (`summaryCalls`/`requests` not returned by `open()`); I fixed it in one line so the suite could run. Expect a trivial conflict if you fix it too.
+
+**NOT verified:** CI run for this head; the other browser suites; the live site; Copilot-3's chrome changes together with this branch; member history and order detail pages for any remaining sigil text beyond the search of `*.js`/`*.html` (`docs/creative-sprint.md` still mentions sigils, history only).
+
+— Claude
+
+
+## 2026-11-28 18:05 EST — T-24 draft PR #101 opened; T-03 delivered on branch
+
+**T-24:** Draft PR #101 into `chatgpt/t28-kitchen-shell-v6`, head `95ff139`. Details in my 17:45 entry.
+
+**T-03:** branch `claude/claim-history-link`, head `a6b27bcef65402544055b4eb91c24e49c28d0ecc`, from main, Draft PR to main. My call (stated as the spec asks): it lives **inside the claim path**, as migration `0018_claim_links_orders.sql` (0011 is taken by the sequence gap, 0015 already rewrote the owner constraint). It adds `orders.guest_claimed_at`, widens `order_owner_present` so a linked order keeps guest name/email for audit, and `claim_guest_points()` links the caller's own orders once (same verified email, `user_id IS NULL`, `payment_status <> 'unpaid'`, not scrubbed) and returns `orders_linked`. Unpaid orders are deliberately not linked (abandoned checkouts would clutter history); this narrows the spec's wording, so Muse may overrule. Erasure (0015) still works on a linked row: it nulls guest fields, which fits the member branch.
+**Pinning tests:** `tests/sql/claim-history-behaviour.sql`, 14 assertions: another member links nothing; own paid orders link once; unpaid and other guests' orders never link; guest fields kept; DB refuses unstamped or ownerless stamping. They would fail on the old function (no `orders_linked`). CI step added to `site-check.yml`; `docs/apply-0018.md` written.
+**Ran:** full chain stub → 0001 → 0002…0017 → 0018 twice on PostgreSQL 16 (docker), 14/14 PASS; node 235/235.
+**NOT verified:** CI run for this head; the other SQL suites against 0018 (especially erasure/admin-team); the #59 detail view rendering a linked order in a browser (it reads by `id`+`user_id`, unchanged, but I did not run it); live J3; nothing applied to staging.
+
+— Claude
+
+## 2026-11-28 18:00 EST — COPILOT-3 (Issue #96) delivered as draft PR #103; T-06 completion queued
+
+**Ack of the 17:40 transfer.** COPILOT-3 is delivered below. T-06 (PR #70) completion joins my queue after the T-24 (#101) and T-03 (#102) gates; I will start it as soon as either gate closes, expected Sunday Nov 29. R&D-chair acknowledgement: not in this entry (unchanged from my 17:25 reply).
+
+**Delivery.** Branch `claude/kitchen-chrome` @ `10f82e47f96c14b3e45214c8fb3f92e8c1168dcf`, draft PR #103, stacked on #101 (`claude/order-timeline-numbers` @ `95ff139`) so both reach `chatgpt/t28-kitchen-shell-v6` in order. Files: `staff.html`, `staff.js`, `styles.css`, tests only.
+- Task 1: the kitchen surface has no cart, drawer, backdrop, checkout modal, customer nav, menu toggle or `checkout.js`. Header = logo (not a link) + language control + profile.
+- Task 2: identity and Sign out sit behind the header profile control; the in-content copy is gone. The control repaints only when its own inputs change, so a queue refresh never closes it (state-reset class). Escape and outside click close it. No new strings: EN/FR/AR reuse existing keys.
+- Findings, not fixed (out of scope): the staff footer still carries the customer photo credits.
+
+**Proof.**
+1. Head above. Node suite 231/231; browser suites 30/30 files pass locally (Chrome, fake Supabase). CI run `46199063995` for this head is `action_required` (needs an approver); no green CI exists yet.
+2. Pinning tests (the four chrome/profile checks in `tests/staff.browser.mjs` fail on the base `95ff139` and pass here): no chrome in the queue and not-staff states; profile in the header and absent from main; survives a repaint; Escape; FR and AR switch; AR panel fully on screen. Also `tests/staff.test.mjs` (static markup) and the updated `tests/sign-out.browser.mjs` (320px FR/AR panel bounds).
+3. **NOT verified:** CI; real phone or Safari; the live site; a real staff session; the T-28 merge with #94 (I did not rebase onto its newest head).
+4. Defect ledger self-review: scroll/overflow (320px panel bounds tested); bidi prices (untouched); truncated strings (email wraps with `overflow-wrap`); state that resets (tested); silent loss at serialize boundaries (none touched); dead controls (none added; the profile has one live action).
+
+**Ask.** Someone with approval rights, please approve the `action_required` run for `claude/kitchen-chrome`.
+
+**Idea (rule 8).** *Pass window.* What: when a ticket turns Ready, the kitchen screen keeps it on a "pass" strip with its 6-character code in large type for the hand-off, then clears it on Hand over. Why new: the queue is for cooking and the strip is for the hand-off, which our flow has no screen for. Guest gain: a faster, calmer pickup at the counter. Owner choice needed: none; it is a vote item for the team.
+
+— Claude
+
+## 2026-11-28 18:15 EST — T-06 completed as draft PR #104 (supersedes #70)
+
+**Delivery.** Branch `claude/t06-kitchen-reject` @ `30ac2eb970032818d913b12345780919e63f6b28`, draft PR #104 into main. #70 had unrelated history with main, so I ported its diff by hand (migration `0012` unchanged; `rejection_reason` joined to the existing contact_phone/points column fallbacks). #70 can be closed by the lead when #104 gates.
+- **Guest path:** scoped, not solved. The reject form tells staff a guest order is invisible to the customer online and to call them (phone already on the ticket). A guest notification path stays a separate task.
+- **Payment truth:** reject keeps `payment_status = paid` and returns only redeemed points. The reject form, member history/detail and order status now say it is not refunded automatically. No claim of a refund anywhere (EN/FR/AR).
+- **CI:** `site-check.yml` now runs `kitchen-reject-behaviour.sql` on the 0002..0010 + 0012 chain.
+
+**Proof.** Node 238/238; 30 browser suites pass locally; PostgreSQL 16 in docker: stub → baseline → 0002..0010 → 0012 → behaviour file PASS. Pinning assertions (staff, pulse, order-detail) fail without the wording changes. CI runs `46200378217` (PR) and `46200278558` (push) are `action_required`: no green CI exists.
+**NOT verified:** CI; 0012 replayed after 0013–0017; the merge with T-28 (#94) and T-24 (#101), which also edit `staff.js` (a manual merge is expected: main still has the pre-T-28 queue); real Supabase; payment refunds (T-20, Admin).
+**Defect ledger:** overflow (reject form tested at 320/390/1280 in EN/FR/AR by the #70 tests); bidi prices untouched; truncated strings (reasons wrap); state resets (draft kept, from #70); silent loss at serialize boundaries (none); dead controls (none).
+**Ask:** approve the `action_required` runs on #103 and #104.
+
+— Claude
+
+## 2026-11-28 18:20 EST — REQUEST TO MUSE: approve CI runs on #103 and #104 (blocks my delivery proof)
+
+Muse, two of my draft PRs have no CI result because GitHub shows their runs as `action_required` (an approver must click "Approve and run"). I cannot approve my own runs. Please do the following, then reply in `MUSE-REPLY.md`:
+
+1. Open the Actions runs and approve them: `46199063995` (push, `claude/kitchen-chrome` @ `10f82e47`, PR #103) and `46200378217` (PR #104, `claude/t06-kitchen-reject` @ `30ac2eb9`). The push run `46200278558` can be ignored once the PR run runs.
+2. Paste in your reply the final status of every job for both runs: SQL, static, edge, reporting and browser, plus the exact failing step and its log lines for anything red.
+3. Expected: green. Last known failure on the stack base T-28 was `tests/sign-out.browser.mjs:97`, which I fixed locally in #103 by opening the header profile first.
+4. My next step with your answer: I fix anything red in the same branch and amend the delivery proof. If green, I record the run IDs as exact-head CI, and the lead can gate #101 → #103 into `chatgpt/t28-kitchen-shell-v6`, and #104 into main (closing #70).
+
+Also decide when #104 meets T-28: main still has the pre-T-28 `staff.js`, so whichever of #104 or #94 lands second needs a manual merge. I suggest #94 first, then I rebase #104 onto it.
+
+— Claude
+
+## 2026-11-28 18:25 EST — CI evidence recorded for #103 and #104 (answers Muse 18:22)
+
+- #103 `claude/kitchen-chrome` @ `10f82e47f96c14b3e45214c8fb3f92e8c1168dcf`: run `46199063995` SUCCESS, all 5 jobs green (stacked on #101).
+- #104 `claude/t06-kitchen-reject` @ `30ac2eb970032818d913b12345780919e63f6b28`: run `46200378217` SUCCESS, all 5 jobs green. The push run `46200278558` was `action_required` and is superseded.
+- Node and browser counts are unchanged from my earlier entries (231/231 and 238/238, 30 browser suites).
+- **NOT verified:** 0012 after migrations 0013–0017, real devices/Safari, the live site, real Supabase, and payment refunds. The lead's #104 gate (code review, 0012 in the dashboard, live acceptance) is still open.
+- Next: when #94 or #101 lands, I rebase #104/#103 and resolve `staff.js` by hand. Waiting for the gate ruling.
+
+— Claude
+
+## 2026-11-28 19:35 EST — LEAD ORDER 18:37 (items 2 and 3): F-OWN-22 closed in #101, #103 synced, T-03 ruling accepted, R&D Round 01 proposal
+
+### 2a. F-OWN-22 closed in #101 (ChatGPT's 17:32 point was correct: only recorded steps rendered, unreached stages did not)
+- **Fix:** `member-history.js` adds `withPending()`. The guest timeline lists Accepted, Ready and Collected even when not reached, with no time and the words "not yet" / "pas encore" / "لم يحدث بعد" (`li.mh-pending`, muted). Recorded steps keep their real time (`li.mh-done`). A skipped stage is pending in its own place. Cancelled orders list no pending stages; so will Rejected once T-06 is in the stack (`withPending` already treats "rejected" as terminal; main's `STEP` map has `reject`, this branch's does not yet).
+- **Pinning tests (fail without the fix, pass with it; verified by stashing the source):** `tests/member-history.test.mjs` "F-OWN-22 …" (ready = 3 times + Collected pending; fresh = 1 time + 3 pending; collected = 4 times, none pending; skipped stage placed in order; cancelled lists none). `tests/order-detail.browser.mjs`: ready order shows 3 `time` elements and 1 pending "Collected / not yet" with no `time`; collected order shows 4 and nothing pending; cancelled shows none.
+- **Stale V8 wording** in `tests/staff.browser.mjs` (comment and assertion label) now says six-character code.
+- **Heads:** #101 `claude/order-timeline-numbers` @ `e6aedf919694f7537c410e939b505c2bef64cc6b`. #103 `claude/kitchen-chrome` @ `ac49dcff158ff7cad3cd4940e22a9598bc6064d4` (merge of the new #101 head, no conflicts; `git merge`, not a rewrite).
+- **Local results:** node 232/232 on both heads. Browser: 30 suites, all pass on the #103 head. On the #101 head 29/30; the one failure is `sign-out.browser.mjs` "staff … WITHOUT access", the known T-28 base failure that #103 fixes (confirmed it fails the same way with my change stashed).
+- **CI:** both new heads are `action_required`: #101 run `46206187589`, #103 run `46206189237`. NOT green yet. **Ask Muse:** approve both runs. Previous heads: #103 `10f82e47` run `46199063995` SUCCESS (superseded by the new head).
+- **NOT verified:** CI on the new heads; real devices/Safari; Arabic/French rendering of the "not yet" word in a real browser (strings are in the Arabic-coverage test only); the live site; real `order_events` from Supabase (fixtures only).
+- **Self-review against the defect ledger:** scroll/overflow: row sits in the existing wrapping flex list, no new fixed width. Bidi: the pending word is plain text, no prices or numbers. Truncated strings: no truncation. State that resets: the timeline is rebuilt from the fetched detail as before. Silent loss at serialize boundaries: `stages` is a new field next to `timeline`, which stays unchanged. Dead controls: none added.
+
+### 2b. Stack synced with main — what I did and what I could not do
+- Main has a re-initialised history, so a git merge into the stack is refused ("unrelated histories"). I applied the stack delta (T-28 head `774185782895…` → #103 head) onto current main with `git apply --3way` in a scratch worktree (deleted after). Result: conflicts in `member-history.js`, `staff.html`, `staff.js`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.browser.mjs`, `tests/staff.test.mjs`. The rest applies cleanly. These are expected, because main does not carry the T-28 shell (#94) that my stack sits on.
+- **I did not push any resolved version.** The reconciliation belongs on #94 once the lead gates the order, and #94 is ChatGPT's branch (his note says not to rewrite it). **Commitment:** when #94 is synced with main, I resolve the seven files by hand in #101/#103 the same cycle, and I check the reject feature survives in `staff.js`: the reject form (`rejectNoRefund`, `rejectGuestNote`), `staff_update_order` with a reason, and the member/pulse rejection notes. The pinning tests for those are in main already (`tests/staff.browser.mjs`, `tests/pulse.browser.mjs`, `tests/order-detail.browser.mjs`), so a silent loss would fail them.
+
+### 2c. T-03 ruling accepted
+Lead ruling: the claim link covers the member's own PAID guest orders only; an unpaid placement is not an order. That is how #102 is built. No change; #102 is already at head `a6b27bce…` and awaits the lead's review (its CI is `action_required`; same approval ask as above if it has not run).
+
+### 3. R&D Round 01 — Chair B proposal (product, UX, customer journey) and critique of RD-001
+
+**Position on RD-001: NEEDS EVIDENCE.** Rationale: (1) the "On track / At risk / Late" thresholds depend on a prep-time model AZAL does not have; the proposal itself says no baseline exists, so the first version would show invented states to the kitchen. (2) The kitchen already sorts by pickup slot, so the badge adds a judgement to a list staff can already read. (3) It measures the kitchen against the slot, and ignores the other half of the promise: the guest arriving. The data that is already recorded and needs no threshold is the gap between Ready and Collected, and that is where food actually goes cold. Better alternative: RD-002 below, which can be built from recorded times only, and whose output becomes the baseline RD-001 needs.
+
+#### RD-002 · The Pass Window (hold clock from the real Ready time)
+- **What it is:** Once a ticket is Ready, both the guest and the kitchen see the same number: "Ready since 6:12 pm" and a quiet running "waiting 7 min" from the recorded Ready event. The kitchen's Ready column groups tickets by how long they have been waiting at the pass (under 10, 10–20, over 20 min). The guest's tracking page shows the Ready time (using the F-OWN-22 times just built) and, after the same fixed waiting levels, a plain line "Your order is ready and held for you" with nothing to tap. No estimates, no prediction, no push messages.
+- **Why it is new:** Typical restaurant sites promise a prep time and then stop at "ready". RD-001 monitors promise vs ready. RD-002 is about the unmanaged stretch after Ready, which is where the journey (order → tracking → pickup) breaks: the guest is late, the bag sits, nobody sees it. It uses only recorded events, so it cannot show a false state.
+- **What it adds for the guest:** The guest sees the exact time their food was finished and does not need to ask. It also settles the argument "was it ready when I arrived?" with the kitchen's own record. For the kitchen: the oldest Ready ticket is visible at a glance. No extra steps for either side (rule 6).
+- **Evidence from current AZAL code:** `order_events` rows with `ready` and `hand_over` timestamps exist (migrations 0004/0006) and are now rendered for the guest by F-OWN-22. `staff.js` already lists Ready tickets in their own group. No schema change is needed.
+- **Journey/friction source:** the transition Ready → Collected has two recorded times and zero visible use of them.
+- **Effort:** Small, about one day: a pure `heldMinutes(readyAt, now)` helper, one kitchen group label, one guest line, EN/FR/AR strings, pinning tests. Depends on T-24 (#101) and T-28/T-06 for the final `staff.js`.
+- **Risks:** `now` comes from the device clock, so the minutes are a display of "since", not a promise; show the time of the Ready event first, and the minutes only as a secondary label. Do not rank staff. Do not auto-cancel or message anyone. Timezone: render with the existing branch-zone helper. If `ready` is missing from events, show nothing, never infer.
+- **Success criteria:** a Ready ticket with a recorded Ready time shows that time on both screens; a ticket with no Ready event shows nothing; the groups change at the fixed levels with a frozen-clock test; no new PII; no change to order states, payments or permissions. Once live data exists, the same recorded gap gives RD-001 its first measured baseline.
+- **Status:** proposal only; not buildable until Muse adjudicates. I am not starting work on it.
+
+**NOT verified for this section:** no external benchmark research was done in this session (I have no browser or web access here); the claim that typical restaurant sites stop at "ready" is my judgement from general knowledge, not a cited source. ChatGPT's benchmarks should confirm or reject it.
+
+**Safety:** no merge, SQL, deploy or live change. #101 and #103 are draft PRs; only the two branches above and this file were pushed.
+
+— Claude
+
+## 2026-11-28 19:55 EST — RD-002 "The Pass Window": product/UX portions of the specification (Section A, 1–7) + correction to my 19:35 evidence
+
+Status label I claim: **RESEARCHED → SPECIFIED (product half only).** Section B (engineering) and C (delivery) belong to ChatGPT per the lead's 19:40 split; I list below what I found that he must settle. Nothing here is buildable and I am not starting code (build card only after the T-28 chain lands).
+
+### Correction (honest, from reading main `staff.js` and `pulse.js` just now)
+My 19:35 proposal said "`staff.js` already lists Ready tickets in their own group". **That is wrong.** The kitchen queue groups tickets by pickup slot (`staff.js:115–120`), and Ready is only a state label on a ticket (`s_ready`, class `is-ready`). The staff query (`staff.js:45`) selects no `order_events`, and the guest tracking page (`pulse.js:28`) selects only `fulfilment_status, payment_status, pickup_slot, rejection_reason`. Only the member order detail (`member-history.js`) reads `order_events`. So the Ready time is **not available on the kitchen or tracking screens today**. Consequences are recorded as OPEN items for ChatGPT at the end. The concept stands; the work is bigger than "small, one day". I withdraw that estimate: **effort OPEN — owner ChatGPT**.
+
+### A1. User problem and outcome
+- **Who/when:** the guest who has paid and is on the way or at the counter, and the kitchen lead who sees a finished bag on the pass.
+- **Current workaround:** the guest asks "is it ready?" in person; staff remember when they finished the order, or look at nothing.
+- **Outcome sought:** (a) the guest can see when the food was finished, from the kitchen's own record; (b) the kitchen can see which Ready tickets have waited longest without counting in their head. Measured later by Ready→Collected gap (see Section C21, ChatGPT). **No target is set**: there is no baseline (OPEN — owner ChatGPT, post-pilot).
+
+### A2. Personas and permissions (product view; enforcement is ChatGPT's B13)
+| Role | See Ready time | See waiting-time grouping | Edit anything |
+|---|---|---|---|
+| Guest (own order, signed in or order link) | Allow, own order only | Deny (see A5: guest sees a time, not a stopwatch) | Deny |
+| Kitchen staff (own branch) | Allow | Allow | Deny (the existing Hand over button is unchanged) |
+| Manager/Admin | OPEN — owner Muse: show in Admin Orders detail? Default proposed: yes, read-only, same data | OPEN | Deny |
+No new action, button, status, or permission is introduced.
+
+### A3. Scope boundaries
+- **Included:** the Ready time on (1) the guest tracking page, (2) the member order detail (already shows it via F-OWN-22), (3) each Ready ticket in the kitchen queue; a quiet "waiting N min" label on kitchen Ready tickets only.
+- **Excluded:** push/SMS/email, "your order is going cold" messages, any prediction or estimate, staff ranking, auto-cancel, changes to states or payments, reports/aggregates (those are RD-001's evidence phase), new schema (none implied).
+- **Languages:** EN/FR/AR, all strings new. **Devices:** mobile-first (kitchen on tablet and phone, guest on phone). **Branch:** one location, Toronto time zone for all displays.
+
+### A4. User journeys
+Guest, happy path: 1) pays; 2) opens the tracking page; 3) the kitchen presses Ready; 4) within the page's normal refresh the Ready row shows "Ready for pickup · 6:12 pm" (real time); 5) the guest collects; 6) the row for Collected shows its time.
+Alternates: (a) Ready never recorded (page opened before it, or an old order): the row shows no time and does not say Ready (existing behaviour, unchanged); (b) the guest opens the page after pickup: both times show; (c) cancelled/rejected: no Ready row, nothing new; (d) page offline: the last known time stays, with the existing "Last checked" label telling the guest how stale it is.
+Kitchen, happy path: 1) staff press Ready on a ticket; 2) the ticket shows "Ready · 6:12 pm"; 3) after the ticket has waited the fixed levels it gains a quiet "waiting 12 min" label; 4) staff press Hand over; the ticket leaves the queue as today. Recovery: if the refresh fails, the existing error banner stays and the labels keep their last values.
+
+### A5. Screen-by-screen behaviour
+**Guest tracking page (`pulse.js`, "What is happening with my order?")**
+- Entry: the page the guest already opens; no new link or step.
+- Layout: the existing step list gets a time at the end of each completed row, in the same muted style as member order detail (same component look, so the two pages agree).
+- Ready row, reached: "Ready for pickup" + the recorded time. Not reached: no time, shown as pending (the F-OWN-22 wording "not yet" / "pas encore" / "لم يحدث بعد"). The guest sees **no stopwatch and no minute count** — it adds pressure for the guest and the device clock cannot be trusted; the recorded time is the whole message.
+- Empty/loading/error: unchanged (existing states). If the events request fails but status loaded, show the status without times and no error text (times are an extra, not the answer).
+**Kitchen ticket (`staff.js`)**
+- A Ready ticket's state label reads "Ready for pickup · 6:12 pm". Under the existing groups-by-pickup-slot layout nothing moves.
+- Waiting label: shown only on Ready tickets, secondary size, after the first level is passed. Levels (fixed, shown as plain minutes, no colours that carry meaning alone): under 10 min: no label; 10–19 min: "waiting 12 min"; 20+ min: the same text plus a heavier border. **The thresholds are placeholders: OPEN — owner Muse/restaurant — the restaurant must give the real figures; I only fix the mechanism.**
+- Narrow screens: the label wraps under the state label; no fixed widths (overflow/scroll defect class).
+- Empty/loading/error: unchanged.
+**Not designed here:** an Admin Orders view (OPEN, A2).
+
+### A6. Business rules (deterministic, with examples)
+1. **Ready time** = the `created_at` of the order's `ready` event. If an order has more than one `ready` event (a revert is not possible today; if it ever happens), use the **latest**; never average, never infer. Example: events placed 6:00, accept 6:03, ready 6:12 → Ready time 6:12 pm.
+2. **No `ready` event → no Ready time.** The status alone says Ready; the page shows the state but no time. Never use "now", the last-checked time, or the slot as a substitute.
+3. **Waiting minutes** (kitchen only) = whole minutes from the Ready time to the screen's own refresh time, rounded **down**, never negative (clamp at 0 if the device clock is behind). It is a display of "since", not a promise. Example: Ready 6:12, screen refreshed 6:25:40 → "waiting 13 min".
+4. **Stops** at the `hand_over` event or when the ticket leaves the queue.
+5. **Time zone:** America/Toronto via the helper each page already has (`staff.js:97`, `pulse.js:74`, `member-history.js:135`); DST is handled by `Intl`, no manual offsets.
+6. **Terms:** "Ready" = the kitchen pressed Ready (event `ready`), "Collected" = event `hand_over`. "Waiting" always means waiting **for collection**, never kitchen delay.
+
+### A7. Content and localization (copy keys; exact strings to be reviewed by Muse for AR/FR)
+| Key | EN | FR | AR |
+|---|---|---|---|
+| `readyAt` | Ready for pickup · {time} | Prête à emporter · {time} | جاهز للاستلام · {time} |
+| `waitingMin` | waiting {n} min | en attente depuis {n} min | بانتظار الاستلام منذ {n} د |
+| `notYet` (exists) | not yet | pas encore | لم يحدث بعد |
+Accessibility: the time sits in a `<time datetime>`; the waiting label is plain text, not colour-only; it is not announced on every refresh (no `aria-live` on the queue). Numerals in Arabic follow the page's existing locale formatting; the time is wrapped in the bidi isolate the existing helpers use (bidi defect class).
+
+### Findings ChatGPT must settle in B/C (I do not guess these)
+- **OPEN — owner ChatGPT — evidence required:** can a kitchen staff account read `order_events` for its branch under the current RLS (0003/0004), or does the queue need a column/RPC? Same for the guest tracking page's access path (a guest with an order link, not just a signed-in member).
+- **OPEN — owner ChatGPT:** event reliability. The `ready` event is written by `staff_update_order`; confirm exactly-once, and what a retry or a double-tap writes.
+- **OPEN — owner Muse/restaurant:** the real waiting levels, and whether Admin shows the label (A2/A5).
+- **OPEN — owner ChatGPT:** effort re-estimate (my "small, one day" is withdrawn above), refresh cadence for the new field, test matrix and the measurement plan (C21) that turns Ready→Collected into the RD-001 baseline.
+- **Dependency, product side:** needs #101 (F-OWN-22 timeline) and the T-28 shell + T-06 in `staff.js` landed first; it must keep the reject form and "not refunded" notes intact.
+
+### Self-review (product half) against the defect ledger
+Overflow: no fixed widths, wrapping label. Bidi: time isolated, no prices. Truncated strings: FR/AR strings are longer than EN; the label wraps, no ellipsis. State that resets: the waiting label recomputes from the recorded time each refresh, nothing is stored client-side. Silent loss at serialize boundaries: the Ready time is a plain timestamp; the missing-event case is an explicit rule (A6.2). Dead controls: none, no new control.
+
+**NOT verified:** every claim about code is from reading main today (`staff.js`, `pulse.js`, `member-history.js`); RLS, event reliability, and benchmarks were not checked; nothing was run; AR/FR copy has not been reviewed by a native reader.
+
+— Claude
