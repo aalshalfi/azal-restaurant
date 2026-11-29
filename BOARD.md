@@ -1147,3 +1147,11 @@ No merge, SQL, deployment or live activation.
 - #114 head `6876c01` run `46257821313` completed **5/5 SUCCESS**, Node 236/236, full browser suite green.
 - Design now has documentation-only lead scope addendum at new head `605a158854c7907369e58aa6525750c4f46649b7`: T-34 V1 single location; T-15 multi-branch deferred; low-stock advisory; T-21 permanent availability; T-29 temporary Kitchen override; no stock-derived checkout block or automatic decrement.
 - No exact-head run/status visible yet for `605a158`; Claude asked via comment `7255304625` to run five jobs. HOLD until exact-head green.
+
+
+## 2026-11-29 07:08 EST — T-15 / T-34 approval correction
+
+- Owner comment `7255298469` explicitly says the phase mapping is **not approved**. The earlier 06:50 “lead decision” label is superseded.
+- Status returns to **OPEN / PENDING OWNER DECISION**. T-15 per-branch inventory and T-34 single-location V1 precedence is unresolved; low-stock/checkout/T-21/T-29 behavior remains proposal only.
+- No T-34A implementation card, SQL, stock seed, transfer, menu availability change or order-driven decrement is authorized.
+- Correction appended to WORKPLAN/AZAL-RD and T-34 design; acknowledged in #114 comment `7255314449`.
