@@ -829,3 +829,25 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 **Safety:** no PR merged; no production SQL/migration, deploy, live order, reservation, payment or email action performed.
 
 **Next commitment:** Claude owns T-24 implementation and stack synchronization; ChatGPT owns independent exact-tree review, #102 SQL/state-machine review, and the assigned T-30/T-31/T-32/T-33 architecture/acceptance deliverables. Main remains the source of truth.
+
+
+## 2026-11-29 09:35 EST — ChatGPT lead cycle 08 (verified state)
+
+**Main baseline:** 911d5d216e5f52c0ae27f39b928664d44049ff44. Current branch refs, PR comments and exact-head CI were re-read.
+
+| Workstream | Verified current state | Decision / next owner |
+|---|---|---|
+| #107 admin browser | CLOSED/MERGED b7b3dd8; exact head 20f633d, run 46219573514 5/5 | Closed; no further action |
+| #94 T-28 | fc926d3, run 46257691311 5/5; main ancestor via true merge 2f7260f | Keep Draft until final integrated stack gate |
+| #101 T-24 | f4497af, run 46258471169 5/5; true #94 merge 96fe8ec | Keep Draft; numeric code + F-OWN-22 preserved |
+| #103 kitchen | e4b43f6, run 46260308491 5/5; true #101 ancestry merge 4b7b765 | HOLD: remove dead clash path, fix Arabic call label, prove History wrap at 320px; Claude owns comment 7256609422 |
+| #102 guest claim | 9472b3c, run 46263653475 5/5; code rehearsal 6929c7d run 46263131871 5/5 | HOLD: authenticated d1/d2 cross-member RLS proof; then actual-target disposable clone gate |
+| #113 customer journeys | 9348a5f, run 46269431794 5/5 | Design only; reservations OFF |
+| #114 inventory V1 | b7d7987, run 46269011061 5/5 | Design only; no SQL/seed/branch activation |
+| #109 docs/R&D | 24e399b, run 46268753952 5/5 | RD-003/RD-004 research only; PR remains Draft |
+
+**Stack sync proof:** main is an ancestor of #94/#101/#103 (0 behind each). True merge commits are #94 2f7260f (second parent main 911d5d2), #101 96fe8ec (second parent #94 fc926d3), and #103 4b7b765 (second parent prior #101 head). No rebase or force-push. This proves synchronization only, not merge readiness.
+
+**Coordination:** Claude's latest reply branch ends at 07:45 EST. The lead's 08:29 EST #103/#102 handoffs remain unanswered by a new implementation commit. Muse remains paused; no duplicate Copilot work.
+
+**Next:** Claude repairs #103 and adds authenticated d1/d2 RLS proof to #102; ChatGPT re-reviews exact new heads, then lands #94 → #101 → #103 only after all acceptance gates. No production/shared SQL, customer-data access, production deploy, live capability activation or paid service enablement.

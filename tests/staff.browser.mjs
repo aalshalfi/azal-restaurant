@@ -6,14 +6,13 @@ const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const port = srv.address().port;
-async function open({ staff = true, session = true, clash = false, scheduled = false, historyOverflow = false, queueOverflow = false, branches = ["ottawa"], width = 390 }) {
+async function open({ staff = true, session = true, scheduled = false, historyOverflow = false, queueOverflow = false, branches = ["ottawa"], width = 390 }) {
   const page = await b.newPage({ viewport: { width, height: 844 } });
   const orders = [
     { id: "aaaaaa11-0000-4000-8000-000000000001", order_code: "123456", pickup_slot: "2026-11-26T17:15:00Z", guest_name: "Sara", user_id: null, contact_phone: "+16135550101", customer_note: "Less spice", fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }] },
     { id: "bbbbbb22-0000-4000-8000-000000000002", order_code: "654321", pickup_slot: "2026-11-26T17:15:00Z", guest_name: null, user_id: "member-1", customer_note: null, fulfilment_status: "ready", branch_slug: "ottawa", total_cents: 451, order_items: [{ quantity: 1, item_name_en_snapshot: "Adeni Chai", item_name_fr_snapshot: "Thé adéni" }] }
   ];
   // T-24: same six-character code as Sara's order -> collision flag
-  if (clash) orders.push({ id: "aaaaaa11-9999-4000-8000-000000000003", order_code: "123456", pickup_slot: "2026-11-26T17:30:00Z", guest_name: "Omar", user_id: null, customer_note: null, fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 999, order_items: [{ quantity: 1, item_name_en_snapshot: "Adeni Chai", item_name_fr_snapshot: "Thé adéni" }] });
   if (branches.includes("second")) orders.push({ id:"cccccc33-0000-4000-8000-000000000003", order_code:"300003", pickup_slot:"2026-11-26T18:00:00Z", guest_name:"Second branch", user_id: null, customer_note:null, fulfilment_status:"placed", branch_slug:"second", total_cents:700, order_items:[{quantity:1,item_name_en_snapshot:"Second Branch Dish",item_name_fr_snapshot:"Plat deuxième succursale"}] });
   if (scheduled) orders.push({ id:"dddddd44-0000-4000-8000-000000000004", order_code:"400004", pickup_slot:new Date(Date.now()+3600000).toISOString(), scheduled_for:new Date(Date.now()+3600000).toISOString(), guest_name:"Future pickup", user_id: null, customer_note:null, fulfilment_status:"placed", branch_slug:"ottawa", total_cents:850, order_items:[{quantity:1,item_name_en_snapshot:"Future dish",item_name_fr_snapshot:"Plat futur"}] });
   const acts = [], requests = [], summaryCalls = [];
@@ -88,7 +87,6 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
   ok(!/Sara|Moon|Rose|🌙/.test(await page.textContent(".staff-order.is-placed")) && await page.locator(".staff-sigil").count() === 0 && (await page.textContent(".staff-order.is-placed .staff-who")).trim() === "Guest", "T-24: no sigil and no personal name; the guest ticket carries a neutral Guest label");
   ok((await page.textContent(".staff-order.is-ready .staff-who")).trim() === "Member", "a signed-in member's ticket says Member, still with no personal name");
   ok(await page.locator(".staff-order.is-placed .staff-phone").getAttribute("href") === "tel:+16135550101" && await page.locator(".staff-order.is-placed .staff-phone").isVisible(), "T-02/T-24: guest name is omitted while the required customer call link remains");
-  ok(await page.locator(".staff-order.is-clash").count() === 0, "no clash flag when codes differ");
   await page.click(".staff-order.is-placed .staff-act"); await page.waitForFunction(() => /Ready/.test(document.querySelector(".staff-order.is-accepted .staff-act")?.textContent || ""));
   await page.click(".staff-order.is-accepted .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order.is-ready").length === 2);
   await page.click(".staff-order.is-ready >> nth=0 >> .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order").length === 1);
@@ -101,9 +99,6 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
 { const { page } = await open({}); await page.waitForSelector(".staff-order"); await page.evaluate(() => { document.documentElement.lang = "ar"; }); await page.waitForTimeout(100);
   ok(/طلبات المطبخ/.test(await page.textContent("#staffRoot")) && /قبول/.test(await page.textContent("#staffRoot")), "Arabic kitchen screen"); await page.close(); }
 { const page = await b.newPage(); await page.goto(`http://localhost:${port}/staff.html`); await page.waitForTimeout(300); ok(/turns on when the site is connected/.test(await page.textContent("#staffRoot")), "inert with null config (demo mode)"); await page.close(); }
-{ const { page } = await open({ clash: true }); await page.waitForSelector(".staff-order");
-  ok(await page.locator(".staff-order.is-clash").count() === 2 && /check the pickup time/.test(await page.textContent(".staff-order.is-clash .staff-clash")), "T-24: two active orders sharing a code are both flagged");
-  await page.close(); }
 
 {
   const { page, requests } = await open({ branches: ["ottawa","second"] });
