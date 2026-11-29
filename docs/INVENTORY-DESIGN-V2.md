@@ -120,11 +120,11 @@ Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are throu
 The prose invariants above are not sufficient unless the database makes the cross-row relationships and append-only guarantees enforceable:
 
 - Add `UNIQUE (item_id, unit_code, id)` to `inventory_item_unit_versions`. Make `inventory_item_unit_current (item_id, unit_code, version_id)` reference that composite key, so the current pointer cannot accidentally select a version belonging to another item or unit.
-- Add the same composite foreign key from each movement's `(item_id, entered_unit_code_snapshot, unit_version_id)` to the immutable version table when `unit_version_id` is non-null. Add the corresponding composite FK to usage lines. This prevents a valid version UUID for a different item or unit from being paired with the current line. For movements intentionally entered in the canonical base unit without a conversion, all three conversion-reference columns must be NULL together; a partially populated tuple is rejected.
+- Add the same composite foreign key from each movement's `(item_id, entered_unit_code_snapshot, unit_version_id)` to the immutable version table when `unit_version_id` is non-null. Add the corresponding composite FK to usage lines. This prevents a valid version UUID for a different item or unit from being paired with the current line. Canonical-unit entry rule: always preserve `entered_quantity` and `entered_unit_code_snapshot`; `item_id` is always non-null. When the entered unit equals the item's canonical `base_unit`, `unit_version_id` is NULL and the signed `quantity_base` equals the entered quantity with the movement's required sign. For any non-base unit, `unit_version_id` is required and the composite FK must match the same item and entered unit; `quantity_base` must equal the entered quantity multiplied by that immutable version's `base_quantity`, with the required movement sign. Never null the entered-unit snapshot. Add behavior tests for both paths and reject a missing version for a non-base unit or a version supplied for the base unit.
 - Add a partial unique index on `inventory_movements(reverses_movement_id) WHERE reverses_movement_id IS NOT NULL`, so one original movement can be reversed at most once even under concurrent RPC calls.
 - Enforce movement signs in SQL: `opening` and `receipt` must be positive; `usage` and `waste` must be negative; `count_adjustment` and `reversal` may be either sign but never zero. Keep the equal-and-opposite reversal check in the RPC/transaction as well.
 - Install append-only guards on both `inventory_item_unit_versions` and `inventory_movements`: reject UPDATE and DELETE, and add a statement-level `BEFORE TRUNCATE` trigger. Privilege revocation remains the primary boundary; triggers are defense in depth.
-- The movement RPC must verify that the `(branch_slug,item_id)` lock row exists and is active before reading or writing the ledger. Do not rely only on the independent branch and item foreign keys.
+- The movement RPC must verify that the `(branch_slug,item_id)` lock row exists, `inventory_items.active = true`, and the referenced `public.branches.active = true` before reading or writing the ledger. The lock row has no `active` column: its existence represents branch-item activation. Do not rely only on the independent branch and item foreign keys.
 
 The `inventory_idempotency` receipt itself is mutable only for the single in-transaction completion transition (`result_json`, `completed_at`); callers cannot directly write it. Add no-TRUNCATE protection and revoke all direct table privileges. A failed transaction must leave neither an incomplete receipt nor a movement.
 
@@ -155,7 +155,8 @@ Every inventory SECURITY DEFINER RPC must apply the matching helper for the acti
 | Receive stock | Yes | Yes | No |
 | Draft/post daily usage | Yes | Yes | Yes, assigned branch only |
 | Record waste | Yes | Yes | Yes, assigned branch only |
-| Start/submit physical count | Yes | Yes | Draft/count only |
+| Start physical count | Yes | Yes | No |
+| Submit physical count lines for an existing assigned-branch count | Yes | Yes | Yes, assigned branch only |
 | Review/post count adjustment | Yes | Yes, own branch | No |
 | Reverse a posted movement | Yes, reason required | No | No |
 | View cost | Not in V1 | Not in V1 | Not in V1 |
@@ -174,7 +175,7 @@ RLS is enabled on every table. Parent and child policies must be explicit: a chi
 - `inventory_usage_post(run_id,idempotency_key)`: locks all affected items sorted; validates positive quantities and current permitted conversion; posts all consumption movements atomically; replay returns original result.
 - `inventory_waste_record(item,quantity,unit_version_id,reason,idempotency_key,note)`: assigned Staff/Manager/Admin; required reason; atomically writes waste record + negative movement.
 - `inventory_count_start(item_ids,idempotency_key)`: Admin/Manager; obtains lock rows sorted and stores count cutoff snapshots.
-- `inventory_count_submit(count_id,counts,idempotency_key)`: records physical quantities, no movement yet.
+- `inventory_count_submit(count_id,counts,idempotency_key)`: assigned Staff for the count's branch, Manager for that branch, or owner-gated Admin may submit physical quantities; it records counts only and creates no movement. Resolve the count's branch from `count_id` server-side and reject forged IDs or cross-branch access. Staff may not start a count or review/post it; only Manager/Admin may post after review.
 - `inventory_count_post(count_id,idempotency_key)`: Admin/Manager reviewer; recomputes variance against cutoff snapshot and posts all adjustments atomically after sorted locks.
 - `inventory_movement_reverse(movement_id,reason,idempotency_key)`: Admin-only; linked equal/opposite movement; one reversal maximum.
 
@@ -251,6 +252,17 @@ Use two independent PostgreSQL sessions in the SQL test harness. Seed on-hand qu
 ### Count-cutoff proof method
 Start count and capture snapshot S at cutoff. In a second session, post a receipt R after cutoff. Submit physical count C and post it. Assert final balance equals C + R (not C, and not the pre-count balance + R). Repeat with usage after cutoff to prove the same invariant.
 
+
+
+### Additional acceptance cases for the review corrections
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| INV-28 | Enter quantity in canonical base unit | Preserve entered quantity/unit snapshot; `unit_version_id` is NULL; base quantity equals entered quantity with movement sign |
+| INV-29 | Enter quantity in a non-base unit | Matching immutable item+unit version is mandatory; base quantity equals the versioned conversion; wrong/missing version rejected |
+| INV-30 | Assigned Staff submits count lines for an existing count | Allowed only for that count's branch; Staff cannot start, review or post the count |
+| INV-31 | Staff submits forged count ID or a count from another branch | Denied server-side; no count line or idempotency receipt remains |
+
 ## 9. Delivery and rollout
 
 1. **T-34A:** single-location item/conversion/lock/ledger schema, RLS, RPCs, immutable triggers and fresh PostgreSQL 16 behavior/concurrency tests.
@@ -259,14 +271,24 @@ Start count and capture snapshot S at cutoff. In a second session, post a receip
 4. **T-34D:** physical counts, cutoff reconciliation and quantity-only reports.
 5. **Later gated phase:** transfers only after second location approval; recipes only after approved recipe/yield data; cost valuation only after explicit CAD accounting policy.
 
-Estimate must be recalculated after exact schema/helper inspection. Prior 16–24 day estimate is withdrawn until the single-location slices are sized independently.
+Provisional effort ranges (engineering days; not a commitment or approval to start implementation):
+
+| Slice | Provisional effort | Included work / exit gate |
+|---|---:|---|
+| T-34A | 5–8 days | Schema, RLS, helper integration, immutable ledger/conversion, idempotency, RPCs and PostgreSQL concurrency/role tests; exit only when all fresh-DB tests pass |
+| T-34B | 3–5 days | Admin/Manager catalogue and quantity-only on-hand views; mobile/accessibility and role-negative tests |
+| T-34C | 4–6 days | Daily usage drafts/posting and waste workflows; idempotency, insufficient-stock and retry tests |
+| T-34D | 4–7 days | Physical count sessions, cutoff reconciliation, variance review and quantity-only reports; concurrency/DST tests |
+| **Total** | **16–26 days** | Assumes one experienced engineer, existing app conventions and no schema/helper surprises; excludes owner data gathering, deployment window and operational training |
+
+Recurring-cost assumption: no new paid vendor, analytics service or external inventory platform is introduced. Incremental subscription cost is assumed to be $0 only while the existing database/hosting plan's included quotas are sufficient. Any required plan upgrade, additional database compute/storage, backups or egress is **TBD after measured usage and current provider pricing**; do not present $0 as a guaranteed future bill. Re-estimate each slice after inspecting the exact schema/helpers and before scheduling it.
 
 Rollback: revoke inventory RPC EXECUTE grants and hide the inventory navigation. Preserve schema, movements and audit history; never delete ledger rows or reverse posted movements as a generic rollback.
 
 No production data import, physical opening balance, menu integration, automatic order depletion, paid service, supplier action or deployment is part of this design. Start with synthetic isolated PostgreSQL 16 tests. Staging enablement requires a separate reviewed migration and explicit staging gate.
 
 
-## 10. T-15 / T-21 / T-29 phase boundary — lead decision, 2026-11-29
+## 10. T-15 / T-21 / T-29 phase boundary — proposal for owner review, 2026-11-29
 
 This section records the current one-location delivery boundary and reconciles the older WORKPLAN T-15 wording. It is a scope decision, not authorization to add a branch, seed stock, apply SQL or change live availability.
 
