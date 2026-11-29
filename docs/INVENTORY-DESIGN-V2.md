@@ -138,6 +138,14 @@ Reuse the actual existing helpers:
 
 Do not create parallel role or branch tables.
 
+**Important existing-helper distinction (verified against migrations 0002 and 0015):**
+- `azal_staff_can_access(branch_slug)` allows the owner-gated Admin or an assigned `staff` user; it does **not** authorize Manager.
+- `azal_manager_can_access(branch_slug)` is the Manager branch check and must be used for Manager operations.
+- `azal_staff_my_branches()` deliberately returns active branches for Admin and assigned Staff only; its migration comment explicitly excludes Managers, who use a separate Manager RPC. Never use it to discover Manager branch scope.
+- `azal_is_admin()` is not a generic role-row check: the current helper also requires the authenticated email to match the configured owner address. Preserve that owner gate; do not replace it with a raw `user_roles.role='admin'` check.
+
+Every inventory SECURITY DEFINER RPC must apply the matching helper for the action/role matrix, and branch scope must be derived server-side. Add explicit negative tests proving a Manager is denied by Staff-only paths and a Staff user is denied by Manager-only paths.
+
 | Action | Admin | Manager (assigned branch) | Staff (assigned branch) |
 |---|---:|---:|---:|
 | Read item catalogue and on-hand | All | Yes | Quantity-only |
