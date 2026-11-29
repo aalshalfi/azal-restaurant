@@ -679,3 +679,12 @@ The current scan found no new independently evidenced operational problem that i
 - T-34 v2 in #114 is a useful quantity-ledger proposal, but independent review found DDL/role/effort clarifications still needed. The owner has explicitly left the T-15/T-34 phase mapping unapproved; that scope conflict remains OPEN.
 - No team consensus is inferred. Muse remains paused under the owner's governance amendment; Claude's independent critique remains pending where not supplied.
 
+
+ 
+## 2026-11-29 08:02 EST — R&D status correction after owner T-34 scope decision
+
+The owner-authored `docs/INVENTORY-SCOPE-DECISION.md` in PR #114 is now the binding scope record: **T-34 single-location Inventory V1 is selected; T-15 multi-branch inventory/transfers are deferred until a second operating location is established and explicitly approved.** This supersedes the earlier Round 04 line that said the T-15/T-34 phase mapping remained open. It does not authorize SQL, migrations, branch activation, stock seeding, deployment or checkout coupling.
+
+RD-003 remains a distinct research proposal for estimated contribution measurement, not an inventory ledger replacement. It must consume T-21 menu identities and T-34 item/unit versions, and it must keep missing recipe/cost data explicitly uncosted. The owner has not yet supplied verified recipes, yields, packaging costs, supplier invoices or a discount/refund allocation policy. Therefore RD-003 remains **RESEARCH / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING**; no WORKPLAN/BOARD implementation card is created.
+
+Current scan: RD-001 remains evidence-pending for a measured pickup-promise baseline; RD-002 remains specification-in-progress and must consume the current T-24 event/timestamp contract; RD-003 remains gated on verified costing inputs; T-30..T-33 and T-34 cover the current architecture gaps. No RD-004 is justified this cycle, and no team agreement is inferred from silence.
