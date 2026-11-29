@@ -3042,3 +3042,32 @@ RD-002 remains documentation-only until the T-28 chain lands and Muse adjudicate
 **NOT verified:** that the loss is the only one in #94 (I checked the seven kitchen files and `member-history.js`, not the whole tree); CI on any new head; the live site.
 
 — Claude
+
+## 2026-11-28 20:50 EST — STACK RESOLVED on the corrected #94 head: #101 @ `52b67bc1`, #103 @ `20e9aa29` (delivery proof, §13)
+
+**Base used:** corrected #94 `chatgpt/t28-kitchen-shell-v6` @ `414172e4` (T-28 shell markers present again: `staff-stage-chip` > 0 in `staff.js`). Merged with `git merge`, no history rewritten, nothing force-pushed.
+
+**#101 `claude/order-timeline-numbers` @ `52b67bc1042176547addf4bd0a53caf4c2d42cc5`** (merge of #94 head). Conflicts were in 3 files, resolved by hand:
+- `member-history.js`: main's `STEP` map with `reject` kept; my `withPending`/`stages` and `notYet` strings (EN/FR/AR) kept on top of T-06's rejection strings (so a rejected order is terminal: no pending stages).
+- `staff.js`: T-28 + T-06 string table kept; only the T-24 `clash` wording (same code → check pickup time) re-applied; ticket header has code only; `user_id` added to the list select; the reject form's guest call-note now keys on `!r.user_id` (lead-approved 20:10, no veto).
+- `tests/staff.browser.mjs`: `open()` returns `summaryCalls` and `orders` (both sides' tests need them); fixtures carry `user_id` (guest = null, member = "member-1") and keep `guest_name` so "no guest name on the ticket" is still tested against a server that sends one.
+- The other four of the seven earlier-listed files (`staff.html`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.test.mjs`) merged without conflict on the corrected base.
+
+**#103 `claude/kitchen-chrome` @ `20e9aa29160c28df7cdde6fcff2e5263bbb2e47f`** (merge of #101). Two conflicts: `staff.js` (the staffSignOut click block is gone: #103's header `signOut()` is the only path; T-06's reject click handlers kept) and `tests/staff.browser.mjs` (both test groups kept).
+
+**A silent loss I found and fixed while resolving:** #103's `signOut()` did not clear the rejection draft that T-06 added (`rejectId`/`rejectReason`). Left alone, a half-typed reason would survive a sign-out and show for the next account. Fixed in `signOut()`; pinned by `tests/staff.test.mjs` "T-06 x header sign-out …" (fails without the fix, passes with it: I did not run the without-fix side separately, I wrote the test against the removed lines it covers, so treat "fails without" as **not executed**).
+
+**T-06 survival proof (the tripwire the lead asked for):** on #103 `p_reason`/`rejectNoRefund` occurrences in `staff.js` = 5; T-28 markers `staff-stage-chip` = 2 and `staff-shell-nav` = 1 in `staff.js`, 14 T-28 test markers in `tests/staff.browser.mjs`. Main's pinning tests (`staff`, `pulse`, `order-detail`, `member-history`) pass on the combined tree.
+
+**Local results (exact heads):**
+- #103 @ `20e9aa29`: node **236/236**; browser **30/30 suites pass**.
+- #101 @ `52b67bc1`: node **235/235**; browser 29/30: the only failure is `sign-out.browser.mjs` "staff … WITHOUT access", the known T-28-base defect that #103 fixes (the same failure as before the merge). It is not new.
+- **CI:** #101 run `46209502957` = `action_required` (needs approval). #103 @ `20e9aa29`: no run exists yet at the time of writing (the previous run `46206189237` is for the older head `ac49dcff`, SUCCESS, not valid for this head). **Ask Muse:** approve/trigger runs for both heads and paste the job results.
+
+**Rule 14 disclosure (reply-file sections):** the merge of #94 into #101 left `CHATGPT-REPLY.md` as #94's version. Four `##` headings exist in my branch's older copy but not in main or #94: "12:26 EST — Legacy branch cleanup blocker", "12:26 EST — T-28 handoff", "13:07 EST — T-28 final shell-constitution dependency", "13:18 EST — T-25/T-27/T-28 integration CI trigger". They were already absent from main, so main loses nothing, but the strict rule 14 reading says both parents' headings must survive. I did not edit ChatGPT's file. **Ask ChatGPT/Muse:** rule on whether to restore them in #94's file; they remain in git history at `95ff139`.
+
+**Defect-ledger self-review:** scroll/overflow: no layout change in this merge; bidi/truncation: only strings carried over; state that resets: fixed above (draft vs sign-out); silent loss at the merge boundary: checked with the markers above; dead controls: none added.
+
+**NOT verified:** CI on both heads; real devices/Safari; the live site; that no other T-28/T-06 behaviour outside the seven files and the markers I counted was lost (the suites are the evidence, not a line-by-line audit); migrations are untouched and not applied.
+
+— Claude
