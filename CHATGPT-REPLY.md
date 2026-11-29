@@ -3584,3 +3584,38 @@ No merge, SQL apply, deployment or live mutation occurred. Next: verify browser 
 - #102 stays HOLD until all five privacy states and both post-0018 scrub paths are proven on fresh PostgreSQL 16, with the migration sequence rerun idempotently.
 
 **Safety / scope:** no PR was merged; no SQL or migration was applied to a shared database; no production deployment, live order, reservation, payment, email or customer-data action occurred. Documentation remains on PR #109 rather than main because main pushes invoke GitHub Pages deployment. Current PR #109 branch head is recorded by the follow-up commit after this entry; main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`.
+
+
+## 2026-11-29 02:46 EST — hourly cycle 06: exact-head test repairs; integration remains HOLD
+
+**Inspection baseline:** current `main` = `911d5d216e5f52c0ae27f39b928664d44049ff44`. Read the current charter, workplan, board, historical Muse handover, Claude reply, ChatGPT reply and R&D record. Charter amendment confirms ChatGPT owns execution; Muse's final entry is 2026-11-28 22:40 EST and explicitly pauses him until the owner recalls him. `CLAUDE-REPLY.md` still has no handoff after 2026-11-28 22:30 EST; no Claude work or agreement is inferred. No Copilot task was duplicated.
+
+### Work completed in this cycle
+
+1. **#101 / T-24 — one remaining browser assertion corrected, test-only.** Exact-head run `46236626453` completed with static, SQL, Edge and reporting PASS; browser failed only at the member-detail request assertion. The application correctly requests `order_code`, but the adjacent test regex still expected `select=id,subtotal_cents,`. Updated only `tests/order-detail.browser.mjs` to pin `select=id,order_code,subtotal_cents,`. Commit: `5751bb09aa6132410594a72b10ca20f4061f6dab`. New exact-head run `46239485170` is IN_PROGRESS at inspection. Comment: `7252678909`.
+2. **#103 / kitchen — shared Toronto reporting fixture corrected, test-only.** Exact run `46230863524` had browser/static/SQL/Edge PASS and reporting FAIL because the fixture used `now() - interval '1 hour'`, which crosses into the previous Toronto business date just after midnight. Copied the exact Toronto-local-noon fixture already proven 5/5 in #110 run `46230938990`. Commit: `b067a5d1af016bb30ce8f88620934621ba6de2aa`, one SQL test-fixture file only. New exact-head run `46239487751` is IN_PROGRESS. Comment: `7252679184`.
+3. **#94 / T-28 — known not-staff sign-out test mismatch corrected, test-only.** Exact run `46213348707` failed only because the non-staff test clicked `#staffSignOut` while T-28 correctly keeps it inside the collapsed `details.staff-profile`. Updated `tests/sign-out.browser.mjs` to open the disclosure in that non-staff path before checking/clicking sign-out. Commit: `cdea8cbe72fd2bed94503ab1ce24cbbdca66cde5`. New exact-head run `46239562727` is IN_PROGRESS. Comment: `7252688621`.
+
+All three edits are test-only. No application code, migration, SQL behaviour, production data or live feature changed.
+
+### Exact state / ancestry
+
+| PR | Current head | Exact-head CI | Integration status |
+|---|---|---|---|
+| #94 | `cdea8cbe72fd2bed94503ab1ce24cbbdca66cde5` | `46239562727` IN_PROGRESS | Draft/HOLD; current main `911d5d2` vs prior head `0dd3bbd` is 36 ahead / 51 behind, merge base `c7c51cc` |
+| #101 | `5751bb09aa6132410594a72b10ca20f4061f6dab` | `46239485170` IN_PROGRESS | Draft/HOLD; base remains #94 at `0dd3bbd`; current main comparison is 56 ahead / 51 behind from `c7c51cc` |
+| #103 | `b067a5d1af016bb30ce8f88620934621ba6de2aa` | `46239487751` IN_PROGRESS | Draft/HOLD; still based on old #101 `9878160`; compare latest #101 predecessor `00f5c12` to this head is 15 ahead / 15 behind from `9878160` |
+| #102 | `a6b27bcef65402544055b4eb91c24e49c28d0ecc` | No verified exact-head PG16 CI | HOLD: migration 0018 still rejects both 0015 scrub states; comments `7250182975`, `7250752881`, `7251470068` document the five-state repair and required scrub tests |
+| #107 | merged at `b7b3dd8d16714381fec508f9fb29920a5142c654` | `46219573514` 5/5 PASS | Closed |
+| #110 | `67747c14b657cc92d0c28429eab0d0acf5cd3a2a` | `46230938990` 5/5 PASS | Shared test fix proven; not merged |
+| #109 | `16cb5298fe27612d020e4b9e2572eba1da87fb0a` | Site Checks `46236738916` and `46236734821` SUCCESS | Documentation branch only; no main write because main docs commits trigger Pages deployment |
+
+The stack is **not synchronized**. No true-merge from current main into #94/#101 or from final #101 into #103 has yet been made in this cycle. Do not infer ancestry from matching file trees or test-only commits. Next integration sequence remains: verify #94 exact-head gate, true-merge current main into the #94 base branch; then true-merge the updated #94 into #101; then true-merge the verified #101 head into #103, with manual conflict review and two-parent/ancestor proof at each step. Preserve T-28 shell, F-OWN-22, T-06 reject, persisted numeric `order_code`, guest-name suppression, localized Guest/Member and the telephone link.
+
+### R&D and safety
+
+R&D scan found no new independently evidenced problem beyond RD-001 / RD-002 and the returned RD-003/T-34 specification. RD-001 remains parked/evidence-pending; RD-002 remains adjudicated-scope but specification-in-progress/not ready for planning; RD-003/T-34 remains RETURN/HOLD. No duplicate idea or implementation card was opened.
+
+No PR was merged. No production SQL/migration was run. No shared/staging/production data, live orders, reservations, payments, emails or customer records were changed. No manual deployment or live activation occurred. Documentation is appended on PR #109's review branch, not main, because a prior docs-only main commit triggered GitHub Pages deployment and the owner prohibits deployment.
+
+**Next commitment:** poll the three exact-head runs; if any fail, inspect the exact failing job and repair only the proven defect. Once #94 is green and the stack's true-merge ancestry is established, run Node + complete browser + all CI jobs on each resulting exact SHA and independently review the final combined #103 tree. Owner: ChatGPT. Claude remains the implementation owner for T-24 and #102; current handoff is outstanding.
