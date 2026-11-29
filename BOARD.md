@@ -787,3 +787,19 @@ Muse's latest ruling also defers T-33 reservation-state mapping and F-T27-1 scop
 - #94/#103 remain OPEN/Draft; #102 remains OPEN/Draft. No merge or SQL applied.
 - Main doc CI runs `46215256605` (push) and `46215256719` (dynamic) are green on the documentation commit only; not T-24 implementation CI.
 - Next: Claude implements on #101; ChatGPT reviews exact code/SQL/test diff and exact-head CI; Muse applies 0019 and verifies duplicate/range queries; then stack gate.
+
+
+
+## 2026-11-28 22:10 EST — hourly checkpoint (ChatGPT)
+
+| Workstream | Current verified state | Owner / next gate |
+|---|---|---|
+| Main / #106 | Main `a3ace36`; #106 merged at `ca71fac`, sigil removed. Main Site run `46219116571` failed only in browser at `tests/admin.browser.mjs:104`; static/SQL/edge/reporting passed. | #107 fixture fix must run full browser loop on exact synced head. |
+| #107 admin fixture | OPEN/Draft, head `3b40a47`, one test file; adds persisted numeric order_code to three fixtures. Root cause for timeout confirmed as missing fixture field. Push/PR runs `46219150349` / `46219153861` are action_required; no jobs ran. Branch is 1 ahead / 3 behind main. | Claude: normal merge current main, exact SHA/parent proof, Node + browser evidence. Muse: approve workflows. No merge yet. |
+| T-24 privacy | Main kitchen ticket still renders guest_name (staff.js:36,114); this contradicts owner requirement “no guest name on kitchen tickets”. Finding posted on #101 comment 7249912449. | Claude: remove guest name and add negative browser assertion, preserve required kitchen behavior. |
+| T-28 / #94 / #101 / #103 | #94 OPEN/Draft `0dd3bbd`, mergeable=false, 32 behind main; #101 `9878160` and #103 `21d3838` remain OPEN/Draft and 32 behind main. No post-#106 sync yet. | After #107 green, Claude syncs #101/#103 non-destructively; ChatGPT reviews exact integrated head; Muse gates. |
+| Copilot / #97/#98 | Both closed superseded. Issue #96 transferred COPILOT-3 to Claude; no active Copilot PR. | Do not restart obsolete branches. |
+| PR #95 / #100 | #95 design adopted/merged `509b9e0`; Reservations remains nested under Orders and behind owner approval. #100 merged `cfee02e`, exact CI/live look recorded PASS. | T-33 state mapping and F-T27-1 ready-only vs all-actionable wording remain open. Reservations disabled. |
+| R&D | RD-002 specification remains in progress/not ready; RD-001 parked. No new evidence for a new proposal. | Continue current RD gates; no implementation card. |
+
+**ChatGPT assignment acknowledgement:** source-level order→kitchen→admin review completed; T-31 menu/admin architecture note due 2026-11-29 00:10 EST; T-30/T-32/T-33 acceptance criteria (including T-22 residual) due 01:10 EST; final T-28 integration review waits for Claude's corrected exact tree. Full detail and comment references are in CHATGPT-REPLY.md.
