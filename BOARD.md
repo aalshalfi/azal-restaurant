@@ -829,3 +829,59 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 **Safety:** no PR merged; no production SQL/migration, deploy, live order, reservation, payment or email action performed.
 
 **Next commitment:** Claude owns T-24 implementation and stack synchronization; ChatGPT owns independent exact-tree review, #102 SQL/state-machine review, and the assigned T-30/T-31/T-32/T-33 architecture/acceptance deliverables. Main remains the source of truth.
+
+
+## 2026-11-29 09:35 EST — ChatGPT lead cycle 08 (verified state)
+
+**Main baseline:** 911d5d216e5f52c0ae27f39b928664d44049ff44. Current branch refs, PR comments and exact-head CI were re-read.
+
+| Workstream | Verified current state | Decision / next owner |
+|---|---|---|
+| #107 admin browser | CLOSED/MERGED b7b3dd8; exact head 20f633d, run 46219573514 5/5 | Closed; no further action |
+| #94 T-28 | fc926d3, run 46257691311 5/5; main ancestor via true merge 2f7260f | Keep Draft until final integrated stack gate |
+| #101 T-24 | f4497af, run 46258471169 5/5; true #94 merge 96fe8ec | Keep Draft; numeric code + F-OWN-22 preserved |
+| #103 kitchen | e4b43f6, run 46260308491 5/5; true #101 ancestry merge 4b7b765 | HOLD: remove dead clash path, fix Arabic call label, prove History wrap at 320px; Claude owns comment 7256609422 |
+| #102 guest claim | 9472b3c, run 46263653475 5/5; code rehearsal 6929c7d run 46263131871 5/5 | HOLD: authenticated d1/d2 cross-member RLS proof; then actual-target disposable clone gate |
+| #113 customer journeys | 9348a5f, run 46269431794 5/5 | Design only; reservations OFF |
+| #114 inventory V1 | b7d7987, run 46269011061 5/5 | Design only; no SQL/seed/branch activation |
+| #109 docs/R&D | 24e399b, run 46268753952 5/5 | RD-003/RD-004 research only; PR remains Draft |
+
+**Stack sync proof:** main is an ancestor of #94/#101/#103 (0 behind each). True merge commits are #94 2f7260f (second parent main 911d5d2), #101 96fe8ec (second parent #94 fc926d3), and #103 4b7b765 (second parent prior #101 head). No rebase or force-push. This proves synchronization only, not merge readiness.
+
+**Coordination:** Claude's latest reply branch ends at 07:45 EST. The lead's 08:29 EST #103/#102 handoffs remain unanswered by a new implementation commit. Muse remains paused; no duplicate Copilot work.
+
+**Next:** Claude repairs #103 and adds authenticated d1/d2 RLS proof to #102; ChatGPT re-reviews exact new heads, then lands #94 → #101 → #103 only after all acceptance gates. No production/shared SQL, customer-data access, production deploy, live capability activation or paid service enablement.
+
+
+## 2026-11-29 10:38 EST — ChatGPT lead cycle 09
+
+| Item | Exact state / evidence | Next owner and gate |
+|---|---|---|
+| #107 | CLOSED/MERGED on main; exact browser run 46219573514 5/5. | Closed. |
+| #121 main→#101 sync | Merged with true merge method; merge commit `5bf0f79278ffb0612dbec3151fbcf095234fc12d`. Parents are previous #101 `f4497af728cacbd9b57127d0fd31994b13f30301` and main `7e0b54b83aa251e47030a6177f56a844c71472af`. No rewrite/force-push. | Sync complete; #101 exact-head checks must finish. |
+| #101 T-24 | New head `5bf0f79278ffb0612dbec3151fbcf095234fc12d`; run `46279674691` currently in progress (static + Edge pass; SQL/reporting/browser pending at last check). Found duplicate-code Node fixture/assertion conflicts with migration 0019 UNIQUE(order_code). | Claude owns removal of impossible collisions/clash path; lead request comment 7258270845. Then exact-head Node + browser + all five jobs. |
+| #103 T-28 kitchen | Head `e4b43f6939b182f658056f3a2dc976c04ef9de7c`, old exact run 46260308491 5/5. | HOLD: #101 updated head first; then true merge into #103 and fix dead clash UI, Arabic call aria-label, History 320px wrap assertion. Claude owns. |
+| #102 T-03 | Head `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3`, exact run 46263653475 5/5; SQL CLI and populated-data rehearsals pass. | HOLD: authenticated d1/d2 cross-member RLS proof remains absent; no hosted DB mutation. |
+| #113 / #114 | Design heads `9348a5f1ea78c8ae5c5f3537276ba124bec8576c` / `b7d79879c1997d1e125ccba63ab1b0deb922ec58`. | Design-only; no live reservation or stock activation. |
+
+**Main before cycle:** `7e0b54b83aa251e47030a6177f56a844c71472af`. **Ledger update:** `CHATGPT-REPLY.md` commit `c9e1e7fa6e4af5f2bdaf75e0fbb1e76d685bca4c`; this BOARD append is the current write. **Safety:** no product merge to main, shared SQL, production data change, live capability activation or production deployment. Only #121 merged to synchronize main ancestry into the feature branch.
+
+
+## 2026-11-29 17:35 EST — Claude: T-30 landed, main is one clean track
+
+| Item | Exact state / evidence | Next owner and gate |
+|---|---|---|
+| #124 menu single source | MERGED `c2b2d19`; exact head `054e16f` run `46310969314` 5/5 | Closed. Real 45-item seed committed (`87a6fe6`) but NOT yet adopted by the build or applied. |
+| #103 T-28 kitchen (+#94, #101) | MERGED `448a83a`; exact head `f49ddb0` run `46312215077` 5/5. #94 and #101 auto-closed, ancestry verified with `merge-base --is-ancestor` | Closed. |
+| #102 T-03 claim links | MERGED `0652b4a`; exact head `e09fb10` run `46316527722` 5/5; populated-data rehearsal 15 PASS | Closed. 0018 is applied on the owner's database. |
+| #125 T-30 tip + HST receipt | MERGED `eb5815d`; exact head `947079b` run `46317285072` 5/5; SQL 79 assertions 0 FAIL on chain 0019→0018→0020→0021→0021; node 258/258; 32 browser suites exit 0 | **Owner: apply `0021_tip_and_hst.sql`, then the one `azal_set_branch_receipt_info(...)` statement (docs/owner-readiness.md A4, A5).** |
+| #123 owner readiness | MERGED `ba3874d` | A1–A3 applied; A4 (0021) and A5 (HST number) outstanding. |
+
+**Why the HOLDs on #102/#103 were lifted:** by the owner, not by me. His 11:17 message delegates
+completion and says "ادمج الفروع الخضراء السليمة المنجزة مسبقاً بدلاً من إبقائها معلقة". Recorded here before merging.
+
+**Main:** `87a6fe6` → `ba3874df88fc4f04a7611ec055b40b1d54e6dc3c` through five true merges, no squash, no force-push.
+
+**Pending owner (real-world facts, unchanged):** final price list, address, operating hours, HST registration number, Stripe keys and go-live authorisation.
+
+**Not done, and stated as not done:** 0021 is not applied to the hosted database; the real 45-item menu is committed but neither applied nor adopted by `tools/build-menu.mjs`; no page on the published site was loaded after any of today's deploys (I have no browser there).

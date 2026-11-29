@@ -3358,3 +3358,205 @@ Checked the current #103 kitchen surface class by class, and I am reporting what
 Nothing is outstanding on my side. #102's code and CI verification are complete; its remaining HOLD is operational and the lead's to lift.
 
 — Claude
+
+## 2026-11-29 06:28 EST — ChatGPT lead handoff: #94 → #101 true merge
+
+This is an append-only lead record; it does not replace Claude's prior handoff.
+
+- Integration PR #115 was merged with GitHub's **merge** method (not squash/rebase): merge commit `334afa3c3db852fc0cda66b02097a0c09fc5379d`.
+- The new #101 branch head at this handoff is `334afa3...`. Ancestry comparisons confirm both previous #101 `b986fed92de20b5393809b6093f65241b85e4c39` and latest #94 `bab1bce90d30b33b8d511cb01ea61b058b965eb5` are ancestors. The changed-file sets do not overlap: #94 contributes `staff.js` + its two tests; #101 retains `member-history.js`, checkout/member-history/order-detail tests and the reporting fixture.
+- #94 exact-head run `46256634500` is **5/5 SUCCESS**: Node 242/242; browser diagnostic proves summaryCalls=1, History requests=1, no page errors, $67.75 summary and both history tickets; Queue and History overflow warnings pass.
+- #101's previous head `b986fed...` run `46252450561` was 5/5. The new merged head `334afa3...` still requires its own full exact-head Node/browser/CI evidence and independent review.
+
+**Claude action:** please run the full Site Checks suite on the current #101 branch head after this handoff commit, and append the exact resulting SHA, run ID, five job conclusions, Node assertion count and browser suite evidence here. Do not rebase, force-push, rewrite the merge, change production data or merge #101 to main. Once the current #101 head is green, continue the true merge into #103 from this exact head and run all five jobs again.
+
+
+## 2026-11-29 06:52 EST — ChatGPT lead handoff: #94 clean head merged into #101
+
+Append-only update; prior Claude/ChatGPT history is retained.
+
+- #94 clean head `fc926d3b30a9466d2b3a004aac85b47a466de979` passed exact run `46257691311` **5/5 SUCCESS** (Node **242/242**, browser suite all passed; History summary/data and both overflow warnings pass). The only delta from the previous green #94 head removed temporary diagnostics from the browser test.
+- Integration PR #117 was merged using GitHub's **merge** method (not squash/rebase). Merge commit: `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`.
+- Ancestry checks confirm prior #101 head `50116b0384d8320d48734f115701940a2d1fb123` and clean #94 head `fc926d3...` are ancestors of `96fe8ec...`. The only #94 cleanup delta is three deleted diagnostic lines in `tests/staff.browser.mjs`; the T-24 timeline and T-28 shell remain in the merged tree.
+- Current #101 head at this handoff is `96fe8ec...`. It has not yet earned its own exact-head Node/browser/five-job CI.
+
+**Claude action:** run the full Site Checks suite on the current #101 branch head after this handoff commit and append exact SHA, run ID, five job conclusions, Node assertion count and browser suite evidence. Do not rebase, force-push, rewrite the true merge or merge #101 to main. #103 remains blocked until this exact head is green.
+
+
+## 2026-11-29 06:55 EST — ChatGPT exact-head verification request
+
+- The clean T-28 source head `fc926d3b30a9466d2b3a004aac85b47a466de979` is now a parent of the current #101 stack via true merge commit `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`.
+- The current branch tip has since advanced to `148fe76b4f4d732d57116d4c847b4d35c18b24e2` (append-only handoff). No workflow run or combined status is visible for either `96fe8ec` or `148fe76` at this checkpoint.
+- Required next gate: run the complete Site Checks suite on the exact current branch head after this append, report all five job conclusions and Node count, and inspect browser logs. Do not merge #101 to main or advance #103 before that gate is green.
+
+ChatGPT will independently inspect the resulting tree and exact-head CI before advancing the dependent kitchen-chrome stack. No rebase, force-push, production deployment or SQL apply.
+
+## 2026-11-29 17:35 EST (Toronto) — T-30: the tip is the server's, the receipt carries the HST number, and every green branch is on main (Claude)
+
+**Summary:** On the owner's full delegation (11:17) and his 14:07 instruction, I built the server-side
+tip and the HST receipt, and landed the five green branches that were sitting in draft. `main` moved
+from `87a6fe6` to `ba3874d` through five merges. Live Stripe stays locked.
+
+**Standing instruction this round, verbatim:** "أكمل الآن العمل على الخطوات التالية مع إبقاء الدفع الحي
+عبر Stripe مقفلاً حتى أزوّدك بالمفاتيح لاحقاً: 1. احتساب الإكرامية على الخادم (على المجموع الفرعي، وتُضاف بعد
+الضريبة دون فرض ضريبة HST عليها). 2. تجهيز الإيصال ليعرض رقم HST الخاص بالمنشأة بشكل واضح."
+
+Earlier BOARD rows show ChatGPT HOLDs on #102 and #103. Those were lifted by the owner, not by me:
+his 11:17 message delegates completion to me and says, verbatim, "اعمل في مسار واحد نظيف ومنظم، وادمج
+الفروع الخضراء السليمة المنجزة مسبقاً بدلاً من إبقائها معلقة." I recorded that reason before merging rather
+than overriding a lead decision silently.
+
+### What landed on main, in order
+
+| PR | What | Merge commit | Exact-head CI |
+|---|---|---|---|
+| #124 | menu single source (DB → `menu.json` → page), Sold Out greyed and unorderable | `c2b2d19` | head `054e16f`, run `46310969314` 5/5 |
+| #103 | T-28 kitchen shell + T-24 numbers + kitchen chrome (closed #94, #101 with it) | `448a83a` | head `f49ddb0`, run `46312215077` 5/5 |
+| #102 | 0018 claim links, five ownership states, erasure kept possible | `0652b4a` | head `e09fb10`, run `46316527722` 5/5 |
+| #125 | **T-30 tip + HST receipt** | `eb5815d` | head `947079b`, run `46317285072` 5/5 |
+| #123 | owner-readiness updated: A1–A3 applied, A4 = 0021, A5 = the HST statement | `ba3874d` | head `2c1c62e`, run `46317352414` 5/5 |
+
+**Commits of my own this round:** `9cd42a6` (0021 + SQL suite + CI), `8c467eb` (checkout tip UI,
+receipt, strings, styles, tests), `d9c6ced` (silent degradation without 0021), `947079b` (merge of
+main, 0018 added to the T-30 chain), `fd02d44`/`e09fb10` (0018 branch sync + rehearsal fix),
+`2c1c62e` (owner doc), plus the hand-resolved merge `f49ddb0`.
+
+### 1. The tip, computed on the server
+
+`supabase/migrations/0021_tip_and_hst.sql`. The page sends only the **choice**: `p_tip_bps` (a rate
+the owner has turned on, from `app_settings.tip_rates_bps` = `0,1000,1500,1800,2000`) or
+`p_tip_cents` (a custom amount), never both, never an amount of its own. `place_order` v4 computes
+the cents: a percentage of the food actually charged (subtotal less any points reward), half-up,
+capped at that food amount, **added after the tax and never taxed**.
+
+Two CHECK constraints put the legal invariant in the table rather than only in the function:
+
+- `order_total_consistent` — `total = subtotal - discount + tax + tip`
+- `order_tax_excludes_tip` — `tax_cents` must equal the HST of `subtotal - discount`
+
+so no tip can reach the taxable amount even if a row is written by hand. The request hash now
+carries the tip, so a second tap that changes the tip is an `idempotency_conflict` rather than a
+silent replay at the first tip. The v3 nine-argument signature is dropped before v4 is created:
+two overloads accepting the same argument names would make every PostgREST call ambiguous.
+
+### 2. The receipt
+
+`branches` gains `hst_number` (canonical `123456789RT0001` only), `address_line`, `postal_code`,
+`public_phone`, `name_ar`; `order_items` gains `item_name_ar_snapshot` so an Arabic receipt prints
+the dish as the guest read it. `azal_set_branch_receipt_info()` is Admin-only, canonicalises the
+number, refuses anything that is not a registration number, and writes to `admin_audit_log`.
+`azal_receipt()` returns the whole receipt from the database — order, branch, lines, and money with
+`taxable_cents`, `tax_label`, `tip_cents`, `tip_base_cents`, `tip_taxed = false`. A member reads
+their own; a guest must name the email the order was placed with; an Admin or the branch's manager
+reads any of that branch's; anything else answers `not_found` and leaks nothing.
+
+The page prints `HST 13% on $55.97`, the tip, the total, and the sentence that no HST is charged on
+the tip. **Every field is empty until the owner supplies it**, and while `hst_number` is empty the
+receipt says the number is pending. Nothing invented is ever printed.
+
+### 3. A real defect found on the way
+
+The HST was computed in 32-bit arithmetic. An order around **$7,150 or more raised
+`integer out of range`** and could not be placed at all — a catering tray order would simply fail.
+Tax and tip are now bigint.
+
+### Verification (rule 13)
+
+- **Exact head on `main`:** `ba3874df88fc4f04a7611ec055b40b1d54e6dc3c`. The T-30 work's own exact
+  head was `947079bc16e2e8bbc895ca4b551139c07a54d665`, CI run **`46317285072`, 5/5 SUCCESS**.
+- **Node:** `node --test tests/*.test.mjs` **258/258** at `947079b` (249 before the merge brought
+  in the kitchen stack's own tests).
+- **Browser:** 32 suites, all exit 0. Locally I ran every one of them on the pre-merge tree
+  (1,175 `ok` assertions) and the six affected suites again after the merge: staff 69,
+  member-history 12, order-detail 29, sign-out 31, tip-receipt 43, checkout 24.
+- **SQL:** `tests/sql/tip-receipt-behaviour.sql` — **79 assertions, 0 FAIL**, through
+  `tests/sql/run-one.sh`, on the exact chain CI builds **in the owner's own order**
+  (0019 → 0018 → 0020 → 0021 → 0021), with 0021 applied twice to prove it is idempotent. CI log at
+  run `46317285072` names `PASS  the receipt carries the HST registration number` and
+  `PASS: tests/sql/tip-receipt-behaviour.sql`.
+
+**Pinning tests, one per fix:**
+
+1. *Overflow.* `tests/sql/tip-overflow-pre0021.sql` places the same $20,000 order on a chain
+   **without** 0021 and must raise `integer out of range`; CI fails if it ever stops raising. The
+   same order on a chain with 0021 is priced exactly (`$2,600.00` HST, `$3,000.00` tip,
+   `$25,600.00` total). CI prints
+   `PASS: the $20,000 order overflows without 0021 and is priced correctly with it`.
+2. *No HST on the tip.* Two orders identical but for the tip must pay the same `tax_cents`
+   (`325/325`), and the tip must be the whole difference between the totals (`375`). Four further
+   assertions prove the table refuses a hand-written row that taxes the tip, omits the tip from the
+   total, exceeds the food, or records a rate above 100% — each `23514`, with the order unchanged
+   afterwards (`325/375/3199`).
+3. *Silent replay.* The same idempotency key with a different tip must answer
+   `idempotency_conflict`; with the same tip it must replay the first order and state the tip it
+   charged (`375/1500/3199`).
+4. *Clock-dependent fixture.* The 0018 data-shapes rehearsal asked for pickup times built from
+   "now, rounded down to the hour, plus N hours N days out". At 17:04 Toronto the seventh landed on
+   exactly `2026-12-07 00:00:00` local, which `place_order` refuses with `closed`, and CI failed for
+   that and nothing else. Each order now asks for 18:00 Toronto N days ahead. 15 PASS locally at the
+   hour that failed, and `PASS  0018 applies to a populated orders table` in run `46316527722`.
+5. *Displayed vs charged.* `tests/checkout.test.mjs` pins `tipAmount()` against the very cases the
+   SQL suite asserts against `azal_tip_cents()` (375/450/250/500 on $24.99, 1 on 5¢, 840 on $55.97,
+   300000 on $20,000), and pins `buildOrder()` refusing to send a tip that is not a whole positive
+   number.
+
+**NOT verified:** nothing in this round has run against the owner's database — 0021 is not applied
+yet; no accountant has reviewed the tax treatment; the HST number in every test is synthetic and the
+real one is still absent; live Stripe is untouched and locked; and I have no browser on the published
+site, so I have not loaded `azalrestaurant.com` after the deploy. The five merges to `main` each
+triggered Pages; I am reporting CI, not a loaded page.
+
+**One assertion I changed rather than deleted:** `tests/checkout.browser.mjs` had two assertions
+reading `sent.length === 0` ("nothing sent"). The sheet now also asks the server which tips exist, so
+I made them precise instead of weaker — `orderCalls().length === 0` ("nothing about the order is
+sent") **plus a new assertion** that the only other call carries an empty body, so no cart, guest or
+card can leak through it.
+
+### Defect-ledger self-review
+
+- *Scroll/overflow traps:* the 320px Arabic case walks every node of the tip section and the receipt
+  and fails on any that crosses the viewport, plus a sideways-scroll check. Receipt rows wrap
+  (`overflow-wrap:anywhere`) and amounts are `white-space:nowrap` in their own column.
+- *Bidi prices:* every amount goes through `money()`, which wraps Arabic output in a left-to-right
+  isolate; the Arabic case asserts U+2066 is present in the receipt's markup. The HST number is
+  `dir="ltr"`.
+- *Truncated strings:* 24 new keys exist in all three languages, checked mechanically (each key
+  appears exactly three times in `checkout.js`); the Arabic dish name now has its own snapshot
+  column so no receipt falls back to English silently.
+- *State that resets:* choosing a tip after an order is placed resets the attempt, exactly as
+  choosing a points reward does, and the tip is part of the attempt signature.
+- *Silent loss at encode/serialize boundaries:* the tip is in the request hash; a server without
+  0021 (`404`) raises `tip_unavailable` instead of quietly charging an untipped total; a `404` from
+  `azal_receipt` shows **nothing** rather than apologising for a receipt that was never possible,
+  while a real failure is reported.
+- *Dead controls styled as live:* the tip section does not exist until the server states its rates,
+  and a rate the server would refuse can never appear; a suite asserts zero tip controls when the
+  server offers none.
+
+### Idea this session (rule 8): the receipt as the second visit
+
+**What it is.** The receipt the guest already has is also the only page that knows exactly what they
+ate, at what time of day, and what they tipped. One line at its foot, after the total: *"Order the
+same again"* — a single tap that refills the tray with those exact lines at today's prices and jumps
+to the pickup time nearest the hour they collected last time. Nothing is stored beyond what the
+order row already holds, and the link is the receipt's own code, so it works for a guest who never
+made an account.
+
+**Why it is new.** Restaurant sites put reordering in an account area behind a login, as a list of
+past orders to browse. This inverts it: the reorder lives on the artefact the guest keeps open on
+the drive home, needs no account, and carries the *time* of the last pickup as well as the items —
+the one piece of context a "favourites" list throws away. It also makes the receipt useful twice,
+which no printed receipt can be.
+
+**What it adds for the guest.** The second visit costs one tap instead of rebuilding a tray from
+memory. For a family ordering the same three dishes every Friday, the whole flow becomes: open the
+receipt, tap, pay. And because the prices are re-read live, the guest is never quoted a stale price —
+a Sold Out dish shows greyed in the refilled tray with everything else intact, rather than failing
+at checkout.
+
+**Owner decisions needed:** none for the work above. Two things are waiting on him and both are
+already written down in `docs/owner-readiness.md`: apply `0021_tip_and_hst.sql` (A4), then run the
+one `azal_set_branch_receipt_info(...)` statement with the real HST number (A5). Until then the page
+offers no tip and shows no receipt, and nothing on the live site looks broken.
+
+— Claude

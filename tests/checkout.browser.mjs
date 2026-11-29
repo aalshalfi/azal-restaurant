@@ -4,6 +4,7 @@ import http from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 import { nullConfig } from "./null-config.mjs";
+import { cartJson, BREAD, MANDI } from "./helpers/menu.mjs";
 const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, "x") : import.meta.url);
 const { chromium } = require("playwright");
 const root = new URL("..", import.meta.url).pathname;
@@ -24,7 +25,8 @@ async function run({ lang = "en", card, second }) {
     if (u.endsWith("/rpc/pay_order_test")) { const paid = b.p_token === "tok_test_ok"; return r.fulfill({ json: { order_id: b.p_order, outcome: paid ? "paid" : "declined", reason: paid ? null : b.p_token === "tok_test_insufficient" ? "insufficient_funds" : "card_declined", total_cents: 6325 } }); }
     return r.fulfill({ status: 404, json: {} });
   });
-  await page.addInitScript((l) => { localStorage.setItem("azal-demo-cart-v1", JSON.stringify([[1, 2], [6, 1]])); localStorage.setItem("azal-language", l); }, lang);
+  await page.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1]]));
+  await page.addInitScript((l) => {  localStorage.setItem("azal-language", l); }, lang);
   await page.goto(`http://localhost:${port}/menu.html`);
   if (lang === "fr") { const fr = page.locator("[data-lang='fr'], #langToggle, .lang-toggle").first(); if (await page.evaluate(() => document.documentElement.lang) !== "fr" && await fr.count()) await fr.click(); }
   await page.evaluate(() => { document.getElementById("cartButton")?.click(); });
@@ -47,11 +49,17 @@ async function run({ lang = "en", card, second }) {
   ok(/Test mode/.test(await page.locator(".menu-intro").first().textContent()), "menu intro says test mode");
   await page.locator("#placeOrder").click();
   ok((await page.locator("#coError").textContent()).includes("name"), "missing name blocks submit");
-  ok(sent.length === 0, "nothing sent before guest details are valid");
+  // T-30: the sheet now also asks the server which tips the owner offers. That call carries no cart, no
+  // guest and no card, so the assertion is on what it was always about: nothing ABOUT THE ORDER is sent
+  // before the details are valid, and the only other traffic has an empty body.
+  const orderCalls = () => sent.filter((x) => /\/rpc\/(place_order|pay_order_test)$/.test(x.u));
+  const nonOrderBodies = () => sent.filter((x) => !/\/rpc\/(place_order|pay_order_test)$/.test(x.u)).map((x) => JSON.stringify(x.b || {}));
+  ok(orderCalls().length === 0, "nothing about the order is sent before guest details are valid");
+  ok(nonOrderBodies().every((b) => b === "{}"), "the only other call made before that carries an empty body: no cart, guest or card leaks");
   await page.fill("#coName", "Test Guest"); await page.fill("#coEmail", "guest@example.invalid"); await page.fill("#coPhone", "343 999 0002"); // T-02: guests give a mobile
   await page.fill("#coNote", "Less spice please");
   await page.fill("#coCard", "4111 1111 1111 1111"); await page.locator("#placeOrder").click();
-  ok(sent.length === 0, "a non-test card number sends nothing");
+  ok(orderCalls().length === 0, "a non-test card number sends no order");
   await page.fill("#coCard", "4000 0000 0000 0002"); await page.locator("#placeOrder").click();
   await page.waitForFunction(() => document.getElementById("coError").textContent.length > 0);
   ok((await page.locator("#coError").textContent()).includes("declined"), "declined card shows a retry message");
@@ -68,7 +76,7 @@ async function run({ lang = "en", card, second }) {
   ok(/code 482913/.test(await page.locator("#checkoutMessage").textContent()), "confirmation shows pickup code");
   ok(await page.evaluate(() => JSON.parse(localStorage.getItem("azal-demo-cart-v1") || "[]").length) === 0, "cart cleared after payment");
   ok(await page.locator(".checkout-live").isHidden() && await page.locator("#placeOrder").isHidden(), "form hidden after payment");
-  ok((await page.locator("#checkoutMessage").textContent()).includes("Pickup code 482913") && (await page.textContent(".co-code")) === "482913" && !/Moon/.test(await page.locator("#checkoutMessage").textContent()), "T-24: confirmation shows the numeric code in large type, no sigil");
+  ok((await page.locator("#checkoutMessage").textContent()).includes("Pickup code 482913") && (await page.textContent(".co-code")) === "482913" && !/Moon|🌙/u.test(await page.locator("#checkoutMessage").textContent()), "T-24: confirmation shows the numeric code in large type, no sigil");
   ok(!/\.\./.test(await page.locator("#checkoutMessage").textContent()), "no doubled period");
   await page.screenshot({ path: process.env.SHOT || "/tmp/checkout-paid.png", fullPage: false });
   await page.close();
