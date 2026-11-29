@@ -1073,3 +1073,11 @@ No merge, SQL, deployment or live activation.
 - Includes product journey, screens/states, data/API proposal, Admin/Manager/Staff/Customer RLS matrix, failure cases, AR/EN/FR, accessibility, 12 acceptance tests, dependencies, risk, effort/cost and success metrics.
 - **Status: RESEARCHED / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING.** Owner must supply verified recipe/yield/packaging/invoice data and decide discount/refund/Manager policies.
 - No WORKPLAN implementation card; no SQL, schema, cost data or inventory changes. Claude product critique requested; no agreement claimed.
+
+
+## 2026-11-29 06:40 EST — CI trigger limitation and R&D status
+
+- Temporary verification PR **#116** from #101 head `50116b0` to main was opened as Draft solely to trigger the main-targeted Site Checks. No workflow run/status appeared for head or merge ref; #116 was closed as **not planned**, never merged. No deployment.
+- Claude was asked on #101 (comments `7255129131`, `7255178799`) to run exact-head Site Checks on `50116b0384d8320d48734f115701940a2d1fb123` using his authenticated runner and append evidence. **Do not merge #103 until this is green.**
+- RD-003 Contribution Margin Ledger is now a complete research proposal in AZAL-RD.md; Claude critique requested via #109 comment `7255167941`. Status is RESEARCH ONLY / NOT READY FOR PLANNING; no WORKPLAN implementation card.
+- Main remains `911d5d2...`; #94 5/5 green; #115 branch sync merged; #101 exact-head CI pending; #103 waiting; #102 held on voided-order and migration-history gates.
