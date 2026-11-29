@@ -6,7 +6,7 @@ const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const port = srv.address().port;
-async function open({ staff = true, session = true, clash = false, scheduled = false, historyOverflow = false, branches = ["ottawa"], width = 390 }) {
+async function open({ staff = true, session = true, clash = false, scheduled = false, historyOverflow = false, queueOverflow = false, branches = ["ottawa"], width = 390 }) {
   const page = await b.newPage({ viewport: { width, height: 844 } });
   const orders = [
     { id: "aaaaaa11-0000-4000-8000-000000000001", order_code: "123456", pickup_slot: "2026-11-26T17:15:00Z", guest_name: "Sara", user_id: null, customer_note: "Less spice", fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }] },
@@ -44,6 +44,15 @@ async function open({ staff = true, session = true, clash = false, scheduled = f
           { id:"ffffff66-0000-4000-8000-000000000006", order_code:"600006", placed_at:new Date(now.getTime()-7200000).toISOString(), fulfilment_status:"cancelled", branch_slug:"ottawa", order_items:[{quantity:1,item_name_en_snapshot:"Cancelled Chai",item_name_fr_snapshot:"Thé annulé"}] }
         ];
         return r.fulfill({ json: history.filter(o=>!selected||o.branch_slug===selected) });
+      }
+      if (queueOverflow) {
+        const offset = Number(new URL(u).searchParams.get("offset"));
+        const limit = Number(new URL(u).searchParams.get("limit"));
+        return r.fulfill({ json: Array.from({ length: offset === 10000 ? 1 : limit }, (_, i) => ({
+          id: "active-" + (offset + i), order_code: String(100000 + ((offset + i) % 900000)),
+          pickup_slot: new Date(Date.now() + 60000).toISOString(), fulfilment_status: "placed",
+          branch_slug: selected || "ottawa", order_items: [{ quantity: 1, item_name_en_snapshot: "Active item", item_name_fr_snapshot: "Article actif" }]
+        })) });
       }
       return r.fulfill({ json: orders.filter((o) => (!selected || o.branch_slug === selected) && !["handed_over", "cancelled"].includes(o.fulfilment_status)) });
     }
@@ -150,6 +159,14 @@ for (const width of [320, 390, 1280]) for (const language of ["en", "fr", "ar"])
   await page.locator(".staff-shell-nav a[href='#history']").click();
   await page.waitForFunction(() => /more than 10,000 terminal orders/.test(document.querySelector("#staffScreen-history")?.textContent || ""));
   ok(/more than 10,000 terminal orders/.test(await page.textContent("#staffScreen-history")), "T-28 overflow is explicitly visible in History; it never presents a partial list as complete");
+  await page.close();
+}
+
+
+{
+  const { page } = await open({ queueOverflow: true });
+  await page.waitForFunction(() => /active queue exceeds 10,000 orders/.test(document.querySelector("#staffRoot")?.textContent || ""));
+  ok(/active queue exceeds 10,000 orders/.test(await page.textContent("#staffRoot")), "T-28 active queue overflow is explicitly visible instead of silently omitting orders");
   await page.close();
 }
 
