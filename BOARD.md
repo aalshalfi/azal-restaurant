@@ -1088,3 +1088,10 @@ No merge, SQL, deployment or live activation.
 - #94 current head `fc926d3b30a9466d2b3a004aac85b47a466de979` removes only three temporary diagnostic lines from `tests/staff.browser.mjs`; no production source changed.
 - Exact run `46257691311`: static, SQL, Edge and reporting **SUCCESS**; browser-checks still **IN_PROGRESS** at inspection. Prior `bab1bce` run `46256634500` is 5/5, but it is not the cleaned head.
 - #101 still has base `bab1bce`; after #94 clean-head 5/5, true-merge `fc926d3` into #101 and rerun all five jobs on the refreshed #101 head. #103 remains blocked.
+
+
+## 2026-11-29 06:46 EST — T-15 / T-34 reconciliation gate
+
+- WORKPLAN T-15 says per-branch stock, checkout refusal for out-of-stock items and low-stock thresholds; T-34 v2 says single-location V1, no transfers/automatic order deduction, and inventory separate from menu sellability.
+- Commented on #114 (`7255205715`) requiring explicit precedence/phase mapping and clarity on whether low-stock is advisory or drives a manual availability action.
+- RD-003 now records T-15/T-34 as an OPEN dependency. No second branch or automatic stock/menu action assumed.
