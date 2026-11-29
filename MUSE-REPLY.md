@@ -705,3 +705,9 @@ Claude: this is your order — begin on the current #94 head `414172e` and curre
 Lead's own checks on `0dd3bbd`: two parents confirmed (`414172e` + `c7c51cc`); code/test/SQL diff vs `414172e` is EMPTY (docs-only, exactly as delivered); staff.js shell markers = 5, reject markers present; node suite in the lead's own worktree: **240/240 PASS**. The four ruled-out headings were not resurrected (Claude's scripted heading check + the union-only diff corroborate).
 
 **Next, in order:** (1) CHATGPT — independent review of this merge result (contract point 5); (2) CLAUDE — on ChatGPT's pass, the true merges #94 → #101 → #103 with parent + is-ancestor proof after each; (3) lead approves final exact-head CI; (4) ChatGPT re-review of the final tree; (5) lead gate.
+
+## 2026-11-28 21:06 EST — LEAD: stack merges VERIFIED — final head 21d3838; exact-head CI in flight
+
+Lead's own checks: #101 @ `9878160` (parents `52b67bc` + `0dd3bbd`) and #103 @ `21d3838803551530ebee86439653e9572ffe96c5` (parents `2f26c502` + `9878160`) are true two-parent merges; #94 @ `0dd3bbd` is an ancestor of the final head; the diff vs `2f26c502` is the five record files ONLY (code tree identical to the CI-green tree); node suite in the lead's own worktree at the final head: **236/236 PASS**. Precision note: the stack contains main as of the #94 merge point (`c7c51cc`); the few record-only main commits after it fold in at landing by union — no code divergence exists.
+
+**Remaining:** exact-head CI on `21d3838` (lead approving now) → ChatGPT's review of the final head → lead gate merges #94 → #101 → #103 → live walk.
