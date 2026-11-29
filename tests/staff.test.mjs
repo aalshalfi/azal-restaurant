@@ -167,13 +167,14 @@ test("T-28 History fails visibly instead of silently truncating beyond its 10,00
   assert.equal(calls.at(-1).searchParams.get("offset"), "10000");
   assert.equal(calls.at(-1).searchParams.get("limit"), "1");
 });
-test("T-24: ticket identity is the persisted numeric code alone; collisions key on that code", () => {
+test("T-24: ticket identity is the persisted numeric code alone, and no clash state exists", () => {
   const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /sigil|Sigil|guest_name/i);
-  const a = { id: "a", order_code: "123456" }, b = { id: "b", order_code: "123456" }, c = { id: "c", order_code: "654321" };
-  assert.equal(T.code(a), "123456");
+  // 0019 makes order_code UNIQUE, so the kitchen can never hold two tickets with one code. The client
+  // must carry no clash state, and no test may assert one by forcing a fixture the database forbids.
+  assert.doesNotMatch(src, /clash|collisions/i);
+  assert.equal(T.code({ id: "a", order_code: "123456" }), "123456");
+  assert.equal(T.code({ id: "b", order_code: 482913 }), "482913");
   assert.equal(T.code({ id: "9f3c2a10-0000" }), "");
-  assert.deepEqual([...T.collisions([a, b, c])].sort(), ["a", "b"]);
-  assert.equal(T.collisions([a, c]).size, 0);
   for (const f of ["404", "index", "member", "menu", "story", "staff"]) assert.ok(!readFileSync(new URL(`../${f}.html`, import.meta.url), "utf8").includes("sigil.js"), f);
 });
