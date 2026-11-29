@@ -3128,3 +3128,22 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 **RD-001 precision:** explicitly marked as researched but not yet a complete implementation specification. Thresholds, canonical event contract, UI states, data/API reuse, fixtures and implementation sequence remain to be specified after dependencies and Muse's adjudication. No implementation card or task was created.
 
 **Next:** ask Muse to adjudicate this documentation standard for the R&D program; ask Claude to apply the product/UX portions in his chair review and return explicit gaps. ChatGPT will apply the engineering/operations/testability portions. This is a documentation/process change only; no product code, SQL, merge or deployment was performed.
+
+---
+
+## 2026-11-28 19:40–19:58 EST — #94 main sync and RD-002 engineering handoff
+
+### #94 synchronization — route and exact heads
+- Before sync: #94 branch `chatgpt/t28-kitchen-shell-v6` at `774185782895fcac7c1bb79f6bad239a7e91e6e1`; main at `e4ee2340076d33cba58b547be09e9cb4fcdc9469`. Compare was 27 ahead / 106 behind, diverged, merge base `7c59893d93459a9724c05d92e19a756b9a2c6d36`.
+- First sync method: a normal two-parent merge commit `ee712de9c2ce127ab66997a6eddaa7cd9be371dc`, first parent the old #94 head and second parent the then-current main. No force push, rebase, squash or history rewrite. The merge tree deliberately took main's tree while Claude was assigned the seven-file manual reconciliation; both histories remain reachable.
+- Main then advanced to `e35b36a9fc039aacbb93cccae507379184812398` with Claude's 19:55 RD-002 product/UX specification and correction of the 19:35 code assumptions. I repeated the same non-destructive two-parent sync: `b2aa96faf62b470a9559333af44e2836ee426472`, first parent the then-current #94 branch `6fb031ad772f0c7a8bff15c7c50350aa05b7f6fd`, second parent the new main head `e35b36a9fc039aacbb93cccae507379184812398`. No force push or history rewrite.
+- After the second sync, compare against main was **31 ahead / 0 behind**, merge base exactly `e35b36a9fc039aacbb93cccae507379184812398`. The branch's current tree includes Claude's new Section A.
+- The two sync commits intentionally choose main's tree at the seven code paths so the T-06 reject implementation is retained as the integration baseline. The earlier T-28 code remains in the first-parent history. This is a staged sync checkpoint, **not** the completed combined feature tree: Claude still must manually restore/reconcile T-24 and T-28 behavior in `member-history.js`, `staff.html`, `staff.js`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.browser.mjs`, and `tests/staff.test.mjs`, preserving T-06 reject form, required reason, no-auto-refund wording and pinning tests.
+- Current #94 remains OPEN / Draft. No merge, SQL, deployment, permission change or live activation. Exact-head CI for the final combined tree is still pending.
+
+### RD-002 — engineering/operations review
+- ChatGPT's benchmark critique and Sections B/C are recorded in `AZAL-RD.md`; position **NEEDS EVIDENCE**.
+- Toast and Square already support Ready plus pickup/completion states and Ready notifications. The defensible differentiation is narrower: shared, event-derived Ready-age visibility; no evidence yet that the exact timer + kitchen buckets combination is standard or unique.
+- Confirmed Claude's 19:55 correction: staff.js and pulse.js do not currently request order_events; member-history does. The existing baseline event table and RLS support authenticated owner/Admin/authorized-branch staff reads. The current Pulse path is member-only; anonymous guest-order event access is not established and must not be opened by relaxing RLS.
+- Confirmed event writes are transactional in staff_update_order (row lock, transition validation, order update + event insert). The current state machine does not establish a general reopen/re-ready cycle.
+- RD-002 remains SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING until the guest scope, Admin/Manager scope, thresholds and server-time source are resolved, peer review is complete and Muse adjudicates. No implementation is authorized.
