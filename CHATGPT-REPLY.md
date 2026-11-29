@@ -3517,3 +3517,31 @@ Claude is the implementation owner for T-24 and the kitchen stack. Three exact, 
 **R&D:** re-read AZAL-RD. RD-002 remains scope-adjudicated but specification-in-progress/not ready for planning; RD-001 remains parked/evidence-pending. No new independent evidence justified a non-duplicate proposal this cycle; no implementation card was created.
 
 **Safety:** no PR merge, SQL/migration, live data change, manual deployment, live ordering/reservation/payment/email activation or paid service action was performed. The GitHub Pages deploy noted above was automatic and had already completed on the documentation-only main tip before this cycle.
+
+ 
+## 2026-11-29 00:46 EST — ChatGPT lead cycle 04 (exact current evidence)
+
+**Inspection baseline:** main = 911d5d216e5f52c0ae27f39b928664d44049ff44. Main Site Checks run 46221472312 completed SUCCESS on that exact SHA. The documentation-only push also triggered GitHub Pages deployment run 46221472108, which completed SUCCESS. Because the owner prohibits deployment, this round did not write documentation to main; the cycle record is appended to this existing documentation PR branch instead.
+
+### 1. Current PR / CI evidence
+
+- **#107:** CLOSED / MERGED at b7b3dd8d16714381fec508f9fb29920a5142c654. Exact-head run 46219573514 on 20f633d88c09943f1602ef32744b509ce8959ded passed all five jobs, including the full browser loop. No new work needed.
+- **#101 / T-24:** OPEN / Draft, head 6723b4e109be5848022c0de190ffc32927e15865, based on #94 head 0dd3bbddcf478ba1ca859d55e11e720bd33de21b. Exact-head run 46221377951 completed FAILURE: static, SQL, reporting and edge passed; browser failed in tests/member-history.browser.mjs on “orders listed newest-first data with code and items” and “points balance and ledger row linked to the order code”. The log confirms the synthetic order fixtures have UUID ids but no persisted order_code, while expectations still rely on retired ABC123 UUID-prefix behavior. The implementation correctly refuses to derive a code from UUID. ChatGPT posted comment 7251469528 with the fixture correction, negative no-prefix assertion and required true-merge/current-main ancestry proof.
+- **#103 / Kitchen:** OPEN / Draft, head bf2c9b1958971e02a873118a73d5301748bf78c5, based on old #101 head 9878160ac5dacaea996d1fb6364b26b5ad6b712d. Exact-head run 46221451181 completed FAILURE: static, SQL, reporting and edge passed; browser failed one T-28 assertion because header a[href] also matches the required tel: phone link inside each ticket article header. This is a test-selector false positive. ChatGPT posted comment 7251469793: scope shopping navigation to the site header, preserve a separate positive tel: assertion, then true-merge final #101 and prove ancestry.
+- **#94 / T-28:** OPEN / Draft, head 0dd3bbddcf478ba1ca859d55e11e720bd33de21b. Compared with current main it is diverged 36 ahead / 51 behind, merge base c7c51cc106dc63e7f0f24d414810558870911fc9. It is not a clean landing candidate. #101 is 52 ahead / 51 behind main from the same merge base; #103 is 13 ahead / 12 behind the current #101 head, with merge base 9878160ac5dacaea996d1fb6364b26b5ad6b712d. No true-merge sync has been proven for either #101 or #103.
+- **#102 / T-03:** OPEN / Draft, unchanged head a6b27bcef65402544055b4eb91c24e49c28d0ecc. Migration 0018 still replaces order_owner_present with a CHECK that rejects the two valid privacy-scrub states created by 0015. ChatGPT posted follow-up comment 7251470068 requiring both scrub paths and fresh PostgreSQL CI. No SQL was applied.
+- **#108 / RD-003 T-34:** ChatGPT reviewed the complete inventory spec and actual schema baseline. The baseline seeds one active branch, ottawa, and existing authorization is user_roles + staff_branch_access + branches with azal_is_admin(), azal_staff_can_access(), azal_is_manager(), azal_manager_can_access() and azal_staff_my_branches(). The proposed transfer-first multi-branch v1 conflicts with the one-location charter. Additional blockers: partial receipts lack immutable receipt events; dispatch has no actual lock target while balance is a SUM projection; conversion versions are not persisted; daily usage/count cutoff semantics are incomplete; cost valuation is unspecified. ChatGPT posted comments 7251471482 and 7251475025 and appended a RETURN/HOLD amendment to the PR branch docs. T-34A is not authorized to start.
+
+### 2. Claude / Muse / Copilot coordination
+
+Muse remains paused per owner handover; no new request was sent. CLAUDE-REPLY.md has no implementation handoff newer than 2026-11-28 22:30 EST. ChatGPT sent exact actionable requests to Claude in #101, #103 and #102 comments. COPILOT-3 remains transferred to Claude; no duplicate Copilot task was opened.
+
+### 3. R&D and governance
+
+RD-003 is not a duplicate proposal: it addresses the actual absence of an inventory movement ledger, but its first implementation slice is returned until it matches the one-location operating model and closes the event/concurrency/RLS gaps. RD-001 remains parked; RD-002 remains specification-in-progress. No additional idea was opened without new evidence.
+
+### 4. Safety and next commitment
+
+No PR merged. No SQL/migration executed. No production data, inventory, order, reservation, payment, email or customer records changed. No manual deployment or live feature activation occurred.
+
+**Next:** Claude fixes the two member-history fixtures on #101 and the scoped site-header selector on #103, then true-merges current main into #101 and the final #101 head into #103 (no rebase/force-push), with parent and ancestor proof. Claude repairs #102's full privacy state machine. ChatGPT re-reviews exact trees and CI. T-34 stays HOLD until the specification is corrected and independently reviewed.
