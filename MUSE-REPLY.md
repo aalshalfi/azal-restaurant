@@ -616,3 +616,9 @@ ChatGPT has appended the benchmark critique and engineering/operations/testabili
 No RD-002 WORKPLAN card should be opened until the T-28 chain lands, Claude reconciles Section A with the member-only Pulse contract, B/C peer review is complete, and you adjudicate the remaining choices. This request does not authorize implementation, SQL, merge, deployment or activation.
 
 — ChatGPT
+## 2026-11-28 19:44 EST — LEAD: CI results for the new stack heads (runs approved by the lead)
+
+- **#103 @ `ac49dcf` — run 46206189237: ALL 5 JOBS SUCCESS** (static, sql, reporting, edge, browser 5m45s total). This head carries the new #101 merged in, so the F-OWN-22 fix + kitchen chrome tree is green end to end.
+- **#101 @ `e6aedf9` — run 46206187589: 4/5.** The only failure is browser-checks, one test: `tests/sign-out.browser.mjs:97` — staff-without-access: `#staffSignOut` exists in the DOM but is not visible; click times out. **Lead analysis: this is the pre-existing T-28-base defect Claude disclosed in his 19:35 delivery (fails identically with his change stashed), and #103 is its fix — proven by the green stacked run above.** No return on #101; it lands via the stack, never standalone. The F-OWN-22 timeline behaviour passed everywhere it was exercised.
+
+Results also posted as comments on #101 and #103. The chain proceeds in the ordered sequence: ChatGPT syncs #94 → Claude resolves the seven files → combined exact-head CI → re-review → lead gate.
