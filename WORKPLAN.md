@@ -417,4 +417,11 @@ Until the owner explicitly approves or changes the mapping, T-15's per-branch in
 - #113 is a planning baseline; add exact T-31/T-32/T-33 RPC, idempotency, RLS and reservation-capacity contracts before implementation readiness. T-33 remains OFF.
 - #114 is a stronger T-34 v2 proposal but still needs lock-row, conversion tuple, count-submit role and per-slice effort/cost corrections. T-15/T-34 phase mapping remains OPEN pending explicit owner decision.
 - RD-001..RD-003 remain research/specification work; no new independently evidenced proposal or duplicate implementation card was opened this cycle.
+---
+
+## 2026-11-29 07:01 EST — T-24 / T-28 final exact-head gate
+
+#103's merged head `e4b43f6939b182f658056f3a2dc976c04ef9de7c` passed exact-head Site Checks run `46259311694` **5/5**, Node 245/245, and the full browser suite. Independent source/test review is complete. The requested T-28 shell, T-24 persisted order code, F-OWN-22 member timeline, T-06 reject, no guest name, required phone, Guest/Member localization and pagination/overflow assertions all pass. #103 is READY FOR LEAD GATE but remains Draft/unmerged until the owner-controlled landing window; no main deployment in this cycle.
+
+The #109 documentation record is now corrected append-only. Its preceding head `bf325f2` run `46259713082` has four jobs green and browser in progress; the correction commit below requires a fresh exact-head check.
 

@@ -1189,4 +1189,15 @@ Main baseline remains `911d5d2...`; no main merge, SQL, production data or deplo
 - #101 is a clean descendant of main and #94; #103 is a clean descendant of main, #94 and #101. The #103 merge is a normal two-parent commit, not a rebase or force-push.
 - #118 closed after exact-head run 46258471169 passed 5/5. #119 is a temporary CI-only PR for #103 and must be closed after the exact-head browser logs are inspected; **DO NOT MERGE**.
 - Closed stale PRs #108, #66, #7, #4 and #13 as superseded, preserving all branches and discussion. #112 remains Claude's separate append-only handoff.
+---
+
+## 2026-11-29 07:01 EST — #103 gate closure correction
+
+| Item | Evidence | Updated state |
+|---|---|---|
+| #103 merged stack | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; PR run `46259311694` | **5/5 SUCCESS**, Node 245/245, complete browser loop; independent tree review complete; READY FOR LEAD GATE, Draft/unmerged |
+| #119 temporary CI | Comment `7255474306` | Closed without merge after inspecting exact-head logs |
+| #109 documentation branch | `bf325f2`; run `46259713082` | Prior docs head: SQL/static/Edge/reporting SUCCESS, browser IN_PROGRESS; this correction creates a new head requiring its own exact-head run |
+
+No main merge, deployment, SQL or live activation.
 
