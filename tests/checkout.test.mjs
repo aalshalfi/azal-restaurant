@@ -155,3 +155,42 @@ test("T-02: guest mobile rule (same as profiles) and the request body", () => {
   assert.ok(!("p_guest_phone" in C.buildOrder(base)), "no phone given: not sent");
   assert.equal(C.joinHref("Amal@Example.invalid "), "member.html#join=amal%40example.invalid", "email only in the fragment, normalised");
 });
+
+// T-30 (owner, 2026-11-29): the tip. These pin the two things the page is responsible for: showing the
+// guest the same amount the server will charge, and sending the CHOICE rather than an amount.
+test("the displayed tip is the server's arithmetic, half-up, to the cent", () => {
+  // the same cases tests/sql/tip-receipt-behaviour.sql asserts against azal_tip_cents()
+  assert.equal(C.tipAmount(2499, 1500), 375, "15% of $24.99");
+  assert.equal(C.tipAmount(2499, 1800), 450, "18% of $24.99");
+  assert.equal(C.tipAmount(2499, 1000), 250, "10% of $24.99");
+  assert.equal(C.tipAmount(2499, 2000), 500, "20% of $24.99");
+  assert.equal(C.tipAmount(5, 1000), 1, "an exact half cent rounds up");
+  assert.equal(C.tipAmount(5597, 1500), 840, "15% of $55.97");
+  assert.equal(C.tipAmount(2000000, 1500), 300000, "a $20,000 order does not lose precision");
+});
+
+test("no tip, no amount, and nothing negative", () => {
+  for (const [food, bps] of [[2499, 0], [0, 1500], [-100, 1500], [2499, -1500], [NaN, 1500], [2499, NaN]]) {
+    assert.equal(C.tipAmount(food, bps), 0, `${food} @ ${bps}`);
+  }
+});
+
+test("the order carries the tip as a rate, never as money", () => {
+  const cart = new Map([[A, 1]]);
+  const base = { cart, choice: "asap", note: null, guest: { name: "A", email: "a@b.co" }, key: "k".repeat(16), nowMs: Date.UTC(2026, 10, 26, 17) };
+  const none = C.buildOrder(base);
+  assert.ok(!("p_tip_bps" in none) && !("p_tip_cents" in none), "no tip chosen sends no tip argument at all");
+  const rate = C.buildOrder(Object.assign({}, base, { tipBps: 1500 }));
+  assert.equal(rate.p_tip_bps, 1500);
+  assert.ok(!("p_tip_cents" in rate), "a rate never travels with an amount");
+  const custom = C.buildOrder(Object.assign({}, base, { tipCents: 300 }));
+  assert.equal(custom.p_tip_cents, 300);
+  assert.ok(!("p_tip_bps" in custom));
+  assert.equal(C.buildOrder(Object.assign({}, base, { tipBps: 1500, tipCents: 300 })), null, "a rate AND an amount together is refused here, before the server has to");
+  for (const bad of [{ tipBps: 1.5 }, { tipBps: "1500" }, { tipCents: 2.5 }, { tipCents: "300" }, { tipBps: -1500 }, { tipCents: -300 }]) {
+    const b = C.buildOrder(Object.assign({}, base, bad));
+    assert.ok(!("p_tip_bps" in b) && !("p_tip_cents" in b), "a tip that is not a whole positive number is not sent: " + JSON.stringify(bad));
+  }
+  const payload = JSON.stringify(rate);
+  assert.ok(!/subtotal|tax|total|price/i.test(payload), "no price, tax or total is ever sent with an order");
+});

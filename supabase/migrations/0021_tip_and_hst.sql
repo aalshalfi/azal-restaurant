@@ -54,6 +54,11 @@ comment on column public.orders.tip_cents is
 comment on column public.orders.tip_bps is
   'The rate the guest chose, in basis points (1500 = 15%), or 0 for no tip or a custom amount.';
 
+-- A receipt must print the dish in the language the guest read it in. The order snapshot carried only
+-- English and French, so an Arabic receipt had nothing to print. Older rows keep an empty string and
+-- the page falls back to the English snapshot for those.
+alter table public.order_items add column if not exists item_name_ar_snapshot text not null default '';
+
 -- 0006 owns the totals check; replace it so the tip is part of the total and nothing else changes.
 do $azal_0021_total$ begin
   alter table public.orders drop constraint if exists order_total_consistent;
@@ -205,7 +210,7 @@ begin
 
   select * into v_b from public.branches where slug = v_o.branch_slug;
   select coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-      'name_en', i.item_name_en_snapshot, 'name_fr', i.item_name_fr_snapshot,
+      'name_en', i.item_name_en_snapshot, 'name_fr', i.item_name_fr_snapshot, 'name_ar', i.item_name_ar_snapshot,
       'quantity', i.quantity, 'unit_price_cents', i.unit_price_cents, 'line_total_cents', i.line_total_cents)
       order by i.item_name_en_snapshot), '[]'::jsonb)
     into v_lines from public.order_items i where i.order_id = v_o.id;
@@ -424,8 +429,8 @@ begin
     v_subtotal, v_discount, v_redeem, v_branch.tax_rate_bps, v_tax, v_tip, v_tip_bps, v_subtotal - v_discount + v_tax + v_tip, v_note, v_phone)
   returning id into v_order_id;
 
-  insert into public.order_items (order_id, menu_item_id, item_name_en_snapshot, item_name_fr_snapshot, quantity, unit_price_cents, line_total_cents)
-  select v_order_id, mi.id, mi.name_en, mi.name_fr, (l->>'q')::integer, bmi.price_cents, (l->>'q')::integer * bmi.price_cents
+  insert into public.order_items (order_id, menu_item_id, item_name_en_snapshot, item_name_fr_snapshot, item_name_ar_snapshot, quantity, unit_price_cents, line_total_cents)
+  select v_order_id, mi.id, mi.name_en, mi.name_fr, coalesce(mi.name_ar, ''), (l->>'q')::integer, bmi.price_cents, (l->>'q')::integer * bmi.price_cents
   from pg_catalog.jsonb_array_elements(v_lines) l
   join public.branch_menu_items bmi on bmi.branch_slug = p_branch and bmi.menu_item_id = (l->>'id')::uuid
   join public.menu_items mi on mi.id = bmi.menu_item_id;

@@ -866,6 +866,25 @@ html[lang="ar"] .text-link{border-bottom:0;padding-bottom:0;text-decoration:unde
 .co-pts-choice{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500!important;margin:0!important;cursor:pointer}
 .co-pts-choice input{width:20px!important;height:20px;min-height:0!important;margin:0;accent-color:#914820;flex:none}
 .total-points strong{color:#914820}
+/* T-30 the tip (same shape as the points choices) and the receipt */
+.co-tip{border:1px solid rgba(66,34,14,.2);border-radius:10px;padding:10px 12px 12px;margin:8px 0 2px;display:grid;gap:6px;min-width:0}
+.co-tip legend{font-weight:700;font-size:.92rem;color:#42220E;padding:0 4px}
+.co-tip-choice{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500!important;margin:0!important;cursor:pointer;min-width:0}
+.co-tip-choice input{width:20px!important;height:20px;min-height:0!important;margin:0;accent-color:#914820;flex:none}
+.co-receipt{border:1px solid rgba(66,34,14,.2);border-radius:10px;padding:12px;margin:12px 0 2px;display:grid;gap:8px;min-width:0;text-align:start}
+.co-receipt h3{margin:0;font-size:1.02rem;color:#42220E}
+.co-rc-who{margin:0;font-size:.86rem;color:#6b4a33;overflow-wrap:anywhere}
+.co-rc-hst{margin:0;font-size:.86rem;font-weight:700;color:#42220E;overflow-wrap:anywhere}
+.co-rc-hst-pending{font-weight:500;color:#914820}
+.co-rc-lines{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.9rem;min-width:0}
+.co-rc-lines li{display:flex;justify-content:space-between;gap:10px;min-width:0}
+.co-rc-item{min-width:0;overflow-wrap:anywhere}
+.co-rc-amount{flex:none;font-variant-numeric:tabular-nums}
+.co-rc-money{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.9rem;min-width:0;border-top:1px solid rgba(66,34,14,.15);padding-top:8px}
+.co-rc-money dt{margin:0;min-width:0;overflow-wrap:anywhere}
+.co-rc-money dd{margin:0;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.co-rc-money .co-rc-total{font-weight:700;color:#42220E}
+.co-rc-foot{margin:0;font-size:.86rem;color:#6b4a33;overflow-wrap:anywhere}
 /* F-OWN-8 member details (name, mobile, email) */
 .auth-details{margin:18px 0 6px;display:grid;gap:6px;min-width:0}
 .auth-details-title{font-size:18px;margin:0}

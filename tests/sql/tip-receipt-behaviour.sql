@@ -17,10 +17,10 @@ insert into public.branches(slug,name_en,name_fr,city,timezone,tax_rate_bps)
  values ('tiptest','Test','Test','Ottawa','America/Toronto',1300);
 insert into public.branch_hours(branch_slug,weekday,opens_local,closes_local,closed)
  select 'tiptest', d, '00:31','00:30', false from generate_series(0,6) d;
-insert into public.menu_items(id,slug,name_en,name_fr,active) values
- ('00000000-0000-0000-0000-00000000b001','tip-mandi','Lamb Mandi','Mandi d''agneau',true),
- ('00000000-0000-0000-0000-00000000b002','tip-penny','Rounding probe','Sonde d''arrondi',true),
- ('00000000-0000-0000-0000-00000000b003','tip-tray','Catering tray','Plateau traiteur',true);
+insert into public.menu_items(id,slug,name_en,name_fr,name_ar,active) values
+ ('00000000-0000-0000-0000-00000000b001','tip-mandi','Lamb Mandi','Mandi d''agneau','مندي لحم',true),
+ ('00000000-0000-0000-0000-00000000b002','tip-penny','Rounding probe','Sonde d''arrondi','سونده',true),
+ ('00000000-0000-0000-0000-00000000b003','tip-tray','Catering tray','Plateau traiteur','صينية ضيافة',true);
 insert into public.branch_menu_items(branch_slug,menu_item_id,price_cents,available) values
  ('tiptest','00000000-0000-0000-0000-00000000b001',2499,true),
  ('tiptest','00000000-0000-0000-0000-00000000b002',5,true),
@@ -196,6 +196,9 @@ select zz_eq('the receipt money adds up: 2499 + 325 + 375 = 3199',
    + ((:'rc_r'::jsonb)->'money'->>'tax_cents')::integer + ((:'rc_r'::jsonb)->'money'->>'tip_cents')::integer)::text),
   (:'rc_r'::jsonb)->'money'->>'total_cents');
 select zz_eq('the receipt lists the dish with its price', (:'rc_r'::jsonb)->'lines'->0->>'name_en' || '/' || ((:'rc_r'::jsonb)->'lines'->0->>'line_total_cents'), 'Lamb Mandi/2499');
+select zz_eq('the receipt can print the dish in Arabic, as the guest read it',
+  (:'rc_r'::jsonb)->'lines'->0->>'name_ar', 'مندي لحم');
+select zz_eq('and in French', (:'rc_r'::jsonb)->'lines'->0->>'name_fr', 'Mandi d''agneau');
 select zz_eq('the receipt carries the pickup code the guest shows at the counter',
   ((((:'rc_r'::jsonb)->'order'->>'order_code') ~ '^[1-9][0-9]{5}$'))::text, 'true');
 select zz_eq('a guest naming the wrong email is told nothing',

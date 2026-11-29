@@ -49,11 +49,17 @@ async function run({ lang = "en", card, second }) {
   ok(/Test mode/.test(await page.locator(".menu-intro").first().textContent()), "menu intro says test mode");
   await page.locator("#placeOrder").click();
   ok((await page.locator("#coError").textContent()).includes("name"), "missing name blocks submit");
-  ok(sent.length === 0, "nothing sent before guest details are valid");
+  // T-30: the sheet now also asks the server which tips the owner offers. That call carries no cart, no
+  // guest and no card, so the assertion is on what it was always about: nothing ABOUT THE ORDER is sent
+  // before the details are valid, and the only other traffic has an empty body.
+  const orderCalls = () => sent.filter((x) => /\/rpc\/(place_order|pay_order_test)$/.test(x.u));
+  const nonOrderBodies = () => sent.filter((x) => !/\/rpc\/(place_order|pay_order_test)$/.test(x.u)).map((x) => JSON.stringify(x.b || {}));
+  ok(orderCalls().length === 0, "nothing about the order is sent before guest details are valid");
+  ok(nonOrderBodies().every((b) => b === "{}"), "the only other call made before that carries an empty body: no cart, guest or card leaks");
   await page.fill("#coName", "Test Guest"); await page.fill("#coEmail", "guest@example.invalid"); await page.fill("#coPhone", "343 999 0002"); // T-02: guests give a mobile
   await page.fill("#coNote", "Less spice please");
   await page.fill("#coCard", "4111 1111 1111 1111"); await page.locator("#placeOrder").click();
-  ok(sent.length === 0, "a non-test card number sends nothing");
+  ok(orderCalls().length === 0, "a non-test card number sends no order");
   await page.fill("#coCard", "4000 0000 0000 0002"); await page.locator("#placeOrder").click();
   await page.waitForFunction(() => document.getElementById("coError").textContent.length > 0);
   ok((await page.locator("#coError").textContent()).includes("declined"), "declined card shows a retry message");
