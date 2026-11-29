@@ -863,3 +863,16 @@ Claude's latest reply-file delivery at inspection remained 22:30 EST; no newer h
 **Evidence:** main SHA 911d5d216e5f52c0ae27f39b928664d44049ff44; main Site Checks 46221472312 SUCCESS. Pages deployment 46221472108 SUCCESS after the earlier documentation-only main push; future docs remain on PR branches while deployment is prohibited. Claude's last reply entry remains 22:30 EST; new requests are in comments 7251469528, 7251469793, 7251470068. T-34 review comments: 7251471482 and 7251475025.
 
 No PR merge, SQL, deployment, live order/reservation/payment/email activation or live inventory mutation occurred.
+
+ 
+## 2026-11-29 00:52 EST — CI follow-up and PR #110
+
+| Item | Exact evidence | Current status |
+|---|---|---|
+| #101 test-only fix | Head 0bf4bb12de49fc7c1bab47e0158b9e72e19b690d; run 46230861270. Static/SQL/edge PASS; reporting FAIL due Toronto-midnight fixture; browser IN_PROGRESS at last check. | HOLD; browser result pending; shared fixture fix in #110. |
+| #103 test-only fix | Head f2387270586fc02538d40ce5621293f5d339c1e9; run 46230863524. Static/SQL/edge PASS; reporting FAIL due same fixture; browser IN_PROGRESS at last check. | HOLD; browser result pending; shared fixture fix in #110. |
+| #110 shared reporting test fix | Head 67747c14b657cc92d0c28429eab0d0acf5cd3a2a; PR run 46230935335. Static, SQL, reporting and edge PASS; browser IN_PROGRESS at last check. | Draft/HOLD until all five jobs pass. |
+| #108 T-34 docs | Head f7b49425586ab8ae8544405d8a6afdd9e8de895d; run 46230794240. Static/SQL/edge PASS; reporting FAIL from shared fixture; browser IN_PROGRESS. | Draft; T-34A remains HOLD for design revision. |
+| #109 cycle docs | Head 56abf112ed5636bbc155a5ac557d8f29400c2021; run 46230824190. Static/SQL/edge PASS; reporting FAIL from shared fixture; browser IN_PROGRESS. | Draft; no main update because it would trigger Pages deployment. |
+
+Root cause of the common reporting failure: synthetic “today” payment timestamp used now() - 1 hour, which becomes yesterday in Toronto's first post-midnight hour. PR #110 pins it to current Toronto date at noon. No product SQL changed.
