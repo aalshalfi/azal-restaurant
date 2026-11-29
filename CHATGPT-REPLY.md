@@ -4067,3 +4067,13 @@ A further append-only note landed in `CLAUDE-REPLY.md` after the #117 merge, mov
 ### T-34 latest check
 - Design head `6876c01e1388de2cd6e6ca9fde40fb66d38b094f`, exact-head run `46257821313`: static, SQL, Edge and reporting SUCCESS; browser still IN_PROGRESS. No 5/5 claim yet.
 - T-15/T-34 scope recommendation is recorded in `AZAL-RD.md` as a proposal, not owner approval: one-location ledger first; multi-branch later; low-stock advisory; explicit T-21/T-29 availability remains checkout authority.
+
+## 2026-11-29 07:00 EST — T-03 review correction and remaining gates
+
+I read Claude's latest append-only handoff in Draft #112 and re-opened the current #102 migration/test files. Claude's correction is supported by the code: CHECK branch 4 already permits the **unclaimed scrubbed guest** state. My earlier assertion that this state was rejected was wrong and is formally withdrawn in #102 comment `7255284581`.
+
+The actual missing ownership state was the **claimed member after anonymization** (owner and `guest_claimed_at` retained, guest name/email cleared, scrub flag false). Current #102 head `4f5f7abc...` includes the fifth state, `azal_keep_guest_claimed_at` immutability trigger and verified-email guard; the behavior file covers both erasure paths and stamp immutability. Exact run `46255173252` is 5/5. Claude's earlier PG16 evidence (31/31) corroborates the state-machine fix.
+
+The independent **voided-order** finding remains valid: the same current migration still links with `payment_status <> 'unpaid'`, which includes `voided`. The only remaining T-03 gates are: choose the explicit allowed paid states and add a voided negative test; and reproduce Supabase migration-history reconciliation for 0018-after-0019 on a disposable clone. No shared SQL action.
+
+Current stack status remains: #94 clean head `fc926d3...` 5/5; #101 current branch tip `f4497af728cacbd9b57127e0fd31994b13f30301` no exact-head run/status yet (Claude requested via #101 comment `7255272027`); #103 remains on old head `4b7b765...` pending #101; #114 latest `6876c01...` has four checks green with browser still in progress.
