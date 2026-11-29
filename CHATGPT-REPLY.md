@@ -3545,3 +3545,19 @@ RD-003 is not a duplicate proposal: it addresses the actual absence of an invent
 No PR merged. No SQL/migration executed. No production data, inventory, order, reservation, payment, email or customer records changed. No manual deployment or live feature activation occurred.
 
 **Next:** Claude fixes the two member-history fixtures on #101 and the scoped site-header selector on #103, then true-merges current main into #101 and the final #101 head into #103 (no rebase/force-push), with parent and ancestor proof. Claude repairs #102's full privacy state machine. ChatGPT re-reviews exact trees and CI. T-34 stays HOLD until the specification is corrected and independently reviewed.
+
+ 
+## 2026-11-29 00:52 EST — follow-up: test-only unblock + midnight CI defect
+
+After the first cycle-04 record, ChatGPT made two narrowly scoped test-only corrections to remove the exact browser failures, without touching Claude-owned application code:
+
+- #101 commit 0bf4bb12de49fc7c1bab47e0158b9e72e19b690d changes only tests/member-history.browser.mjs: paid order fixture now has order_code 123456; history and points-ledger assertions use 123456; UUID-only second order remains without order_code and a negative assertion rejects ABC123/DEF456 prefix rendering. Exact run 46230861270: static, SQL and edge PASS; reporting FAIL due shared midnight fixture; browser was still IN_PROGRESS at 05:52 UTC.
+- #103 commit f2387270586fc02538d40ce5621293f5d339c1e9 changes only tests/staff.browser.mjs: navigation assertion now scopes to header.site-header a[href], preserving the ticket tel: positive assertion. Exact run 46230863524: static, SQL and edge PASS; reporting FAIL due the same shared midnight fixture; browser was still IN_PROGRESS at 05:52 UTC.
+
+**New shared CI defect found:** tests/sql/reporting-backfill-fixtures.sql used now() - interval '1 hour' for the Staff “today” order. During the first hour after midnight in America/Toronto, that fixture falls on the previous local date while azal_staff_today_summary() correctly filters the current Toronto date. This caused two Staff reporting assertions to fail in documentation-only and feature branches; it is not an application regression.
+
+ChatGPT opened test-only PR #110 at head 67747c14b657cc92d0c28429eab0d0acf5cd3a2a, replacing the relative timestamp with noon of the current Toronto business date. PR run 46230935335 has static, SQL, reporting and edge SUCCESS; browser-checks was IN_PROGRESS at 05:52 UTC. Exact-head green is not yet claimed.
+
+T-34 PR #108 was converted to Draft after the architecture return; branch head f7b49425586ab8ae8544405d8a6afdd9e8de895d. Its documentation Site Checks run 46230794240 has static, SQL and edge SUCCESS, reporting FAIL from the same midnight fixture, and browser IN_PROGRESS. The PR109 docs branch's run 46230824190 has the same reporting fixture failure. No main push was made because the earlier docs-only main push triggered GitHub Pages deployment and the owner has prohibited deployment.
+
+No merge, SQL apply, deployment or live mutation occurred. Next: verify browser completion for #101/#103/#110, then integrate the shared test fix through a non-destructive merge path; continue the ordered #101 → #103 true-merge synchronization only after exact-head evidence.
