@@ -167,19 +167,14 @@ RLS is enabled on every table. Parent and child policies must be explicit: a chi
 
 ## 5. RPC contract
 
-- `inventory_list(p_search,p_category,p_cursor,p_limit)`: branch resolved server-side; keyset pagination; return item name, base unit, on-hand and last movement only.
-- `inventory_item_create(...,idempotency_key)`: Admin-only; creates item + branch lock row.
-- `inventory_unit_version_create(item,unit,base_quantity,idempotency_key)`: Admin-only; locks item metadata; inserts a new immutable version and atomically moves the current pointer.
-- `inventory_receive(item,entered_quantity,unit_version_id,idempotency_key,note)`: Admin/Manager; requires a verified opening event, locks item, validates current conversion, posts positive receipt.
-- `inventory_usage_draft_create(date,shift,idempotency_key)` / `inventory_usage_line_set(run_id,line_key,...,idempotency_key)`: assigned Staff/Manager/Admin can prepare a draft; draft edits do not affect stock.
-- `inventory_usage_post(run_id,idempotency_key)`: locks all affected items sorted; requires a verified opening event for each item, validates positive quantities and current permitted conversion; posts all consumption movements atomically; replay returns original result.
-- `inventory_waste_record(item,quantity,unit_version_id,reason,idempotency_key,note)`: assigned Staff/Manager/Admin; requires a verified opening event; reason required; atomically writes waste record + negative movement.
-- `inventory_count_start(item_ids,idempotency_key)`: Admin/Manager; accepts only tracked items with a verified opening event, obtains lock rows sorted and stores count cutoff snapshots.
-- `inventory_count_submit(count_id,counts,idempotency_key)`: assigned Staff for the count's branch, Manager for that branch, or owner-gated Admin may submit physical quantities; it records counts only and creates no movement. Resolve the count's branch from `count_id` server-side and reject forged IDs or cross-branch access. Staff may not start a count or review/post it; only Manager/Admin may post after review.
-- `inventory_count_post(count_id,idempotency_key)`: Admin/Manager reviewer; recomputes variance against cutoff snapshot and posts all adjustments atomically after sorted locks.
-- `inventory_movement_reverse(movement_id,reason,idempotency_key)`: Admin-only; linked equal/opposite movement; one reversal maximum. Opening events cannot be reversed; correct an erroneous opening through a reviewed physical count adjustment so the tracking baseline remains explicit.
+The exact PostgreSQL signatures, authorization, return envelopes and slice ownership are specified in §5.1. Functional ownership is:
 
-Every mutating RPC, including item creation, conversion version changes, usage draft/line edits and count start/submit, claims a receipt in `inventory_idempotency`. The same key and payload returns the original result; the same key with a different request hash rejects. No mutating RPC is exempt merely because it does not directly post a stock movement.
+- **T-34A metadata/catalogue:** `inventory_catalogue_list`, `inventory_item_create`, `inventory_item_branch_activate`, `inventory_item_update`, `inventory_unit_version_create`.
+- **T-34B ledger/security:** `inventory_opening_balance_record`, `inventory_list`, `inventory_receive`, `inventory_movement_reverse`.
+- **T-34C daily operations/reconciliation:** `inventory_usage_draft_create`, `inventory_usage_line_set`, `inventory_usage_post`, `inventory_waste_record`, `inventory_count_start`, `inventory_count_submit`, `inventory_count_post`.
+- **T-34D:** mobile-first staff/admin screens and quantity-only reports over the reviewed read RPCs.
+
+Every mutating RPC, including item creation, branch/item activation, conversion version changes, opening-balance verification, receipt, usage draft/line/post, waste, count start/submit/post and movement reversal, claims a receipt in `inventory_idempotency`. The same key and payload returns the original result; the same key with a different request hash rejects. No mutating RPC is exempt merely because it does not directly post a stock movement.
 
 ### 5.1 Exact RPC signatures and response contract
 
@@ -211,21 +206,21 @@ All RPCs below return `jsonb` unless a read-only table result is explicitly docu
 **T-34A/T-34B dependency:** T-34A creates the minimal `inventory_idempotency` receipt substrate needed to make its metadata writes safe to retry. T-34B extends the same table/protocol to movement, usage and waste writes; it must not create a competing idempotency system.
 
 
-All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity, zero/negative entered quantities, unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must use the idempotency receipt protocol above; same key with a different request hash is a hard conflict.
+All payloads have bounded line counts, note lengths and numeric precision. Reject NaN/infinity and negative quantities. Zero entered quantity is permitted only for the one-time verified opening event; all receipt/usage/waste/count quantities must be positive, with signed movement direction generated by the server. Reject unknown/inactive unit versions, wrong item-unit combinations, duplicate lines where not explicitly consolidated, stale drafts, wrong branch, missing reason and insufficient on-hand. Every RPC must use the idempotency receipt protocol above; same key with a different request hash is a hard conflict.
 
 ## 6. Operational journeys
 
-### Receive stock
-Admin/Manager selects item → purchase unit → quantity → sees canonical base-unit preview and conversion version → confirms → server posts one positive receipt. A retry after a lost response returns the original movement.
+### Establish opening quantity and receive stock
+A new item remains untracked (`on_hand_base = NULL`). The owner-gated Admin physically verifies the shelf quantity and records exactly one opening event (zero is valid); this establishes tracked status. Only after that may Admin/Manager select the item → purchase unit → quantity → see the canonical base-unit preview and conversion version → confirm one positive receipt. A retry after a lost response returns the original result. If the opening quantity is unknown, do not receive, consume or report it as zero.
 
 ### Daily usage
-Staff selects branch (server confirms assignment) → Toronto business date → shift/prep run → chooses tea/meat/chicken/etc → enters actual quantity and unit → sees base-unit preview → saves draft → reviews → posts. Multiple runs per date are expected. No order-based auto-depletion in V1.
+Staff selects the assigned branch (server confirms assignment) → Toronto business date → shift/prep run → chooses a tracked item → enters actual quantity and unit → sees base-unit preview → saves draft → reviews → posts. Untracked items cannot be added to usage drafts or posted. Multiple runs per date are expected. No order-based auto-depletion in V1.
 
 ### Waste
 Staff chooses item → quantity/unit → required reason → optional non-PII note → preview → confirm. The record and negative movement commit atomically; insufficient stock blocks the write and requires a count/reconciliation rather than silently going negative.
 
 ### Physical count
-Manager opens count → system snapshots expected on-hand at cutoff under item locks → staff enters physical counts → Manager reviews variance and reason → post creates signed adjustments while preserving movements recorded after the cutoff.
+For an already tracked item, Manager opens a count → system snapshots expected on-hand at cutoff under item locks → Staff enters physical counts → Manager reviews variance and reason → post creates signed adjustments while preserving movements recorded after the cutoff. The first physical verification is recorded as the opening event, not as a count adjustment session.
 
 ### Reports
 Quantity-only daily usage by item/shift, current on-hand, low-stock if a threshold was explicitly set, waste quantity by reason, and physical-count variance. Every report shows date range, branch, sample/completeness status and the time zone. No cost/margin valuation in V1.
