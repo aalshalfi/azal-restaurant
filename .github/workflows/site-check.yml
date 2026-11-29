@@ -207,6 +207,9 @@ jobs:
           expect_service_role_denied "after 0016 least-privilege check" admin_audit_log "select id from public.admin_audit_log limit 0"
           expect_service_role_denied "after 0016 least-privilege check" orders "select id from public.orders limit 0"
           DATABASE_URL="$DB" bash tests/sql/run-one.sh tests/sql/admin-team-access-behaviour.sql
+      - uses: supabase/setup-cli@v3
+        with:
+          version: v3.stable
       - name: Run T-03 claimed-order history link on a fresh PostgreSQL 16 database
         env:
           PGPASSWORD: postgres
@@ -229,6 +232,10 @@ jobs:
             psql "$DB" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
           done
           DATABASE_URL="$DB" bash tests/sql/run-one.sh tests/sql/claim-history-behaviour.sql
+      - name: Rehearse Supabase CLI applying missing 0018 after recorded 0019 on disposable PostgreSQL 16
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/sql/rehearse-0018-cli-history.sh
 
   reporting-checks:
     runs-on: ubuntu-latest
