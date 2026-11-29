@@ -11,10 +11,10 @@
     url: "https://nrnkhnmlgkjytyryinlj.supabase.co",
     anonKey: "sb_publishable_x6N1FfiEb5kSVvDxwE5Ilw_TJWNEwhv"
   };
-  // Filled by the lead once the owner has created the staging project (docs/staging.md, step 1).
+  // The staging project azal-staging (owner, 2026-11-29). Public URL and publishable key only.
   var STAGING = {
-    url: null,
-    anonKey: null
+    url: "https://msvmrwxiatxnldqtxspw.supabase.co",
+    anonKey: "sb_publishable_6_VggE_-6rXdkjZg7Q3lnw_S6QHznUM"
   };
   // Hosts that serve a staging preview of the site (for example a future preview deployment). Empty today.
   var STAGING_HOSTS = [];

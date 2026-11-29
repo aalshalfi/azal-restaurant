@@ -22,7 +22,7 @@ function load(location, source = src) {
   return { cfg: win.AZAL_SUPABASE, env: win.AZAL_ENV, tags: body.children };
 }
 const withStaging = (url, key = "sb_publishable_staging") =>
-  src.replace(/var STAGING = \{\s*url: null,\s*anonKey: null\s*\}/, `var STAGING = { url: "${url}", anonKey: "${key}" }`);
+  src.replace(/var STAGING = \{\s*url: (null|"[^"]*"),\s*anonKey: (null|"[^"]*")\s*\}/, `var STAGING = { url: "${url}", anonKey: "${key}" }`);
 
 test("the published site talks to production", () => {
   const { cfg, env, tags } = load({ protocol: "https:", hostname: "aalshalfi.github.io" });
@@ -33,6 +33,20 @@ test("the published site talks to production", () => {
   assert.equal(tags.length, 0, "no staging marker on the live site");
 });
 
+const shipped = src.match(/var STAGING = \{\s*url: (null|"[^"]*"),\s*anonKey: (null|"[^"]*")\s*\}/);
+const SHIPPED_STAGING = { url: JSON.parse(shipped[1]), anonKey: JSON.parse(shipped[2]) };
+const EMPTY = src.replace(/var STAGING = \{\s*url: (null|"[^"]*"),\s*anonKey: (null|"[^"]*")\s*\}/, "var STAGING = { url: null, anonKey: null }");
+
+test("a local copy uses the shipped staging entry, never production", () => {
+  for (const location of [{ protocol: "http:", hostname: "localhost" }, { protocol: "file:", hostname: "" }]) {
+    const { cfg, env } = load(location);
+    assert.equal(env, "staging");
+    assert.notEqual(cfg.url, PROD_URL);
+    assert.equal(cfg.url, SHIPPED_STAGING.url);
+    assert.equal(cfg.anonKey, SHIPPED_STAGING.anonKey);
+  }
+});
+
 test("a local copy never reaches production, even before staging exists", () => {
   for (const location of [
     { protocol: "http:", hostname: "localhost" },
@@ -41,7 +55,7 @@ test("a local copy never reaches production, even before staging exists", () => 
     { protocol: "file:", hostname: "" },
     { protocol: "http:", hostname: "LOCALHOST" },
   ]) {
-    const { cfg, env } = load(location);
+    const { cfg, env } = load(location, EMPTY);
     assert.equal(env, "staging", JSON.stringify(location));
     assert.notEqual(cfg.url, PROD_URL, JSON.stringify(location));
     assert.equal(cfg.url, null, "inert until the staging project is configured");

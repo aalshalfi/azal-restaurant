@@ -21,7 +21,7 @@ never used for tests" once the owner has done the one-time steps in section 2.
 
 | | Production | Staging |
 |---|---|---|
-| Supabase project | `nrnkhnmlgkjytyryinlj` (`azal`, Canada Central) | `azal-staging` (to be created by the owner) |
+| Supabase project | `nrnkhnmlgkjytyryinlj` (`azal`, Canada Central) | `msvmrwxiatxnldqtxspw` (`azal-staging`, owner's Azal organization) |
 | Who uses it | real guests, the live site | the team, rehearsals, the owner's test runs |
 | Front end | the published GitHub Pages site | a local copy: `python3 -m http.server 8080`, open `http://localhost:8080` |
 | Data | real orders and members | synthetic only: `*@example.invalid` guests, provisional menu |
