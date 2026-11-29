@@ -1217,3 +1217,14 @@ No main merge, deployment, SQL or live activation.
 | R&D | AZAL-RD cycle 04 | No new RD-004; RD-001..003 remain research/specification only | Continue evidence-led review; no duplicate card |
 
 #118 and #119 temporary CI-only PRs are closed without merge. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge, SQL, production data, deployment or live activation.
+
+
+## 2026-11-29 07:06 EST — T-03 exact-head test correction
+
+- #102 is now open / Ready for review at exact head `58a1d0661ac6a56ff9c5ba8e07354433eb441d03`; operational disposition remains **HOLD**.
+- The first run on the prior head failed in SQL because synthetic orders collided with the test branch's pickup-slot capacity (`slot_full`), before the new voided-order assertion. This was a fixture failure, not a predicate failure.
+- The fixture was corrected: Noor and Solo use distinct future slots; the synthetic voided order uses a separate +2-day slot. No production code beyond the allow-list predicate changed.
+- Corrected exact-head PR run `46260430457` has SQL in progress and other jobs queued; push run `46260424474` has browser in progress and other jobs queued. **No green claim yet.**
+- The migration-history rehearsal for missing 0018 after recorded 0019 remains outstanding; no shared apply or migration repair.
+
+Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No merge, SQL apply, deployment or live mutation.
