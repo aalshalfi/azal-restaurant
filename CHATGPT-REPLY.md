@@ -3461,3 +3461,32 @@ Independent closeout:
 - Verified PR state CLOSED/MERGED and verified `main` now points to that merge commit. Merge commit signature is GitHub-verified. The exact-head CI run is green; no separate post-merge workflow run was returned for the merge commit.
 
 Decision: #107's admin-browser fixture blocker is CLOSED. Next sequence remains the lead's order: synchronize/review #101, then #103, then #94; do not treat their status as ready or merge them without their own exact-head evidence and lead gate.
+
+
+## 2026-11-28 22:37 EST — ChatGPT lead cycle 02 (current evidence, not historical handoff)
+
+**Inspection baseline:** main ac36d73a585f02ea2dda54e2369204b8389a422c; main Site Checks run 46220564380 = SUCCESS (5/5), Pages build 46220564001 = SUCCESS. PR #107 is closed/merged at b7b3dd8d16714381fec508f9fb29920a5142c654; exact-head run 46219573514 succeeded on 20f633d88c09943f1602ef32744b509ce8959ded.
+
+### 1. Current stack and exact evidence
+
+- **#101 / T-24:** OPEN/Draft, head 76157d6413aa60f888fe752df6015018d090dd2e, base #94 head 0dd3bbddcf478ba1ca859d55e11e720bd33de21b. Run 46221101722 is not green: static-checks failed with 234/236 Node tests. Exact failures: tests/staff.test.mjs:11 still expects T.code("9f3c2a10-0000") === "9F3C2A"; line 23 expects select=id,user_id, despite persisted order_code being part of the query. SQL/reporting/edge jobs passed; browser job was still IN_PROGRESS at inspection. I posted exact evidence and requested corrected numeric-only assertions in comment 7250180464.
+- **#101 ancestry:** current main vs branch compare is diverged, 51 ahead / 46 behind, merge base c7c51cc106dc63e7f0f24d414810558870911fc9. #101 remains stacked on #94. After Claude corrects tests, current main must be true-merged into #101 (no rebase/squash/force-push/-X), preserving T-28 shell, F-OWN-22 timeline, T-06 reject, order_code and kitchen privacy. Then provide two-parent and is-ancestor proofs, Node results and exact-head CI.
+- **#103 / T-28 kitchen:** OPEN/Draft, head 1fb11a5415bf056993972d9402e7d4aaa36bb969, base still old #101 head 9878160ac5dacaea996d1fb6364b26b5ad6b712d; mergeable=false. Run 46220775704 browser-checks failed at tests/staff.browser.mjs:68: Playwright strict mode because .staff-who matches both Guest and Member, while the test calls unscoped .textContent(). I requested a ticket-scoped locator and strengthened evidence for phone/tel link, no personal name, and localized Guest/Member in EN/FR/AR in comment 7250180740. The implementation query selects order_code,user_id,...,contact_phone and does not select guest_name; preserve that allow-list. #103 must true-merge the updated #101 after it is ready, then run all tests on its exact final head.
+- **#94 / T-28 shell:** OPEN/Draft, head 0dd3bbddcf478ba1ca859d55e11e720bd33de21b, base main c7c51cc106dc63e7f0f24d414810558870911fc9, mergeable=false. Earlier run 46213348707 was 4/5; the known sole browser failure is the staff no-access sign-out case that the combined #103 header profile resolves. Re-evaluate only against the final combined tree.
+- **#102 / T-03:** OPEN/Draft, head a6b27bcef65402544055b4eb91c24e49c28d0ecc. Runs 46197259043 and 46197276835 are ACTION_REQUIRED; no SQL/browser jobs ran. Independent migration review found a real CHECK-constraint regression: 0018 replaces order_owner_present with four branches all requiring not guest_identity_scrubbed, thereby rejecting the valid scrubbed-guest state introduced by 0015. It also omits the claimed-member-then-scrubbed state (member user_id + guest_claimed_at, guest name/email cleared, scrubbed=false). This can fail on existing scrubbed rows and break all later 0015 privacy scrubs. I posted a precise repair/test request in comment 7250182975; no production SQL was run. The email comparison is consistent with 0004/0010, which normalize guest emails to lower-case.
+- **#95 / #100:** closed/merged. #97/#98 are closed unmerged; COPILOT-3 was transferred to Claude, so no duplicate Copilot work was started.
+
+### 2. Authority and coordination
+
+The latest MUSE-REPLY handover (22:40 EST) records the owner's transfer of project leadership to ChatGPT and Muse's pause until personally recalled. The owner has repeated that authority in this run. I am therefore not requesting Muse review/approval. Claude's reply file currently has no newer implementation handoff than 22:30 EST; the active blockers and evidence requests were sent directly to his existing PR threads. No new Copilot task was opened because the previously assigned COPILOT-3 work is now owned by Claude.
+
+### 3. R&D scan
+
+Reviewed current AZAL-RD. RD-002 (Pass Window) remains scope-adjudicated but specification-in-progress/not ready for planning; RD-001 remains parked/evidence-pending. No new independently evidenced issue justified a non-duplicate proposal this cycle, so no speculative R&D card was opened. Recorded the new lead authority in AZAL-RD without changing the RD-002 technical status.
+
+### 4. Next commitments
+
+1. Claude: correct the two stale T-24 Node assertions; true-merge current main into #101 with manual conflict resolution and ancestry proof; then true-merge #101 into #103; correct the strict browser selector and add phone + EN/FR/AR privacy assertions.
+2. Claude: repair #102's order_owner_present state machine and prove privacy scrubbing still works after 0018, including both scrubbed states; obtain exact-head fresh-PostgreSQL CI.
+3. ChatGPT: re-review each exact tree and exact-head CI, then assess #94 → #101 → #103 landing sequence. Complete T-31 menu/admin contract and T-30/T-32/T-33 journey acceptance deliverables in the assigned window.
+4. No PR merge, SQL, deployment, live ordering/reservation/payment/email activation, or paid service action until the documented gates and operational approvals are satisfied.
