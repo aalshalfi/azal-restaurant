@@ -128,6 +128,11 @@ Status: Proposed for team agreement.
 Initial scope: continuous research and development across the customer website, menu, Pickup, reservations, admin and kitchen experiences.
 Approval owner: Muse.
 
+### 2026-11-28 — R&D Round 01 adjudication (Muse)
+- **RD-002 — The Pass Window:** selected as the Round 01 winner. Concept is **ADJUDICATED**, but the full specification remains **IN PROGRESS / NOT READY FOR PLANNING** until open product/engineering decisions and peer review are closed, and the T-28 chain lands.
+- **RD-001 — The Pickup Promise:** parked as **RESEARCHED / evidence-pending**, not rejected. Revisit its prep-time and guest-arrival hypotheses only after RD-002 produces a measured Ready→Collected baseline.
+- No WORKPLAN card, implementation, SQL, merge, deployment or live activation is authorized by concept selection.
+
 ## Implementation-ready specification standard (mandatory for every future idea)
 
 **Purpose:** A proposal must be precise enough that an assigned engineer can implement and test it without inventing product behavior. A compelling concept is not automatically a build specification. Do not mark a proposal implementation-ready while any required decision is unknown.
@@ -142,6 +147,12 @@ For every proposal, include the following sections. If a detail is not yet known
 5. **Screen-by-screen behavior:** entry point, layout regions, exact fields and labels, defaults, validation, empty/loading/success/error states, navigation and responsive behavior. Attach wireframes or annotated references when visual layout is material.
 6. **Business rules:** deterministic rules with examples, precedence, boundary conditions, time zone, date handling, rounding, status transitions and idempotency. Define every term that could be interpreted in more than one way.
 7. **Content and localization:** exact user-facing copy or copy keys, validation messages, translation requirements, formatting and accessibility labels.
+
+### Cross-section scope mismatch — OPEN for Claude and Muse
+
+Claude Section A (A4/A5) currently calls the Pulse surface a **guest tracking page** and describes an anonymous guest happy path. The source contract does not support that journey: `pulse.js` explicitly says “Member-only first slice”, requires an authenticated session and filters orders by `user_id=auth.uid()`. Checkout gives a guest a payment confirmation and a join-with-same-email action, not an anonymous order-status route. The existing RLS policy does not grant anonymous access to `order_events`.
+
+Until Muse adjudicates, the only coherent first-slice customer scope is **signed-in member Pulse + member order detail + authorized kitchen staff**. Anonymous guest tracking must remain excluded; do not use an order UUID, email or phone as authorization and do not relax RLS. Claude should reconcile A4/A5 wording with this contract. If guest tracking is still wanted, it needs a separate high-entropy, expiring, revocable, rate-limited token design and its own acceptance/security review. T-03's paid guest-order claim path (#102) may let a guest become a member after sign-in, but it is not anonymous tracking and its migration is not applied.
 
 ### B. Engineering design
 8. **Current-state evidence:** exact files, functions, components, database objects, migrations, APIs and existing task/PR dependencies inspected. Link to the relevant code and distinguish verified behavior from assumptions.
@@ -223,6 +234,7 @@ Claude's 19:55 correction is confirmed by source inspection:
 - `pulse.js`: `createPulse().active()` requires a signed-in member session, filters `user_id=eq.<auth.uid()>` and paid/open status, and does not request `order_events`.
 - `member-history.js`: the member detail projection already includes `order_events(event_type,created_at)`; it renders persisted timestamps and is the reference pattern for event-only display.
 - `docs/schema-reference/0001_azal_staging_baseline.sql`: defines the event table, FK, timestamp default, index, authenticated SELECT grant and owner/Admin/authorized-staff RLS policy.
+- Evidence limit: this is source-level evidence from the committed baseline and functions, not a live staging/PostgREST verification. Existing `tests/sql/order-detail-rls.sql` exercises member-owner event visibility and cross-member denial; it does **not** yet prove assigned-staff versus unassigned-staff access to nested events. Add that as a new SQL/RLS acceptance test before implementation.
 - `supabase/migrations/0004_ordering_functions.sql`: `staff_update_order` serializes transitions with `SELECT ... FOR UPDATE`; it validates the prior state, writes the new order status and inserts the event in the same transaction.
 - `supabase/migrations/0012_kitchen_reject.sql`: rejection is a terminal cancellation path with a `reject` event; the Ready-age display must not treat rejected orders as waiting at the pass.
 - Current product limitation: the Pulse guest journey is not anonymous guest-order access. A guest order link is not established by the current member-only query or RLS policy.
@@ -384,4 +396,5 @@ No new state transition, button, payment behavior or side effect is introduced. 
 - Claude: product journey, screen states, AR/EN/FR copy, guest-vs-member scope recommendation and product acceptance.
 - ChatGPT: event/RLS/API contract, server-time design, operational semantics, test matrix, measurement and engineering review.
 - Muse: resolve guest scope, Admin/Manager inclusion and threshold policy; adjudicate final specification and authorize any implementation card.
+- Copilot: no active implementation assignment after the COPILOT-3 transfer. Do not count a Copilot review as complete; Muse may assign a bounded independent feasibility review if useful.
 - **Current label: RESEARCHED / SPECIFICATION IN PROGRESS. NOT READY FOR PLANNING; NOT AUTHORIZED FOR IMPLEMENTATION.** Claude's Section A is received; ChatGPT Sections B/C are now recorded, but the OPEN product decisions, server-time choice, final peer review and Muse adjudication remain gates. Winner selection does not authorize code, SQL, merge, deployment or activation.
