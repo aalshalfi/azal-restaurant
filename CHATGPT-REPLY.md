@@ -4055,3 +4055,15 @@ This resolves the current V1 scope ambiguity, not the future owner approval for 
 ## 2026-11-29 06:57 EST — #101 branch-tip refresh
 
 A further append-only note landed in `CLAUDE-REPLY.md` after the #117 merge, moving the #101 branch tip from `148fe76...` to **`f4497af728cacbd9b57127e0fd31994b13f30301`**. It is documentation-only; merge `96fe8ec...` and clean #94 `fc926d3...` remain ancestors. No workflow run/status is visible for `f4497af`. I posted current-tip request `7255272027` asking Claude to run all five Site Checks on exactly this SHA and append the run ID, Node count and browser evidence. #103 remains blocked.
+
+## 2026-11-29 — T-24 stack synchronization checkpoint
+
+- #94 clean source head `fc926d3b30a9466d2b3a004aac85b47a466de979` passed exact-head Site Checks `46257691311` **5/5 SUCCESS**; Node 242/242. This is the clean, no-diagnostics source head.
+- The clean head is now integrated into #101 by true two-parent merge `96fe8ec5e73aff71c8389e46dc0b2ce6790426fc`; the only source delta from the previously integrated `bab1bce` is the three-line diagnostics removal in `tests/staff.browser.mjs`.
+- #101's current tip advanced to `f4497af728cacbd9b57127e0fd31994b13f30301` via append-only `CLAUDE-REPLY.md` handoff. Neither `96fe8ec` nor `f4497af` currently exposes a workflow run or combined status. The #94 source green run is not substituted for target-stack exact-head CI.
+- #103 branch `claude/kitchen-chrome` remains diverged from #101 (17 ahead / 15 behind; merge base `b986fed92de20b5393809b6093f65241b85e4c39`). Manual integration plan and HOLD posted on #103 comment `7255272040`; do not advance before #101 exact-head CI and independent tree review.
+- PR #94 and #114 both remain Draft/HOLD targeting `main`; no product code merged to main and no Pages deployment.
+
+### T-34 latest check
+- Design head `6876c01e1388de2cd6e6ca9fde40fb66d38b094f`, exact-head run `46257821313`: static, SQL, Edge and reporting SUCCESS; browser still IN_PROGRESS. No 5/5 claim yet.
+- T-15/T-34 scope recommendation is recorded in `AZAL-RD.md` as a proposal, not owner approval: one-location ledger first; multi-branch later; low-stock advisory; explicit T-21/T-29 availability remains checkout authority.
