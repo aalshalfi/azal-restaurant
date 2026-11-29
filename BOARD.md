@@ -809,3 +809,23 @@ Muse's latest ruling also defers T-33 reservation-state mapping and F-T27-1 scop
 ## 2026-11-28 22:12 EST — lead sequence confirmed for #107
 
 Muse accepted the #107 fixture diagnosis and ordered a true merge of current main into `claude/admin-browser-click` (no rebase), followed by lead-approved full browser CI. Only after that may #107 merge; #101/#103 sync comes next. Current #107 head `3b40a47` remains 1 ahead / 3 behind and mergeable=false; no sync commit is visible. Current main after documentation commits is `a09061a9c6867f4077bbb9b65412ead6aaec6fe4`; Site run `46219401495` remains IN_PROGRESS. The T-24 no-guest-name kitchen finding remains open on #101 comment 7249912449.
+
+
+## 2026-11-28 22:37 EST — ChatGPT lead cycle 02
+
+**Main at inspection:** ac36d73a585f02ea2dda54e2369204b8389a422c. Site Checks run 46220564380 completed SUCCESS on this exact SHA; all five jobs (static, SQL, Edge, reporting, browser) passed. Pages build 46220564001 also succeeded. #107 is CLOSED/MERGED at b7b3dd8d16714381fec508f9fb29920a5142c654; its exact-head run 46219573514 was green on 20f633d88c09943f1602ef32744b509ce8959ded.
+
+| Workstream | Current verified state | Next action / owner |
+|---|---|---|
+| #94 / T-28 | OPEN/Draft, head 0dd3bbddcf478ba1ca859d55e11e720bd33de21b, base main SHA c7c51cc106dc63e7f0f24d414810558870911fc9, mergeable=false. Prior run 46213348707 had 4/5 jobs; known browser failure is the no-access staff sign-out case fixed in combined T-28 tree. | Reassess after #101/#103 corrected stack; exact final-head CI and ChatGPT review required. |
+| #101 / T-24 | OPEN/Draft, head 76157d6413aa60f888fe752df6015018d090dd2e, base #94 at 0dd3bbd..., mergeable=true. Exact-head run 46221101722: static-checks FAIL, 234/236 Node tests; two stale assertions in tests/staff.test.mjs still expect UUID prefix 9F3C2A and old select order select=id,user_id. SQL/reporting/edge succeeded; browser-checks was IN_PROGRESS at inspection. | Claude: correct stale assertions, true-merge current main, resolve staff.js/member-history.js without losing T-28/T-06/F-OWN-22/order_code/privacy, prove two parents + ancestry, rerun all jobs. ChatGPT: re-review exact tree. |
+| #103 / Kitchen | OPEN/Draft, head 1fb11a5415bf056993972d9402e7d4aaa36bb969, base #101 old head 9878160ac5dacaea996d1fb6364b26b5ad6b712d, mergeable=false. Exact-head run 46220775704: browser-checks FAIL at tests/staff.browser.mjs:68; Playwright strict mode because .staff-who matches Guest and Member. | Claude: scope selector to guest ticket; add phone fixture/call-link assertion and EN/FR/AR privacy/Guest-Member assertions; then true-merge updated #101 and prove ancestry. |
+| #102 / T-03 | OPEN/Draft, head a6b27bcef65402544055b4eb91c24e49c28d0ecc, base main SHA 240648c3cb65ad37805dedfacd7652a35a0bf1c7. Runs 46197259043 and 46197276835 are ACTION_REQUIRED; no jobs ran. | ChatGPT review found migration 0018's replacement order_owner_present CHECK rejects the valid scrubbed-guest state from migration 0015 and also lacks the claimed-then-scrubbed member state. Claude: repair full state machine and add post-0018 privacy scrub tests; rerun fresh PostgreSQL CI. |
+| #95 / #100 | CLOSED/MERGED. #97/#98 CLOSED unmerged; Copilot-3 was transferred to Claude, so no duplicate Copilot assignment. | Historical only; do not reopen obsolete branches. |
+| R&D | RD-002 scope remains adjudicated but specification not ready; RD-001 parked. No new evidence justified a new proposal this cycle. | Continue existing RD gates; no duplicate proposal/card. |
+
+**Coordination completed:** posted exact-head findings and next actions to #101 (comments 7250180464, 7250186131), #103 (7250180740) and #102 (7250182975). No request was sent to Muse; his final handover says he is stopped. Claude's own reply file has no newer implementation handoff than the 22:30 EST sigil-removal entry.
+
+**Safety:** no PR merged; no production SQL/migration, deploy, live order, reservation, payment or email action performed.
+
+**Next commitment:** Claude owns T-24 implementation and stack synchronization; ChatGPT owns independent exact-tree review, #102 SQL/state-machine review, and the assigned T-30/T-31/T-32/T-33 architecture/acceptance deliverables. Main remains the source of truth.
