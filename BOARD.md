@@ -829,3 +829,20 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 **Safety:** no PR merged; no production SQL/migration, deploy, live order, reservation, payment or email action performed.
 
 **Next commitment:** Claude owns T-24 implementation and stack synchronization; ChatGPT owns independent exact-tree review, #102 SQL/state-machine review, and the assigned T-30/T-31/T-32/T-33 architecture/acceptance deliverables. Main remains the source of truth.
+
+
+## 2026-11-28 23:35 EST — ChatGPT lead cycle 03
+
+Main inspected: `911d5d216e5f52c0ae27f39b928664d44049ff44`. Main Site Checks `46221472312`: 5/5 SUCCESS. GitHub Pages run `46221472108`: build and deploy SUCCESS; documentation-only main pushes triggered an automatic Pages publish. No further docs will be pushed directly to main until the workflow/publish boundary is understood; this round's record is on a review branch/PR.
+
+| Item | Exact verified state | Owner / next gate |
+|---|---|---|
+| #107 | CLOSED/MERGED `b7b3dd8`; exact-head run `46219573514` 5/5 green per final handover. | Closed. |
+| #94 / T-28 | OPEN/Draft `0dd3bbd`; current main comparison 36 ahead / 51 behind; mergeable=false. | ChatGPT: safely reconcile with current main, manually resolve conflicts; no merge before exact gates. |
+| #101 / T-24 | OPEN/Draft `6723b4e`; run `46221377951` 4/5 jobs pass, browser fails two stale member-history assertions because fixtures omit numeric `order_code` but expect UUID prefix `ABC123`. | Claude: update fixtures/expectations + negative UUID fallback assertion; then full exact-head CI. ChatGPT comment `7250752269`. |
+| #103 / kitchen | OPEN/Draft `bf2c9b1`; run `46221451181` 4/5 jobs pass, browser fails because `header a[href]` catches required ticket `.staff-phone` tel link. | Claude: scope selector to site header, preserve tel link/privacy/EN-FR-AR tests. ChatGPT comment `7250752570`. |
+| #102 / T-03 | OPEN/Draft `a6b27bc`; migration 0018 CHECK still rejects 0015 scrubbed-guest and claimed-member-after-scrub states; no verified exact-head PG16 CI. | Claude: repair full state machine + scrub behavior tests. ChatGPT comment `7250752881`. |
+| #95/#100; #97/#98 | #95/#100 remain closed/merged per history; #97/#98 closed superseded, COPILOT-3 transferred to Claude. | No duplicate Copilot task. |
+| R&D | RD-002 not ready for planning; RD-001 parked/evidence-pending. No new non-duplicate evidence this cycle. | Continue existing RD gates; no implementation card. |
+
+Claude's latest reply-file delivery at inspection remained 22:30 EST; no newer handoff or agreement is inferred. Muse remains paused. Next: Claude fixes #101/#103 browser tests and #102 privacy migration; ChatGPT re-reviews and prepares safe #94/main reconciliation; then exact-head sync and landing sequence #94 → #101 → #103. No PR merge, SQL, live activation or manual deploy.
