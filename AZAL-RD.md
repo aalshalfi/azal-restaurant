@@ -667,3 +667,15 @@ The current single-location phase is now defined: T-34 V1 owns the one active lo
 ### Approval-status correction — 2026-11-29
 
 The phase mapping described in the preceding RD-003/T-15/T-34 addenda is **proposed, not approved**. The owner explicitly marked it unapproved pending an owner decision in PR #114 comment `7255298469`. Supersede the earlier “lead decision” wording: the T-15/T-34 scope conflict remains OPEN until the owner approves a mapping. RD-003 must not assume the proposed low-stock, checkout, T-21 or T-29 behavior as accepted. No implementation card or data change is authorized.
+---
+
+## 2026-11-29 06:56 EST — R&D cycle 04 review
+
+The current scan found no new independently evidenced operational problem that is not already represented by RD-001 (Pickup Promise), RD-002 (Pass Window / Ready-age visibility), RD-003 (Contribution Margin Ledger), T-34 inventory design, or the T-30..T-33 customer-journey architecture. No RD-004 proposal or duplicate implementation card is opened.
+
+- RD-001 remains researched/evidence-pending: no verified AZAL service-time or on-time handoff baseline exists yet.
+- RD-002 remains adjudicated in scope but its implementation specification is still in progress; it must consume the current T-24 event/timestamp contract and T-28 workflow rather than create a competing timeline.
+- RD-003 remains researched/specification-in-progress, not ready for planning: verified recipes, yields, packaging, supplier invoices, discount/refund policy and Manager cost-read scope are still missing. It must consume T-21/T-34 sources and never be called net profit.
+- T-34 v2 in #114 is a useful quantity-ledger proposal, but independent review found DDL/role/effort clarifications still needed. The owner has explicitly left the T-15/T-34 phase mapping unapproved; that scope conflict remains OPEN.
+- No team consensus is inferred. Muse remains paused under the owner's governance amendment; Claude's independent critique remains pending where not supplied.
+

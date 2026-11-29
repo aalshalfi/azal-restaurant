@@ -1168,3 +1168,25 @@ No merge, SQL, deployment or live activation.
 | #102 | `4f5f7abc`; run `46255173252` | 5/5; state-machine correction accepted; voided predicate + migration history remain. |
 
 Main baseline remains `911d5d2...`; no main merge, SQL, production data or deployment.
+---
+
+## 2026-11-29 06:56 EST — Lead cycle 04 status
+
+| Stream | Exact head / evidence | State | Next gate |
+|---|---|---|---|
+| T-28 / #107 | Merged `b7b3dd8d16714381fec508f9fb29920a5142c654`; run `46219573514` 5/5 | **Closed / verified** | No #107 work remains |
+| T-28 / #94 | `fc926d3b30a9466d2b3a004aac85b47a466de979`; run `46257691311` 5/5 | Draft / stack base | Final stack review; main landing remains gated |
+| T-24 / #101 | `f4497af728cacbd9b57127e0fd31994b13f30301`; run `46258471169` 5/5, Node 244/244 | Exact-head gate passed | Dependent #103 verification |
+| T-28 / #103 | `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; true parents `4b7b765` + `f4497af`; runs `46259259065` / `46259311694` | 4/5 green; browser IN_PROGRESS; Node 245/245 | Inspect complete browser logs; independent review; do not merge yet |
+| T-03 / #102 | `4f5f7abc6c9cb3bba91deef450442b23f065b225`; run `46255173252` 5/5 | HOLD — voided predicate + migration-history procedure | Fix/test paid states; rehearse CLI history on disposable clone |
+| T-30..T-33 / #113 | `4614f626a6f80c71b3a4de2b392d502504a47d8a`; run `46254540568` 5/5 | Architecture baseline accepted for planning; API/RLS details pending | Add concrete RPC, idempotency, RLS and capacity contracts |
+| T-34 / #114 | `df652aa2c01cdc1e0f57f4958202a119b51325f5`; run `46258716547` 5/5 | Draft/HOLD; design corrections + owner scope decision | Resolve lock/unit/count-role/estimate details; await owner decision |
+| R&D / RD-001..003 | Current #109 design branch | Research/spec only; no new proposal this cycle | Continue evidence-led review; no duplicate card |
+
+**Main remains:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge, SQL, data mutation, deployment or live activation.
+
+### Stack and temporary PR housekeeping
+- #101 is a clean descendant of main and #94; #103 is a clean descendant of main, #94 and #101. The #103 merge is a normal two-parent commit, not a rebase or force-push.
+- #118 closed after exact-head run 46258471169 passed 5/5. #119 is a temporary CI-only PR for #103 and must be closed after the exact-head browser logs are inspected; **DO NOT MERGE**.
+- Closed stale PRs #108, #66, #7, #4 and #13 as superseded, preserving all branches and discussion. #112 remains Claude's separate append-only handoff.
+

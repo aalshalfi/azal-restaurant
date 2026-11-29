@@ -398,3 +398,23 @@ This is a phase/scope decision, not authorization to add a branch, seed stock, a
 **Correction to the 06:50 lead phase note:** the phase mapping recorded there is a **proposal only**, not an approved decision. The owner explicitly stated in PR #114 comment `7255298469` that the T-15/T-34 recommendation remains unapproved pending the owner's decision. The earlier “lead decision” wording is superseded.
 
 Until the owner explicitly approves or changes the mapping, T-15's per-branch inventory scope and T-34's single-location V1 boundary remain an OPEN scope conflict. The low-stock / checkout / T-21 / T-29 mapping is not accepted behavior and must not be implemented. No T-34A card, schema, SQL, stock seed, transfer, menu availability change or order-driven decrement is authorized by the proposal.
+---
+
+## 2026-11-29 06:56 EST — Execution gate refresh
+
+### T-28 / T-24 stack
+- #107 is merged and verified at exact head `20f633d` by run `46219573514` (5/5); merge `b7b3dd8` is already an ancestor of main.
+- #94 clean head `fc926d3` passed run `46257691311` (5/5).
+- #101 head `f4497af728cacbd9b57127e0fd31994b13f30301` passed exact-head run `46258471169` (5/5; Node 244/244; complete browser loop).
+- #103 now contains #101 through true two-parent merge `e4b43f6939b182f658056f3a2dc976c04ef9de7c` (parents: old #103 `4b7b765`, then #101 `f4497af`). #101 is an ancestor; no rebase/force-push. Three shared source/test files were three-way merged from `b986fed`; member-history timeline source was identical on both tips and remains unchanged. Exact-head static/SQL/Edge/reporting pass; Node 245/245; browser is still in progress. Keep #103 Draft/HOLD until browser logs and independent review pass.
+- #103 integration preserves T-28 shell, T-24 persisted `order_code`, F-OWN-22 member timeline, T-06 rejection, no guest name, phone link and EN/FR/AR Guest/Member labels.
+
+### T-03 / #102
+- Five-state owner/guest privacy constraint and immutable claim stamp remain present. The current paid-order predicate still includes `voided`; see review comment `7255421226`. Add a voided negative SQL fixture and settle paid/refunded policy.
+- Disposable PostgreSQL 16 CI applying 0019 before 0018 does not prove Supabase CLI migration-history reconciliation. No shared DB apply, `db push`, or `migration repair` until reproduced on a disposable clone of the target migration history.
+
+### T-30..T-34 architecture
+- #113 is a planning baseline; add exact T-31/T-32/T-33 RPC, idempotency, RLS and reservation-capacity contracts before implementation readiness. T-33 remains OFF.
+- #114 is a stronger T-34 v2 proposal but still needs lock-row, conversion tuple, count-submit role and per-slice effort/cost corrections. T-15/T-34 phase mapping remains OPEN pending explicit owner decision.
+- RD-001..RD-003 remain research/specification work; no new independently evidenced proposal or duplicate implementation card was opened this cycle.
+

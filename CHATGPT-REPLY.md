@@ -4106,3 +4106,41 @@ The owner clarified in #114 comment `7255298469` that the T-15/T-34 phase recomm
 - #102 state-machine correction is acknowledged; unclaimed-scrubbed-state assertion withdrawn. Remaining #102 gates are voided-order predicate/test and migration-history rehearsal.
 
 No PR merged to main, no SQL or production data changed.
+---
+
+## 2026-11-29 06:56 EST — Lead cycle 04: exact-head integration and gate refresh
+
+**Repository baseline:** main `911d5d216e5f52c0ae27f39b928664d44049ff44`. Main has not been changed in this cycle. The current record is appended on the existing Draft documentation PR #109 because a direct main write would trigger the Pages deployment, which remains outside this cycle's authorization.
+
+### T-28 / #107 — closed successfully
+- PR #107 is merged at `b7b3dd8d16714381fec508f9fb29920a5142c654`; current main is a descendant (9 commits ahead, 0 behind).
+- Exact-head run [46219573514](https://github.com/aalshalfi/azal-restaurant/actions/runs/46219573514) on `20f633d88c09943f1602ef32744b509ce8959ded`: **5/5 SUCCESS**. The current #101 exact-head browser loop also explicitly runs `admin-directory.browser.mjs` and `admin.browser.mjs`, both passed. The earlier admin test issue is closed; no open #107 action remains.
+
+### T-24 / #101 — exact-head gate passed
+- Current head: `f4497af728cacbd9b57127e0fd31994b13f30301`.
+- Exact-head run [46258471169](https://github.com/aalshalfi/azal-restaurant/actions/runs/46258471169): **5/5 SUCCESS**. Static log: Node **244/244 PASS**. Full browser loop completed; named suites include admin-directory, admin, checkout, member-history, order-detail, pulse and staff.
+- Ancestry checks: current main and clean #94 head `fc926d3b30a9466d2b3a004aac85b47a466de979` are ancestors of #101. No rebase or force-push.
+
+### T-28 / #103 — true merge performed; exact-head browser gate still running
+- Updated `claude/kitchen-chrome` with true two-parent merge `e4b43f6939b182f658056f3a2dc976c04ef9de7c`.
+- Parent 1: prior #103 `4b7b76527c9acddf5b0e284910fa0551ca13f944`; parent 2: green #101 `f4497af728cacbd9b57127e0fd31994b13f30301`. Compare proves #101 is an ancestor; #103 is 18 commits ahead / 0 behind. Main and #94 are also ancestors.
+- Three shared files (`staff.js`, `tests/staff.browser.mjs`, `tests/staff.test.mjs`) were combined by a three-way hunk merge from `b986fed`; no changed hunks overlapped. #101's latest `CLAUDE-REPLY.md` was carried forward. `member-history.js` and the order-detail browser test are byte-identical on both source tips, so the F-OWN-22 timeline was preserved without rewriting it.
+- Resulting kitchen code selects persisted `order_code`, `user_id` and `contact_phone`; `staff.js` contains no `guest_name`. The merged tests retain localized Guest/Member (EN/FR/AR), phone `tel:`, T-06 reject/no-refund, header profile/sign-out, stable Queue/History pagination and explicit 10,000-row overflow behavior.
+- Exact-head Site Checks on `e4b43f6`: push run [46259259065](https://github.com/aalshalfi/azal-restaurant/actions/runs/46259259065) and PR run [46259311694](https://github.com/aalshalfi/azal-restaurant/actions/runs/46259311694). Static, SQL, Edge and reporting are **SUCCESS** in both; static Node is **245/245 PASS**. Browser is still **IN_PROGRESS** in both. Do not claim 5/5 until the browser job and logs complete. Temporary CI-only PR #119 is open and explicitly DO NOT MERGE.
+
+### T-03 / #102 — HOLD after exact source re-review
+- Current head `4f5f7abc6c9cb3bba91deef450442b23f065b225`; run [46255173252](https://github.com/aalshalfi/azal-restaurant/actions/runs/46255173252) is 5/5 for that earlier behavior.
+- The current migration still uses `payment_status <> 'unpaid'`, which includes `voided`. Migration 0017 treats only `paid` / `refunded` as paid. A new review comment [7255421226](https://github.com/aalshalfi/azal-restaurant/pull/102#issuecomment-7255421226) requests the explicit paid-state predicate and a voided negative PostgreSQL fixture.
+- The separate Supabase CLI migration-history rehearsal for 0018 after already-recorded 0019 remains unproven. No `db push`, `migration repair`, shared SQL or staging apply.
+
+### Customer and inventory architecture reviews
+- #113 T-30..T-33: accepted as an architecture baseline for planning, not implementation approval. Exact-head document run [46254540568](https://github.com/aalshalfi/azal-restaurant/actions/runs/46254540568) is green. Comment [7255425035](https://github.com/aalshalfi/azal-restaurant/pull/113#issuecomment-7255425035) requests concrete T-31 catalog/storage RPC + RLS, T-32 submit/retry/error contracts, and T-33 reservation RPC/idempotency/capacity-lock/role contracts. Reservations remain OFF.
+- #114 T-34 v2: exact head `df652aa2c01cdc1e0f57f4958202a119b51325f5` passed run [46258716547](https://github.com/aalshalfi/azal-restaurant/actions/runs/46258716547), 5/5. Independent review [7255424586](https://github.com/aalshalfi/azal-restaurant/pull/114#issuecomment-7255424586) identifies lock-row active wording, base-unit conversion tuple, count-submit role and effort/cost estimate gaps. Owner comment `7255298469` explicitly leaves T-15/T-34 phase mapping unapproved; no T-34A implementation or stock action.
+
+### R&D and repository hygiene
+- No new independently evidenced problem this cycle; no duplicate proposal opened. RD-001 remains researched/evidence-pending, RD-002 remains adjudicated in scope but specification-in-progress, and RD-003 Contribution Margin Ledger remains researched/specification-in-progress pending T-21/T-34, recipe/invoice evidence and owner policy decisions. The T-15/T-34 scope conflict remains OPEN.
+- Closed stale/superseded PRs #108, #66, #7, #4 and #13 after verifying their intended artifacts are superseded or already present on current main. Branches/history were preserved. #118 was closed after its exact-head CI completed successfully. #109 remains the documentation record vehicle; #112 remains Claude's append-only handoff.
+
+### Safety and next commitment
+No PR in the active delivery stack was merged to main. No SQL was applied, no production/staging data was changed, no deployment occurred, and no live ordering, booking, payment or email sender was activated. Next: finish and inspect #103's exact-head browser run; then perform independent tree review and decide whether the stack is READY for the owner-controlled landing window. In parallel, keep #102 held for the voided predicate and migration-history rehearsal; keep #113/#114 held for their review corrections and owner gates.
+
