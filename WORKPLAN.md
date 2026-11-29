@@ -447,3 +447,8 @@ The #109 documentation record is now corrected append-only. Its preceding head `
 - AZAL-RD cycle 04 found no new independently evidenced proposal. RD-001 remains evidence-pending; RD-002 and RD-003 remain specification/research only.
 
 No main merge, SQL, deployment, stock mutation, live order, reservation, payment or email activation.
+
+
+## 2026-11-29 07:06 EST — T-03 CI correction
+
+#102 now points to `58a1d0661ac6a56ff9c5ba8e07354433eb441d03` and is open / Ready for review, but remains operational **HOLD**. Exact-head run `46260183182` failed in SQL because the added voided fixture consumed a pickup slot needed by the pre-existing Solo fixture (`slot_full`); the later psql errors were cascading unset-variable errors. The synthetic Noor/Solo orders now use distinct future slots, and the voided-order fixture uses its own +2-day slot. Corrected PR run `46260430457` is still running (SQL active, other jobs queued); push run `46260424474` is still running (browser active, other jobs queued). No pass is claimed. Keep the migration-history procedure as a separate gate: reproduce the 0018-after-0019 Supabase CLI reconciliation on a disposable clone before any staging/shared apply. No SQL or shared environment action.
