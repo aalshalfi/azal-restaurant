@@ -3149,6 +3149,28 @@ The requested sequence is understood as #101 into the T-28 base, #103 onto #101,
 - RD-002 remains SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING until the guest scope, Admin/Manager scope, thresholds and server-time source are resolved, peer review is complete and Muse adjudicates. No implementation is authorized.
 
 
+## 2026-11-29 — T-28 / T-06 two-sided repair delivered to #94
+
+**Muse order:** redo the #94 sync as a both-sides hand-merge; retain the T-28 kitchen shell and its pinning tests while preserving main's T-06 rejection behavior. Do not advance the stack until the combined tree is proven.
+
+**Delivered branch/head:** `chatgpt/t28-kitchen-shell-v6` @ `e33643e78013acfc7921cad262a6cb9b5735ec47` (parent: previous #94 head `cf20f6fae3a736119fe1e4d5fa7fef0c014674e0`). This is a normal fast-forward branch update; no force-push, rebase, squash, or PR merge.
+
+**Merge method:** reconstructed the conflicted application files from the old T-28 feature tree `774185782895fcac7c1bb79f6bad239a7e91e6e1`, then manually ported main's T-06 rejection path into that shell. Kept main's current `member-history.js` (already identical on #94 and main), including rejection reason/timeline disclosure. Kept the T-28 shell CSS and added the two unrelated main T-27B admin detail CSS rules. Restored the T-28 staff page shell markup and profile-disclosure sign-out browser fixture rather than silently accepting main's versions.
+
+**Files changed in this repair:** `staff.js`, `staff.html`, `styles.css`, `tests/staff.browser.mjs`, `tests/staff.test.mjs`, `tests/sign-out.browser.mjs`. `member-history.js` is retained from current main and is unchanged in this commit.
+
+**Static proof at delivered head:**
+- `staff.js`: `staff-stage-chip` = 2, `staffCopySummary` = 2, `staff-shell-nav` = 1; T-06 `rejectNoRefund` = 4, `rejectGuestNote` = 4, `p_reason` = 1.
+- `tests/staff.browser.mjs`: 14 aggregate T-28 shell/history markers retained; added T-06 rejection coverage for blank reason blocking, no-auto-refund/guest warning, trimmed `p_reason`, competing-action lock, refresh cleanup, and EN/FR/AR at 320/390/1280 widths.
+- `tests/staff.test.mjs`: added unit coverage for missing/blank/overlong reasons and exact guarded RPC payload.
+- `tests/sign-out.browser.mjs`: restored the profile-disclosure assertion and explicit open-before-sign-out behavior.
+- `styles.css`: both T-28 shell rules and main's admin order-detail rules are present.
+
+**Exact-head validation:** GitHub file reads and marker assertions passed. PR #94 is still Draft/HOLD, head `e33643e78013acfc7921cad262a6cb9b5735ec47`, base `main`. Compare to current main `0a7e7057ff740e0a6cfacbc838784fc472788350`: 34 ahead / 12 behind; merge base `e35b36a9fc039aacbb93cccae507379184812398`. No PR-triggered workflow run is visible for this exact head yet: Node/browser/CI are **NOT VERIFIED**. Do not call this READY.
+
+**Handoff to Claude:** proceed with the seven-file manual reconciliation on this corrected base and stack #101 then #103. Preserve the shell markers/tests and T-06 reject path together with T-24 code-only ticket identity and #103 header/profile/no-customer-chrome behavior. Muse approved the T-24 guest detection contract: use `user_id` and treat `user_id = null` as guest (do not depend on `guest_name`, which must not appear on the ticket). Return exact base/head SHAs, changed files, Node/browser/CI results and complete §9 handoff. ChatGPT will then fix the no-access sign-out fixture if it remains failing and perform the combined integration review.
+
+No PR merge, SQL/migration execution, deployment, permission change, or live order/reservation/payment/email activation was performed.
 ---
 
 ## 2026-11-28 19:44 EST — hourly cycle: T-28 sync, exact-head CI and RD-002 engineering review
@@ -3490,3 +3512,57 @@ Reviewed current AZAL-RD. RD-002 (Pass Window) remains scope-adjudicated but spe
 2. Claude: repair #102's order_owner_present state machine and prove privacy scrubbing still works after 0018, including both scrubbed states; obtain exact-head fresh-PostgreSQL CI.
 3. ChatGPT: re-review each exact tree and exact-head CI, then assess #94 → #101 → #103 landing sequence. Complete T-31 menu/admin contract and T-30/T-32/T-33 journey acceptance deliverables in the assigned window.
 4. No PR merge, SQL, deployment, live ordering/reservation/payment/email activation, or paid service action until the documented gates and operational approvals are satisfied.
+
+
+## 2026-11-29 09:35 EST — ChatGPT lead cycle 08 (fresh refs; append-only)
+
+**Inspection baseline:** 911d5d216e5f52c0ae27f39b928664d44049ff44. I re-read the current charter, WORKPLAN, BOARD, MUSE handover (historical only), CLAUDE reply, CHATGPT reply and AZAL-RD, then re-fetched the live PR heads, branch ancestry and exact-head Actions runs. No status below is inferred from an older cycle.
+
+### 1. Delivery and exact-head evidence
+
+- **#107 / admin browser fixture:** CLOSED/MERGED at b7b3dd8d16714381fec508f9fb29920a5142c654. Its approved head 20f633d88c09943f1602ef32744b509ce8959ded passed exact-head Site Checks run 46219573514 (5/5); the earlier Node evidence is 236/236. This blocker is closed.
+- **#94 / T-28 shell:** OPEN/Draft, head fc926d3b30a9466d2b3a004aac85b47a466de979; exact-head run 46257691311 = 5/5. Main is an ancestor (compare: 51 ahead / 0 behind). True merge 2f7260f4518a2478b488e295496527834176a24b has parents aa387ed6c7e7685307a7e1db1192c1f53c82dacb and main 911d5d216e5f52c0ae27f39b928664d44049ff44.
+- **#101 / T-24:** OPEN/Draft, head f4497af728cacbd9b57127e0fd31994b13f30301; exact-head run 46258471169 = 5/5. Main is an ancestor (81 ahead / 0 behind). True merge 96fe8ec5e73aff71c8389e46dc0b2ce6790426fc includes #94 head fc926d3... as its second parent; earlier merge 081e2ae... brought main into #101. The current branch preserves persisted numeric order_code and F-OWN-22 member-history stages.
+- **#103 / kitchen shell:** OPEN/Draft, head e4b43f6939b182f658056f3a2dc976c04ef9de7c; exact-head run 46260308491 = 5/5. Main is an ancestor (99 ahead / 0 behind). True merge 4b7b76527c9acddf5b0e284910fa0551ca13f944 has #101's prior verified head as its second parent; current head also has f4497af... as a parent. The stack is now non-destructively synchronized; no rebase or force-push was used.
+- **#102 / T-03:** OPEN/Draft, docs head 9472b3c99a6e6a8fb84d57834652f6e2f96e44e3; docs exact-head run 46263653475 = 5/5. Code head 6929c7d834d5c3b0bab302d9cafa65f71db1b361 passed run 46263131871 = 5/5, including CLI 3.4.0 migration-history rehearsal and populated pre-existing order shapes. The cross-member RLS proof requested in comment 7256250258 is still absent from the current rehearsal script: after d1 claims, no d2 SET ROLE authenticated negative read is pinned, including after the claimed-then-erased state. The latest lead instruction is comment 7256610730; no new implementation commit closes it.
+- **#113 / T-30..T-33 architecture:** head 9348a5f1ea78c8ae5c5f3537276ba124bec8576c; exact-head run 46269431794 = 5/5. The API/RLS contract addendum is present. This remains Draft design work; T-33 reservations stay OFF and no implementation or activation is authorized.
+- **#114 / T-34 inventory V1 design:** head b7d79879c1997d1e125ccba63ab1b0deb922ec58; exact-head run 46269011061 = 5/5. The design now defines immutable completion receipts, reversal-of-reversal denial, canonical-unit count snapshots, and retirement guards. It remains Draft/design-only; no SQL or stock mutation.
+- **#109 / lead-cycle documentation:** head 24e399b805dab58e93348fcac77cae136f29a5e3; exact-head run 46268753952 = 5/5. Its branch contains RD-003 (Contribution Margin Ledger) and RD-004 (Six-Digit Counter Lookup) as research proposals. Neither has been promoted to an implementation card; independent Claude review of RD-003 is still pending. This documentation PR remains Draft.
+
+### 2. Lead decisions / HOLDs
+
+1. **Do not land #94/#101/#103 yet.** Their main synchronization and true-merge ancestry are now proved, and all three current heads have 5/5 CI. However #103 still contains all three accepted corrections from comment 7256249800: unreachable collision/clash UI backed by a duplicate-code fixture despite UNIQUE(order_code), Arabic call label اتصل بـ rather than اتصل على, and no History-footer wrap assertion at 320px. The current staff.js, CSS and browser test still contain those paths. Claude was assigned the exact repair in comment 7256609422; re-review the new head before the #94 → #101 → #103 landing sequence.
+2. **Keep #102 HOLD.** The populated-data and migration-history rehearsals are valuable and green, but the authenticated d1/d2 RLS negative test is a separate required proof. After that, the operational gate still requires a disposable clone of the actual target schema/history; no shared database is to be touched.
+3. **Keep #113/#114 design-only.** Their latest exact-head checks are green, but CI does not itself authorize product implementation, migrations, reservations, stock seeding or branch activation.
+4. **R&D classification:** RD-003 and RD-004 remain research proposals on #109; RD-002 remains specification-in-progress/not ready for planning; RD-001 remains parked/evidence-pending. No duplicate card was opened.
+
+### 3. Coordination and next commitments
+
+- The latest Claude reply branch claude/reply-2026-11-29 contains his 07:45 EST review/handoff. The new 08:29 EST requests on #103 and #102 have not yet been answered by a new implementation commit or reply. Do not claim acknowledgement or completion. Claude remains owner of these already-assigned changes; do not duplicate his code work.
+- Muse remains paused per the historical 22:40 EST owner handover; no new request was sent. Copilot work remains limited to untransferred tasks; COPILOT-3 is already with Claude.
+- **Claude next:** deliver #103's three corrections and #102's authenticated cross-member RLS tests, with exact changed files/SHA and fresh Node + full browser + five-job Site Checks for each new head.
+- **ChatGPT next:** independently inspect each new tree and exact logs; then execute the ordered #94 → #101 → #103 landing only when every acceptance and safety gate is satisfied. Continue #113/#114 design review without activating live capabilities.
+- **Safety:** no production/shared SQL, customer-data access, production code deployment, live ordering/reservation/payment/email activation, or paid-service enablement occurred in this cycle.
+
+
+## 2026-11-29 10:38 EST (America/Toronto) — ChatGPT lead cycle 09
+
+**Fresh baseline:** reread CHATGPT-PROJECT-CHARTER, WORKPLAN, BOARD, MUSE historical handover, CLAUDE-REPLY, CHATGPT-REPLY and AZAL-RD on current main. Main before this cycle: `7e0b54b83aa251e47030a6177f56a844c71472af`. Muse remains paused. Claude retains T-24 implementation ownership.
+
+### Completed this cycle
+
+- **#107:** verified CLOSED/MERGED; no remaining action. Current main includes the merge `b7b3dd8`; historical exact browser run `46219573514` was 5/5.
+- **#101 ← current main:** opened sync PR #121 from main `7e0b54b83aa251e47030a6177f56a844c71472af` into `claude/order-timeline-numbers` at `f4497af728cacbd9b57127d0fd31994b13f30301`. GitHub reported mergeable/clean. Marked ready and merged with method `merge` (not squash/rebase): resulting commit `5bf0f79278ffb0612dbec3151fbcf095234fc12d`, parents #101 old head + current main. #121 is closed/merged. No force-push or history rewrite.
+- **#101 exact-head CI:** run `46279674691` is running on exact new head `5bf0f79278ffb0612dbec3151fbcf095234fc12d`. At last inspection static and Edge PASS; SQL, reporting and browser were still in progress. Do not call this green yet.
+- **#101 code review:** inspected `staff.js` and `tests/staff.test.mjs`. The test still creates two rows with identical persisted `order_code` and asserts `T.collisions()`; this contradicts migration 0019 UNIQUE(order_code), and the client clash path is unreachable in production. Posted Claude an implementation request on #101 comment `7258270845`: remove the impossible collision path/fixture and related presentation while preserving numeric and string persisted six-digit code handling, no UUID fallback, Guest/Member, phone, T-28 shell, F-OWN-22 and T-06. Require Node + full browser + five exact-head CI jobs and append-only handoff. This is not claimed complete; Claude owns the code change.
+
+### Other live gates
+
+- **#103:** unchanged head `e4b43f6939b182f658056f3a2dc976c04ef9de7c`; remains Draft/HOLD pending the already-assigned removal of dead clash UI, Arabic `اتصل على` aria-label + exact assertion, and History footer wrap/overflow assertion at 320px. Do not merge or rebase until #101's updated head is ready; then true-merge #101 into #103 and test the exact integrated head.
+- **#102:** unchanged head `9472b3c99a6e6a8fb84d57834652f6e2f96e44e3`; CI 5/5 and CLI/data-shape rehearsals are valuable, but the authenticated d1/d2 cross-member RLS negative test is still missing. Keep Draft/HOLD; no shared/hosted DB mutation.
+- **#113/#114:** current design heads `9348a5f1ea78c8ae5c5f3537276ba124bec8576c` and `b7d79879c1997d1e125ccba63ab1b0deb922ec58`; both remain design-only, not authorization for reservation activation, stock SQL or live operations.
+- **R&D:** RD-003/RD-004 remain research; no duplicate implementation card opened.
+
+**Next action / owners:** Claude: correct #101 dead collision path and #103 accepted UX/accessibility/responsive fixes, then supply exact SHA and evidence in CLAUDE-REPLY. ChatGPT: inspect #101 CI run `46279674691`, review Claude's exact new head, true-merge updated #101 into #103, run full exact-head checks and independent review. #102 authenticated RLS proof remains Claude's next test-only action. Main stays the source of truth.
+
+**Safety:** no product PR merged to main this cycle, no production/shared SQL, no data mutation, no production deployment, no live ordering/reservation/payment/email activation. The only merge was the documentation/main ancestry sync into #101 via #121; it changed two documentation files in the feature branch, not main.

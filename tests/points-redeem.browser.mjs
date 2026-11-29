@@ -4,6 +4,7 @@
 // Guests see nothing; a server without 0006 (404 on redeem_options) hides the section. Run: node tests/points-redeem.browser.mjs
 import { createRequire } from "node:module"; import http from "node:http"; import { readFileSync, existsSync } from "node:fs"; import { join, extname } from "node:path";
 import { nullConfig } from "./null-config.mjs";
+import { cartOf, BREAD, CHAI, MANDI } from "./helpers/menu.mjs";
 const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, "x") : import.meta.url); const { chromium } = require("playwright");
 const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2" };
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
@@ -11,7 +12,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); 
 const b = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
 const RULE = { step_points: 10000, cents_per_step: 1000, max_steps: 20 };
 
-async function open({ lang = "en", signedIn = true, balance = 12000, has0006 = true, cart = [[1, 2], [6, 1]], w = 390 } = {}) {
+async function open({ lang = "en", signedIn = true, balance = 12000, has0006 = true, cart = cartOf([[MANDI, 2], [BREAD, 1]]), w = 390 } = {}) {
   const p = await b.newPage({ viewport: { width: w, height: 900 } }); const sent = [];
   await p.clock.setFixedTime(new Date("2026-11-26T17:00:00Z"));
   await p.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon-test"});' }));
@@ -63,7 +64,7 @@ const totals = (p) => p.evaluate(() => [...document.querySelectorAll("#checkoutT
   await p.close();
 }
 { // a small order below $10 cannot use the first 10,000-point reward
-  const { p } = await open({ cart: [[6, 1]] });
+  const { p } = await open({ cart: cartOf([[BREAD, 1]]) });
   ok(await p.locator("#coPts10000").count() === 0 && await p.locator("#coPtsNext").isVisible() && /\$10\.00/.test(await p.textContent("#coPtsNext")), "$10 reward hidden on an order under $10; minimum order is explained");
   await p.close();
 }
@@ -106,7 +107,7 @@ const totals = (p) => p.evaluate(() => [...document.querySelectorAll("#checkoutT
   await p.close();
 }
 { // CX-2: plenty of points but an order smaller than the smallest reward: a plain line, never a blank box
-  const q = await open({ cart: [[8, 1]], balance: 12000 }); // Adeni chai, $3.99
+  const q = await open({ cart: cartOf([[CHAI, 1]]), balance: 12000 }); // Adeni chai, $3.99
   const sub = await q.p.evaluate(() => cartTotals([...cart.entries()]).sub);
   if (sub < 500) {
     ok(await q.p.locator("input[name=coPts]").count() === 0 && /take \$10\.00 off an order of \$10\.00 or more/.test(await q.p.textContent("#coPtsNext")) && await q.p.locator("#coPtsNext").isVisible(), "12,000 pts on a sub-$5 order: no radio, a clear line about the minimum order");

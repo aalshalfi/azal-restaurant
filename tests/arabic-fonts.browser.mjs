@@ -3,6 +3,7 @@
 // checkout preview's serving ritual. Run: node tests/arabic-fonts.browser.mjs
 import { createRequire } from "node:module"; import http from "node:http"; import { readFileSync, existsSync } from "node:fs"; import { join, extname } from "node:path";
 import { nullConfig } from "./null-config.mjs";
+import { cartJson, CHAI, FAHSA, MANDI } from "./helpers/menu.mjs";
 const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, "x") : import.meta.url); const { chromium } = require("playwright");
 const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff": "font/woff" };
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0]).replace(/^\/azal-restaurant\//, "/")); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
@@ -19,7 +20,8 @@ for (const pg of ["index", "menu", "story", "member", "reserve", "404"]) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const woff = [];
   // ChatGPT #53 review: the family name alone is not proof; the WOFF must actually arrive and the face must load.
   p.on("response", (r) => { if (r.url().includes("Amiri-Arabic.woff")) woff.push(r.status()); });
-  await p.addInitScript(() => { localStorage.setItem("azal-language", "ar"); localStorage.setItem("azal-demo-cart-v1", JSON.stringify([[1, 1], [4, 1], [8, 1]])); });
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 1], [FAHSA, 1], [CHAI, 1]]));
+  await p.addInitScript(() => { localStorage.setItem("azal-language", "ar");  });
   await p.goto(`${base}/${pg}.html`);
   if (pg === "menu") { await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton"); await p.click("#placeDemoOrder"); await p.waitForSelector(".ritual-title"); }
   const face = await p.evaluate(async () => { await document.fonts.ready; try { await document.fonts.load('400 20px "AZAL Arabic"', "سفرة"); } catch {} const f = [...document.fonts].filter((x) => x.family.replace(/"/g, "") === "AZAL Arabic"); return { faces: f.length, loaded: f.some((x) => x.status === "loaded"), check: document.fonts.check('400 20px "AZAL Arabic"', "سفرة") }; });

@@ -2,6 +2,7 @@
 // the guest; desktop must not regress. Run: node tests/checkout-phone.browser.mjs
 import { createRequire } from "node:module"; import http from "node:http"; import { readFileSync, existsSync } from "node:fs"; import { join, extname } from "node:path";
 import { nullConfig } from "./null-config.mjs";
+import { cartJson, sameCart, BREAD, CHAI, MANDI } from "./helpers/menu.mjs";
 const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, "x") : import.meta.url); const { chromium } = require("playwright");
 const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff": "font/woff" };
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
@@ -10,7 +11,8 @@ const b = nullConfig(await chromium.launch()); const base = `http://localhost:${
 const inView = (p, sel) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height > 0; }, sel);
 async function openSheet(lang, vp, page = "menu") {
   const p = await b.newPage({ viewport: vp });
-  await p.addInitScript((l) => { localStorage.setItem("azal-language", l); localStorage.setItem("azal-demo-cart-v1", JSON.stringify([[1, 2], [6, 1], [8, 2]])); }, lang);
+  await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1], [CHAI, 2]]));
+  await p.addInitScript((l) => { localStorage.setItem("azal-language", l);  }, lang);
   await p.clock.install({ time: new Date("2026-11-27T15:00:00Z") }); // 10:00 Toronto: before opening -> full slot grid
   await p.goto(`${base}/${page}.html`); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton");
   return p;
@@ -49,7 +51,7 @@ for (const lang of ["en", "ar"]) for (const vp of [{ width: 390, height: 664 }, 
   await p.click("#modalClose"); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton");
   ok(await p.evaluate((v) => document.querySelector(`input[name="pickup"][value="${v}"]`)?.checked === true, pick), "F-WALK-2: the chosen pickup time is still selected after close + reopen");
   await p.click("#placeDemoOrder");
-  ok(JSON.stringify(await p.evaluate(() => [...cart.entries()])) === "[[1,2],[6,1],[8,2]]", "F-WALK-1: the preview leaves the tray intact");
+  ok(sameCart(await p.evaluate(() => [...cart.entries()]), [[MANDI, 2], [BREAD, 1], [CHAI, 2]]), "F-WALK-1: the preview leaves the tray intact");
   ok(await p.evaluate(() => localStorage.getItem("azal-pickup-v1")) === null, "the pickup choice is not stored (the sheet says nothing is stored)");
   await p.close();
 }

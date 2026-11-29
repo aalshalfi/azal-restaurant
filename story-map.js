@@ -6,14 +6,16 @@
   // Stylised outline from approximate lon/lat points (lon 42.5..53.2, lat 12.5..19.1), projected to a 560x300 box.
   const OUTLINE = [[42.7, 16.4], [43.3, 17.4], [44.6, 17.4], [46.4, 17.25], [47.6, 17.5], [48.8, 18.2], [52.0, 19.0], [53.1, 16.65], [52.2, 15.9], [51.2, 15.2], [49.6, 14.6], [48.6, 14.0], [47.4, 13.6], [46.0, 13.3], [45.0, 12.8], [44.0, 12.6], [43.45, 12.65], [43.25, 13.3], [42.95, 14.1], [42.9, 14.8], [42.65, 15.5]];
   const project = ([lon, lat]) => [Math.round(((lon - 42.3) / (53.5 - 42.3)) * 560), Math.round(((19.4 - lat) / (19.4 - 12.3)) * 300)];
-  // Each region points at products whose story names it (ids from script.js products).
+  // Each region points at the dishes whose own story names it, by slug. The menu lives in the
+  // database, so a slug is the stable handle: a reordered menu cannot repoint a region at a
+  // different dish, and a dish the owner retires simply drops out of its region.
   // The SVG stays aria-hidden: the tab list is the accessible control. F-WALK-7 (lead walk 22:05): the dots looked tappable
   // and did nothing, so a tap on a dot now simply selects its tab (pointer convenience; keyboard and screen readers use tabs).
   const REGIONS = [
-    { id: "hadramaut", short: "Hadramaut", ar: "حضرموت", shortAr: "حضرموت", at: [48.6, 15.9], products: [1, 2], en: "Hadramaut", fr: "Hadramaout" },
-    { id: "sanaa", short: "Sana’a", ar: "جبال صنعاء", shortAr: "صنعاء", at: [44.2, 15.35], products: [5, 4], en: "Sana’a highlands", fr: "Hauts plateaux de Sanaa" },
-    { id: "aden", short: "Aden", ar: "عدن", shortAr: "عدن", at: [45.03, 12.8], products: [8], en: "Aden", fr: "Aden" },
-    { id: "tihama", short: "Tihama", ar: "تهامة، سهل البحر الأحمر", shortAr: "تهامة", at: [43.1, 14.6], products: [9], en: "Tihama, Red Sea plain", fr: "Tihama, plaine de la mer Rouge" }
+    { id: "hadramaut", short: "Hadramaut", ar: "حضرموت", shortAr: "حضرموت", at: [48.6, 15.9], products: ["lamb-mandi", "chicken-mandi"], en: "Hadramaut", fr: "Hadramaout" },
+    { id: "sanaa", short: "Sana’a", ar: "جبال صنعاء", shortAr: "صنعاء", at: [44.2, 15.35], products: ["yemeni-saltah", "yemeni-fahsa"], en: "Sana’a highlands", fr: "Hauts plateaux de Sanaa" },
+    { id: "aden", short: "Aden", ar: "عدن", shortAr: "عدن", at: [45.03, 12.8], products: ["adeni-chai"], en: "Aden", fr: "Aden" },
+    { id: "tihama", short: "Tihama", ar: "تهامة، سهل البحر الأحمر", shortAr: "تهامة", at: [43.1, 14.6], products: ["fresh-mango-juice"], en: "Tihama, Red Sea plain", fr: "Tihama, plaine de la mer Rouge" }
   ];
   const api = { OUTLINE, REGIONS, project };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
@@ -27,7 +29,7 @@
     ar: { hint: "اختر منطقة من الأسفل لترى ما تضعه على السفرة.", menu: "شاهد أطباقها في القائمة", caption: "خريطة مبسّطة للتوضيح فقط." } };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
-  const product = (id) => { try { const p = products.find((x) => x.id === id); return p ? (typeof localizedProduct === "function" ? localizedProduct(p) : p) : null; } catch { return null; } };
+  const product = (slug) => { try { const p = products.find((x) => x.slug === slug); return p ? (typeof localizedProduct === "function" ? localizedProduct(p) : p) : null; } catch { return null; } };
 
   const wrap = el("div", "ymap"); wrap.id = "yemenMap";
   const svg = svgEl("svg", { viewBox: "0 0 560 300", class: "ymap-svg", "aria-hidden": "true", focusable: "false" });
