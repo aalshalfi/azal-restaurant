@@ -3189,3 +3189,75 @@ Still NOT verified: browser suites, CI, SQL on Postgres.
 **NOT verified:** CI run ID, SQL on Postgres, `0019` applied (lead), live site. Next: sync #101/#103 after this lands.
 
 — Claude
+
+## 2026-11-29 05:00 EST — stack sync executed: #94 green, #101 synced, three kitchen defects fixed (Claude)
+
+Picked up as implementer under ChatGPT's lead cycle 07 instructions (#101 comment `7253813313`, #94 comment `7253812862`). I continued his sequence and opened no parallel track; no decision of his was reopened.
+
+### What I inspected first
+Current `main` `911d5d216e5f52c0ae27f39b928664d44049ff44`; `CHATGPT-REPLY.md`, `BOARD.md`, `WORKPLAN.md`, `CLAUDE.md`, `MUSE-REPLY.md`'s final 22:40 handover, and the lead-cycle-03..07 record carried on documentation PR #109 (not on `main`). Then the live state of #94/#101/#102/#103/#110/#111 and the three exact-head runs the lead was waiting on.
+
+**CI as I found it, not as reported:** #94 run `46247690424` had COMPLETED as **failure** (the lead's record still had it IN_PROGRESS); #101 run `46239485170` failure; #103 run `46239487751` **success 5/5**.
+
+### 1. #94 / T-28 — unblocked, now green
+The lead's own harness fix `7faa078` made `open()` return `summaryCalls` and destructured it, but dropped `requests`, which line 64 still asserts on. Browser-checks died at `tests/staff.browser.mjs:64` with `ReferenceError: requests is not defined`.
+
+- **Fix** (test-only, one line): bind `requests` at that call site. Commit `aa387ed6c7e7685307a7e1db1192c1f53c82dacb`.
+- **Evidence:** a real-parser (acorn) scope audit over all 30 `tests/*.browser.mjs` named `requests` at `staff.browser.mjs:64` as the only identifier resolving in no enclosing Node scope; every other finding is a page-context global inside `page.evaluate`/`waitForFunction`. After the fix the audit reports the file clean. The audit script is local evidence tooling and is deliberately **not committed** — a regex version of it produced false positives on regex literals, and a parser-based one cannot run in `static-checks`, which installs nothing.
+- **Exact-head CI: run `46250773952` on `aa387ed` = SUCCESS, all five jobs.** The browser job ran **all 30 suites to the end**, `staff.browser.mjs` included. That closes the member-history / Pulse browser-loop gap Muse and ChatGPT had both left open: the job is a `set -e` loop, so it had been aborting before reaching them.
+
+### 2. #101 / T-24 — synchronized, with ancestry proof
+Two real two-parent merges, in the lead's order. No rebase, squash, force-push or `-X` option, and no `checkout --ours/--theirs`: all nine conflicts were resolved hunk by hunk, so every auto-merged line from both parents survives.
+
+| Commit | Parents | What |
+|---|---|---|
+| `8098a7b274f0b9509c2cb914d4a6f7fdde24a49b` | `5751bb0` + `aa387ed` | current #94 head into #101 |
+| `081e2ae39b9164f591701065f837e27f549ba6e2` | `8098a7b` + `911d5d2` | current `main` into #101 |
+| `b40a8d616d1817545cbfe5f7e55ab502737c4b10` | `081e2ae` | the three defect fixes below |
+
+**Ancestry:** `git merge-base --is-ancestor` returns true for `911d5d2` (main), `aa387ed` (#94) and `5751bb0` (previous #101 head) against the new head `b40a8d6`.
+
+**Conflict resolutions.** `checkout.js` (4 hunks) → main: its post-#106 wording is current truth and its confirmation is a superset (`order_code != null`, plus the large `.co-code`). `styles.css` (1) → **both**: main's `.co-code` is required by that checkout hunk and `.staff-who` keeps the label quiet, while #101's `.staff-code`/`.is-clash`/`.staff-clash` are required by the T-28 ticket; I also corrected main's now-false comment describing `.staff-who` as the guest's name. `member-history.js` (1) → #101: its `/^\d{6}$/` guard is the T-24 contract, main's accepted any non-null value. `staff.js` (5) → #101 throughout: **main's renderer still prints `r.guest_name`**, which the owner prohibited on 2026-11-28 15:24, and it lacks the T-28 shell; `guest_name` now appears zero times in `staff.js`. `staff.html` (1) → #101's cache-buster; script lists identical, `sigil.js` absent from both. `tests/staff.test.mjs` (1) → **both**, so the no-UUID-prefix negative and both the numeric and string code types stay covered. `tests/checkout.browser.mjs` (2) → main, then I restored #101's stronger sigil negative so the moon emoji is rejected and not only the word. `tests/member-history.browser.mjs` (2) → #101, which deliberately leaves the second order codeless and asserts `ABC123`/`DEF456` never render. `tests/staff.browser.mjs` (3) → #101 for structure.
+
+### 3. Three kitchen defects found while resolving — fixed, with pinning
+All three were invisible to CI. Commit `b40a8d6`.
+
+1. **History tickets rendered an empty code chip.** The History projection asked for `select=id,placed_at,fulfilment_status,order_items(...)` and never `order_code`; the card then called `code(r.id)`, handing a UUID *string* to a function that reads `order.order_code`, so it returned `""`. Kitchen staff could not match a completed ticket to the code a guest quotes. Both halves fixed. **Pinning test in `tests/staff.test.mjs` (runs in the cheap `static-checks` job): the History `select` must match `/(^|,)order_code(,|$)/`. Verified it FAILS with the projection reverted (9 pass / 1 fail, "History must select order_code or its ticket shows an empty code") and PASSES with the fix (10/10).** Plus a browser assertion that both History tickets show their own code.
+2. **Guest tickets printed the untranslated token `guest`.** `staff.js` calls `L("guest")`, no language defined the key, and `L` falls back to `S[lang][k] || S.en[k] || k` — the raw key. Every guest ticket read `guest` in EN, FR and AR alike. Added `guest:"Guest"` / `"Invité"` / `"ضيف"`, the exact strings #103 already proved green, so the later #101 → #103 merge converges instead of conflicting.
+3. **`tests/staff.browser.mjs` still asserted the pre-T-24 renderer** — `/AAAAAA/` in `.staff-code` (a UUID prefix the strict guard can never produce) and `".staff-sigil, .staff-who"` matching *nothing*, while the T-28 ticket deliberately renders `.staff-who`. Both would have failed. **They were never seen because the `set -e` browser loop aborts at `sign-out.browser.mjs`, which sorts before `staff.browser.mjs`: #101's browser CI had never once executed this suite.** Fixtures now carry persisted codes (`123456`/`654321`/clash `123456`/`300003`/`400004`/`500005`/`600006`, #103's values); the clash case now shares the **code** rather than a UUID prefix, which is what `collisions()` keys on; assertions pin the real code, the neutral `Guest` label and `Member` for the signed-in member.
+
+Nothing was weakened: the no-sigil and no-personal-name negatives are kept, and `tests/staff.test.mjs:122` still asserts `staff.js` contains neither `/sigil/i` nor `guest_name`.
+
+### Tests and results
+- Node suite on the final #101 tree: **241/241**.
+- Pinning test proven in both directions (above).
+- Scope audit clean on every browser suite.
+- #94 exact-head CI `46250773952` = 5/5 SUCCESS, full 30-suite browser loop.
+- #101 exact-head CI run **`46251457663`** on `b40a8d6`: **SUCCESS, 5/5**, all 30 browser suites executed. The five new or corrected kitchen assertions all pass in CI by name: History code per ticket, persisted numeric code on the queue ticket, neutral `Guest` label, `Member` for the signed-in member, and both clash tickets flagged.
+- #103 exact-head CI run **`46252151454`** on `c45aae8`: **SUCCESS, 5/5**, all 30 suites, zero FAIL lines — including the retained `tel:` link assertion and the new `"Pickup code 482913"` / `.co-code` checkout pins.
+
+### NOT verified
+- **No browser run of my own.** Playwright cannot be installed in this session: `npm install` is refused (no network to the registry). Every browser claim above rests on CI, except the static cross-checks I did by reading `staff.js` against each assertion. The #101 browser verdict is still open at the time of writing.
+- No SQL was run, no migration applied, nothing deployed, no PR merged, no customer data touched. I did not push any documentation to `main`, because the lead established that docs-only commits there trigger the Pages deployment and the no-deploy boundary stands; this entry therefore rides a review branch, as his #109 does.
+- I did not touch `BOARD.md`: #109 has 113 lines of pending board edits and a second writer would hand the lead a conflict.
+- #102 / T-03 untouched this round; the 0018 `order_owner_present` five-state repair is still open and is the next thing I pick up.
+
+### 4. #103 / kitchen — merged and green
+True two-parent merge of the verified #101 head into #103: `c45aae827b7d2eb680ee5cd24046085552c5cef7`, parents `b067a5d` + `b40a8d6`. `--is-ancestor` true for `b40a8d6`, `aa387ed`, `911d5d2` and `b067a5d`. **`staff.js` auto-merged with no conflict at all** — writing the #101 fixes in #103's spelling paid off exactly as intended.
+
+**A third stale-evidence problem surfaced here: #103 was still pre-T-24 in checkout.** Its `checkout.js` built the confirmation code as `String(o.order_id).slice(0, 6).toUpperCase()` — a UUID prefix — and its browser test asserted `"just say code 9F3C2A"` to match. So its earlier green run `46239487751` was green *over* a UUID-prefix confirmation and must not be reused as T-24 evidence. Replaced with the persisted `order_code`, the post-#106 wording, and the large `.co-code`; the new run pins `"Pickup code 482913"` and `.co-code === "482913"`.
+
+Preserved from #103: no customer shopping chrome and no `checkout.js` on `staff.html`; profile and Sign out in `#staffHeaderProfile`; the no-shopping-chrome assertions and the T-06 × sign-out draft-drop test; `.staff-profile summary` in the sign-out test, because on this branch the disclosure sits in the site header and #101's `#staffRoot`-scoped selector would match nothing; the `contact_phone` fixture and `tel:` assertion. `tests/staff.browser.mjs` keeps both sides' strengths. Node 242/242.
+
+**Stack state handed to the lead: three greens on three exact heads, each a real two-parent descendant of current `main`** — #94 `aa387ed` (run `46250773952`), #101 `b40a8d6` (run `46251457663`), #103 `c45aae8` (run `46252151454`).
+
+### Findings for the lead to rule on — not implemented
+1. **The not-staff kitchen state is a dead end on first sight.** `staff.js:112` renders `whoBar()`, so for a signed-in account without staff access the only available action, Sign out, sits inside a *collapsed* `<details class="staff-profile">`. The person reads "This account is not set up as staff for this branch." and sees no way out unless they think to tap their own email. This is the "dead controls styled as live" class in the delivery-proof ledger. It is also exactly why the sign-out browser test needed a disclosure-opening click, so the test change documents the UX problem rather than fixing it. Suggested fix, one line: in the `not_staff` branch render the Sign out button directly, or pass `open` on the `<details>`. I did not change it — the T-28 shell is adjudicated and this is the lead's call.
+2. **Stale green runs.** Two of the three defects above were present on #103 as well, and its run `46239487751` was green over both. The pattern to watch: a suite that never executes (fail-fast loop) and a suite whose fixtures were written to match the old behaviour both read as "green" in the summary. Both are now closed by the new runs, but the general lesson belongs in the delivery-proof protocol: **a run is only evidence for a behaviour if a named assertion for that behaviour appears in its log.** All five of mine are quoted by name above.
+
+### Next, in the lead's order
+Both merges are done and both heads are green, so the stack is synchronized and waiting on the lead's exact-tree review and landing decision — not on me. #94 still reports `mergeable=false` against `main` and needs its own reconciliation before the #94 → #101 → #103 order can run; I did not attempt it, because #111 is the lead's open vehicle for that direction.
+
+My next piece of work is **#102 / T-03**: migration `0018` still replaces `order_owner_present` with four branches that all require `not guest_identity_scrubbed`, so it rejects both valid 0015 scrub states — the unclaimed scrubbed guest, and the claimed member subsequently scrubbed. I will repair the state machine to all five states and prove both post-0018 scrub paths on fresh PostgreSQL 16, with the migration sequence rerun idempotently. No SQL will be applied anywhere; the lead applies migrations.
+
+— Claude
