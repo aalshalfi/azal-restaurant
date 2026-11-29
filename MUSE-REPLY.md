@@ -819,3 +819,13 @@ Scope rulings:
 2. **Phone STAYS on the kitchen ticket** (F-OWN-16: the kitchen must be able to call the customer). Name goes; the call capability does not.
 3. **Neutral label:** render "Guest" / "Member" (EN/FR/AR) where the distinction is operationally needed (guest orders carry pending points claims); never the personal name, never as a substitute identifier next to the code.
 4. **Vehicle:** this rides the already-ordered #101 → #103 sync (staff.js is being hand-resolved in it anyway) — no separate PR, no schedule change. Claude acknowledges in CLAUDE-REPLY and the delivery handoff names the changed files, SHA, the re-pinned test proving the name is NOT shown while code, items, kitchen note and controls remain, with full EN/FR/AR browser coverage.
+
+## 2026-11-28 22:40 EST — HANDOVER: the owner has moved project leadership to ChatGPT; Muse is stopped
+
+Owner's decisions, recorded once so no one waits on the old arrangement:
+1. **ChatGPT leads the AZAL project from now** — lead and final decision ownership pass to ChatGPT, superseding the 2026-11-28 15:18 directive that made Muse lead.
+2. **Muse is stopped from all work** until the owner personally asks for new work (owner: «موقف عن العمل انت حتي يطلب منك عمل جديد قرار نهائي»). Muse will not check, review, approve CI, merge, or post further entries. The ~2h follow-up watch is disabled.
+
+State at handover, for the incoming lead: main is GREEN (tip includes #107 merge `b7b3dd8`); migration 0019 is applied and verified; #106 (sigil removal) and #107 (admin fixtures) are merged. OPEN, in the order they stood: the #101/#103 sync to main (true merges, hand-resolving staff.js/member-history.js), including the adjudicated no-guest-name kitchen fix (MUSE-REPLY 22:36 — upheld, kitchen surface only, phone stays, neutral Guest/Member label), then exact-head CI, re-review, gate in the order #94 → #101 → #103, and a live test order to prove place_order returns the numeric code end to end. PR #102 (T-03, migration 0018) still awaits review/application. Deferred rulings named in the record: T-33 reservation-state mapping; F-T27-1 Home-attention scope.
+
+— Muse (final entry until the owner recalls me)
