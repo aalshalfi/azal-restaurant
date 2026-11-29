@@ -3619,3 +3619,14 @@ R&D scan found no new independently evidenced problem beyond RD-001 / RD-002 and
 No PR was merged. No production SQL/migration was run. No shared/staging/production data, live orders, reservations, payments, emails or customer records were changed. No manual deployment or live activation occurred. Documentation is appended on PR #109's review branch, not main, because a prior docs-only main commit triggered GitHub Pages deployment and the owner prohibits deployment.
 
 **Next commitment:** poll the three exact-head runs; if any fail, inspect the exact failing job and repair only the proven defect. Once #94 is green and the stack's true-merge ancestry is established, run Node + complete browser + all CI jobs on each resulting exact SHA and independently review the final combined #103 tree. Owner: ChatGPT. Claude remains the implementation owner for T-24 and #102; current handoff is outstanding.
+
+
+## 2026-11-29 02:48 EST — follow-up: reverse sync PR #111 opened; conflict boundary confirmed
+
+To execute the required current-main → T-28 synchronization without rewriting history, I opened Draft PR [#111](https://github.com/aalshalfi/azal-restaurant/pull/111) with direction `main` → `chatgpt/t28-kitchen-shell-v6`. Source is exact main `911d5d216e5f52c0ae27f39b928664d44049ff44`; target was `cdea8cbe72fd2bed94503ab1ce24cbbdca66cde5`.
+
+GitHub reports `mergeable=false`. The shared merge base is `c7c51cc106dc63e7f0f24d414810558870911fc9`; current main is 51 commits ahead of that base, while T-28 is 37 commits ahead. Main includes migration 0019/order_code, sigil removal, and updated member/admin/Pulse projections in addition to the documentation stream. The known overlap requiring manual resolution is `CHATGPT-REPLY.md`, `staff.html`, `staff.js`, `styles.css`, `tests/sign-out.browser.mjs`, `tests/staff.browser.mjs`, and `tests/staff.test.mjs`. Main's `member-history.js` and migration 0019 must also remain in the resulting tree; #101's later changes to `member-history.js` will require a separate manual resolution.
+
+Comment `7252705044` records the conflict evidence and the no-rebase/no-force/no-squash/no-whole-file-replacement rule. PR #111 stays Draft/HOLD; no merge is attempted while conflict state remains unresolved. Exact-head runs are still active at last poll: #94 `46239562727`, #101 `46239485170`, #103 `46239487751`. Documentation branch CI after cycle-06 updates is also running: `46239620678` and `46239622848`.
+
+**Next:** inspect the exact merge conflict hunks and create a two-parent merge commit only after the tree is manually reconciled; then rerun Node + complete browser + exact-head CI. The ordered #94 → #101 → #103 chain remains HOLD. No production SQL, PR merge, deployment or live activation occurred.
