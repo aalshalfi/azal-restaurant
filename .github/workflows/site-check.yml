@@ -207,6 +207,40 @@ jobs:
           expect_service_role_denied "after 0016 least-privilege check" admin_audit_log "select id from public.admin_audit_log limit 0"
           expect_service_role_denied "after 0016 least-privilege check" orders "select id from public.orders limit 0"
           DATABASE_URL="$DB" bash tests/sql/run-one.sh tests/sql/admin-team-access-behaviour.sql
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - name: Run T-03 claimed-order history link on a fresh PostgreSQL 16 database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -Eeuo pipefail
+          createdb -h 127.0.0.1 -U postgres azal_claim_history_review
+          DB='postgresql://postgres:postgres@127.0.0.1:5432/azal_claim_history_review'
+          psql "$DB" -X -v ON_ERROR_STOP=1 -f tests/sql/supabase-stub.sql
+          psql "$DB" -X -v ON_ERROR_STOP=1 -f docs/schema-reference/0001_azal_staging_baseline.sql
+          for migration in 0002_p2_fixes.sql 0003_membership_provisioning.sql 0004_ordering_functions.sql 0006_points_redeem.sql 0007_points_increments.sql 0008_profile_contact.sql 0009_order_notifications.sql 0010_order_contact_phone.sql 0013_member_number.sql 0014_admin_customer_directory.sql; do
+            psql "$DB" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          psql "$DB" -X -v ON_ERROR_STOP=1 -c "insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000a0','info@azalrestaurant.com',now()) on conflict (id) do update set email=excluded.email,email_confirmed_at=coalesce(auth.users.email_confirmed_at,excluded.email_confirmed_at)"
+          psql "$DB" -X -v ON_ERROR_STOP=1 -c "insert into public.user_roles(user_id,role) values ('00000000-0000-0000-0000-0000000000a0','admin') on conflict do nothing"
+          # Production already has 0019, which is numbered AFTER 0018, so 0018 will in practice be
+          # applied to a database that already carries order_code. Apply it in that real order, and
+          # apply 0018 twice to prove it is idempotent. 0019 touches neither order_owner_present nor
+          # claim_guest_points, so 0018 cannot clobber it.
+          for migration in 0015_admin_team_access.sql 0016_t14_service_role_grants.sql 0017_reporting_aggregation.sql 0019_order_code.sql 0018_claim_links_orders.sql 0018_claim_links_orders.sql; do
+            psql "$DB" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          DATABASE_URL="$DB" bash tests/sql/run-one.sh tests/sql/claim-history-behaviour.sql
+      - name: Rehearse Supabase CLI applying missing 0018 after recorded 0019 on disposable PostgreSQL 16
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/sql/rehearse-0018-cli-history.sh
+
+      - name: Rehearse 0018 against pre-existing order shapes on disposable PostgreSQL 16
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/sql/rehearse-0018-data-shapes.sh
 
   reporting-checks:
     runs-on: ubuntu-latest
