@@ -4,16 +4,20 @@ Written by Claude, 2026-11-29. This is the only list of things the site cannot f
 owner. Everything else is being built without asking him. Each item says what it unblocks and what
 breaks if it is skipped.
 
-Nothing in this file has been applied to the hosted project. Claude does not apply migrations and
-does not hold service-role credentials.
+**State as of 2026-11-29 17:30 Toronto.** The owner has applied 0019, 0018, 0020 and the
+provisional menu seed to the hosted project, in that order, and reported every verification query
+below as passing. One migration is now waiting: **0021** (section A4). Claude does not apply
+migrations and does not hold service-role credentials.
 
 ---
 
-## A. Database: apply three migrations, in this order
+## A. Database: the migrations, in order
+
+A1, A2 and A3 are **done** (owner, 2026-11-29 14:07). A4 is the one outstanding.
 
 The hosted project is `nrnkhnmlgkjytyryinlj`. Order matters.
 
-### A1. `0019_order_code.sql` — **blocks landing the kitchen/order work**
+### A1. `0019_order_code.sql` — ✅ applied
 
 Adds `orders.order_code`: a persisted, unique, six-digit pickup code, plus a backfill, a
 `between 100000 and 999999` check, a UNIQUE constraint and an immutability trigger.
@@ -34,7 +38,7 @@ select count(*) as orders, count(order_code) as coded,
 
 Expect `coded = orders`, `duplicates = 0`, and both bounds inside 100000–999999.
 
-### A2. `0018_claim_links_orders.sql` — **privacy correctness**
+### A2. `0018_claim_links_orders.sql` — ✅ applied
 
 Adds `orders.guest_claimed_at`, rewrites `order_owner_present` as the five ownership states, adds a
 claim-stamp immutability trigger, and lets a signed-in member claim their own paid guest orders once.
@@ -56,12 +60,69 @@ select count(*) from pg_trigger where tgname = 'orders_keep_guest_claimed_at';
 
 Expect five `or` branches, and one trigger.
 
-### A3. `0020_*` (menu in Arabic) — **comes with the real menu work, not yet written**
+### A3. `0020_menu_trilingual.sql` + `supabase/seed/azal-menu-provisional.sql` — ✅ applied
 
 The menu schema already has everything else the site needs: per-branch `price_cents`, `available`
 (the Sold Out switch), `sort_order`, `image_url`, categories and option groups, and public read
 policies for anonymous visitors. The only gap is that `menu_items` holds `name_en` and `name_fr` but
 no Arabic, while the site is EN/FR/AR. Claude will ship this migration with the menu change.
+
+### A4. `0021_tip_and_hst.sql` — **outstanding; the tip and the receipt wait on it**
+
+Adds `orders.tip_cents` / `orders.tip_bps` and `place_order` v4 (the tip computed on the server, on
+the subtotal, added after the tax, never taxed), the two CHECKs that pin that in the table, the
+receipt fields on `branches` (`hst_number`, `address_line`, `postal_code`, `public_phone`,
+`name_ar`), `order_items.item_name_ar_snapshot`, `azal_receipt()` and `azal_set_branch_receipt_info()`.
+It also fixes a real defect found on the way: the HST was computed in 32-bit arithmetic, so an order
+around $7,150 or more raised `integer out of range` and could not be placed at all.
+
+Until it is applied the page simply offers no tip and shows no receipt — it degrades silently, so
+applying it is not urgent, but nothing of T-30 is live until it is.
+
+Apply:
+
+```sql
+-- supabase/migrations/0021_tip_and_hst.sql
+```
+
+Verify after applying:
+
+```sql
+select count(*) from pg_constraint where conname in ('order_total_consistent','order_tax_excludes_tip');
+select public.azal_tip_rates();
+select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'place_order';
+```
+
+Expect `2`, `{0,1000,1500,1800,2000}`, and exactly **1** `place_order` (0021 drops the old
+nine-argument signature on purpose: two overloads would make every PostgREST call ambiguous).
+
+### A5. The HST registration number — **one statement, after A4**
+
+A receipt for a taxable supply in Canada must carry the supplier's GST/HST registration number.
+`branches.hst_number` starts empty and only accepts the canonical form `123456789RT0001`, so nothing
+invented can ever be printed. While it is empty the receipt says the number is pending.
+
+Run this once, signed in as the owner Admin account (`info@azalrestaurant.com`), filling in the real
+values. Everything but the number may be left out and added later:
+
+```sql
+select public.azal_set_branch_receipt_info(
+  'ottawa',
+  '123456789RT0001',          -- the real HST number; spaces and lower case are accepted and cleaned
+  '<street address>',
+  '<postal code>',
+  '<public phone>',
+  '<Arabic name of the restaurant>');
+```
+
+It refuses anything that is not a registration number, and writes the change to `admin_audit_log`.
+
+Verify:
+
+```sql
+select slug, hst_number, address_line, postal_code, public_phone, name_ar from public.branches;
+```
 
 ---
 
@@ -89,9 +150,7 @@ show the registration number of the business collecting it.
 
 Claude will build the integration and ship it **switched off**. To turn it on:
 
-1. **Choose Stripe or Square.** Claude recommends **Stripe** — better Canadian documentation,
-   straightforward CAD, strong idempotency, and a webhook model that matches how `place_order`
-   already works. Say the word and this is settled; otherwise Claude will proceed with Stripe.
+1. **Stripe — settled** (owner, 2026-11-29). Nothing further is needed on this point.
 2. **Keys.** Give the *publishable* key for the site and put the *secret* key and the
    *webhook signing secret* in Supabase Edge Function secrets. **Never paste a secret key into the
    repository or into chat.** Claude will not store one.
