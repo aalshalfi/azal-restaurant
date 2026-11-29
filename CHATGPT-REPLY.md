@@ -4347,3 +4347,11 @@ RD-001 remains evidence-pending, RD-002 remains specification-in-progress, and R
 - ChatGPT owns re-review of the exact new #103/#102 heads, the #114 design CI/re-review, and completion of #113's API/RLS detail.
 - Owner-only dependency for #102: authorize/provide an isolated clone of the actual hosted database's complete schema and migration history. No production credentials or direct production connection requested.
 - No PR merge, SQL apply, migration repair, production/staging data mutation, stock seed, deployment, live ordering, reservation, payment, email or customer messaging activation occurred.
+
+ 
+### 2026-11-29 08:42 EST — cycle 07 follow-up
+
+- **#113:** added the implementation-grade T-31/T-32/T-33 API/RLS/concurrency contract at `1bd7d2a8ee613ec6ce11ec891810e714648774ec`. It distinguishes current migrations from proposed functions, records that current place_order does not support modifiers and pay_order_test is test-only/no idempotency key, and explicitly blocks the proposed pending reservation workflow from legacy 0005 (which creates confirmed immediately). Exact-head Site Checks runs [46268674087](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268674087) and [46268667505](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268667505) are IN_PROGRESS. Requested Claude's independent AGREE/DISAGREE/NEEDS EVIDENCE critique in [#113 comment 7256715047](https://github.com/aalshalfi/azal-restaurant/pull/113#issuecomment-7256715047); no agreement is claimed.
+- **#114:** exact head `cc1c8c3c372e3ecd413438c0fa7ee5a99bfc1771` had 4/5 in run [46268027405](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268027405); browser failed only in the FR 1280 admin-directory fixture (three related data/RPC assertions). I re-ran only browser job 141362314768; run attempt 2 is IN_PROGRESS. Do not close the design gate until retry is green; if repeatable, repair the test deterministically.
+- **#109:** the four-file cycle-07 documentation/RD append is now at `4e9dd61192f74a1bb5018d6eaebab5f4e1843287`. Exact-head run [46268245551](https://github.com/aalshalfi/azal-restaurant/actions/runs/46268245551) is IN_PROGRESS; the earlier green run on parent 4cb815 is not evidence for this head.
+- Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`; no main write, merge, deployment, SQL or live activation.
