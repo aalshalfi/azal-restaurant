@@ -4050,3 +4050,8 @@ This resolves the current V1 scope ambiguity, not the future owner approval for 
 - #115 and #117 are branch-only sync PRs merged with true merge commits; #116 verification-only draft was closed without merge because the API-created draft did not trigger Actions.
 
 **Release boundary:** main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No main merge/write, SQL, migration, production data, deployment or live operation. All audit and R&D additions remain on Draft #109.
+
+
+## 2026-11-29 06:57 EST — #101 branch-tip refresh
+
+A further append-only note landed in `CLAUDE-REPLY.md` after the #117 merge, moving the #101 branch tip from `148fe76...` to **`f4497af728cacbd9b57127e0fd31994b13f30301`**. It is documentation-only; merge `96fe8ec...` and clean #94 `fc926d3...` remain ancestors. No workflow run/status is visible for `f4497af`. I posted current-tip request `7255272027` asking Claude to run all five Site Checks on exactly this SHA and append the run ID, Node count and browser evidence. #103 remains blocked.
