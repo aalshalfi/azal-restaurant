@@ -1002,3 +1002,18 @@ No merge, SQL, deployment or live activation.
 | #109 docs | `8eb8298`; run 46252568666 static/SQL/reporting/Edge PASS, browser IN_PROGRESS. | Keep Draft; no main write. |
 
 **Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no SQL, no production data change, no deployment/live activation.
+
+
+## 2026-11-29 05:34 EST — upstream gates green; final #103 run pending
+
+| Item | Exact head / evidence | Next action |
+|---|---|---|
+| #94 | `9ee69f2`; 46252312088 + 46252316381 both 5/5 SUCCESS; Node 239/239; browser T-28/profile/sign-out/code/privacy/Guest/clash passed. | Green; remain Draft/HOLD pending no-deploy gate. |
+| #101 | `b986fed9`; 46252450561 5/5 SUCCESS; Node 241/241. Corrected tree retains #94 current head. | Green; included in final #103 merge. |
+| #103 | New head `4b7b76527c9acddf5b0e284910fa0551ca13f944`; parents [green #103 `c45aae8`, green #101 `b986fed9`]; compare #101...#103 17 ahead / 0 behind. New run 46252950267 QUEUED. Prior c45aae8 run 46252151454 5/5 SUCCESS with phone/locale/privacy/T-28/F-OWN-22/T-06 browser proof. | ChatGPT: await new exact-head 5/5 and independently review. |
+| #102 | `a6b27bc`; HOLD; only claimed-member-after-scrub state missing; unclaimed scrubbed state allowed. | Claude fix + PostgreSQL 16 tests twice; no shared SQL. |
+| #112 | Claude reply-file Draft PR, one file/72 additions, parent main `911d5d2`; append-only audit handoff. | Claude append final #103 SHA/run and corrected T-03. No merge to main. |
+| #109 docs | Branch current head before this entry `3f8993`; CI pending. | Keep Draft; no main write. |
+| #110/#111 | Closed (110 superseded, 111 reverse-sync merged only). #66 stale HOLD; #13/#7/#4 parked. #108 T-34 spec HOLD. | No duplicate work. |
+
+**Main:** `911d5d216e5f52c0ae27f39b928664d44049ff44`. No feature PR merged into main, no SQL, no production data change, no deployment/live activation.
