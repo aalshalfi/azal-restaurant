@@ -4,6 +4,7 @@
 // FAKE Supabase. Run: node tests/guest-phone.browser.mjs
 import { createRequire } from "node:module"; import http from "node:http"; import { readFileSync, existsSync } from "node:fs"; import { join, extname } from "node:path";
 import { nullConfig } from "./null-config.mjs";
+import { cartJson, MANDI } from "./helpers/menu.mjs";
 const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, "x") : import.meta.url); const { chromium } = require("playwright");
 const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2" };
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
@@ -25,7 +26,7 @@ async function checkout({ signedIn = false, lang = "en", w = 390, pre0010 = fals
     if (u.includes("/rest/v1/points_ledger")) return r.fulfill({ json: [] });
     return r.fulfill({ status: 404, json: {} });
   });
-  await p.addInitScript(([l, s]) => { localStorage.setItem("azal-language", l); localStorage.setItem("azal-demo-cart-v1", JSON.stringify([[1, 1]])); if (s) localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "m@example.com" } })); }, [lang, signedIn]);
+  await p.addInitScript(([l, s]) => { localStorage.setItem("azal-language", l); localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 1]])); if (s) localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "m@example.com" } })); }, [lang, signedIn]);
   await p.goto(base + "/menu.html");
   await p.evaluate(() => document.getElementById("checkoutButton").click()); await p.waitForSelector("#placeOrder", { state: "attached" }); await p.waitForTimeout(300); if (typeof choose === "undefined" || choose) { if (await p.locator("#coWhoGuest").isVisible()) await p.click("#coWhoGuest"); } // F-OWN-20 chooser await p.waitForTimeout(300);
   return { p, sent };

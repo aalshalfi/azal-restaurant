@@ -3,6 +3,7 @@
 // FAKE Supabase. Run: node tests/checkout-inline-auth.browser.mjs
 import { createRequire } from "node:module"; import http from "node:http"; import { readFileSync, existsSync } from "node:fs"; import { join, extname } from "node:path";
 import { nullConfig } from "./null-config.mjs";
+import { cartJson, sameCart, BREAD, MANDI } from "./helpers/menu.mjs";
 const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH, "x") : import.meta.url); const { chromium } = require("playwright");
 const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2" };
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
@@ -33,7 +34,7 @@ async function open({ lang = "en", w = 390, signup = "session", claim = 0 } = {}
     if (u.includes("/rest/v1/points_ledger")) return r.fulfill({ json: [] });
     return r.fulfill({ status: 404, json: {} });
   });
-  await p.addInitScript((l) => { localStorage.setItem("azal-language", l); localStorage.setItem("azal-demo-cart-v1", JSON.stringify([[1, 2], [6, 1]])); }, lang);
+  await p.addInitScript((l) => { localStorage.setItem("azal-language", l); localStorage.setItem("azal-demo-cart-v1", cartJson([[MANDI, 2], [BREAD, 1]])); }, lang);
   await p.goto(base + "/menu.html");
   p.on("framenavigated", (f) => { if (f === p.mainFrame()) navs.push(f.url()); });
   await p.evaluate(() => document.getElementById("checkoutButton").click());
@@ -59,7 +60,7 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
   ok(navs.length === 0 && p.url() === url, `@${w} signed in WITHOUT any page change (same URL, no navigation)`);
   ok(await p.locator("#coAuth").isHidden() && /You’re signed in\. Your order is just as you left it\. Ordering as m@example\.com/.test(await p.textContent("#coSigned")), `@${w} the sheet flips to the member state in place`);
   ok(await p.inputValue("#coPhone") === "+13439990001" && await p.locator("#placeOrder").isVisible() && await p.locator("#coGuest").isHidden(), `@${w} member state: profile mobile filled, pay button back, no guest fields`);
-  ok(await p.evaluate(() => JSON.stringify([...cart.entries()])) === "[[1,2],[6,1]]" && await p.evaluate(() => pickupState.choice) === choice, `@${w} cart and pickup time untouched`);
+  ok(sameCart(await p.evaluate(() => [...cart.entries()]), [[MANDI, 2], [BREAD, 1]]) && await p.evaluate(() => pickupState.choice) === choice, `@${w} cart and pickup time untouched`);
   ok(sent.some((s) => s.u.endsWith("/rpc/claim_guest_points")), `@${w} points from earlier guest orders are claimed at sign-in`);
   ok(await p.textContent('.nav a[data-i18n="navMajlis"]') === "My Majlis", `@${w} the header knows you are signed in`);
   await p.fill("#coNote", "No onions"); await p.fill("#coCard", "4242 4242 4242 4242"); await p.click("#placeOrder"); await p.waitForTimeout(600);
