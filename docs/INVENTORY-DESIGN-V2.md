@@ -265,20 +265,20 @@ Start count and capture snapshot S at cutoff. In a second session, post a receip
 
 ## 9. Delivery and rollout
 
-1. **T-34A:** single-location item/conversion/lock/ledger schema, RLS, RPCs, immutable triggers and fresh PostgreSQL 16 behavior/concurrency tests.
-2. **T-34B:** Admin/Manager item catalogue and quantity-only branch dashboard.
-3. **T-34C:** daily usage and waste mobile-first workflows.
-4. **T-34D:** physical counts, cutoff reconciliation and quantity-only reports.
+1. **T-34A — catalogue and unit foundation:** item catalogue, canonical base units, immutable conversion versions, current conversion pointer, and the branch/item activation contract. Exit only after exact baseline/helper verification, schema constraints, owner-approved item/unit dictionary, and negative tests proving no assumed stock balance.
+2. **T-34B — stock ledger and security core:** append-only movements, idempotency receipts, deterministic per-item serialization, linked reversals, RLS, role-specific authorization and narrow SECURITY DEFINER RPCs. Exit only after duplicate/replay, changed-payload, concurrency, insufficient-stock, cross-branch and reversal tests pass.
+3. **T-34C — daily operations and reconciliation:** multiple actual-usage runs per Toronto business date, reason-required waste, physical count sessions, cutoff snapshots and post-cutoff movement reconciliation.
+4. **T-34D — staff/admin experience and reporting:** mobile-first quantity-only workflows, role-aware catalogue/on-hand views, operational reports, accessibility, bilingual RTL/LTR and final hardening.
 5. **Later gated phase:** transfers only after second location approval; recipes only after approved recipe/yield data; cost valuation only after explicit CAD accounting policy.
 
 Provisional effort ranges (engineering days; not a commitment or approval to start implementation):
 
 | Slice | Provisional effort | Included work / exit gate |
 |---|---:|---|
-| T-34A | 5–8 days | Schema, RLS, helper integration, immutable ledger/conversion, idempotency, RPCs and PostgreSQL concurrency/role tests; exit only when all fresh-DB tests pass |
-| T-34B | 3–5 days | Admin/Manager catalogue and quantity-only on-hand views; mobile/accessibility and role-negative tests |
-| T-34C | 4–6 days | Daily usage drafts/posting and waste workflows; idempotency, insufficient-stock and retry tests |
-| T-34D | 4–7 days | Physical count sessions, cutoff reconciliation, variance review and quantity-only reports; concurrency/DST tests |
+| T-34A | 3–5 days | Catalogue, canonical units, immutable conversion versions and branch/item activation; verified baseline, no assumed opening balance |
+| T-34B | 5–8 days | Append-only ledger, idempotency, locking, reversals, RLS/authorization and PostgreSQL concurrency/role tests |
+| T-34C | 4–6 days | Actual usage runs, waste and physical-count cutoff/reconciliation behavior tests |
+| T-34D | 4–7 days | Mobile-first admin/staff workflows, quantity-only reports, accessibility, bilingual RTL/LTR and operational hardening |
 | **Total** | **16–26 days** | Assumes one experienced engineer, existing app conventions and no schema/helper surprises; excludes owner data gathering, deployment window and operational training |
 
 Recurring-cost assumption: no new paid vendor, analytics service or external inventory platform is introduced. Incremental subscription cost is assumed to be $0 only while the existing database/hosting plan's included quotas are sufficient. Any required plan upgrade, additional database compute/storage, backups or egress is **TBD after measured usage and current provider pricing**; do not present $0 as a guaranteed future bill. Re-estimate each slice after inspecting the exact schema/helpers and before scheduling it.
