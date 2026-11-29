@@ -425,3 +425,25 @@ Until the owner explicitly approves or changes the mapping, T-15's per-branch in
 
 The #109 documentation record is now corrected append-only. Its preceding head `bf325f2` run `46259713082` has four jobs green and browser in progress; the correction commit below requires a fresh exact-head check.
 
+
+
+## 2026-11-29 07:03 EST — lead execution gate refresh
+
+### T-28 / T-24 stack
+- #94 `fc926d3`: exact-head run `46257691311` 5/5, Node 242/242.
+- #101 `f4497af`: exact-head run `46258471169` 5/5, Node 244/244.
+- #103 `e4b43f6`: exact-head run `46259311694` 5/5, Node 245/245; complete browser suite and independent source review pass.
+- Ancestry is proven: main is an ancestor of #94; #94 is an ancestor of #101; #101 is an ancestor of #103. #103 preserves persisted order code, F-OWN-22 member timeline, T-06 rejection/no-refund, no guest name, required phone link, Guest/Member localization and bounded Queue/History pagination.
+- **Disposition:** #103 READY FOR LEAD GATE; #94/#101/#103 remain Draft/unmerged. No main merge because GitHub Pages is enabled and this run is not authorized to deploy.
+
+### T-03 / #102
+- Lead corrected 0018's paid-order predicate to `payment_status IN ('paid','refunded')` and added a voided-order negative fixture on head `43d963c4397a97947cefc367ae1edb20880f46ea`.
+- Exact-head runs `46260179345` and `46260183182` are in progress; static and Edge have passed, SQL/reporting/browser remain pending. Do not mark READY until all five jobs pass and the SQL log confirms the new voided assertion.
+- Supabase CLI migration-history rehearsal remains a separate HOLD. It must be tested against a disposable clone; no shared `db push`, migration repair or staging apply.
+
+### T-30..T-34 / R&D
+- #113 is a planning baseline only; exact document CI is green, but T-31/T-32/T-33 API/RLS/idempotency/capacity contracts are incomplete. T-33 reservations remain disabled.
+- #114 is green as a document, not implementation-ready. Lock-row, base-unit conversion, count-submit role and effort/cost details remain open; owner has not approved the T-15/T-34 phase mapping.
+- AZAL-RD cycle 04 found no new independently evidenced proposal. RD-001 remains evidence-pending; RD-002 and RD-003 remain specification/research only.
+
+No main merge, SQL, deployment, stock mutation, live order, reservation, payment or email activation.
