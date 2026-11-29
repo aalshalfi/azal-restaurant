@@ -67,14 +67,14 @@ Use two tables so an old conversion row is never edited, even to close an effect
 - `inventory_item_unit_versions`: `id uuid primary key`, `item_id`, `unit_code`, `version integer > 0`, `base_quantity numeric(18,6) > 0`, `created_by`, `created_at`, unique `(item_id, unit_code, version)`. Rows are immutable.
 - `inventory_item_unit_current`: primary key `(item_id, unit_code)`, FK `version_id` to the immutable version row, and audit actor/time. This is the only mutable pointer.
 
-To change 1 carton from 800 g to 1,000 g, the Admin RPC locks the item, inserts version 2, then atomically moves the current pointer from version 1 to version 2. Version 1 remains unchanged. Posted movements retain `unit_version_id`, `entered_quantity`, `entered_unit_code_snapshot` and `quantity_base_snapshot`. A historical movement is always interpreted using its referenced version and stored base snapshot.
+To change 1 carton from 800 g to 1,000 g, the Admin RPC locks the same `inventory_branch_item_locks` row used by receive/usage/count posting, inserts version 2, then atomically moves the current pointer from version 1 to version 2. Movement RPCs take that lock before reading the current pointer. This serializes a conversion change against concurrent stock posting, so each movement uses one complete version and snapshot rather than racing a pointer update. Version 1 remains unchanged. Posted movements retain `unit_version_id`, `entered_quantity`, `entered_unit_code_snapshot` and `quantity_base_snapshot`. A historical movement is always interpreted using its referenced version and stored base snapshot.
 
 ### 3.3 `inventory_branch_item_locks` — serialization primitive
 - `branch_slug text references public.branches(slug) on delete restrict`
 - `item_id uuid references inventory_items(id) on delete restrict`
 - primary key `(branch_slug, item_id)`
 
-These rows exist only to lock; they do not store balance. Insert/lock them transactionally when an item is activated for the branch. Every RPC that changes stock obtains `SELECT ... FOR UPDATE` on affected lock rows in ascending `item_id` order before reading the ledger and validating available quantity. The V1 branch slug is resolved from the single active branch and checked against the caller's role; it is never a client authorization claim.
+These rows exist only to lock; they do not store balance and have no separate `active` column. A row's existence is the item's branch activation. Before use, the RPC also verifies `inventory_items.active = true` and that the referenced branch is active using the actual branch-column name verified at migration implementation. Insert/lock them transactionally when an item is activated for the branch. Every stock RPC obtains `SELECT ... FOR UPDATE` on affected lock rows in ascending `item_id` order before reading the ledger and validating available quantity. The V1 branch slug is resolved from the single active branch and checked against the caller's role; it is never a client authorization claim.
 
 ### 3.4 Idempotency receipts and `inventory_movements`
 
@@ -100,18 +100,6 @@ Movement columns:
 Application roles have no direct INSERT/UPDATE/DELETE/TRUNCATE. Writes are through narrow SECURITY DEFINER functions. A trigger rejects UPDATE/DELETE even if a future grant is accidentally widened. Reversal must be equal-and-opposite, linked once, and cannot itself be edited.
 
 
-### 3.7 Additional DDL-level integrity constraints (mandatory before T-34A)
-
-The prose invariants above are not sufficient unless the database makes the cross-row relationships and append-only guarantees enforceable:
-
-- Add `UNIQUE (item_id, unit_code, id)` to `inventory_item_unit_versions`. Make `inventory_item_unit_current (item_id, unit_code, version_id)` reference that composite key, so the current pointer cannot accidentally select a version belonging to another item or unit.
-- Add the same composite foreign key from each movement's `(item_id, entered_unit_code_snapshot, unit_version_id)` to the immutable version table when `unit_version_id` is non-null. Add the corresponding composite FK to usage lines. This prevents a valid version UUID for a different item from being paired with the current line.
-- Add a partial unique index on `inventory_movements(reverses_movement_id) WHERE reverses_movement_id IS NOT NULL`, so one original movement can be reversed at most once even under concurrent RPC calls.
-- Enforce movement signs in SQL: `opening` and `receipt` must be positive; `usage` and `waste` must be negative; `count_adjustment` and `reversal` may be either sign but never zero. Keep the equal-and-opposite reversal check in the RPC/transaction as well.
-- Install append-only guards on both `inventory_item_unit_versions` and `inventory_movements`: reject UPDATE and DELETE, and add a statement-level `BEFORE TRUNCATE` trigger. Privilege revocation remains the primary boundary; triggers are defense in depth.
-- The movement RPC must verify that the `(branch_slug,item_id)` lock row exists and is active before reading or writing the ledger. Do not rely only on the independent branch and item foreign keys.
-
-The `inventory_idempotency` receipt itself is mutable only for the single in-transaction completion transition (`result_json`, `completed_at`); callers cannot directly write it. Add no-TRUNCATE protection and revoke all direct table privileges. A failed transaction must leave neither an incomplete receipt nor a movement.
 ### 3.5 Usage and waste records
 - `inventory_usage_runs`: id, branch, Toronto business date, shift label, status (draft/posted/reversed), idempotency key, actor, created/posted timestamps.
 - `inventory_usage_lines`: run, item, entered quantity, unit version, base quantity snapshot, optional note.
@@ -126,6 +114,19 @@ The `inventory_idempotency` receipt itself is mutable only for the single in-tra
 - Start-count RPC locks all selected item lock rows in deterministic order, calculates ledger on-hand, records `cutoff_at = clock_timestamp()` while locks are held, stores the snapshot, then releases locks. Staff can physically count after that.
 - At post-count, re-lock the same item rows. Compute `variance = counted_quantity_at_cutoff - snapshot_on_hand_at_cutoff`; post that signed adjustment against the *current* ledger balance. This preserves all legitimate movements made after the cutoff: current balance after posting = counted-at-cutoff quantity + post-cutoff movements.
 - If the count was started without a valid snapshot or any item/conversion changed in a way that invalidates the count, reject and require a new count. Never replace ledger history with the physical count value.
+
+### 3.7 Additional DDL-level integrity constraints (mandatory before T-34A)
+
+The prose invariants above are not sufficient unless the database makes the cross-row relationships and append-only guarantees enforceable:
+
+- Add `UNIQUE (item_id, unit_code, id)` to `inventory_item_unit_versions`. Make `inventory_item_unit_current (item_id, unit_code, version_id)` reference that composite key, so the current pointer cannot accidentally select a version belonging to another item or unit.
+- Add the same composite foreign key from each movement's `(item_id, entered_unit_code_snapshot, unit_version_id)` to the immutable version table when `unit_version_id` is non-null. Add the corresponding composite FK to usage lines. This prevents a valid version UUID for a different item or unit from being paired with the current line. For movements intentionally entered in the canonical base unit without a conversion, all three conversion-reference columns must be NULL together; a partially populated tuple is rejected.
+- Add a partial unique index on `inventory_movements(reverses_movement_id) WHERE reverses_movement_id IS NOT NULL`, so one original movement can be reversed at most once even under concurrent RPC calls.
+- Enforce movement signs in SQL: `opening` and `receipt` must be positive; `usage` and `waste` must be negative; `count_adjustment` and `reversal` may be either sign but never zero. Keep the equal-and-opposite reversal check in the RPC/transaction as well.
+- Install append-only guards on both `inventory_item_unit_versions` and `inventory_movements`: reject UPDATE and DELETE, and add a statement-level `BEFORE TRUNCATE` trigger. Privilege revocation remains the primary boundary; triggers are defense in depth.
+- The movement RPC must verify that the `(branch_slug,item_id)` lock row exists and is active before reading or writing the ledger. Do not rely only on the independent branch and item foreign keys.
+
+The `inventory_idempotency` receipt itself is mutable only for the single in-transaction completion transition (`result_json`, `completed_at`); callers cannot directly write it. Add no-TRUNCATE protection and revoke all direct table privileges. A failed transaction must leave neither an incomplete receipt nor a movement.
 
 ## 4. Role and RLS contract
 
