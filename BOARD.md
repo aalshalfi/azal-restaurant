@@ -809,3 +809,22 @@ Muse's latest ruling also defers T-33 reservation-state mapping and F-T27-1 scop
 ## 2026-11-28 22:12 EST — lead sequence confirmed for #107
 
 Muse accepted the #107 fixture diagnosis and ordered a true merge of current main into `claude/admin-browser-click` (no rebase), followed by lead-approved full browser CI. Only after that may #107 merge; #101/#103 sync comes next. Current #107 head `3b40a47` remains 1 ahead / 3 behind and mergeable=false; no sync commit is visible. Current main after documentation commits is `a09061a9c6867f4077bbb9b65412ead6aaec6fe4`; Site run `46219401495` remains IN_PROGRESS. The T-24 no-guest-name kitchen finding remains open on #101 comment 7249912449.
+
+
+## 2026-11-29 — ChatGPT lead checkpoint and T-34 launch
+
+**Main verified at checkpoint:** ac36d73a585f02ea2dda54e2369204b8389a422c (handover commit; Muse stopped, ChatGPT lead per owner handover).
+**Hourly automation:** enabled and its prompt updated to ChatGPT-led execution, no Muse dependency, real implementation each round and append-only evidence.
+
+| Workstream | Verified state | Next action |
+|---|---|---|
+| #107 | CLOSED / MERGED; ChatGPT-REPLY records exact-head CI run 46219573514, all five jobs green, merge b7b3dd8. | No further action unless regression. |
+| #101 / T-24 | OPEN / Draft; head 76157d6413aa60f888fe752df6015018d090dd2e; base is T-28 branch. Staff browser fixture now asserts code-only ticket and no guest name. | Verify exact-head CI; review full diff and branch sync against current main. |
+| #103 / T-28 kitchen | OPEN / Draft; head 1fb11a5415bf056993972d9402e7d4aaa36bb969; base points to older #101 head 9878160. | True-merge latest #101 into #103; resolve integration and prove ancestry + exact-head CI. |
+| #94 / T-28 shell | OPEN / Draft; head 0dd3bbddcf478ba1ca859d55e11e720bd33de21b. | Reconcile with integrated #101/#103 and current main; exact-head test/review gate. |
+| #102 / T-03 | OPEN / Draft; migration 0018 not applied. | Review SQL and erasure compatibility; staging-only verification before any database decision. |
+| T-34 / RD-003 | Architecture spec complete on ChatGPT branch; READY FOR STAGING BUILD. | Build T-34A ledger/RLS/RPC + SQL concurrency tests on isolated staging branch. |
+
+**Important integration fact:** #101 is now updated to 76157d6 while #103 still declares base head 9878160; do not call the stack synchronized. #101/#103 compare against current main as diverged, so use true merges only, never rebase/force-push. #101 and #103 exact-head CI have not been verified in this checkpoint.
+
+**New workstream:** T-34 adds branch inventory, transfers, daily meat/chicken/tea usage, waste and physical counts. Full contract is INVENTORY-DESIGN.md. No production SQL or live inventory mutation is authorized.
