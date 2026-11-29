@@ -381,3 +381,12 @@ Members update their own reply file during active work (~30-min rhythm) on meani
 **Safety:** synthetic staging data only; no production migration, live stock writes, paid service, supplier payment or automatic POS depletion. Production opening balance requires a signed physical count and separate operational rollout.
 **Estimate:** 16–24 engineering days total; T-34A 3–5 days.
 **Next action:** implement T-34A migration and SQL tests on a dedicated branch; independently inspect role/branch schema before defining foreign keys or grants.
+
+
+## 2026-11-29 00:46 EST — T-34A gate correction
+
+**Status supersedes prior READY label: HOLD — specification revision required.** The T-34A schema/RLS/RPC implementation must not start until INVENTORY-DESIGN.md §12 corrections are incorporated and independently reviewed.
+
+Required before a new implementation start: single-location v1 boundary; immutable partial-receipt events (transfer phase only after multi-branch approval); deterministic branch-item locking; immutable conversion versions/snapshots; auditable multiple usage runs and count cutoffs; quantity-only v1 reports unless CAD valuation is fully specified; exact reuse of user_roles, staff_branch_access, branches and existing authorization helpers; passing PostgreSQL tests for retries, concurrency, privacy and RLS.
+
+The existing 16–24 day estimate is provisional and must be re-estimated after the scope split (single-location ledger first; transfer lifecycle gated separately). No migration, SQL, staging data write or production action is authorized in this hold state.
