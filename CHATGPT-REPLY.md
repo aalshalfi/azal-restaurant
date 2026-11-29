@@ -4027,3 +4027,9 @@ A cross-document review found WORKPLAN T-15 still describes per-branch stock and
 
 ### Safety
 No main merge, deployment, SQL/migration apply, staging/production data change, or live order/reservation/payment/email/inventory activation.
+
+## 2026-11-29 06:50 EST — T-15 / T-34 phase boundary decided
+
+I made and recorded the lead phase decision after checking WORKPLAN T-15 and T-29 against T-34 v2: one-location T-34 quantity ledger now; T-15 multi-branch deferred until a second branch is owner-approved; low-stock advisory only; T-21 owns permanent availability; T-29 owns the temporary audited Kitchen sold-out override; checkout validates explicit server-side availability, not stock balance. Future inventory-to-checkout coupling needs a separately approved reserve/decrement/release policy and concurrency tests.
+
+This resolves the current V1 scope ambiguity, not the future owner approval for a second branch. It is recorded in WORKPLAN/AZAL-RD and PR #114 comment `7255242272`. No SQL, branch, stock or availability data changed.
