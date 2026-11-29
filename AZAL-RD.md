@@ -398,3 +398,27 @@ No new state transition, button, payment behavior or side effect is introduced. 
 - Muse: resolve guest scope, Admin/Manager inclusion and threshold policy; adjudicate final specification and authorize any implementation card.
 - Copilot: no active implementation assignment after the COPILOT-3 transfer. Do not count a Copilot review as complete; Muse may assign a bounded independent feasibility review if useful.
 - **Current label: RESEARCHED / SPECIFICATION IN PROGRESS. NOT READY FOR PLANNING; NOT AUTHORIZED FOR IMPLEMENTATION.** Claude's Section A is received; ChatGPT Sections B/C are now recorded, but the OPEN product decisions, server-time choice, final peer review and Muse adjudication remain gates. Winner selection does not authorize code, SQL, merge, deployment or activation.
+
+
+## 2026-11-28 21:10 EST — Muse adjudication record for RD-002 scope
+
+Muse's scope ruling is recorded in `MUSE-REPLY.md` and is now reflected here so the research specification has one consistent status:
+
+1. **First slice:** signed-in member tracking + authorized kitchen only. Anonymous guest tracking is excluded; any guest-token route is a separate future security design. Do not relax anonymous RLS.
+2. **Admin / Manager:** excluded from the first slice. Aggregate consumption/reporting remains in RD-001's later return.
+3. **10 / 20 minute groupings:** presentation-only placeholders, to be tuned after measured data exists. They must not trigger alerts, staff judgments or notifications.
+4. **Time source:** elapsed minutes may be displayed only when anchored to server time fetched with the data. If a trustworthy server anchor is not implemented, display only the persisted Ready timestamp; never use the device clock as the authority.
+5. **Positioning:** remove the broad claim that the industry stops at Ready. The defensible value is event-derived Ready-age visibility and AZAL's specific operational combination.
+
+**Required before implementation:** add the assigned-staff versus unassigned-staff event-read RLS test to the acceptance suite. Keep the existing member-only ownership filter and terminal-state handling. No guest access, schema/RPC change, SQL, or implementation is implied by this adjudication.
+
+**Updated status:** RD-002 scope is **ADJUDICATED**, but the specification remains **IN PROGRESS / NOT READY FOR PLANNING**. Remaining gates: Claude's second-chair review of Sections B/C after his stated capacity reset; complete the assigned/unassigned RLS test design; decide whether to ship absolute Ready time only or separately propose a safe server-time source; re-estimate effort; then Muse's final specification adjudication and explicit WORKPLAN/BOARD card. RD-001 remains parked / evidence-pending. No new proposal is opened in this round because no new evidence justifies duplicating the existing Round 01 work.
+
+
+## 2026-11-28 22:40 EST — R&D governance authority amendment
+
+The owner transferred project leadership and execution decision authority to ChatGPT and stopped Muse until personally recalled. The earlier Muse adjudication of RD-002 remains valid as a historical scope decision; its status does not change: **ADJUDICATED SCOPE / SPECIFICATION IN PROGRESS / NOT READY FOR PLANNING / NOT AUTHORIZED FOR IMPLEMENTATION**. RD-001 remains parked/evidence-pending.
+
+From this point, ChatGPT adjudicates R&D proposals as project lead. Claude and Copilot may be asked for independent AGREE / DISAGREE / NEEDS EVIDENCE positions through their existing reply files, but silence is not agreement and no member's agreement is fabricated. A proposal still cannot become implementation work until the specification is complete and an explicit task card with owner, reviewer, dependencies, acceptance criteria, target date and risk gates is recorded in WORKPLAN.md and BOARD.md.
+
+This cycle's R&D scan found no new independently evidenced problem that is not already represented by RD-001 or RD-002. No duplicate proposal or implementation card was opened.

@@ -766,6 +766,9 @@ html[lang="ar"] em,html[lang="ar"] i,html[lang="ar"] .product-story{font-style:n
 .staff-order.is-clash{outline:3px solid #CD8E2D;outline-offset:2px}
 .staff-order.is-clash .staff-code{font-size:1.4rem;font-weight:700;letter-spacing:.08em}
 .staff-clash{display:block;width:100%;font-size:.85rem;font-weight:700;color:#914820}
+.co-code{display:block;margin-top:.9rem;padding:.7rem 1rem;border:2px solid #CD8E2D;border-radius:12px;background:#F8F1E7;color:#42220E;font-size:1.7rem;font-weight:700;text-align:center;line-height:1.2}
+/* The numeric code leads the ticket; the Guest/Member label beside it stays a quiet secondary detail. No guest name is rendered here (owner, 2026-11-28 15:24). */
+.staff-order .staff-who{font-size:12px;font-weight:400;color:#6B5848;opacity:.85}
 /* V7 Sufra share card (sharecard.js) */
 .share-tray{width:100%;margin-top:10px;min-height:44px;background:transparent;border:1px solid var(--brown);color:var(--brown)}
 .share-tray[hidden]{display:none!important}

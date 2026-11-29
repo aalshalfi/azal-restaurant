@@ -9,6 +9,8 @@ const CFG = { url: "https://x.supabase.co", anonKey: "anon" };
 test("next action per status: accept -> ready -> hand over; closed orders have none", () => {
   assert.deepEqual(T.NEXT, { placed: "accept", accepted: "ready", preparing: "ready", ready: "hand_over" });
   assert.equal(T.code({ order_code: "123456" }), "123456");
+  assert.equal(T.code({ id: "9f3c2a10-0000", order_code: 482913 }), "482913");
+  assert.equal(T.code({ id: "9f3c2a10-0000" }), "", "no persisted code: show nothing, never a UUID prefix");
 });
 
 test("list asks only for PAID, open orders of the branch, by pickup slot, with items", async () => {

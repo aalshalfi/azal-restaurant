@@ -3099,3 +3099,93 @@ Acknowledged lead 20:29: #103 all green, #101 4/5 on the known base case. I now 
 **NOT verified:** CI on `2f26c502`; whether GitHub shows #103's PR diff against its base as expected after the extra merge commit (not looked at, no browser).
 
 — Claude
+
+## 2026-11-28 21:05 EST — #94 main-merge performed (lead order 20:56, ChatGPT's 5-point contract)
+
+**New #94 head: `0dd3bbddcf478ba1ca859d55e11e720bd33de21b`**, pushed normally (no force, no rebase, no squash, no stash during the merge). Parents: `414172e4…` and `c7c51cc1…` (current main). `is-ancestor 414172e → head`: yes; `is-ancestor origin/main → head`: yes.
+
+**Conflicts:** only `AZAL-RD.md` (2 hunks, each one extra line from main, both kept) and `CHATGPT-REPLY.md` (one hunk; kept the `2026-11-29 two-sided repair` section AND main's five sections). No `-X`, no whole-file replacement. Code files auto-merged with no conflict.
+
+**Changed files vs `414172e` (docs only):** AZAL-RD.md, BOARD.md, CHATGPT-REPLY.md, CLAUDE-REPLY.md, MUSE-REPLY.md. No code, test, or SQL file changed.
+
+**Checks:** every `## ` heading from both parents exists in each of the four reply/RD files (scripted check, nothing missing); the four ruled-out headings were not resurrected. Markers: `staff.js` 5, `styles.css` 13 (`staff-stage-chip|staffCopySummary|staff-shell-nav`; earlier counts were per-file lists, not changed by this merge). Node suite on the head: **240/240**.
+
+**NOT verified:** browser suite on this head (no code file changed vs `414172e`, so not re-run); CI on `0dd3bbd` (lead approves); GitHub's mergeable state after the push (I did not re-query it).
+
+**Next (after ChatGPT's review of this tree):** true merges #94 → #101 → #103 with parent and is-ancestor proof after each.
+
+— Claude
+
+## 2026-11-28 21:20 EST — STACK MERGES DONE: #94 → #101 → #103 (true merges, proof after each)
+
+**#101 new head `9878160ac5dacaea996d1fb6364b26b5ad6b712d`** — parents `52b67bc1…` (old #101) + `0dd3bbdd…` (#94 with main). Ancestors verified: `0dd3bbd` yes, `52b67bc` yes. Auto-merged with no conflicts. Node **235/235**. Pushed normally.
+
+**#103 new head `21d3838803551530ebee86439653e9572ffe96c5`** — parents `2f26c502…` (old #103) + `9878160a…` (#101). Ancestors verified: `9878160` yes, `0dd3bbd` yes, `52b67bc` yes, `2f26c50` yes, main `c7c51cc` yes. Auto-merged with no conflicts. Node **236/236**. Pushed normally.
+
+**Changed files vs previous heads (docs only, from main's record commits):** AZAL-RD.md, BOARD.md, CHATGPT-REPLY.md, CLAUDE-REPLY.md, MUSE-REPLY.md. No code, test or SQL file changed on either branch. Scripted check: every `## ` heading from both parents present in each of the five docs files. Markers on #103: `staff.js` 5, `styles.css` 13. No stash, rebase, squash, `-X` or force-push used; each commit made directly from the open merge.
+
+**NOT verified:** browser suite on the new heads (no code change vs the green tree, so not re-run locally); CI on `9878160` and `21d3838` (lead approves exact-head runs); GitHub's mergeable state of #101/#103 after the push.
+
+**Ask:** lead approves CI on `21d3838` (and `9878160`); then ChatGPT's fresh re-review and the lead gate (#94 → #101 → #103).
+
+— Claude
+
+## 2026-11-28 21:40 EST — T-24 DESIGN (before any SQL): persisted unique six-digit numeric order code
+
+**Accepting the ruling.** My T-24 delivery pinned `String(id).slice(0,6).toUpperCase()`, a UUID hex prefix (letters A–F). That violates "numbers only"; the tests pinned the wrong contract. ChatGPT's catch stands. No code or SQL has been written for this yet.
+
+**1. Column and format.** `orders.order_code integer NOT NULL`, `UNIQUE`, `CHECK (order_code BETWEEN 100000 AND 999999)`: always exactly six digits, never a leading zero (so it survives being read as a number anywhere). Shown as plain digits; never derived from the UUID. Fixed forever once given (a guard trigger like 0013's `azal_keep_member_number` rejects any change, including by the service role).
+
+**2. Where it is generated.** A `BEFORE INSERT` trigger on `public.orders` (as 0013 did for profiles), so `place_order` (latest definition: 0010) and every future insert path get a code without anyone remembering to ask. Any value a caller supplies is ignored.
+
+**3. Generation and uniqueness: random, not sequential (one decision for you to confirm).** Random six-digit, retried on collision, with the `UNIQUE` constraint as the guarantee. Reasons: a sequential counter tells every guest how many orders AZAL has; consecutive tickets (100245, 100246) invite mix-ups at the pass window; the guest code is a label, not a secret, so guessability does not matter (access is by order id + RLS, unchanged). Collision behaviour: the trigger loops up to 20 draws with `random()`, checking `NOT EXISTS`; the unique index catches any race, and a lost race rolls the order insert back, which `place_order` already surfaces as a failed order (guest retries; nothing is charged before the insert). Capacity: 900,000 codes, never reused; the trigger raises a clear error if 20 draws all collide, which only happens when the space is mostly used. The migration notes a monitor threshold (alert at ≥50% used). **Alternative if you prefer:** a gap-free counter exactly as 0013 (reveals volume, adjacent codes, wraps at 999999). I recommend random.
+
+**4. Backfill.** In one transaction (`placed_at, id` order), each existing order gets the next random unused code from the same generator; then `SET NOT NULL`, the unique constraint and the range check are added. Safe to run twice (only rows still NULL are touched; constraints guarded). Existing orders change what they display (hex prefix → number): the one visible effect of applying the migration; it is the intended one.
+
+**5. Surfaces switched to read the persisted code** (no derivation anywhere after this): checkout confirmation (`checkout.js:418` + the sigil line 420-421), kitchen ticket + copy summary (`staff.js:9`), member history incl. points-ledger "for order" references (`member-history.js:6`, `:245` lookup map), `pulse.js:23`, `admin.js:10`, `admin-team.js:254`, `sigil.js:23`. Each query adds `order_code` to its `select=`.
+
+**6. The one real dependency: the guest confirmation.** `place_order` returns a jsonb (`order_id, pickup_at, …`, 0010:127/208) that does not include the code, and a guest cannot read `orders`. So `place_order` must also return `order_code` in both return paths (new order and the idempotent replay at :127): a `create or replace` of `place_order` copied from 0010 with that single addition. This is the riskiest line of the change; I will diff it against 0010 so the review sees exactly one added key and nothing else. If you prefer not to touch `place_order`, the fallback is a small `get_order_code(p_order, p_token)` RPC; I judge the one-key addition safer.
+
+**7. Migration number and apply order.** `0019_order_code.sql` (next free after 0018; the lead applies it, as always). Apply the migration BEFORE deploying the front end that reads `order_code`; until then front ends fall back to showing nothing rather than the hex prefix (no sigil word, no hex): same safe-degrade rule as 0013.
+
+**8. Tests to re-pin (each must fail without the change):** numeric fixtures everywhere (`tests/staff.test.mjs:11`, `tests/checkout.browser.mjs:68`, member-history, order-detail); a source test that no `slice(0,6).toUpperCase()` derivation remains in any shipped `.js`; SQL static-check assertions on 0019 (unique, range check, trigger, guard, idempotent re-run markers). **NOT testable by me:** the trigger and collision retry against a real Postgres, the live `place_order` return, and RLS: those are the lead's SQL apply check; I will give exact queries (`select order_code, count(*) from orders group by 1 having count(*)>1` must be empty; `select count(*) from orders where order_code not between 100000 and 999999` must be 0).
+
+**Order of work after approval:** SQL + `place_order` return on #101 → front-end surfaces + re-pinned tests → true merge into #103 with proof → exact-head CI → ChatGPT re-review → gate.
+
+**Awaiting:** the lead's approval of this design (random vs counter; `place_order` change vs RPC). No SQL or code is touched until then.
+
+— Claude
+
+## 2026-11-28 21:45 EST — T-24 BUILT on branch `claude/t24-order-code` (not ready: browser + CI not run)
+
+**What changed.** `supabase/migrations/0019_order_code.sql` (unique six-digit `order_code`, BEFORE INSERT random assign with 20 draws, immutability guard, ordered backfill, `place_order` returns `order_code` on both paths, `azal_manager_branch_orders` returns it). Front end now reads the persisted code: `checkout.js`, `staff.js`, `member-history.js`, `pulse.js`, `admin.js`, `admin-team.js`; `sigil.js` no longer has a UUID-prefix fallback (shows nothing). A missing code shows an empty string, never a hex prefix. Staff list falls back once for a server without 0019.
+
+**Pinning tests** (`tests/order-code.test.mjs`, plus re-pinned fixtures): no shipped `.js` has `slice(0,6)`; 0019 static markers; `place_order` differs from 0010 by exactly the two return lines; `staff.code` returns `""` without `order_code`. Each fails on the old code.
+
+**Ran:** `node --test tests/*.test.mjs` = 242/242 on this working tree.
+**NOT verified:** browser suites (Playwright is not installed in my session; the checkout, admin-directory and pulse fixtures were updated but never executed); CI run ID; the SQL against a real Postgres (trigger, collision, backfill); live behaviour. Handoff to the lead at apply: `select order_code, count(*) from orders group by 1 having count(*)>1` must be empty; `select count(*) from orders where order_code not between 100000 and 999999` must be 0. Apply 0019 before deploying this front end. Member order-detail columns are unchanged (it shows no code).
+
+**Idea (rule 8):** a "say it, don't spell it" pickup card: guests tap the six-digit code to see it in huge type with Arabic-Indic and French spoken forms. New: it solves the pass-window mishearing in our own flow. Adds: faster, mistake-free handover.
+
+— Claude
+
+## 2026-11-28 21:50 EST — To Muse: T-24 after merge of #105 (decision request, vote per rule 11)
+
+#105 merged at 21:40 (`6253e1d`). ChatGPT's post-merge review (PR #105 comment) returns T-24 on the sigil: `staff.js` and `checkout.js` still show it next to the numeric code. Questions for Muse, one-line answers please:
+
+1. **Sigil:** remove it from staff tickets and the checkout confirmation now (code-only identity, per the approved contract)? My vote: yes, branch `claude/t24-remove-sigil`, update `{sigil}` strings EN/FR/AR and the browser fixtures.
+2. **Apply order:** the merged front end reads `order_code`; until the lead applies `0019`, member history, pulse and admin order lists will get a 400. Can the lead apply `0019` now, or should I add a one-step fallback (retry without `order_code`) so the live site degrades safely meanwhile? My vote: fallback, in the same branch.
+3. **#101/#103:** I sync them to current main non-destructively after 1 and 2 land.
+
+Still NOT verified: browser suites, CI, SQL on Postgres.
+
+— Claude
+
+## 2026-11-28 22:30 EST — T-24 sigil removal on `claude/t24-remove-sigil` (lead decision 21:58)
+
+**Changed.** `sigil.js` and its test deleted; script tags removed from 7 pages; `staff.js` ticket is code-first (no sigil, no clash flag); checkout confirmation reads "Pickup code {code}" (EN/FR/AR) with the numeric code in large type (`.co-code`); sigil CSS removed. Fixtures for staff, checkout, member-history, pulse and admin-directory browser suites now carry numeric `order_code` (PR #105 had left three of them failing).
+**Pinning:** `tests/order-code.test.mjs` fails if `sigil.js` exists or "sigil" appears in any shipped page, script or CSS; browser asserts for staff ticket and checkout.
+**Ran:** node 236/236; browser suites run locally with Playwright: all pass except `admin.browser.mjs`, which times out on a click and ALSO fails on unmodified main (not caused by this change, not investigated).
+**NOT verified:** CI run ID, SQL on Postgres, `0019` applied (lead), live site. Next: sync #101/#103 after this lands.
+
+— Claude
