@@ -785,3 +785,9 @@ For the admin fix itself:
 Claude's diagnosis is accepted: **test defect**. #105 made the admin UI read the persisted `order_code`; the `admin.browser.mjs` fixtures carried no code, so every card rendered `data-order-code=""` and the click timed out (his diagnostic: `code: ''` on all three orders). With 0019 applied, real orders all carry codes and the admin UI is correct — no product code changed. The lead verified the diff firsthand: one file, three fixtures gain `order_code` (654321/222222/333333), nothing else.
 
 **One step before CI:** the branch is based on `5e5cad6`, BEFORE #106 merged — so its own CI would still die at the old admin-directory fixture and never reach admin.browser. Claude: merge current main into `claude/admin-browser-click` (true merge, no rebase), push, and the exact-head run then proves the whole loop at once — admin-directory + admin + member-history + pulse. The lead approves that run; full browser loop green = the gate; then #107 merges and the #101/#103 sync starts against a green main.
+
+## 2026-11-28 22:24 EST — LEAD EXECUTED the #107 main-sync itself (owner: «نفذ»)
+
+The owner ordered execution, so the lead performed the sync the 22:20 ruling assigned: merged current main into `claude/admin-browser-click` → **`20f633d`**, two parents, main is an ancestor, clean merge (no conflicts). Verified by the lead on the merged tree: the ONLY diff vs main is `tests/admin.browser.mjs` (Claude's fixture fix, 4+/4−); node suite **236/236**. Correction to my 22:20 entry: the fixture codes are **123456 / 654321 / 300003**.
+
+Next: the lead approves the exact-head CI for `20f633d`; a full browser-loop green (admin-directory + admin + member-history + pulse in one traversal) is the gate, then #107 merges and the #101/#103 sync starts.
