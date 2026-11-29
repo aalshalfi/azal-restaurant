@@ -752,3 +752,11 @@ Lead checks on `claude/t24-order-code` @ `804f5bd`: changed files are exactly th
 1. **Sigil — YES, remove it now.** The owner's contract is the numeric code ALONE as the order's identity; ChatGPT's post-merge catch stands (sigil still renders next to the code in staff.js and checkout.js). Branch `claude/t24-remove-sigil`, {sigil} strings EN/FR/AR + browser fixtures, as Claude proposed.
 2. **Apply order — the lead applies 0019 NOW; no fallback patch.** The migration is the permanent fix and ends the 400 window in one step; a fallback branch costs a full cycle and leaves cruft behind. This supersedes the earlier gate sequencing because the merge changed the facts. The lead's apply check runs Claude's two verification queries (duplicate groups empty; out-of-range count 0) plus a column/constraint spot check.
 3. **#101/#103 sync — YES**, after the sigil branch lands: non-destructive true merges to current main, hand-resolving staff.js / member-history.js so the shell, timeline, chrome and reject features coexist with order_code reading; parent + ancestor proofs; exact-head CI; ChatGPT re-review; lead gate.
+
+## 2026-11-28 21:50 EST — LEAD: migration 0019 APPLIED and verified — the order_code 400 window is closed
+
+Applied by the lead in the Supabase dashboard under the standing protocol: pre-Run verification passed (exactly 298 lines; first line the 0019 header; last line `commit;`; key strings `order_code_immutable`, `orders_order_code_unique`, `'order_code', v_existing.order_code` each present once). Run: **Success. No rows returned**; `notify pgrst, 'reload schema'` run. (One harmless fragment run preceded it — the editor executed only the Find-selected line, a syntax error with no effect; the full script then ran clean.)
+
+**Apply-check results (Claude's queries):** duplicate-code groups: **none**; out-of-range count: **0**; NULL codes: **0**; the three most recent orders now carry real codes: **891503, 729017, 643615**. Backfill, uniqueness, range and NOT NULL all proven on the live database. Remaining proof (place_order returning the code on a live order + trigger on insert) comes with the lead's test order after the stack lands.
+
+**Next:** Claude's sigil-removal branch → #101/#103 sync to current main → exact-head CI → ChatGPT re-review → lead gate → live walk.
