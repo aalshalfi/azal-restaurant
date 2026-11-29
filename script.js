@@ -526,6 +526,11 @@ const dishName=id=>localizedProduct(products.find(p=>p.id===String(id))).name;
 // F-WALK-3 (lead walk 22:05): in Arabic the bidi algorithm scrambled "24.99 CA$" into "$CA 24.99" in the sticky bar and
 // cart lines. Every price is now its own left-to-right isolate (LRI ... PDI), with Intl's leading RLM removed.
 const money = n => {const s=new Intl.NumberFormat(locale(),{style:"currency",currency:"CAD"}).format(n);return language==="ar"?"\u2066"+s.replace(/\u200f/g,"")+"\u2069":s};
+// Dish text comes from the database (menu.json is generated from it, and staff can edit it). Every value that
+// reaches innerHTML goes through escHtml, so a name such as `<img onerror=…>` is shown as text, never run.
+const escHtml=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// A dish photo is a relative path or an https URL. Any other scheme (javascript:, data:, http:) is dropped.
+const safeImg=u=>{const s=String(u==null?"":u).trim();return /^[a-z][a-z0-9+.-]*:/i.test(s)&&!/^https:/i.test(s)?"":s};
 const productGrid=$("productGrid"), cartDrawer=$("cartDrawer"), backdrop=$("cartBackdrop"), cartItems=$("cartItems");
 const cartCount=$("cartCount"), cartTotal=$("cartTotal"), checkoutButton=$("checkoutButton");
 const stickyCartBar=$("stickyCartBar"),stickyCartCount=$("stickyCartCount"),stickyCartTotal=$("stickyCartTotal");
@@ -546,7 +551,7 @@ function renderProducts(category="All",query=""){
  productGrid.innerHTML=shown.length?shown.map(p=>{const v=localizedProduct(p);const out=p.available===false;
   // Sold Out is shown, not hidden: a guest who saw the dish yesterday can see it is sold out today
   // rather than wondering whether it is gone. The button goes away; the dish does not.
-  return `<article class="product-card${out?" is-sold-out":""}" data-slug="${p.slug}"><div class="product-image"><img src="${p.image}" alt="${v.name}" width="900" height="675" loading="lazy" decoding="async"></div>${out?`<span class="product-tag product-tag-out">${t("soldOut")}</span>`:v.tag?`<span class="product-tag">${v.tag}</span>`:""}<div class="product-info"><span class="product-category">${v.type}</span><h3>${v.name}</h3>${v.say?`<p class="say-it"><span class="say-label">${t("sayIt")}</span> <span class="say-sound">${v.say}</span></p>`:""}<p>${v.description}</p>${v.story?`<p class="dish-story">${v.story}</p>`:""}<div class="product-bottom"><span class="product-price">${money(p.price)}</span>${out?`<span class="sold-out-note">${t("soldOut")}</span>`:`<button class="add-button" data-add="${p.id}">${cart.has(p.id)?t("added"):t("add")}</button>`}</div></div></article>`}).join(""):`<p class="no-products">${t("noResults")}</p>`;
+  return `<article class="product-card${out?" is-sold-out":""}" data-slug="${escHtml(p.slug)}"><div class="product-image"><img src="${escHtml(safeImg(p.image))}" alt="${escHtml(v.name)}" width="900" height="675" loading="lazy" decoding="async"></div>${out?`<span class="product-tag product-tag-out">${t("soldOut")}</span>`:v.tag?`<span class="product-tag">${escHtml(v.tag)}</span>`:""}<div class="product-info"><span class="product-category">${escHtml(v.type)}</span><h3>${escHtml(v.name)}</h3>${v.say?`<p class="say-it"><span class="say-label">${t("sayIt")}</span> <span class="say-sound">${escHtml(v.say)}</span></p>`:""}<p>${escHtml(v.description)}</p>${v.story?`<p class="dish-story">${escHtml(v.story)}</p>`:""}<div class="product-bottom"><span class="product-price">${money(p.price)}</span>${out?`<span class="sold-out-note">${t("soldOut")}</span>`:`<button class="add-button" data-add="${escHtml(p.id)}">${cart.has(p.id)?t("added"):t("add")}</button>`}</div></div></article>`}).join(""):`<p class="no-products">${t("noResults")}</p>`;
 }
 // F-CHK-2 (owner 21:58): Ontario HST 13% as its own line. Same arithmetic as the server's place_order (0004):
 // cents, tax = (subtotal x 1300 + 5000) / 10000 rounded half-up, total = subtotal + tax. Sample prices are tax-exclusive.
@@ -573,7 +578,7 @@ function renderCart(){
  const blocked=!orderingPossible()||entries.some(([id])=>{const p=products.find(x=>x.id===String(id));return !p||p.available===false});
  if(checkoutButton){checkoutButton.disabled=count===0||blocked;checkoutButton.title=blocked&&count?t(orderingPossible()?"soldOutInCart":"menuUnavailable"):""}
 
- if(cartItems)cartItems.innerHTML=entries.length?entries.map(([id,qty])=>{const p=products.find(x=>x.id===String(id));if(!p)return "";const v=localizedProduct(p);return `<div class="cart-row"><div><strong>${v.name}</strong><small>${money(p.price)} ${t("each")} · ${money(p.price*qty)}</small></div><div class="quantity-controls"><button data-change="${id}" data-delta="-1" aria-label="${t("removeOne")}">−</button><span>${qty}</span><button data-change="${id}" data-delta="1" aria-label="${t("addOne")}">+</button></div></div>`}).join(""):`<p class="empty-cart">${t("emptyCart")}</p>`;
+ if(cartItems)cartItems.innerHTML=entries.length?entries.map(([id,qty])=>{const p=products.find(x=>x.id===String(id));if(!p)return "";const v=localizedProduct(p);return `<div class="cart-row"><div><strong>${escHtml(v.name)}</strong><small>${money(p.price)} ${t("each")} · ${money(p.price*qty)}</small></div><div class="quantity-controls"><button data-change="${escHtml(id)}" data-delta="-1" aria-label="${t("removeOne")}">−</button><span>${qty}</span><button data-change="${escHtml(id)}" data-delta="1" aria-label="${t("addOne")}">+</button></div></div>`}).join(""):`<p class="empty-cart">${t("emptyCart")}</p>`;
  persistCart();
 }
 function openCart(){if(!cartDrawer||!backdrop)return;
@@ -665,7 +670,7 @@ function renderSufraN(){
  if(!sfnSize){list.innerHTML="";foot.hidden=true;return}
  const live=sfnLines.filter(l=>l.qty>0);
  if(!live.length){list.innerHTML=`<li class="sfn-empty">${t("sfnEmpty")}</li>`;foot.hidden=true;return}
- list.innerHTML=live.map(l=>{const p=products.find(x=>x.id===String(l.id)),v=localizedProduct(p);return `<li class="sfn-line"><span class="sfn-name">${v.name}</span><span class="sfn-qty"><button type="button" data-sfn-change="${l.id}" data-delta="-1" aria-label="${t("removeOne")}: ${v.name}">−</button><span aria-live="off">${l.qty}</span><button type="button" data-sfn-change="${l.id}" data-delta="1" aria-label="${t("addOne")}: ${v.name}">+</button></span></li>`}).join("");
+ list.innerHTML=live.map(l=>{const p=products.find(x=>x.id===String(l.id)),v=localizedProduct(p);return `<li class="sfn-line"><span class="sfn-name">${escHtml(v.name)}</span><span class="sfn-qty"><button type="button" data-sfn-change="${escHtml(l.id)}" data-delta="-1" aria-label="${t("removeOne")}: ${escHtml(v.name)}">−</button><span aria-live="off">${l.qty}</span><button type="button" data-sfn-change="${escHtml(l.id)}" data-delta="1" aria-label="${t("addOne")}: ${escHtml(v.name)}">+</button></span></li>`}).join("");
  const total=live.reduce((s,l)=>s+(products.find(p=>p.id===String(l.id))||{price:0}).price*l.qty,0);
  document.getElementById("sfnTotalValue").textContent=money(total);foot.hidden=false;
 }
