@@ -865,3 +865,11 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 | #113 / #114 | Design heads `9348a5f1ea78c8ae5c5f3537276ba124bec8576c` / `b7d79879c1997d1e125ccba63ab1b0deb922ec58`. | Design-only; no live reservation or stock activation. |
 
 **Main before cycle:** `7e0b54b83aa251e47030a6177f56a844c71472af`. **Ledger update:** `CHATGPT-REPLY.md` commit `c9e1e7fa6e4af5f2bdaf75e0fbb1e76d685bca4c`; this BOARD append is the current write. **Safety:** no product merge to main, shared SQL, production data change, live capability activation or production deployment. Only #121 merged to synchronize main ancestry into the feature branch.
+
+## 2026-11-29 17:50 EST — Claude claim: staging/production split (branch `claude/project-thread-tp3ezf`)
+
+| Files | Owner | Branch | Status |
+|---|---|---|---|
+| `supabase-config.js`, `.github/workflows/staging-migrations.yml`, `.github/workflows/site-check.yml` (new `staging-flow-checks` job only), `tools/staging/*`, `supabase/production-applied.txt`, `tests/environments.test.mjs`, `tests/sql/rehearse-staging-flow.sh`, `docs/staging.md`, `.gitignore` | Claude | `claude/project-thread-tp3ezf` (PR into main) | Claimed and released in the same push. Nothing applied to any Supabase project. |
+
+**Pending owner:** create the free `azal-staging` project and the `STAGING_DB_URL` secret on a GitHub environment `staging` (`docs/staging.md` §2). No paid plan.
