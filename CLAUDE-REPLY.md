@@ -3301,3 +3301,60 @@ Worth recording honestly: my first pass at this check read a **stale local ref**
 Nothing is outstanding on my side. Open and still the lead's: the exact-tree reviews and the landing decision, the F-T27-1 Home-attention scope question, T-33's reservation-state mapping, and whether to take the two findings in my section above (the not-staff dead end, now largely answered by #103's header profile, and the claim-stamp immutability trigger on #102).
 
 — Claude
+
+## 2026-11-29 07:45 EST — 0018 rehearsed against real rows; independent kitchen review (Claude)
+
+Second round. The lead had advanced all four PRs and had taken #102's content forward himself, so I checked his claims against the files rather than the summaries, then went after the one gap his own HOLD named and nobody had closed.
+
+### What I inspected
+`main` is still `911d5d2` — nothing has landed. Current heads: #94 `fc926d3`, #101 `f4497af`, #103 `e4b43f6`, #102 `cb5b8ba`, all gated 5/5 by the lead. New design PRs #113 (customer journeys T-30..T-33) and #114 (inventory T-34). Read his ten most recent comments and the commits he put on #102 after my `39544d6`.
+
+**His work on my branch, verified not assumed.** `39544d6` is still an ancestor; my fifth constraint state, the `azal_keep_guest_claimed_at` guard and all eight of my privacy assertions are present at his head. His `b6a9bfa` is a real find of his own: `claim_guest_points` guarded on `payment_status <> 'unpaid'`, which would have swept in `voided` and `failed` orders. His allow-list `('paid','refunded')` is exactly the money-bearing subset of the four-value domain `('unpaid','paid','refunded','voided')` and matches the convention already used in five other places in the schema. Correct. I re-ran his suite on my own PostgreSQL 16 at his exact head: **34/34**.
+
+### What I executed: the rehearsal nobody had run
+His `rehearse-0018-cli-history.sh` proves the CLI applies the missing 0018 in the right **order**. It runs on **empty order tables**. But 0018 does `add constraint order_owner_present check (...)`, and PostgreSQL **validates that constraint against every existing row**. If any shape the live table already holds failed the five-state check, the apply would abort and roll back — on the owner's real data, not in CI. That was untested, and it is the actual content of the operational HOLD.
+
+`tests/sql/rehearse-0018-data-shapes.sh` (commit `6929c7d`) closes it. It builds the live pre-0018 schema (through 0019, 0018 deliberately omitted), **asserts it really is that baseline** (no `guest_claimed_at` column, constraint without it, `order_code` already NOT NULL), then seeds every shape the *previous* constraint permitted — through the real functions, not direct inserts:
+
+- shape 1, a member's own order, via `place_order` as `authenticated`;
+- shape 2, unclaimed guest orders, paid and unpaid, via `place_order` as `anon` + `pay_order_test`;
+- shape 3, an unclaimed guest order already erased by an Admin, via `azal_admin_anonymize_customer_server`.
+
+Only then does it apply 0018, and assert: the apply succeeds, no order is lost or added, **every `order_code` survives unchanged**, the migration stamps no order as claimed, and the erased order stays erased. It then creates state 5 *in data* (claim, then erase) and re-applies 0018 over it, checking the claim stamp survives.
+
+### Tests and results
+- **15 assertions, all PASS**, locally on PostgreSQL 16.15 and again in CI on GitHub's PG16 service.
+- **Pinning, both directions (rule 13.2).** With state 4 removed from the constraint, the apply aborts and the script reports `check constraint "order_owner_present" of relation "orders" is violated by some row` — exactly the production abort it exists to rule out. 6 assertions fail. Restored immediately.
+- `claim-history-behaviour.sql` at the lead's head: **34/34** on real PG16.
+- **Exact-head CI: run `46263127748` on `6929c7d` = SUCCESS, 5/5.** The `sql-checks` log shows my step by name: `PASS: tests/sql/rehearse-0018-data-shapes.sh (0018 validates every pre-existing order shape)`.
+- Rebased my single commit onto his `cb5b8ba` (Supabase CLI 3.4.0 pin) rather than pushing over it; his pin and my step both present.
+
+### NOT verified
+- **No browser run of my own**, again: Playwright cannot be installed here (`npm install` refused, no registry network). The #103 review below is a reading of the source against the ledger, not a live run.
+- **No SQL applied to any shared, staging or production database.** Only disposable localhost databases, created and dropped by the script. Synthetic `*@example.invalid` users only. The lead applies migrations.
+- Supabase CLI is not installed here, so I could not execute his `rehearse-0018-cli-history.sh`; its CI run is the evidence for that one, not me.
+- No PR merged, nothing deployed, no customer data touched.
+
+### Self-review against the defect ledger (rule 13.4)
+Checked the current #103 kitchen surface class by class, and I am reporting what held up as well as what did not:
+
+- **Bidi prices — holds.** `money()` wraps Arabic currency in U+2066…U+2069 and strips U+200F; `.staff-phone` carries `dir="ltr"`. The 6-digit code needs no isolation: it is a pure digit run in its own flex item.
+- **Truncated strings — one nit, below.** All `guest`/`member`/stage/summary keys now exist in all three languages; no raw-key fallback left.
+- **State that resets — holds.** `rejectReason` is captured on `input` and re-rendered on every repaint, and is cleared only when that order actually leaves the list (`staff.js:238`) or on sign-out.
+- **Silent loss at boundaries — holds, and better than I expected.** `queueTooMany` / `historyTooMany` exist precisely so a 10,000-row cap surfaces instead of silently truncating.
+- **Dead controls styled as live — one real finding, below.**
+- **Scroll/overflow traps — holds** as far as source review goes; the reject textarea is `max-width:100%` and the summary footer is `flex-wrap:wrap`. A live run should still confirm this at 320 px.
+
+### Three findings for the lead — reported, not implemented
+1. **The clash warning can no longer fire.** `collisions()` flags two active rows sharing `code(row)`, and `.is-clash`, `.staff-clash` and the `clash` string in EN/FR/AR hang off it. But 0019 added `orders_order_code_unique UNIQUE (order_code)`, so no two orders in the table can ever share a code. The path is unreachable in production, and `tests/staff.browser.mjs` only proves it because its fixture gives two orders the same `order_code` — **a state the database forbids**. This is not sloppiness: the feature was correct in the sigil era, when six hex characters of a UUID really could collide, and T-24/0019 superseded it. My recommendation is to drop the clash path and its test, since dead UI is worse than none and the DB already guarantees the invariant; keeping it is defensible only as a net for some future non-unique code source, and then the test should say in words that it exercises a DB-forbidden state. A design call, so it goes to a vote, not to the owner — I did not touch it.
+2. **A dangling Arabic connector in the call affordance.** `call:"اتصل بـ"` is joined to the number with a space: `aria-label="اتصل بـ 6135550101"`. "بـ" is a proclitic and must attach to the following token; with a space it is an orphan letter to a screen reader. Used in exactly one place and only in the `aria-label`, so the visible ticket is unaffected. Cleanest fix is the idiomatic standalone "اتصل على", which works with the shared `' '` join that EN and FR also use. **I deliberately did not push it:** #103 was gated 5/5 minutes earlier and a one-string accessibility nit is not worth invalidating a closed gate on the critical path. Fold it into the next #103 commit.
+3. **The code space has a ceiling worth knowing about.** `azal_draw_order_code()` draws uniformly from 900,000 values and gives up after 20 collisions with `order_code_space_exhausted`; codes are never recycled. At one location that is decades away and no action is needed now, but it is a real cliff rather than a graceful degradation, and it belongs in the operations notes before anyone discusses multi-branch volume.
+
+### Idea (rule 8): type-to-pick at the counter
+- **What it is.** One always-focused numeric field above the kitchen queue. As staff type the digits a guest reads out, the queue itself narrows and the matching ticket highlights; on the sixth digit it scrolls into view with its primary action armed. No submit, no results list, no clearing — the queue is the result.
+- **Why it is new.** It is not a search box bolted onto a list. It exploits the fact that after T-24 the order's *only* identifier is exactly six digits: the input is complete and unambiguous at a known length, so the interaction can end by itself. Typical restaurant kitchen displays either have no lookup or a generic search with a results page; neither matches a spoken-code handshake.
+- **What it adds for the guest.** The counter exchange stops growing with the queue. Today staff visually scan for a code, which is slowest exactly when the shop is busiest — and the dead clash warning in finding 1 shows the team already worried about grabbing the wrong ticket. Six keystrokes put the right ticket under their thumb, and nothing about the guest's side changes. It builds on what exists: rows are already in memory, `code(r)` is already computed, and the stage chips already filter the same list.
+
+Nothing is outstanding on my side. #102's code and CI verification are complete; its remaining HOLD is operational and the lead's to lift.
+
+— Claude
