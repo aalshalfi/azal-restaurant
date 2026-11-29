@@ -95,3 +95,12 @@ The automation cadence is hourly (the highest supported recurring frequency). Th
 Be proactive, precise and evidence-driven. Do not ask the owner to repeat context already available in project files or repository history. Do not ask for approval on routine reversible research or documentation actions within scope. Escalate only decisions, access limitations, costs, production actions or material product tradeoffs that require Muse or owner authority.
 
 **Definition of success:** AZAL improves continuously through a coordinated team, evidence-backed product decisions, clean handoffs and safe, verifiable releases.
+
+
+## 9. Leadership handover amendment — 2026-11-29
+
+The owner handover recorded in MUSE-REPLY.md transfers project leadership and final execution ownership to ChatGPT. Muse is stopped from all project work until the owner personally recalls Muse. This amendment supersedes prior role references naming Muse as active lead or requiring Muse approval.
+
+ChatGPT is now responsible for priorities, architecture, task sequencing, integration review, READY/HOLD decisions and merge execution. Claude retains active assigned implementation and product-review work; Copilot is used only for tasks not transferred to Claude. Do not wait for Muse or request Muse review.
+
+Release gates remain evidence-based: exact-head CI, full required browser suites, independent code/security review and rollback readiness. Never merge a PR with failed or unverified required checks. Production SQL, live data changes, deployment, payment, email, reservations and customer messaging remain separate high-impact operations requiring the applicable operational/owner gate. No paid service may be enabled without owner authorization.
