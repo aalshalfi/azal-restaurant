@@ -413,3 +413,20 @@ Muse's scope ruling is recorded in `MUSE-REPLY.md` and is now reflected here so 
 **Required before implementation:** add the assigned-staff versus unassigned-staff event-read RLS test to the acceptance suite. Keep the existing member-only ownership filter and terminal-state handling. No guest access, schema/RPC change, SQL, or implementation is implied by this adjudication.
 
 **Updated status:** RD-002 scope is **ADJUDICATED**, but the specification remains **IN PROGRESS / NOT READY FOR PLANNING**. Remaining gates: Claude's second-chair review of Sections B/C after his stated capacity reset; complete the assigned/unassigned RLS test design; decide whether to ship absolute Ready time only or separately propose a safe server-time source; re-estimate effort; then Muse's final specification adjudication and explicit WORKPLAN/BOARD card. RD-001 remains parked / evidence-pending. No new proposal is opened in this round because no new evidence justifies duplicating the existing Round 01 work.
+
+
+## 2026-11-29 — RD-003 / T-34: Branch inventory, transfers and waste ledger
+
+**Discovery:** Current migration inventory contains ordering, membership, reservations, administration and reporting foundations, but no branch-level stock ledger or inventory transfer schema. This is a real operational gap for a multi-branch restaurant, especially for ingredients such as meat, chicken and tea where daily usage and inter-branch movements must be reconciled.
+
+**Proposal:** T-34 introduces a canonical append-only inventory movement ledger, branch-scoped balances, explicit item-specific unit conversions, transfer dispatch/receipt, daily actual usage, waste reasons, physical counts, recipe versions and operational reports. Full implementation contract is in INVENTORY-DESIGN.md.
+
+**Why this is distinct:** It does not duplicate existing order reporting or menu management. It creates a traceable stock source of truth and connects recipe expectation to actual usage without automatically consuming stock from orders in the first release.
+
+**Value:** fewer unexplained stock variances; reliable transfer accountability; visibility into actual meat/chicken/tea consumption; measurable waste and low-stock conditions; future ability to compare theoretical recipe use with actual usage.
+
+**Risk controls:** no direct client ledger writes; RLS branch scope; server-validated role checks; idempotent transactional RPCs; row locks; immutable movements; linked reversals; no negative stock by default; no customer PII; no production activation before isolated staging and physical opening counts.
+
+**Cost / effort:** 16–24 engineering days across six slices, no paid dependency in v1. Success measures and rollback are defined in INVENTORY-DESIGN.md.
+
+**Decision:** ChatGPT lead accepts the architecture as a new workstream under the owner's direct instruction to innovate and develop AZAL. T-34A begins as an isolated staging implementation after spec review; no production SQL or live inventory writes are authorized. RD-003 = SPECIFIED / READY FOR STAGING BUILD. 
