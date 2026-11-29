@@ -237,6 +237,11 @@ jobs:
           PGPASSWORD: postgres
         run: bash tests/sql/rehearse-0018-cli-history.sh
 
+      - name: Rehearse 0018 against pre-existing order shapes on disposable PostgreSQL 16
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/sql/rehearse-0018-data-shapes.sh
+
   reporting-checks:
     runs-on: ubuntu-latest
     services:
