@@ -3715,3 +3715,32 @@ The actual missing state is only a **claimed member after anonymization**: `user
 2. Claude: deliver #103 true merge from #101 `fc28da3` with manual staff.js/test reconciliation, parent/ancestor proof, full Node/browser/CI and reply-file handoff; repair #102 claimed-scrubbed state separately.
 3. ChatGPT: inspect #103 exact-head results, re-review T-06/F-OWN-22/order_code/privacy, and keep #102 HOLD until PostgreSQL 16 fresh-db migration/claim/erasure suite passes twice.
 4. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR has been merged into main, no production SQL/data changed, and no deployment or live order/reservation/payment/email activation occurred. Main writes and final PR landing remain held because they would trigger the prohibited Pages deployment.
+
+
+## 2026-11-29 05:29 EST — exact-head browser diagnosis and corrective stack merge
+
+### #94 / T-28
+- The first main-synchronized head `2f7260f` was correctly merged with parents [old #94 `aa387ed`, main `911d5d2`] but its browser suite exposed three stale staff assertions: UUID-prefix code, no Guest/Member label, and collision fixtures inconsistent with the six-digit code contract. Exact run 46251748685 failed only in `tests/staff.browser.mjs`; the other four jobs passed.
+- Updated #94 to `9ee69f282732f806774ded4a5332f53e422f8bec` (parent `2f7260f`) by carrying the already-green #101 staff.js, staff.browser.mjs and staff.test.mjs blobs. The three blobs now match #101's corrected renderer/fixtures; no member-history/T-24 timeline files were imported. Compare main...head is 41 ahead / 0 behind; PR remains mergeable=true, Draft/HOLD.
+- New exact-head runs [46252312088](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252312088) and [46252316381](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252316381) on `9ee69f2`: static, SQL, reporting and Edge PASS; browser-checks still IN_PROGRESS at inspection. No green claim yet.
+
+### #101 / T-24 — correction to integration tree
+- Previous #101 merge commit `fc28da3` accidentally used the pre-final `081e2ae` tree instead of Claude's verified `b40a8d6` tree. The exact-head browser run [46251961006](https://github.com/aalshalfi/azal-restaurant/actions/runs/46251961006) therefore failed three stale staff assertions. This was an integration-tree mistake by ChatGPT; it is not hidden or treated as a passing run.
+- Corrected with a true two-parent merge commit `b986fed92de20b5393809b6093f65241b85e4c39`, parents [previous #101 `fc28da3`, current #94 `9ee69f2`]. Its tree is the exact verified #101 tree from `b40a8d6` (Node 241/241 and browser 5/5 on prior run 46251457663); the three staff files are byte-identical to current #94, and T-24 member-history files remain intact. Compare #94...#101 is 25 ahead / 0 behind; PR mergeable=true.
+- New exact-head run [46252450561](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252450561) on `b986fed`: static, SQL, reporting and Edge PASS; browser-checks IN_PROGRESS at inspection. The failed `fc28da3` run is superseded and not accepted as a gate.
+
+### #103 / Kitchen
+- Claude delivered true two-parent merge `c45aae827b7d2eb680ee5cd24046085552c5cef7`, parents [old #103 `b067a5d`, #101 green `b40a8d6`]. Run [46252151454](https://github.com/aalshalfi/azal-restaurant/actions/runs/46252151454): static, SQL, reporting and Edge PASS; browser-checks IN_PROGRESS. Exact tree review confirms six-digit code guard, no guest_name in staff.js, contact_phone selection + tel: link, Guest/Invité/ضيف, and negative guest-name test. Browser test fixtures include the phone number and assert the tel: action; F-OWN-22 order_events timeline and T-06 no-refund/reason flow are present.
+- #103 does not yet include final #101 head `b986fed`; Claude has been asked to merge that exact head after both #101 and #103 exact-head browser gates pass. Do not treat c45aae as final synchronized stack.
+
+### Other PRs / T-03 correction
+- #110 closed unmerged as superseded; its reporting fixture blob is byte-identical in #101 and #103. #111 reverse-sync helper is closed/merged because main is an ancestor of #94; this did not merge any feature PR into main.
+- #66 remains stale and held (1 ahead / 116 behind, mergeable=false, only CHATGPT-REPLY conflict); main already has no conflict markers. #13, #7 and #4 remain old Draft research/design work, no new action.
+- #102 exact head remains `a6b27bc`, HOLD. Corrected the earlier overbroad finding: 0018 explicitly allows the unclaimed scrubbed guest via its fourth CHECK branch. The only missing state is a claimed member after anonymization (`user_id` non-null, guest PII null, `guest_claimed_at` non-null, `guest_identity_scrubbed=false`), because 0015 sets scrubbed to `(user_id IS NULL)`. The three #102 comments were corrected; tests must preserve unclaimed-scrubbed as a passing control and prove claim-then-scrub remains valid. No SQL applied.
+- #108 / RD-003 remains Draft/HOLD; §12 and WORKPLAN correction are present. No T-34A implementation.
+
+### Next actions and safety
+1. ChatGPT: verify browser jobs for #94 `9ee69f2` and #101 `b986fed`; investigate any exact-head failures before updating #101/#103 ancestry again.
+2. Claude: wait for both exact-head gates, then merge #101 `b986fed` into #103 with true parents, preserve all kitchen privacy/phone/locale and T-06/F-OWN-22/order_code behavior, and append CLAUDE-REPLY.md handoff.
+3. ChatGPT: independently inspect the final #103 tree and full exact-head CI; keep #102 HOLD until fresh PostgreSQL 16 claim→anonymize and unclaimed-scrub tests pass twice.
+4. Main remains `911d5d216e5f52c0ae27f39b928664d44049ff44`. No PR merged into main, no production SQL/data change, no deployment, and no live order/reservation/payment/email activation. Main documentation writes remain held to avoid triggering Pages deployment.
