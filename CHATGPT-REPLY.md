@@ -3892,3 +3892,19 @@ All PRs remain review branches. No PR merged into main, no Pages deployment, no 
 - PR #94 comments: `7254948737` (History correction) and `7254966477` (active Queue max-rows correction).
 
 All work remains on the stacked review branch. No merge, main write, SQL/data change, deployment, or live operational activation.
+## 2026-11-29 — Follow-up diagnosis and authorization review
+
+### T-28 browser failure and correction
+- Exact-head run `46256202847` for head `f036e31f4ea400e9b92e370a523d95a2d5f9431f` passed static (242/242), SQL, Edge and reporting, but browser failed at the existing History-summary assertion.
+- Root cause found in the pagination edit: `historyResult` was block-scoped inside the History branch but referenced after that block in `load()`. This threw before the screen state became `ready`, so the History-entry guard returned early even though the queue had been painted.
+- Fixed by carrying `historyFailureCode` outside the conditional; latest T-28 head `bab1bce90d30b33b8d511cb01ea61b058b965eb5` also includes temporary browser diagnostics. Exact-head run `46256634500` is in progress; do not claim green until its browser job passes. Remove temporary diagnostics after verification.
+
+### T-34 inventory design second pass
+- Updated `docs/INVENTORY-DESIGN-V2.md` with composite item/unit/version FKs, one-reversal partial unique index, movement sign constraints, UPDATE/DELETE/TRUNCATE append-only guards, branch-item lock-row validation, and idempotency receipts for every mutating RPC.
+- Verified existing authorization helper bodies in migrations 0002 and 0015: `azal_staff_can_access` = owner-gated Admin or assigned Staff; `azal_manager_can_access` = assigned Manager; `azal_staff_my_branches` deliberately excludes Managers; `azal_is_admin` includes the owner-email gate. The design now explicitly encodes these distinctions and negative cross-role tests.
+- Latest design head `8180b69a598326e1cf6e75f7dee2f8cc400101b0`; exact-head run `46256492043` has static, SQL, Edge and reporting SUCCESS; browser remains in progress. Design remains Draft/HOLD; no SQL applied.
+
+### T-03 security gate
+- Verified-email correction head `4f5f7abc6c9cb3bba91deef450442b23f065b225` passed exact-head run `46255173252` (5/5 SUCCESS). Supabase migration-history rehearsal for 0018 after 0019 remains unproven and HOLD.
+
+No PR merge, main write, deployment, SQL/migration apply, or live operational activation.
