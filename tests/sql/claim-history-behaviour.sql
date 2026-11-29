@@ -23,7 +23,7 @@ select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-000
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000002','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g2 \gset
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000003','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g3 \gset
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000004','Zed','zed@example.invalid',0,'(343) 999-0003'))->>'order_id' as z1 \gset
-select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000005','Unverified','unverified@example.invalid',0,'(343) 999-0005'))->>'order_id' as g5 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '1 day') + interval '1 hour',null,'g-key-0000000000005','Unverified','unverified@example.invalid',0,'(343) 999-0005'))->>'order_id' as g5 \gset
 select public.pay_order_test(:'g1'::uuid,'tok_test_ok','amal@example.invalid')->>'outcome' as p1 \gset
 select public.pay_order_test(:'g2'::uuid,'tok_test_ok','amal@example.invalid')->>'outcome' as p2 \gset
 select public.pay_order_test(:'z1'::uuid,'tok_test_ok','zed@example.invalid')->>'outcome' as p3 \gset
@@ -127,7 +127,8 @@ select zz_eq('state 4 unclaimed-erased: no owner, no identity, no claim stamp, f
      from public.orders where id = :'u1'::uuid), 'true/true/true/true');
 
 \echo ----- an erased guest order can never be swept into an account afterwards
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d4',false) \gset
+insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000d6','solo@example.invalid',now());
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000d6',false) \gset
 select set_config('request.jwt.claim.email','solo@example.invalid',false) \gset
 set role authenticated;
 select zz_eq('an erased guest order is never claimable', public.claim_guest_points()->>'orders_linked', '0');
@@ -137,17 +138,17 @@ select set_config('request.jwt.claim.email','',false) \gset
 
 \echo ----- the constraint is wider by exactly one state, not loose: these stay refused
 select zz_eq('DB still refuses an erased row that kept a guest email',
-  zz_try($$update public.orders set guest_email = 'leak@example.invalid' where id = '$$ || :'u1' || $$'$$), '23514');
+  zz_try(format('update public.orders set guest_email = %L where id = %L', 'leak@example.invalid', :'u1')), '23514');
 select zz_eq('DB still refuses a claim stamp on a row with no owner',
-  zz_try($$update public.orders set guest_claimed_at = pg_catalog.now() where id = '$$ || :'u1' || $$'$$), '23514');
+  zz_try(format('update public.orders set guest_claimed_at = pg_catalog.now() where id = %L', :'u1')), '23514');
 select zz_eq('DB still refuses an owned row flagged as scrubbed',
-  zz_try($$update public.orders set guest_identity_scrubbed = true where id = '$$ || :'n1' || $$'$$), '23514');
+  zz_try(format('update public.orders set guest_identity_scrubbed = true where id = %L', :'n1')), '23514');
 -- A check constraint cannot catch this one: dropping the stamp from an erased claimed order lands
 -- exactly on state 1, so the row would pass as a member's own order and the audit trace would be gone.
 -- The 0019-style immutability trigger is what refuses it.
 select zz_eq('the claim stamp cannot be cleared once set (audit trace survives erasure)',
-  zz_try($$update public.orders set guest_claimed_at = null where id = '$$ || :'n1' || $$'$$), '42501');
+  zz_try(format('update public.orders set guest_claimed_at = null where id = %L', :'n1')), '42501');
 select zz_eq('the claim stamp cannot be moved to a different time either',
-  zz_try($$update public.orders set guest_claimed_at = pg_catalog.now() where id = '$$ || :'n1' || $$'$$), '42501');
+  zz_try(format('update public.orders set guest_claimed_at = pg_catalog.now() where id = %L', :'n1')), '42501');
 select zz_eq('the stamp really is still there',
   (select (guest_claimed_at is not null)::text from public.orders where id = :'n1'::uuid), 'true');
