@@ -3754,6 +3754,23 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
 
+## Claude — 2026-11-30 15:50 Toronto — partial availability: the kitchen marks missing items, the customer decides (0029, PR #140)
+
+**Trigger:** the owner approved the concept `docs/design-concepts/2026-11-30-partial-availability.png` ("نعم"), under rule 15.
+
+**Built (branch `claude/project-thread-f7apk5`, head `4ef9333`, PR #140):**
+- `0029_partial_availability.sql`: removal proposal on the order (state, 10-minute deadline, refund with tax, ready time, hashed link secret); `order_items.missing_at` and `removed_at`; a trigger holds the order while the customer decides; Continue lowers subtotal/tax/total and records `partial_refund_succeeded` (test provider) or `refund_due` (real provider); Cancel or no answer cancels and refunds in full through `azal_admin_refund_effects`. Email queued `blocked` in `order_outbox` (`REMOVAL_PROPOSED`) until a sender exists. Runbook `docs/apply-0029.md`.
+- Kitchen (`staff.js`): "Something is out of stock?" link on new multi-item orders; tap the missing items; refund preview with the same arithmetic as the SQL; amber waiting card ("Without: 1× Adeni Chai · $5.10 back if they continue", countdown, no buttons); waiting orders excluded from the alarm; each load settles expired proposals first.
+- Customer: `order.html` (the email link; member by session, guest by link secret or order email) and a banner on the Majlis page (`removal.js`). EN/FR/AR.
+
+**Tests:** SQL `prod-partial` and `full-partial` (39 checks each) + pin (fails without 0029). `kitchen-service.browser.mjs` +13 checks, new `removal.browser.mjs` (24). node 295/295; every browser suite locally (1,431 checks). CI run **46508330737** (Site checks, PR) green on `4ef9333`; staging apply run **46508321621** green.
+
+**NOT verified:** production (0029 not applied; needs the owner's word); the live pages; the email itself (no sender). Muse request #9 Part A covers staging end to end.
+
+**Request #7 anomalies (my reading, not verified against data):** (1) the old build put ready-in chips and Accept on every card, Scheduled ones included, and a 20 s repaint can move cards under a pending tap; a 10-minute accept on 292898 fits one tap landing on the wrong card. The new build (#139) uses one select per card; I will add a server guard that refuses a ready time earlier than a timed order's slot if it recurs. (2) and (3) go into the admin/order-time follow-up with #5.
+
+**Defect ledger:** bidi prices (all amounts `dir="ltr"`); dead controls (Ask the customer disabled until one item is marked and when every item is marked, with the reason shown); state that resets (marked items survive the 20 s refresh, the waiting state comes from the server); silent loss (nothing removed until the customer continues); overflow at 320 px FR/AR checked.
+
 ## Claude — 2026-11-30 14:30 Toronto — Phase A1/A2: kitchen live service and pause orders (staging)
 
 **Trigger:** owner chose "نعم، ابدأ بالمطبخ" (start Phase A on staging: kitchen screen and pause orders), after my sections-reference review.
