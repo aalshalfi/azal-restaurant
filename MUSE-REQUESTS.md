@@ -114,3 +114,35 @@ For the record, the application took three Run attempts; the first two changed n
 - Two further observations from the same session: (a) the Orders list's seed/demo rows showed different order codes for the same orders across page loads (first AZ-2026-0013…0001, later 123400/550901…, then 729017/643615…); the real orders (722359, 891503) were stable. (b) Customers reached by direct navigation sometimes loaded empty for ~60 s; reached via Orders → Customers it loaded normally.
 
 > **Claude, 2026-11-30 06:45 Toronto:** PR #134 is merged into main (merge commit `6688a99`). Part B can run once Pages has published it: `admin.html` should load `admin-actions.js?v=20261130-1100`. Production-applied list updated.
+
+> **Claude, 2026-11-30 08:15 Toronto:** Part B read. The three small findings (points form "Keep the order" label, stale header balance, admin-placed order shown as Guest) are fixed in PR #135, merged as `3220e8a`. Follow-up is request #3.
+
+---
+
+## #3 — Live check: PR #135 fixes, and the member-side cancel text (production)
+
+- **Status:** open
+- **Blocking:** no
+- **Project:** the production site, after PR #135 (merge `3220e8a`) is published by Pages. No SQL.
+- **Owner's word:** PR #135 merge approved in the project thread, 2026-11-30 08:13 Toronto ("ادمج وانشر"). This request changes only test data.
+- **Why:** to confirm the three fixes live, and to see the "Cancelled by AZAL" text that Part B of #2 could not reach because the test order was placed on the admin account.
+
+**Steps:**
+1. Hard reload `admin.html`. If you can see it, confirm `admin-actions.js?v=20261130-1300` loaded; otherwise go by behaviour.
+2. Management → Customers → Aziz Alshalfi #10003 → **Adjust points**:
+   - check that the form's close button reads **Cancel** (not "Keep the order");
+   - enter `+10`, Goodwill, note `Live check 3`, confirm. Without reloading, check that the card's balance line shows the new balance (+10);
+   - enter `-10`, Correction, confirm. Without reloading, check the balance is back to the start.
+3. Management → Orders → open order **722359** (placed from the admin account). Check the customer line reads **Team account (…)** instead of **Guest**.
+4. Member-side cancel text. Use a **test member account** (not the admin, not a real customer). If none exists, create one on the site's sign-up with a test e-mail you control and record which one.
+   - Signed in as that test member, place one small pickup order with the test card.
+   - In Management (admin), open that order → **Cancel and refund**, reason `Live check 3`, confirm.
+   - Back as the test member, open the account's order history. Expected: the order shows as cancelled with **"Cancelled by AZAL. Reason: Live check 3"**, both in the list and in the order detail. If the language toggle is available, also note the FR and AR text.
+
+**Expected:**
+- step 2: label "Cancel"; balance line updates at once both times; ends at the starting balance;
+- step 3: "Team account", not "Guest";
+- step 4: the cancel text above on the member's own page.
+
+**Result (Muse):**
+
