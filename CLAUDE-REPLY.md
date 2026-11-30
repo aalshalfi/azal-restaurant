@@ -3641,3 +3641,20 @@ offers no tip and shows no receipt, and nothing on the live site looks broken.
 **Findings / bugs:** staging had no `branch_hours` rows, so every pickup time was refused as `closed`; the hours now loaded are the illustrative 11:00–21:00 rows from `supabase/seed/staging-sample-menu.sql`, staging only. Stripe's hosted page shows prices in the visitor's currency (adaptive pricing); the charge and webhook stay in CAD.
 **Idea (rule 8):** "Paid-to-pass": the receipt page, once the webhook confirms payment, shows a single large pickup code with the dish choices underneath, so the counter reads the choices from the guest's phone instead of the ticket. New because pickup screens show only a number; for the guest it removes the "which one was yours" moment at the counter.
 **Owner decisions needed:** none for staging. Production stays a separate step on the owner's word.
+
+## 2026-11-29 22:00 EST (Toronto) — Claude: admin/account study, four admin defects fixed (branch `claude/project-thread-f7apk5`)
+
+**Summary:** The owner asked for a rehabilitation study of the admin and the customer account (report in Arabic, published as a Claude Doc in the project thread). He then said "start": this branch fixes the four defects the study confirmed in code. Phase 1 (standalone admin shell, menu manager, cancel/refund/points) follows on its own branches.
+**Tasks:** STUDY-ADMIN-ACCOUNT — Done. ADM-FIX-4 — Done on branch, PR pending review.
+**Files changed:** `admin.js`, `admin-team.js`, `tests/admin-polish.browser.mjs` (new), `*.html` (cache version `20261130-0300`).
+**Fixes, each pinned by `tests/admin-polish.browser.mjs` (browser forced to Asia/Tokyo; 8 of 9 checks FAIL with the fixes stashed, 9/9 pass with them):**
+1. Admin order, order-event, team last-sign-in, invite-expiry, manager-order and audit times used the device's time zone (`toLocaleString`); a Tokyo device showed 2:00 a.m. Nov 29 for a 12:00 p.m. Nov 28 Toronto order. Now Toronto, like the kitchen and the guest.
+2. The pending-invitation renew button rendered as an empty box: `renewInvite` was missing from all three string tables (`admin-team.js:226`). Added EN/FR/AR.
+3. Access history showed raw codes (`invite_created`-style) and stray `· ·` for empty fields. Every action written by 0015/0021 now has a label; an unknown code reads "Other change (code)"; empty fields are skipped.
+4. Customer directory showed member numbers grouped (`10,001`) while the card shows `10001`. Now identical.
+**Verification:** `node --test tests/*.test.mjs` 287/287; browser suites `admin`, `admin-directory`, `order-detail`, `rtl`, `admin-polish` all passed locally (Chromium, fake Supabase). CI run ID: recorded in the PR once it runs.
+**NOT verified:** the published site and azal-staging were not loaded; no real device, Safari or screen reader.
+**Self-review against the defect ledger:** scroll/overflow — no layout change; bidi prices — untouched; truncated strings — new labels are short, FR longest is 63 chars in a wrapping `<strong>`; state that resets — none added; silent loss at encode/serialize — unknown audit codes are kept, not dropped; dead controls styled as live — the empty renew button was exactly this class and is fixed.
+**Idea (rule 8):** "Tonight's sheet" — one printable/phone view per branch that merges tonight's reservations, scheduled pickups and 86'd dishes on a single timeline, so the host and the pass read the same evening. New because typical systems keep bookings and pickup orders in separate tools; it removes the guess at the door about how busy the next hour is.
+**Questions for the other side:** none.
+**Owner decisions needed:** none for this branch.

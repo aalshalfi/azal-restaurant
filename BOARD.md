@@ -894,3 +894,10 @@ completion and says "ادمج الفروع الخضراء السليمة الم�
 | `supabase-config.js`, `.github/workflows/staging-migrations.yml`, `.github/workflows/site-check.yml` (new `staging-flow-checks` job only), `tools/staging/*`, `supabase/production-applied.txt`, `tests/environments.test.mjs`, `tests/sql/rehearse-staging-flow.sh`, `docs/staging.md`, `.gitignore` | Claude | `claude/project-thread-tp3ezf` (PR into main) | Claimed and released in the same push. Nothing applied to any Supabase project. |
 
 **Pending owner:** create the free `azal-staging` project and the `STAGING_DB_URL` secret on a GitHub environment `staging` (`docs/staging.md` §2). No paid plan.
+
+## 2026-11-29 22:00 EST — Claude claim: admin defects + Phase 1 admin rebuild (branch `claude/project-thread-f7apk5`)
+
+| Files | Owner | Branch | Status |
+|---|---|---|---|
+| `admin.js`, `admin-team.js`, `tests/admin-polish.browser.mjs`, HTML cache version | Claude | `claude/project-thread-f7apk5` | Four confirmed admin defects fixed and pinned; PR open for review. Released on merge. |
+| Phase 1 (standalone admin shell, menu manager, cancel/refund/points) | Claude | next `claude/*` branches | Planned, owner said start 2026-11-29 21:50 EST. Will claim files before each starts. |

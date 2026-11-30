@@ -154,6 +154,11 @@
   const loc = () => ({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" })[lang()];
   const money = (c) => { const s = new Intl.NumberFormat(loc(), { style: "currency", currency: "CAD" }).format(Number(c || 0) / 100); return lang() === "ar" ? "⁦" + s.replace(/‏/g, "") + "⁩" : s; };
   const num = (n) => new Intl.NumberFormat(loc()).format(n);
+  // Business times are Toronto times on every screen (the kitchen and the guest already show them this way),
+  // whatever time zone the manager's device is set to.
+  const when = (iso) => new Intl.DateTimeFormat(loc(), { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  // A member number is an identifier, not a quantity: shown exactly as on the member's card (10001, never 10,001).
+  const memberNo = (n) => String(n);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const link = (href, text, cls) => { const a = el("a", cls || "text-link dark-link", text); a.href = href; return a; };
 
@@ -187,7 +192,7 @@
     if(!directoryRows.length) customers.append(el("p","admin-note",L("noCustomers")));
     for(const p of directoryRows){
       const card=el("article","admin-record"); card.dataset.userId=p.user_id;
-      card.append(el("strong",null,p.display_name||"—"),el("span","admin-record-meta",L("memberNo")+": "+(p.member_number==null?"—":num(p.member_number))),
+      card.append(el("strong",null,p.display_name||"—"),el("span","admin-record-meta",L("memberNo")+": "+(p.member_number==null?"—":memberNo(p.member_number))),
         el("span","admin-record-meta",(p.phone||"—")+" · "+L("balance")+": "+num(p.balance||0)),
         el("span","admin-record-meta",p.email||"—"),
         el("span","admin-record-meta",L("membership")+": "+(p.membership?L(p.membership.status):L("noMembership"))));
@@ -214,7 +219,7 @@
       card.dataset.orderCard="1"; card.dataset.orderId=o.id; card.dataset.orderCode=publicCode(o); card.dataset.status=o.fulfilment_status; card.dataset.paymentStatus=o.payment_status; card.dataset.scheduled=String(Boolean(o.scheduled_for && new Date(o.scheduled_for).getTime()>Date.now()));
       card.append(el("strong",null,L("order")+" "+publicCode(o)),
         el("span","admin-record-meta",o.branch_slug+" · "+L(o.fulfilment_status)+" / "+L(o.payment_status)),
-        el("span","admin-record-meta",money(o.total_cents)+" · "+new Date(o.placed_at).toLocaleString(loc())));
+        el("span","admin-record-meta",money(o.total_cents)+" · "+when(o.placed_at)));
       const view=el("button","button admin-detail-button",L("view"));view.type="button";view.addEventListener("click",async()=>{view.disabled=true;const requestSeq=seq;try{const row=await adm.orderDetail(o.id);if(requestSeq!==seq||!acc||acc.status!=="signed_in"||acc.role!=="admin"||signingOut)return;detailRow=row;workspaceError=false;}catch{if(requestSeq!==seq||!acc||acc.role!=="admin"||signingOut)return;workspaceError=true;}paint();});
       card.append(view);orders.append(card);
     }
@@ -226,7 +231,7 @@
       d.append(el("h3",null,L("items")));
       for(const it of detailRow.order_items||[]){d.append(el("p","admin-line",num(it.quantity)+" × "+it.item_name_en_snapshot+" · "+money(it.line_total_cents)));for(const op of it.order_item_options||[])d.append(el("p","admin-record-meta","— "+op.option_name_en_snapshot+" × "+num(op.quantity)+" · "+money(op.line_delta_cents)));}
       d.append(el("h3",null,L("events")));
-      for(const ev of detailRow.order_events||[])d.append(el("p","admin-record-meta",new Date(ev.created_at).toLocaleString(loc())+" · "+ev.event_type+" · "+(ev.from_status||"—")+" → "+(ev.to_status||"—")+" · "+JSON.stringify(ev.details||{})));
+      for(const ev of detailRow.order_events||[])d.append(el("p","admin-record-meta",when(ev.created_at)+" · "+ev.event_type+" · "+(ev.from_status||"—")+" → "+(ev.to_status||"—")+" · "+JSON.stringify(ev.details||{})));
       const close=el("button","button admin-detail-button",L("back"));close.type="button";close.addEventListener("click",()=>{detailRow=null;paint();});d.append(close);
       wrap.append(d);
     }
