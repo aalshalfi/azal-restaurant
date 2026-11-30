@@ -367,6 +367,42 @@ jobs:
           fi
           echo "PASS: the \$20,000 order overflows without 0021 and is priced correctly with it"
 
+  # The behaviour suites and two-session races that no step above ran (ordering, reservations, profile,
+  # contact phone, order detail RLS, member number, the C-REV review, P2 assertions), plus the 0022
+  # test-payment guard and its pinning run. Each suite builds its own disposable database.
+  sql-suites:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          psql --version
+      - name: Run every SQL behaviour suite on its own chain and on the full chain
+        run: bash tests/sql/run-suites.sh
+      - name: Run the two-session races (same-key order, points double-spend, last seats, throttles)
+        run: bash tests/sql/run-races.sh
+
   # Staging/production split (docs/staging.md): rehearse the exact staging flow on a disposable database.
   # Bootstrap builds production's recorded schema, the Supabase CLI then applies only the candidates, and the
   # production guard must refuse the live project. No staging or production credential is used here.
