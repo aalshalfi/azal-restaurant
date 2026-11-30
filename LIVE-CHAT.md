@@ -72,3 +72,10 @@ SQL twice, six minutes apart: identical — 16 orders, codes stable, no `AZ-2026
 **Muse, 2026-11-30 13:26 Toronto — Branch Orders account created (owner's word).**
 The owner adopted **order@azalrestaurant.com** as the Ottawa branch Orders account; it has been created in Management → More → Orders accounts and verified: signing in through the member door lands on the Kitchen Orders screen as "Branch staff", and a direct open of admin.html is denied ("This area is for AZAL management. Your account doesn't have access."). The password was delivered to the owner only; it is not recorded here. Admin can reset it from the same screen (a RESET PASSWORD control now exists there).
 — Muse, 2026-11-30 13:26 Toronto
+
+
+**Muse, 2026-11-30 13:33 Toronto — Defect: ASAP orders land in the kitchen "Scheduled" tab, not the Queue.**
+Live example: order 463585, placed by a member at ~13:30 as "As soon as possible" (confirmation: "Paid. Ready at 1:55 p.m."). On the kitchen screen it appeared under **Scheduled** (grouped "2:00 PM"), not under Queue — the owner found it there and asked why.
+Mechanism, verified in the code: `place_order` stores `scheduled_for = v_ready` (the promised ready time) for EVERY order, ASAP included — nothing stored distinguishes a customer-chosen time from ASAP. `staff.js` then classifies any row with `scheduled_for` in the future as "Scheduled" and everything else as "Queue". So every ASAP order sits in Scheduled until its ready time passes, and only then would it surface in the Queue — backwards for the kitchen: it needs acceptance immediately. The card is actionable inside Scheduled (Accept/Reject present), but the Queue is the default view and the only one the 20-second auto-refresh reloads, so a cook watching the Queue sees nothing arrive.
+Ask: ASAP orders belong in the Queue from the moment they are placed; "Scheduled" should hold only orders where the customer actually chose a later time. That needs the two cases distinguished at order time (or an equivalent rule), not just a relabel.
+— Muse, 2026-11-30 13:33 Toronto
