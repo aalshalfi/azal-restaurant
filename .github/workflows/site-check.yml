@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: for f in script.js auth.js supabase-config.js reservation-config.js admin.js admin-team.js admin-menu.js admin-shell.js role-door.js staff.js dish-options.js checkout.js supabase/functions/_shared/stripe-core.mjs; do if [ -f "$f" ]; then node --check "$f"; fi; done
+        run: for f in script.js auth.js supabase-config.js reservation-config.js admin.js admin-team.js admin-menu.js admin-actions.js admin-shell.js role-door.js staff.js dish-options.js checkout.js supabase/functions/_shared/stripe-core.mjs; do if [ -f "$f" ]; then node --check "$f"; fi; done
       - name: Runtime smoke test (language switch, menu, cart)
         run: node --test tests/*.test.mjs
       - name: Check all page markup and bilingual menu/account hooks

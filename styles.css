@@ -1223,3 +1223,14 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .admin-menu-editor-actions{display:flex;flex-wrap:wrap;gap:8px}
 .admin-menu-retire{margin-inline-start:auto}
 @media(min-width:1000px){.admin-menu-item{grid-template-columns:minmax(0,1fr) 420px auto;align-items:center}.admin-menu-item>.admin-record-meta{grid-column:1/-1;order:3}.admin-menu-item>.admin-menu-editor{grid-column:1/-1}}
+
+/* Phase 1c: cancel, refund and points adjustment (admin only). */
+.admin-actions{display:grid;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(66,34,14,.15)}
+.admin-actions-form{display:grid;gap:10px;max-width:560px}
+.admin-actions-form textarea,.admin-actions-form input,.admin-actions-form select{width:100%;box-sizing:border-box;font:inherit;min-height:44px;padding:8px 10px;border:1px solid rgba(66,34,14,.35);border-radius:8px;background:#fff;color:#42220E}
+.admin-actions-form .button{min-height:44px}
+.admin-actions-facts{margin:0;padding-left:18px;display:grid;gap:4px}
+.admin-actions-test{font-weight:600;color:#914820}
+.admin-actions-ledger{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.admin-actions-preview{overflow-wrap:anywhere}
+.admin-actions .admin-error{color:#9b1c1c}

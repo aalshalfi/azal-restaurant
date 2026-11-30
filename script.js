@@ -644,7 +644,11 @@ function syncMenu(){
  return AZAL_MENU.refresh().then(changed=>{if(changed){products=AZAL_MENU.items;renderProducts(tabs?.querySelector("button.active")?.dataset.category||"All",search?.value||"");renderCart()}return changed}).catch(()=>false);
 }
 if(!primeMenuSync()){renderProducts();renderCart();loadMenu().then(syncMenu)}else syncMenu();
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncMenu()});
+// Coming back to the page re-reads at once. Switching tabs fires visibilitychange; switching windows or apps
+// fires only focus, and a page restored from the back/forward cache fires only pageshow (Muse's live check, 2026-11-30).
+let menuSyncAt=0;const syncSoon=()=>{const now=Date.now();if(now-menuSyncAt<1500)return;menuSyncAt=now;syncMenu()};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncSoon()});
+window.addEventListener?.("focus",syncSoon);window.addEventListener?.("pageshow",e=>{if(e&&e.persisted)syncSoon()});
 if(typeof setInterval==="function")setInterval(()=>{if(document.visibilityState!=="hidden")syncMenu()},60000);
 
 productGrid?.addEventListener("click",e=>{const b=e.target.closest("[data-add]")||e.target.closest("[data-options]");if(!b)return;const ask=!b.dataset.add;const id=String(b.dataset.add||b.dataset.options);const item=products.find(x=>x.id===id);if(!item||item.available===false)return;const put=key=>{cart.set(key,(cart.get(key)||0)+1);renderCart();announce(t("cartLive").replace("{dish}",dishName(key)));const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",search?.value||"");productGrid.querySelector(`[data-add="${id}"]`)?.focus()};if(OPT&&OPT.hasOptions(item)&&typeof OPT.open==="function"&&(ask||OPT.needsChoice(item))){OPT.open(item,{onAdd:put,returnTo:b});return}put(id);});

@@ -902,3 +902,10 @@ completion and says "ادمج الفروع الخضراء السليمة الم�
 | `admin.js`, `admin-team.js`, `tests/admin-polish.browser.mjs`, HTML cache version | Claude | `claude/project-thread-f7apk5` | Four confirmed admin defects fixed and pinned; PR open for review. Released on merge. |
 | Phase 1 (standalone admin shell, menu manager, cancel/refund/points) | Claude | next `claude/*` branches | Planned, owner said start 2026-11-29 21:50 EST. Will claim files before each starts. |
 | `admin.html`, `admin-shell.js`, `admin-menu.js`, `menu-source.js`, `script.js` (language lock only), `styles.css` (admin block), `supabase/migrations/0024_menu_manager.sql`, `docs/apply-0024.md`, admin tests, `tests/sql/*` | Claude | `claude/project-thread-f7apk5` (PR #132) | Phase 1a and 1b plus "management is English only" (owner, 2026-11-29 22:15). 0024 applied to staging (run 46345051574). Production: owner approved 22:13, applied by hand per `docs/apply-0024.md`, then merge. Released on merge. |
+
+## 2026-11-30 06:00 EST — Claude claim: Phase 1c, cancel/refund (T-20) and points adjustment (T-13)
+
+| Files | Owner | Branch | Status |
+|---|---|---|---|
+| `supabase/migrations/0025_admin_cancel_refund_points.sql`, `admin-actions.js` (new), `admin.js` (data attributes only), `admin.html`, `member-history.js`, `pulse.js`, `script.js` + `menu-source.js` (menu re-read on focus), `styles.css` (admin block), HTML cache version, `docs/apply-0025.md`, tests | Claude | `claude/project-thread-f7apk5` | Owner: "نبدأ مرحلة جديدة" (2026-11-30 05:22). 0025 goes to staging under the standing rule. Production only on the owner's word. Released on merge. |
+
