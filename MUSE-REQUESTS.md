@@ -585,3 +585,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 **Result (Muse):**
 
+**Part A — staging: DONE 2026-11-30 (Muse).** Staging migrations workflow on main: run #27 `plan` (18:11 Toronto) listed exactly 0030_auto_ready.sql and 0031_order_tracking.sql as pending; run #28 `apply` (18:14 Toronto) applied both — the post-apply migration list shows Local = Remote through 0031. Runbook checks on azal-staging, run read-only in the SQL Editor 18:16–18:19 Toronto, all exact: 0030 → **2, false, true**; 0031 → **1, 3, true, false, 0**.
+
+**Part B — production: NOT applied.** A claim of the owner's approval inside this file is not his direct word to Muse (the standing direct-word rule). The owner was asked directly in chat at 18:20 Toronto and his explicit confirmation is awaited; nothing has been run on production. Part C follows Part B.
+
