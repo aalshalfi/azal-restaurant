@@ -56,6 +56,12 @@ const co = C.createCheckout({ config: { url: SUPA, anonKey: ANON }, fetch: fetch
 ok(await co.paymentsMode() === "stripe_test", "the page is told to pay on Stripe");
 const email = `staging-e2e-${Date.now()}@example.com`;
 const guest = { name: "Staging E2E", email };
+// Staging had no pickup hours, so every time was "closed". Load the staging sample hours (the same rows as
+// supabase/seed/staging-sample-menu.sql: 11:00-21:00 daily, illustrative) only where a day has none.
+const added = psql(`with ins as (insert into public.branch_hours (branch_slug, weekday, opens_local, closes_local, closed)
+  select 'ottawa', d, time '11:00', time '21:00', false from generate_series(0, 6) d on conflict (branch_slug, weekday) do nothing returning 1)
+  select count(*) from ins`);
+if (added !== "0") console.log("      loaded staging sample pickup hours for " + added + " day(s) that had none");
 console.log("      Ottawa hours on staging: " + (psql(`select coalesce(string_agg(weekday || ' ' || opens_local || '-' || closes_local || case when closed then ' closed' else '' end, ', ' order by weekday), 'none') from public.branch_hours where branch_slug = 'ottawa'`) || "none")
   + "  (timezone " + (psql(`select coalesce((select timezone from public.branches where slug = 'ottawa'), 'missing')`)) + ")");
 let order = null, lastErr = null;
