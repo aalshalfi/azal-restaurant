@@ -1310,3 +1310,39 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .staff-order footer .staff-act{flex:1;border-radius:10px}
 .staff-order footer .staff-act.is-next{background:var(--brown);border-color:var(--brown);color:#fff}
 @media(min-width:1000px){ .staff-col .staff-order footer{flex-wrap:wrap} .staff-col .staff-order footer>span:first-child{flex-basis:100%} }
+/* 0029 partial availability: the customer's choice (concept docs/design-concepts/2026-11-30-partial-availability.png) */
+.order-page{max-width:560px;margin:0 auto;padding-top:32px}
+.order-page-title{font-size:clamp(30px,6vw,42px);margin:0 0 14px}
+.removal-slot:empty{display:none}
+.removal-slot{max-width:560px;margin:0 auto 18px}
+.removal-banner{margin:0 0 16px;padding:16px;border-radius:16px;background:#fff;border:2px solid #b7791f;color:var(--brown)}
+.removal-banner.is-done{border-color:#c5d8c7;background:#f2f7f2;font-size:16px;line-height:1.5}
+.removal-banner h2{margin:6px 0;font-size:21px}
+.removal-banner p{margin:0 0 12px;font-size:15px;line-height:1.5}
+.removal-timer{display:inline-block;padding:2px 9px;border-radius:8px;background:#fdf0d5;color:#8a5a12;font-size:12px;font-weight:800}
+.removal-sum{display:flex;justify-content:space-between;gap:12px;margin:8px 0;padding:10px 12px;border-radius:10px;background:#fbf3e6;font-size:15px}
+.removal-sum.is-refund{background:#eef5ee}
+.removal-yes,.removal-no{display:block;width:100%;min-height:50px;margin-top:10px;border-radius:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.removal-yes{border:0;background:var(--brown);color:#fff}
+.removal-no{border:1px solid #e3bba5;background:#fff;color:var(--clay)}
+.removal-yes:disabled,.removal-no:disabled{opacity:.6;cursor:wait}
+.removal-note{margin:12px 0 0!important;font-size:13px!important;color:var(--muted)}
+.removal-error{color:#a8322a;font-weight:700}
+.removal-email{display:grid;gap:10px}.removal-email label{display:grid;gap:6px;font-weight:700}
+.removal-email input{min-height:46px;padding:0 12px;border:1px solid #cbb79f;border-radius:10px;font:inherit}
+/* Kitchen: marking missing items, and the order waiting for the customer */
+.staff-order.is-awaiting{border-left-color:#b7791f}[dir=rtl] .staff-order.is-awaiting{border-right-color:#b7791f}
+.staff-age.is-awaiting{background:#fdf0d5;color:#8a5a12}
+.staff-partial-link{display:block;margin:10px auto 0;min-height:36px;padding:0 8px;border:0;background:none;color:var(--clay);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+.staff-pick{list-style:none;margin:8px 0;padding:0}
+.staff-pick li{border-bottom:1px dashed #eadfd2}
+.staff-pick button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:var(--brown);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.staff-pick .box{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:6px;border:2px solid #cbb79f;color:#fff;font-size:13px}
+.staff-pick button[aria-pressed=true]{color:#b3261e}.staff-pick button[aria-pressed=true] .box{background:#b3261e;border-color:#b3261e}
+.staff-pick button[aria-pressed=true] .nm{text-decoration:line-through}
+.staff-pick .amt{margin-inline-start:auto;font-size:13px;color:var(--muted)}
+.staff-pick-sum{display:flex;justify-content:space-between;margin:8px 0;padding:10px;border-radius:10px;background:#fbf3e6;font-size:14px}
+.staff-items li.is-removed{color:var(--muted);text-decoration:line-through}
+.staff-order.is-awaiting{background:#fbf6ee;opacity:.92}.staff-order.is-awaiting .staff-code{color:#7a6a5c}
+.staff-awaiting-line{margin:6px 0 2px;color:#6b5a4c;font-size:.95rem}.staff-awaiting-line b{color:#42220E}
+.staff-awaiting-note{margin:2px 0 0;color:#7a6a5c;font-size:.85rem}.staff-awaiting-guest{color:#914820}

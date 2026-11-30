@@ -68,6 +68,8 @@ suite prod-pause-ready-by tests/sql/pause-ready-by-behaviour.sql  0002 0003 0004
 suite full-pause-ready-by tests/sql/pause-ready-by-behaviour.sql  full
 suite prod-asap-reject  tests/sql/asap-reject-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0028
 suite full-asap-reject  tests/sql/asap-reject-behaviour.sql  full
+suite prod-partial      tests/sql/partial-availability-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0029
+suite full-partial      tests/sql/partial-availability-behaviour.sql  full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -106,6 +108,18 @@ elif grep -q 'FAIL  an accepted order cannot be rejected  (got ok' "$log" && gre
   echo "PASS  without 0028, an accepted order is rejected and nothing marks an order ASAP (the owner's two defects)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the ASAP/reject suite failed without 0028, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0029 the partial-availability suite must FAIL (no way to ask the customer)"
+db=azal_suite_pin29
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/partial-availability-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the partial suite passed WITHOUT 0029, so it does not pin the feature"; fails=$((fails+1))
+elif grep -q 'FAIL  the kitchen marks the Chai as missing  (got function public.azal_kitchen_propose_removal' "$log"; then
+  echo "PASS  without 0029, the kitchen cannot mark missing items (the owner's gap)"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the partial suite failed without 0029, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 

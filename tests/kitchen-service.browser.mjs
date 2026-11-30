@@ -13,7 +13,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); 
 const b = nullConfig(await chromium.launch()); const port = srv.address().port;
 const ago = (m) => new Date(Date.now() - m * 60000).toISOString(), ahead = (m) => new Date(Date.now() + m * 60000).toISOString();
 
-async function open({ old = false, width = 390, lang = "en", empty = false } = {}) {
+async function open({ old = false, width = 390, lang = "en", empty = false, partial = false } = {}) {
   const page = await b.newPage({ viewport: { width, height: 900 } });
   const orders = [
     { id: "a1", order_code: "111111", pickup_slot: null, user_id: null, customer_note: null, fulfilment_status: "placed", placed_at: ago(4), total_cents: 2824, order_items: [{ quantity: 1, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi" }] },
@@ -22,6 +22,12 @@ async function open({ old = false, width = 390, lang = "en", empty = false } = {
     { id: "a4", order_code: "444444", pickup_slot: null, user_id: "m1", customer_note: null, fulfilment_status: "preparing", placed_at: ago(30), ready_by: ago(2), total_cents: 902, order_items: [{ quantity: 1, item_name_en_snapshot: "Fahsa", item_name_fr_snapshot: "Fahsa" }] },
   ];
   if (empty) orders.length = 0;
+  if (partial) { // 0029 fixture: same order as tests/sql/partial-availability-behaviour.sql (refund for the Chai: $5.10)
+    orders.length = 0;
+    orders.push({ id: "p1", order_code: "555555", pickup_slot: null, user_id: null, customer_note: null, fulfilment_status: "placed", placed_at: ago(4), subtotal_cents: 6351, discount_cents: 0, tax_rate_bps: 1300, total_cents: 7177, removal_state: null,
+      order_items: [{ id: "i1", quantity: 2, line_total_cents: 4998, item_name_en_snapshot: "Lamb Mandi" }, { id: "i2", quantity: 1, line_total_cents: 451, item_name_en_snapshot: "Adeni Chai" }, { id: "i3", quantity: 1, line_total_cents: 902, item_name_en_snapshot: "Hummus" }] },
+      { id: "p2", order_code: "666666", pickup_slot: null, user_id: "m1", customer_note: null, fulfilment_status: "placed", placed_at: ago(1), total_cents: 451, removal_state: null, order_items: [{ id: "j1", quantity: 1, line_total_cents: 451, item_name_en_snapshot: "Adeni Chai" }] });
+  }
   const calls = []; let paused = null, reason = null;
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
   await page.addInitScript((l) => localStorage.setItem("azal-language", l), lang);
@@ -31,6 +37,8 @@ async function open({ old = false, width = 390, lang = "en", empty = false } = {
     if (u.includes("azal_staff_can_access")) return r.fulfill({ json: true });
     if (u.includes("azal_branch_pause_orders")) { const bd = r.request().postDataJSON(); calls.push(["pause", bd]); if (old) return r.fulfill({ status: 404, json: { message: "not found" } }); paused = bd.p_minutes ? ahead(bd.p_minutes) : null; reason = paused ? bd.p_reason : null; return r.fulfill({ json: { orders_paused_until: paused, orders_paused_reason: reason } }); }
     if (u.includes("azal_kitchen_set_ready_by")) { const bd = r.request().postDataJSON(); calls.push(["ready_by", bd]); return old ? r.fulfill({ status: 404, json: {} }) : r.fulfill({ json: { order_id: bd.p_order, ready_by: ahead(bd.p_minutes) } }); }
+    if (u.includes("azal_kitchen_settle_removals")) { calls.push(["settle", r.request().postDataJSON()]); return r.fulfill({ json: 0 }); }
+    if (u.includes("azal_kitchen_propose_removal")) { const bd = r.request().postDataJSON(); calls.push(["propose", bd]); const o = orders.find((x) => x.id === bd.p_order); Object.assign(o, { removal_state: "pending", removal_deadline: ahead(10), removal_refund_cents: 510 }); o.order_items.forEach((i) => { if (bd.p_item_ids.includes(i.id)) i.missing_at = new Date().toISOString(); }); return r.fulfill({ json: { order_id: o.id, refund_cents: 510 } }); }
     if (u.includes("/rest/v1/branches")) return old ? r.fulfill({ status: 400, json: { message: "column does not exist" } }) : r.fulfill({ json: [{ orders_paused_until: paused, orders_paused_reason: reason }] });
     if (u.includes("staff_update_order")) { const bd = r.request().postDataJSON(); calls.push(["act", bd]); const o = orders.find((x) => x.id === bd.p_order); o.fulfilment_status = { accept: "accepted", ready: "ready", hand_over: "handed_over" }[bd.p_action]; return r.fulfill({ json: { order_id: o.id, fulfilment_status: o.fulfilment_status } }); }
     if (u.includes("/rest/v1/orders")) {
@@ -112,6 +120,35 @@ const card = (p, c) => p.locator(".staff-order", { hasText: c });
   const e = await open({ empty: true });
   ok(/All caught up/.test(await e.page.locator(".staff-empty").textContent()) && await e.page.locator(".staff-seg").count() === 0, "empty queue: a calm message, no switch");
   await e.page.close(); }
+
+{ // 0029 partial availability (concept docs/design-concepts/2026-11-30-partial-availability.png).
+  const { page, calls } = await open({ partial: true });
+  ok(calls.some((c) => c[0] === "settle" && c[1].p_branch_slug === "ottawa"), "each load first settles the proposals whose 10 minutes have passed");
+  ok(await card(page, "555555").locator(".staff-partial-link").count() === 1, "a new order with several items offers the small “Something is out of stock?” link");
+  ok(await card(page, "666666").locator(".staff-partial-link").count() === 0, "a one-item order does not (Reject covers it)");
+  await card(page, "555555").locator(".staff-partial-link").click();
+  ok(await card(page, "555555").locator(".staff-pick-item").count() === 3 && await card(page, "555555").locator(".staff-partial-send").isDisabled(), "the card lists its items to tap; Ask the customer waits for a choice");
+  await card(page, "555555").locator(".staff-pick-item[data-item='i2']").click();
+  ok(/\$5\.10/.test(await card(page, "555555").locator(".staff-pick-sum").textContent()), "marking the Chai shows the refund with tax: $5.10 (same as the SQL suite)");
+  ok(/−\$4\.51/.test(await card(page, "555555").locator(".staff-pick-item[data-item='i2']").textContent()), "the marked item shows its own price struck off");
+  for (const id of ["i1", "i3"]) await card(page, "555555").locator(`.staff-pick-item[data-item='${id}']`).click();
+  ok(await card(page, "555555").locator(".staff-partial-send").isDisabled() && /use Reject/.test(await card(page, "555555").textContent()), "marking everything says to reject instead and cannot be sent");
+  for (const id of ["i1", "i3"]) await card(page, "555555").locator(`.staff-pick-item[data-item='${id}']`).click();
+  await card(page, "555555").locator(".staff-partial-send").click();
+  await page.waitForSelector(".staff-order.is-awaiting");
+  const pr = calls.find((c) => c[0] === "propose");
+  ok(pr && pr[1].p_order === "p1" && JSON.stringify(pr[1].p_item_ids) === '["i2"]' && pr[1].p_prep_minutes === 20, "Ask the customer sends the order, the marked item and the ready-in time");
+  const aw = card(page, "555555");
+  ok(/Waiting for customer · (9|10) min left/.test(await aw.locator(".staff-age").textContent()) && await aw.locator(".staff-act").count() === 0, "the card turns into the amber waiting state with a countdown and no buttons");
+  ok(/Without: 1× Adeni Chai · \$5\.10 back if they continue/.test(await aw.locator(".staff-awaiting-line").textContent()), "it names the missing item and the refund, as in the concept");
+  ok(/call them/.test(await aw.textContent()) && await aw.locator(".staff-items").count() === 0, "for a guest it says to call them; the full item list is folded away while waiting");
+  ok(!(await page.locator(".staff-alarm").textContent().catch(() => "")).includes("555555"), "an order waiting on its customer does not ring the alarm");
+  await page.close(); }
+
+{ // A server without 0029: no link, the queue loads as before.
+  const { page } = await open();
+  ok(await page.locator(".staff-partial-link").count() === 0, "without 0029 (no removal_state column) the link never shows");
+  await page.close(); }
 
 { // A server without 0027: the queue still loads and Accept still works.
   const { page, calls } = await open({ old: true });
