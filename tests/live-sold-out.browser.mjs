@@ -48,5 +48,14 @@ const settle = (p, slug, want) => p.waitForFunction(([s, w]) => document.querySe
   ok(reads.length >= 2 && !(await card(p, FAHSA).getAttribute("class")).includes("is-sold-out") && await card(p, FAHSA).locator("[data-add]").count() === 1, "returning to the tab re-reads it: a lapsed pause brings the Add button back");
   await p.close(); }
 
+{ // Coming back from another window or app fires only focus (Muse's live check, 2026-11-30): that re-reads too.
+  const { p, reads } = await open((n) => n === 1 ? rows({}) : rows({ [FAHSA]: { sold_out_until: future } }));
+  await p.waitForTimeout(1700);
+  ok(!(await card(p, FAHSA).getAttribute("class")).includes("is-sold-out"), "available on open");
+  await p.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await settle(p, FAHSA, true);
+  ok(reads.length >= 2 && (await card(p, FAHSA).getAttribute("class")).includes("is-sold-out"), "window focus re-reads at once: the pause shows without a reload");
+  await p.close(); }
+
 await b.close(); srv.close();
 if (fails) { console.log(fails + " failing"); process.exit(1); } else console.log("all passed");

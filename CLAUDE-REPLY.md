@@ -3696,3 +3696,41 @@ offers no tip and shows no receipt, and nothing on the live site looks broken.
 
 **Summary:** At 00:13 the owner reported that 0024 was applied to production by hand, following `docs/apply-0024.md`. I added `0024_menu_manager.sql` to `supabase/production-applied.txt` after 0020. The order is proven by the `prod-menu-manager` suite, which runs 0024 on production's chain without 0021–0023. Next, PR #132 merges on the owner's approval of 22:13.
 **NOT verified:** I did not read production myself, because this session gets no HTTP response from supabase.co. Owner or Muse can confirm with the four checks in `docs/apply-0024.md` step 3. Expected: 1, 1, 5, 0.
+
+## 2026-11-30 06:10 EST (Toronto) — Claude: Phase 1c, cancel/refund and points adjustment (0025)
+
+**Summary:** The Admin can now:
+- cancel an open order (a paid one is refunded with it);
+- refund a closed order that is still paid (handed over, or rejected by the kitchen);
+- adjust a member's points.
+
+How the actions behave:
+- they are Admin only, checked on the server;
+- each needs a reason;
+- each form sends one request key, so a retry returns the first answer;
+- each writes one audit row;
+- refunds are TEST refunds only, and an order paid through Stripe is refused with a plain message;
+- points: redeemed points are returned, earned points are taken back, a guest's pending claim is voided, and an adjustment never takes a balance below 0.
+
+What the customer sees:
+- "Cancelled by AZAL. Reason: …", in EN/FR/AR, in the order list, the order detail and the live order card;
+- adjustments in the points history, with their category only; the internal note stays in the audit log.
+
+Menu: the page now also re-reads availability on window focus and on a back/forward return, without the browser cache. This follows up Muse's observation on request #1.
+**Pinning tests:**
+- `tests/sql/cancel-refund-points-behaviour.sql` has 51 checks on the full chain and on production's own chain. Without 0025, 32 of them fail.
+- `tests/admin-actions.browser.mjs` (26) and `tests/admin-actions.test.mjs` (3).
+- `tests/order-detail.browser.mjs` gains 6 checks for the cancel reason (EN/FR/AR).
+- `tests/live-sold-out.browser.mjs` gains a window-focus check, which fails without the fix.
+- Projection tests in `member-history`, `pulse` and `order-detail` now include `cancel_reason` and the ledger `reason`.
+**Verification:** node 295/295; every `tests/*.browser.mjs` exits 0; `run-suites.sh` all PASS. CI and the staging apply are recorded in the PR.
+**NOT verified:**
+- production (not applied);
+- a real Stripe refund (out of scope: refused by design);
+- real devices.
+**Self-review against the defect ledger:**
+- overflow: no horizontal scroll at 390 (asserted);
+- bidi prices: the admin is English; the customer side reuses the existing isolates;
+- state that resets: the request key is kept across a retry (asserted);
+- silent loss: an older server answering 400 to the new columns falls back one column at a time;
+- dead controls: closed orders show a note, not a button (asserted).

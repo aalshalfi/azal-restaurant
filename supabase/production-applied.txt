@@ -6,7 +6,8 @@
 # Update this file in the same commit that records a production apply (docs/owner-readiness.md).
 # Sources: SPEC.md (0001-0004, 0006-0010, 0013-0017), BOARD.md T-06 (0012, lead-applied),
 # docs/owner-readiness.md A1-A3 (0019, then 0018, then 0020, owner 2026-11-29 14:07);
-# 0024 by the owner in the SQL Editor per docs/apply-0024.md (reported 2026-11-30 00:13 Toronto, PR #132).
+# 0024 by the owner in the SQL Editor per docs/apply-0024.md (reported 2026-11-30 00:13 Toronto, PR #132);
+# 0025 by Muse in the SQL Editor per docs/apply-0025.md (MUSE-REQUESTS #2, 2026-11-30 06:26 Toronto, PR #134).
 # NOT on production yet: 0005 (reservations, gated on a real email sender), 0021 (tip and HST), 0022, 0023.
 0002_p2_fixes.sql
 0003_membership_provisioning.sql
@@ -26,3 +27,4 @@
 0018_claim_links_orders.sql
 0020_menu_trilingual.sql
 0024_menu_manager.sql
+0025_admin_cancel_refund_points.sql

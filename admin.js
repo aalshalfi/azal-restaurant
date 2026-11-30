@@ -194,7 +194,7 @@
     customers.append(cform,el("p","admin-note",L("showing",{n:num(shownEnd),total:num(directoryTotal)})));
     if(!directoryRows.length) customers.append(el("p","admin-note",L("noCustomers")));
     for(const p of directoryRows){
-      const card=el("article","admin-record"); card.dataset.userId=p.user_id;
+      const card=el("article","admin-record"); card.dataset.userId=p.user_id; card.dataset.balance=String(Number(p.balance||0));
       card.append(el("strong",null,p.display_name||"—"),el("span","admin-record-meta",L("memberNo")+": "+(p.member_number==null?"—":memberNo(p.member_number))),
         el("span","admin-record-meta",(p.phone||"—")+" · "+L("balance")+": "+num(p.balance||0)),
         el("span","admin-record-meta",p.email||"—"),
@@ -228,7 +228,7 @@
     }
     if(orderRows.length>orderVisible){const more=el("button","button admin-detail-button",L("more"));more.type="button";more.addEventListener("click",()=>{orderVisible+=100;paint();});orders.append(more);}
     if(detailRow){
-      const d=el("section","admin-panel admin-order-detail");d.append(el("h2",null,L("order")+" "+publicCode(detailRow)));
+      const d=el("section","admin-panel admin-order-detail");d.dataset.orderId=detailRow.id;d.dataset.orderCode=publicCode(detailRow);d.dataset.status=detailRow.fulfilment_status;d.dataset.paymentStatus=detailRow.payment_status;d.dataset.totalCents=String(detailRow.total_cents||0);d.dataset.redeemedPoints=String(detailRow.redeemed_points||0);d.append(el("h2",null,L("order")+" "+publicCode(detailRow)));
       const cust=detailRow.customer;
       for(const [k,v] of [["customer",cust?((cust.display_name||"—")+" · "+(cust.phone||"—")+" · "+(cust.email||"—")+" · #"+(cust.member_number||"—")):(detailRow.guest_name||L("guest")+" · "+(detailRow.guest_email||"")+" · "+(detailRow.contact_phone||""))],["branchLabel",detailRow.branch_slug],["fulfilment",L(detailRow.fulfilment_status)],["payment",L(detailRow.payment_status)],["subtotal",money(detailRow.subtotal_cents)],["discount",money(detailRow.discount_cents)],["tax",money(detailRow.tax_cents)+" ("+(Number(detailRow.tax_rate_bps||0)/100)+"%)"],["total",money(detailRow.total_cents)],["note",detailRow.customer_note||"—"]])d.append(el("p","admin-line",L(k)+": "+v));
       d.append(el("h3",null,L("items")));

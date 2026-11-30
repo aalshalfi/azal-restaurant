@@ -30,7 +30,7 @@
         async function allLedger() {
           const rows = [];
           for (let offset = 0; ; offset += PAGE) {
-            const page = await get("/rest/v1/points_ledger?select=id,entry_type,delta_points,created_at,order_id&user_id=eq." + u + "&order=created_at.desc,id.desc&limit=" + PAGE + "&offset=" + offset, s.access_token);
+            const page = await get("/rest/v1/points_ledger?select=id,entry_type,delta_points,created_at,order_id,reason&user_id=eq." + u + "&order=created_at.desc,id.desc&limit=" + PAGE + "&offset=" + offset, s.access_token);
             rows.push(...page);
             if (page.length < PAGE) return rows;
             // Safety cap: never present a partial ledger as complete. 200 pages x 500 rows = 100,000 entries.
@@ -38,12 +38,14 @@
           }
         }
         const [orders, ledgerAll] = await Promise.all([
-          get("/rest/v1/orders?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,rejection_reason,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
-            "&user_id=eq." + u + "&order=placed_at.desc&limit=20", s.access_token).catch((e) => {
-              if (e.status !== 400) throw e;
-              return get("/rest/v1/orders?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
-                "&user_id=eq." + u + "&order=placed_at.desc&limit=20", s.access_token);
-            }),
+          (async () => {
+            // Newest column first (0025 cancel_reason, 0012 rejection_reason); an older server answers 400 and we step back.
+            for (const extra of [",rejection_reason,cancel_reason", ",rejection_reason", ""]) {
+              try { return await get("/rest/v1/orders?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
+                "&user_id=eq." + u + "&order=placed_at.desc&limit=20", s.access_token); }
+              catch (e) { if (e.status !== 400 || extra === "") throw e; }
+            }
+          })(),
           allLedger()
         ]);
         return { orders, ledger: ledgerAll.slice(0, 50), cups: cupsFrom(ledgerAll), entries: ledgerAll.length, total: ledgerAll.reduce((a, r) => a + Number(r.delta_points || 0), 0) };
@@ -63,7 +65,7 @@
         let rows;
         // Newest columns first (0012 rejection_reason, 0010 contact_phone, 0006 points); each older server answers 400 and we step back once.
         rows = null;
-        for (const extra of [",discount_cents,redeemed_points,contact_phone,rejection_reason", ",discount_cents,redeemed_points,contact_phone", ",discount_cents,redeemed_points", ""]) {
+        for (const extra of [",discount_cents,redeemed_points,contact_phone,rejection_reason,cancel_reason", ",discount_cents,redeemed_points,contact_phone,rejection_reason", ",discount_cents,redeemed_points,contact_phone", ",discount_cents,redeemed_points", ""]) {
           try { rows = await get(q(DETAIL_COLS + extra), s.access_token); break; }
           catch (e) { if (e.status !== 400) throw e; }
         }
@@ -96,7 +98,7 @@
     const stages = withPending(timeline);
     return { id: r.id, code: code(r), lines, subtotal: Number(r.subtotal_cents), discount: Number(r.discount_cents || 0), points: Number(r.redeemed_points || 0),
       tax: Number(r.tax_cents), rateBps: Number(r.tax_rate_bps), total: Number(r.total_cents), pickup: r.scheduled_for || r.pickup_slot || null,
-      note: r.customer_note || null, phone: r.contact_phone || null, reason: r.rejection_reason || null, status: r.fulfilment_status, payment: r.payment_status, timeline, stages };
+      note: r.customer_note || null, phone: r.contact_phone || null, reason: r.rejection_reason || null, cancelReason: r.cancel_reason || null, status: r.fulfilment_status, payment: r.payment_status, timeline, stages };
   }
 
   // V3 "Majlis as hospitality": one qahwa cup per collected paid order (earn rows minus reversals). The exact
@@ -115,7 +117,7 @@
       total: "Balance: {n} points", code: "Code {code}", pickup: "Pickup {time}", more: "and {n} more",
       st_placed: "Received", st_accepted: "Accepted", st_preparing: "Preparing", st_ready: "Ready for pickup", st_handed_over: "Collected", st_cancelled: "Cancelled", notYet: "not yet", st_rejected: "Rejected by the kitchen", rejectionReason: "Reason: {reason}", rejectionPaid: "This rejection does not refund your payment automatically; a refund is handled separately.", t_rejected: "Rejected by the kitchen",
       pay_unpaid: "Not paid", pay_paid: "Paid", pay_refunded: "Refunded", pay_voided: "Voided",
-      e_earn: "Earned", e_redeem: "Used", e_earn_reversal: "Reversed", e_redeem_refund: "Returned",
+      e_adjustment: "Adjusted by AZAL", adj_goodwill: "Goodwill", adj_correction: "Correction", adj_missed_points: "Missed points", adj_other: "Other", cancelReason: "Cancelled by AZAL. Reason: {reason}", e_earn: "Earned", e_redeem: "Used", e_earn_reversal: "Reversed", e_redeem_refund: "Returned",
       forOrder: "order {code}", error: "We couldn’t load your history. Refresh to try again.",
       cups: "{n} cups of qahwa poured for you: one for each order you collected.", cupsOne: "1 cup of qahwa poured for you: one for each order you collected.", cupsMore: "+{n}",
       details: "Order details", hide: "Hide details", each: "{price} each", subtotal: "Subtotal", pointsLine: "Majlis points ({n})", hst: "HST ({rate}%)", grand: "Total",
@@ -125,7 +127,7 @@
       total: "Solde : {n} points", code: "Code {code}", pickup: "Retrait {time}", more: "et {n} de plus",
       st_placed: "Reçue", st_accepted: "Acceptée", st_preparing: "En préparation", st_ready: "Prête à emporter", st_handed_over: "Récupérée", st_cancelled: "Annulée", notYet: "pas encore", st_rejected: "Refusée par la cuisine",       rejectionReason: "Motif : {reason}", rejectionPaid: "Ce refus ne rembourse pas automatiquement votre paiement\u00a0; le remboursement est traité séparément.", t_rejected: "Refusée par la cuisine",
       pay_unpaid: "Non payée", pay_paid: "Payée", pay_refunded: "Remboursée", pay_voided: "Annulée",
-      e_earn: "Gagnés", e_redeem: "Utilisés", e_earn_reversal: "Retirés", e_redeem_refund: "Rendus",
+      e_adjustment: "Ajustés par AZAL", adj_goodwill: "Geste commercial", adj_correction: "Correction", adj_missed_points: "Points manquants", adj_other: "Autre", cancelReason: "Annulée par AZAL. Motif\u00a0: {reason}", e_earn: "Gagnés", e_redeem: "Utilisés", e_earn_reversal: "Retirés", e_redeem_refund: "Rendus",
       forOrder: "commande {code}", error: "Impossible de charger votre historique. Actualisez pour réessayer.",
       cups: "{n} tasses de qahwa servies pour vous\u00a0: une pour chaque commande récupérée.", cupsOne: "1 tasse de qahwa servie pour vous\u00a0: une pour chaque commande récupérée.", cupsMore: "+{n}",
       details: "Détails de la commande", hide: "Masquer les détails", each: "{price} chacun", subtotal: "Sous-total", pointsLine: "Points Majlis ({n})", hst: "TVH ({rate}\u00a0%)", grand: "Total",
@@ -135,7 +137,7 @@
       total: "الرصيد: {n} نقطة", code: "الرمز {code}", pickup: "الاستلام {time}", more: "و{n} أخرى",
       st_placed: "وصلنا طلبك", st_accepted: "قُبل", st_preparing: "قيد التحضير", st_ready: "جاهز للاستلام", st_handed_over: "تم الاستلام", st_cancelled: "أُلغي", notYet: "لم يحدث بعد", st_rejected: "اعتذر المطبخ عن الطلب", rejectionReason: "السبب: {reason}", rejectionPaid: "هذا الرفض لا يُعيد مبلغك تلقائياً؛ يُعالَج الاسترداد بشكل منفصل.", t_rejected: "اعتذر المطبخ عن الطلب",
       pay_unpaid: "غير مدفوع", pay_paid: "مدفوع", pay_refunded: "مُسترد", pay_voided: "مُلغى",
-      e_earn: "مكتسبة", e_redeem: "مستخدمة", e_earn_reversal: "مسحوبة", e_redeem_refund: "مُعادة",
+      e_adjustment: "تعديل من أزال", adj_goodwill: "مبادرة طيبة", adj_correction: "تصحيح", adj_missed_points: "نقاط لم تُحتسب", adj_other: "أخرى", cancelReason: "ألغى أزال الطلب. السبب: {reason}", e_earn: "مكتسبة", e_redeem: "مستخدمة", e_earn_reversal: "مسحوبة", e_redeem_refund: "مُعادة",
       forOrder: "الطلب {code}", error: "تعذّر تحميل سجلّك. حدّث الصفحة وحاول مرة أخرى.",
       cups: "صببنا لك {n} فناجين قهوة: فنجان عن كل طلب استلمته.", cupsOne: "صببنا لك فنجان قهوة: فنجان عن كل طلب استلمته.", cupsMore: "+{n}",
       details: "تفاصيل الطلب", hide: "إخفاء التفاصيل", each: "{price} للواحد", subtotal: "المجموع قبل الضريبة", pointsLine: "نقاط المجلس ({n})", hst: "ضريبة المبيعات ({rate}%)", grand: "المجموع",
@@ -187,6 +189,7 @@
     if (d.phone) { const ph = el("p", "mh-detail-meta", L("phoneLine", { phone: "" })); const sp = el("span", null, d.phone); sp.dir = "ltr"; ph.append(sp); panel.append(ph); }
     if (d.note) panel.append(el("p", "mh-detail-meta mh-detail-note", L("note", { note: d.note })));
     if (d.reason) { const reason = el("p", "mh-detail-meta mh-rejection-reason", L("rejectionReason", { reason: d.reason })); reason.style.overflowWrap = "anywhere"; panel.append(reason); if (d.payment === "paid") panel.append(el("p", "mh-detail-meta mh-rejection-paid", L("rejectionPaid"))); }
+    if (d.cancelReason) { const cr = el("p", "mh-detail-meta mh-cancel-reason", L("cancelReason", { reason: d.cancelReason })); cr.style.overflowWrap = "anywhere"; panel.append(cr); }
     if (d.timeline.length) {
       const tl = el("ol", "mh-timeline"); tl.setAttribute("aria-label", L("timeline"));
       for (const t of d.stages) {
@@ -231,7 +234,8 @@
         const shown = items.slice(0, 3).join(", ") + (items.length > 3 ? " " + L("more", { n: items.length - 3 }) : "");
         const status = [L("st_" + (r.rejection_reason ? "rejected" : r.fulfilment_status)), L("pay_" + r.payment_status)];
         if (r.rejection_reason) { status.push(L("rejectionReason", { reason: r.rejection_reason })); if (r.payment_status === "paid") status.push(L("rejectionPaid")); }
-        if (r.pickup_slot && !r.rejection_reason) status.push(L("pickup", { time: when(r.pickup_slot, { hour: "numeric", minute: "2-digit" }) }));
+        if (r.cancel_reason) status.push(L("cancelReason", { reason: r.cancel_reason }));
+        if (r.pickup_slot && !r.rejection_reason && !r.cancel_reason) status.push(L("pickup", { time: when(r.pickup_slot, { hour: "numeric", minute: "2-digit" }) }));
         const isOpen = open.has(r.id);
         const btn = el("button", "mh-toggle text-link", isOpen ? L("hide") : L("details"));
         btn.type = "button"; btn.id = "mhb-" + r.id; btn.setAttribute("aria-expanded", String(isOpen)); btn.setAttribute("aria-controls", "mhd-" + r.id);
@@ -261,7 +265,7 @@
       for (const r of data.ledger) {
         const li = el("li", "mh-entry");
         const n = Number(r.delta_points || 0);
-        li.append(el("span", "mh-when", when(r.created_at, { dateStyle: "medium" })), el("span", "mh-what", L("e_" + r.entry_type) + (r.order_id ? " · " + L("forOrder", { code: ids.get(r.order_id) || "" }) : "")), el("strong", n >= 0 ? "mh-plus" : "mh-minus", (n >= 0 ? "+" : "−") + pts(Math.abs(n))));
+        li.append(el("span", "mh-when", when(r.created_at, { dateStyle: "medium" })), el("span", "mh-what", L("e_" + r.entry_type) + (r.entry_type === "adjustment" && r.reason ? " · " + L("adj_" + r.reason) : "") + (r.order_id ? " · " + L("forOrder", { code: ids.get(r.order_id) || "" }) : "")), el("strong", n >= 0 ? "mh-plus" : "mh-minus", (n >= 0 ? "+" : "−") + pts(Math.abs(n))));
         ul.append(li);
       }
       p.append(ul);

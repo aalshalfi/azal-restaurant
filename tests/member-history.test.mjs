@@ -12,9 +12,9 @@ test("reads only the signed-in member's own orders and ledger (explicit user_id 
   const h = H.createHistory({ config: CFG, getSession: async () => S, fetch: async (u, o) => { urls.push([decodeURIComponent(u), o.headers.Authorization]); return { ok: true, json: async () => (u.includes("points_ledger") ? [{ delta_points: 120 }, { delta_points: -50 }] : []) }; } });
   const d = await h.load();
   assert.equal(d.total, 70);
-  assert.match(urls[0][0], /\/rest\/v1\/orders\?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,rejection_reason,order_items\(/);
+  assert.match(urls[0][0], /\/rest\/v1\/orders\?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents,rejection_reason,cancel_reason,order_items\(/);
   assert.match(urls[0][0], /&user_id=eq\.u-1&order=placed_at\.desc&limit=20$/);
-  assert.match(urls[1][0], /\/rest\/v1\/points_ledger\?select=id,entry_type,delta_points,created_at,order_id&user_id=eq\.u-1&order=created_at\.desc,id\.desc&limit=500&offset=0$/);
+  assert.match(urls[1][0], /\/rest\/v1\/points_ledger\?select=id,entry_type,delta_points,created_at,order_id,reason&user_id=eq\.u-1&order=created_at\.desc,id\.desc&limit=500&offset=0$/);
   assert.ok(urls.every(([, a]) => a === "Bearer T"));
 });
 

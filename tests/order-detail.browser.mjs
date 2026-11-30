@@ -98,7 +98,7 @@ const txt = (p, s) => p.evaluate((s) => document.querySelector(s)?.textContent.r
   const { p, urls } = await open();
   await p.locator(".mh-toggle").click(); await p.waitForSelector(".mh-detail .mh-lines");
   const u = urls.find(isDetail); const sel = new URL(u.replace(/ /g, "%20")).searchParams.get("select");
-  ok(sel === "id,order_code,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status,discount_cents,redeemed_points,contact_phone,rejection_reason,order_items(quantity,unit_price_cents,line_total_cents,item_name_en_snapshot,item_name_fr_snapshot),order_events(event_type,created_at)", "detail asks for exactly the rendered columns");
+  ok(sel === "id,order_code,subtotal_cents,tax_rate_bps,tax_cents,total_cents,scheduled_for,pickup_slot,customer_note,fulfilment_status,payment_status,discount_cents,redeemed_points,contact_phone,rejection_reason,cancel_reason,order_items(quantity,unit_price_cents,line_total_cents,item_name_en_snapshot,item_name_fr_snapshot),order_events(event_type,created_at)", "detail asks for exactly the rendered columns");
   ok(!/\*|idempotency_key|request_hash|guest_email|guest_name|user_id,|actor_user_id|details/.test(sel), "no select=*, no hash, key, contact, actor or event details");
   await p.close();
 }
@@ -135,5 +135,16 @@ const txt = (p, s) => p.evaluate((s) => document.querySelector(s)?.textContent.r
   await p.locator(".mh-toggle").click(); await p.locator(".mh-toggle").click(); await p.waitForTimeout(300);
   ok(await p.locator(".mh-timeline li.mh-done time").count() === 4 && await p.locator(".mh-timeline .mh-pending").count() === 0, "F-OWN-22: a collected order shows four real times and nothing pending");
   await p.close();
+}
+{ // 0025: an order the restaurant cancelled shows its own wording and reason, never "Rejected by the kitchen".
+  for (const [lang, said] of [["en", /Cancelled by AZAL\. Reason: Out of lamb/], ["fr", /Annulée par AZAL\. Motif\u00a0: Out of lamb/], ["ar", /ألغى أزال الطلب\. السبب: Out of lamb/]]) {
+    const c = { fulfilment_status: "cancelled", payment_status: "refunded", cancel_reason: "Out of lamb" };
+    const { p } = await open({ lang, state: { summary: c, override: c } });
+    const row = await p.locator(".mh-order").first().textContent();
+    ok(said.test(row) && !/Rejected by the kitchen|Refusée par la cuisine|اعتذر المطبخ/.test(row), lang + ": cancelled by the restaurant, with the reason, in the list");
+    await p.locator(".mh-toggle").click(); await p.waitForSelector(".mh-detail .mh-cancel-reason");
+    ok(said.test(await p.locator(".mh-detail .mh-cancel-reason").textContent()), lang + ": and in the order detail");
+    await p.close();
+  }
 }
 await b.close(); srv.close(); if (fails) { console.log(fails + " failed"); process.exit(1); } else console.log("all passed");

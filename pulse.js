@@ -25,7 +25,7 @@
   function createPulse({ config, fetch: fetchFn, getSession }) {
     const enabled = Boolean(config && config.url && config.anonKey && fetchFn);
     const base = enabled ? String(config.url).replace(/\/+$/, "") : "";
-    const cols = "select=id,order_code,fulfilment_status,payment_status,pickup_slot,rejection_reason"; // "Last checked" is the client poll time, labelled as such
+    const cols = "select=id,order_code,fulfilment_status,payment_status,pickup_slot,rejection_reason,cancel_reason"; // "Last checked" is the client poll time, labelled as such
     async function get(q, fallback = true) {
       const s = getSession ? await getSession() : null;
       const uid = s && s.user && s.user.id;
@@ -33,7 +33,9 @@
       let res;
       try { res = await fetchFn(base + "/rest/v1/orders?" + cols + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } });
         if (res.status === 400 && !fallback) return null;
-        if (res.status === 400) res = await fetchFn(base + "/rest/v1/orders?" + cols.replace(",rejection_reason", "") + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } }); }
+        // 0025 adds cancel_reason, 0012 rejection_reason: an older server answers 400, so step back one column at a time.
+        if (res.status === 400) res = await fetchFn(base + "/rest/v1/orders?" + cols.replace(",cancel_reason", "") + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } });
+        if (res.status === 400) res = await fetchFn(base + "/rest/v1/orders?" + cols.replace(",rejection_reason,cancel_reason", "") + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } }); }
       catch { throw Object.assign(new Error("network"), { code: "network" }); }
       if (!res.ok) throw Object.assign(new Error("http"), { code: res.status === 401 ? "signed_out" : "error" });
       const rows = await res.json();
@@ -60,13 +62,13 @@
   const S = {
     en: { title: "Your order", code: "Code {code}", updated: "Last checked {time}", refresh: "Refresh", pickup: "Pickup time: {time}",
       placed: "Received", accepted: "Accepted by the kitchen", preparing: "Being prepared", ready: "Ready for pickup", handed_over: "Collected", cancelled: "Order cancelled",
-      rejected: "Rejected by the kitchen", reason: "Reason: {reason}", paidNote: "This rejection does not refund your payment automatically; a refund is handled separately.", now: "Now", unavailable: "Status unavailable right now. Try again.", inactive: "This order is no longer active: its payment was refunded or voided.", hint: "This updates by itself. It shows what the kitchen has confirmed, not an estimate." },
+      rejected: "Rejected by the kitchen", cancelledByUs: "Cancelled by AZAL", reason: "Reason: {reason}", paidNote: "This rejection does not refund your payment automatically; a refund is handled separately.", now: "Now", unavailable: "Status unavailable right now. Try again.", inactive: "This order is no longer active: its payment was refunded or voided.", hint: "This updates by itself. It shows what the kitchen has confirmed, not an estimate." },
     fr: { title: "Votre commande", code: "Code {code}", updated: "Dernière vérification à {time}", refresh: "Actualiser", pickup: "Heure de retrait : {time}",
       placed: "Reçue", accepted: "Acceptée par la cuisine", preparing: "En préparation", ready: "Prête à emporter", handed_over: "Récupérée", cancelled: "Commande annulée",
-      rejected: "Refusée par la cuisine", reason: "Motif : {reason}", now: "En cours", unavailable: "Statut indisponible pour le moment. Réessayez.", inactive: "Cette commande n’est plus active\u00a0: son paiement a été remboursé ou annulé.", hint: "Cette page se met à jour seule. Elle montre ce que la cuisine a confirmé, pas une estimation." },
+      rejected: "Refusée par la cuisine", cancelledByUs: "Annulée par AZAL", reason: "Motif : {reason}", now: "En cours", unavailable: "Statut indisponible pour le moment. Réessayez.", inactive: "Cette commande n’est plus active\u00a0: son paiement a été remboursé ou annulé.", hint: "Cette page se met à jour seule. Elle montre ce que la cuisine a confirmé, pas une estimation." },
     ar: { title: "طلبك", code: "الرمز {code}", updated: "تحقّقنا آخر مرة الساعة {time}", refresh: "تحديث", pickup: "وقت الاستلام: {time}",
       placed: "وصلنا طلبك", accepted: "قبله المطبخ", preparing: "قيد التحضير", ready: "جاهز للاستلام", handed_over: "تم الاستلام", cancelled: "أُلغي الطلب",
-      rejected: "اعتذر المطبخ عن الطلب", reason: "السبب: {reason}", paidNote: "هذا الرفض لا يُعيد مبلغك تلقائياً؛ يُعالَج الاسترداد بشكل منفصل.", now: "الآن", unavailable: "الحالة غير متاحة الآن. حاول مرة أخرى.", inactive: "هذا الطلب لم يعد قائماً: أُعيد مبلغه أو أُلغي دفعه.", hint: "تتحدّث هذه الصفحة وحدها، وتعرض ما أكّده المطبخ فعلاً، لا وقتاً تقديرياً." }
+      rejected: "اعتذر المطبخ عن الطلب", cancelledByUs: "ألغى أزال الطلب", reason: "السبب: {reason}", paidNote: "هذا الرفض لا يُعيد مبلغك تلقائياً؛ يُعالَج الاسترداد بشكل منفصل.", now: "الآن", unavailable: "الحالة غير متاحة الآن. حاول مرة أخرى.", inactive: "هذا الطلب لم يعد قائماً: أُعيد مبلغه أو أُلغي دفعه.", hint: "تتحدّث هذه الصفحة وحدها، وتعرض ما أكّده المطبخ فعلاً، لا وقتاً تقديرياً." }
   };
   const lang = () => { const l = document.documentElement.lang; return l === "fr" || l === "ar" ? l : "en"; };
   const L = (k, v) => { let s = (S[lang()][k] || S.en[k]).replace(/\.\./g, "."); for (const x in v || {}) s = s.split("{" + x + "}").join(v[x]); return s; };
@@ -88,6 +90,7 @@
     const out = [head];
     const steps = order && !isClosedPayment(order) && timeline(order.fulfilment_status);
     if (order && order.rejection_reason) { const reason = el("p", "pulse-reason", L("reason", { reason: order.rejection_reason })); reason.style.overflowWrap = "anywhere"; out.push(el("p", "pulse-rejected", L("rejected")), reason); if (order.payment_status === "paid") out.push(el("p", "pulse-paid-note", L("paidNote"))); }
+    else if (order && order.cancel_reason) { const reason = el("p", "pulse-reason", L("reason", { reason: order.cancel_reason })); reason.style.overflowWrap = "anywhere"; out.push(el("p", "pulse-rejected", L("cancelledByUs")), reason); }
     else if (order && isClosedPayment(order)) out.push(el("p", "pulse-inactive", L("inactive")));
     else if (failed || !steps) out.push(el("p", "pulse-error", L("unavailable")));
     else {
@@ -116,7 +119,7 @@
       const o = order ? await p.byId(order.id) : await p.active();
       if (my !== seq) return;
       order = o; failed = false; lastAt = new Date();
-      const key = o ? (o.rejection_reason ? "rejected" : isClosedPayment(o) ? "inactive" : o.fulfilment_status) : null;
+      const key = o ? (o.rejection_reason ? "rejected" : o.cancel_reason ? "cancelledByUs" : isClosedPayment(o) ? "inactive" : o.fulfilment_status) : null;
       if (o && key !== lastStatus) { if (lastStatus !== null) { live.textContent = L(key) || ""; if (key === "handed_over") { try { document.dispatchEvent(new CustomEvent("azal:order-collected")); } catch {} } } lastStatus = key; } // T-23B: the card re-reads the balance
     } catch (e) { if (my !== seq) return; if (e.code === "signed_out") { order = null; failed = false; } else failed = true; }
     paint();

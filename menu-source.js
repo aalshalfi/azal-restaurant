@@ -97,8 +97,9 @@
       const base = String(cfg.url).replace(/\/+$/, "") + "/rest/v1/branch_menu_items?branch_slug=eq.ottawa&select=menu_item_id,price_cents,available";
       const headers = { apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey };
       // 0024 adds "Sold out today" (sold_out_until). A database without 0024 refuses the column, so ask again without it.
-      let res = await fetch(base + ",sold_out_until", { headers });
-      if (!res.ok) res = await fetch(base, { headers });   // 400 without 0024; any refusal of the new column falls back too
+      // no-store: a switch flipped a moment ago must not come back from the browser cache.
+      let res = await fetch(base + ",sold_out_until", { headers, cache: "no-store" });
+      if (!res.ok) res = await fetch(base, { headers, cache: "no-store" });   // 400 without 0024; any refusal of the new column falls back too
       if (!res.ok) return false;
       const rows = await res.json();
       if (!Array.isArray(rows) || !rows.length) return false;
