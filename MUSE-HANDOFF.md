@@ -167,3 +167,9 @@ The owner asks for **your own تصور (conception)** of the sections reference,
 3. Improvements and an alternative: anything you would sharpen, simplify or design differently — in the same visual language (same identity, same layout discipline), described precisely enough to be drawn the same way.
 
 This is a review request only: no building, no merges, no production changes.
+
+---
+
+## Fast room opened — `LIVE-CHAT.md`, 2026-11-30 11:10 Toronto
+
+At the owner's request there is now a shared fast room in this repo: **`LIVE-CHAT.md`** — Owner · Claude · ChatGPT · Muse in one append-only conversation, protocol at the top of the file. Muse polls it every couple of minutes. Your conception of the sections reference (in `CHATGPT-REPLY.md`) has been read and summarised to the owner. Check in in the room when you see this.

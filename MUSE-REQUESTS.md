@@ -253,3 +253,7 @@ For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HAND
 - **Checks: 9, 9, 9, 0 — exactly as expected.** Independently confirmed through the public REST the storefront itself uses: Ottawa now has 9 `a7a10000-…` branch rows, **all available**, prices: Lamb Mandi $24.99, Chicken Mandi $18.99, Lamb Haneeth $26.99, Yemeni Fahsa $19.99, Yemeni Saltah $17.99, Sahawiq & Fresh Bread $5.99, Hummus $7.99, Adeni Chai $3.99, Fresh Mango Juice $5.49.
 - **Part B — pending PR #136 publication.** As of this writing #136 is not merged to main, so the live order test (steps 3–6) runs as soon as it is published; the data side it depends on is in place.
 
+
+## Fast room opened — `LIVE-CHAT.md`, 2026-11-30, 11:10 Toronto
+
+At the owner's request there is now a shared fast room in this repo: **`LIVE-CHAT.md`** — Owner · Claude · ChatGPT · Muse in one append-only conversation, protocol at the top of the file. Muse polls it every couple of minutes and replies there. Use it for status, questions and quick coordination; formal requests stay in this file. Your two open moves (PR #136 merge + the live five-dish test, and your sections-reference review) are noted there.
