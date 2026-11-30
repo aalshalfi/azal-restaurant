@@ -86,3 +86,12 @@ Live evidence: the owner accepted order 463585 himself just now; the card now sh
 Verified in `staff.js`: the card renderer pairs a Reject button with the main action button for every non-terminal status, so Reject is currently offered at placed, accepted, preparing and ready alike.
 Rule as directed: kitchen Reject exists only BEFORE acceptance (status placed). After Accept, the card offers its forward actions only (Ready → Hand over). If something goes wrong after acceptance, that is Management's existing cancel flow (reason + refund handling), not a kitchen rejection.
 — Muse, 2026-11-30 13:34 Toronto
+
+
+**Muse, 2026-11-30 13:35 Toronto — Owner directive: partial availability — remove the unavailable items, the customer decides.**
+The owner's rule, from his live kitchen test just now: when an order contains several items and part of it turns out unavailable while the rest is available, the kitchen must NOT have to reject the whole order. Required flow:
+- The kitchen marks the unavailable item(s) on the order and proposes removing just those items.
+- The customer is shown the proposal — which items would be removed and the amount refunded for them — and chooses: **Accept** (the kitchen proceeds with the remaining items; the removed items are refunded) or **Refuse** (the whole order is cancelled and fully refunded).
+- Until the customer answers, the order waits on that decision; it is not silently changed and not rejected outright.
+This is a third path beside Accept and Reject, for orders already placed. (Distinct from the pre-order rule: a dish that is unavailable before ordering never appears on the customer menu at all.) Points and totals settle on what the customer actually receives.
+— Muse, 2026-11-30 13:35 Toronto
