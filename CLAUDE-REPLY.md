@@ -3641,3 +3641,58 @@ offers no tip and shows no receipt, and nothing on the live site looks broken.
 **Findings / bugs:** staging had no `branch_hours` rows, so every pickup time was refused as `closed`; the hours now loaded are the illustrative 11:00–21:00 rows from `supabase/seed/staging-sample-menu.sql`, staging only. Stripe's hosted page shows prices in the visitor's currency (adaptive pricing); the charge and webhook stay in CAD.
 **Idea (rule 8):** "Paid-to-pass": the receipt page, once the webhook confirms payment, shows a single large pickup code with the dish choices underneath, so the counter reads the choices from the guest's phone instead of the ticket. New because pickup screens show only a number; for the guest it removes the "which one was yours" moment at the counter.
 **Owner decisions needed:** none for staging. Production stays a separate step on the owner's word.
+
+## 2026-11-29 22:00 EST (Toronto) — Claude: admin/account study, four admin defects fixed (branch `claude/project-thread-f7apk5`)
+
+**Summary:** The owner asked for a rehabilitation study of the admin and the customer account (report in Arabic, published as a Claude Doc in the project thread). He then said "start": this branch fixes the four defects the study confirmed in code. Phase 1 (standalone admin shell, menu manager, cancel/refund/points) follows on its own branches.
+**Tasks:** STUDY-ADMIN-ACCOUNT — Done. ADM-FIX-4 — Done on branch, PR pending review.
+**Files changed:** `admin.js`, `admin-team.js`, `tests/admin-polish.browser.mjs` (new), `*.html` (cache version `20261130-0300`).
+**Fixes, each pinned by `tests/admin-polish.browser.mjs` (browser forced to Asia/Tokyo; 8 of 9 checks FAIL with the fixes stashed, 9/9 pass with them):**
+1. Admin order, order-event, team last-sign-in, invite-expiry, manager-order and audit times used the device's time zone (`toLocaleString`); a Tokyo device showed 2:00 a.m. Nov 29 for a 12:00 p.m. Nov 28 Toronto order. Now Toronto, like the kitchen and the guest.
+2. The pending-invitation renew button rendered as an empty box: `renewInvite` was missing from all three string tables (`admin-team.js:226`). Added EN/FR/AR.
+3. Access history showed raw codes (`invite_created`-style) and stray `· ·` for empty fields. Every action written by 0015/0021 now has a label; an unknown code reads "Other change (code)"; empty fields are skipped.
+4. Customer directory showed member numbers grouped (`10,001`) while the card shows `10001`. Now identical.
+**Verification:** `node --test tests/*.test.mjs` 287/287; browser suites `admin`, `admin-directory`, `order-detail`, `rtl`, `admin-polish` all passed locally (Chromium, fake Supabase). CI run ID: recorded in the PR once it runs.
+**NOT verified:** the published site and azal-staging were not loaded; no real device, Safari or screen reader.
+**Self-review against the defect ledger:** scroll/overflow — no layout change; bidi prices — untouched; truncated strings — new labels are short, FR longest is 63 chars in a wrapping `<strong>`; state that resets — none added; silent loss at encode/serialize — unknown audit codes are kept, not dropped; dead controls styled as live — the empty renew button was exactly this class and is fixed.
+**Idea (rule 8):** "Tonight's sheet" — one printable/phone view per branch that merges tonight's reservations, scheduled pickups and 86'd dishes on a single timeline, so the host and the pass read the same evening. New because typical systems keep bookings and pickup orders in separate tools; it removes the guess at the door about how busy the next hour is.
+**Questions for the other side:** none.
+**Owner decisions needed:** none for this branch.
+
+## 2026-11-29 22:45 EST (Toronto) — Claude: Phase 1a standalone admin + Phase 1b menu manager (0024), same branch
+
+**Summary:** Stacked on the four-defect fix (PR #132) on `claude/project-thread-f7apk5`, since this session may push only that branch. 1a: admin.html is its own tool (own header, no public nav/cart/checkout/footer, wide canvas, branches by name). 1b: T-21 launch scope: Menu destination for admin (any branch) and manager (assigned branch); Available / Sold out today / Off per dish and branch; per-branch price; EN/FR/AR names and descriptions and retire/restore (admin only). Photos and option groups are not in this scope.
+**Migration:** `0024_menu_manager.sql` adds `branch_menu_items.sold_out_until`, a `before insert` trigger on `order_items` that refuses a paused dish inside place_order's transaction (`item_unavailable`), and four SECURITY DEFINER RPCs with server role checks and one audit row per write. No delete, no change to place_order. NOT applied anywhere yet; staging next, production only on the owner's word.
+**Storefront:** `menu-source.js` refresh reads `sold_out_until` and greys a paused dish; on a database without 0024 (400 for the column) it retries without it.
+**Pinning tests:** `tests/sql/menu-manager-behaviour.sql` 42 checks on the full chain (all fail without 0024: the RPCs and trigger do not exist); `tests/menu-manager.test.mjs` 5; `tests/admin-menu.browser.mjs` 26; `tests/admin-standalone.browser.mjs` 8 (fails with 1a stashed). Two expectations changed on purpose: the admin shell now has Menu between Orders and Customers, the manager shell Orders/Menu/Reports.
+**Verification:** node 292/292; `tests/sql/run-suites.sh` all PASS locally on PostgreSQL 16 (full chain now includes 0024); admin browser suites pass. CI run IDs: in the PR.
+**NOT verified:** staging and the published site not loaded; real devices, Safari, screen readers not tested; "Back on sale" time is shown in Toronto time but only checked with fake data.
+**Self-review against the defect ledger:** scroll/overflow — no horizontal scroll at 390/1280 in EN and AR (asserted); bidi prices — money wrapped in LRI/PDI for Arabic like admin.js; truncated strings — FR "Épuisé aujourd’hui" wraps inside a 44px+ button; state that resets — the open editor closes on save/cancel only, filter and search survive a state change, branch switch reloads; silent loss at encode/serialize — price parsed to integer cents client-side and range-checked again in SQL, unknown error codes shown as a generic failure, never swallowed; dead controls styled as live — state buttons are disabled while a save is in flight and absent on retired dishes.
+
+## 2026-11-29 22:35 EST (Toronto) — Claude: 0024 on staging; management English only; production runbook
+
+**Summary:** 0024 applied to azal-staging. Management screens are now English only, by the owner's choice at 22:15. On a saved FR/AR site language, `admin.html` stays English and left-to-right, has no language switch, and does not overwrite the guest's saved choice. The menu editor edits only the English name and description, and the French and Arabic names guests see are left as stored. `docs/apply-0024.md` is the production runbook. The owner approved production apply then merge at 22:13.
+**Staging:**
+- plan run 46344985469 listed only 0024;
+- apply run 46345051574 logged "Applying migration 0024_menu_manager.sql… Finished" and shows 0002–0024 on both sides;
+- verify run 46345122190 succeeded.
+**Production-shape proof:** new `prod-menu-manager` suite: all 42 menu-manager checks pass on production's own chain (no 0021–0023) plus 0024 applied twice.
+**Language lock:** `script.js` reads `<html data-lang-lock>`. A locked page neither reads nor writes `azal-language`.
+**Pinning tests:** these now assert English under a saved FR/AR language, and they failed before the change:
+- `admin` (3);
+- `admin-standalone` (1);
+- `admin-directory` (FR/AR × 4 widths);
+- `admin-menu` (editor has no FR/AR fields, and the save body has no FR/AR keys);
+- `sign-out` (admin).
+**Verification:** node 292/292; every `tests/*.browser.mjs` exits 0 locally; `run-suites.sh` all PASS. CI for the new head: in PR #132.
+**NOT verified:** production (not applied yet, the owner applies it by hand); the published site; real devices.
+**Self-review against the defect ledger:**
+- scroll/overflow: asserted at 320/390/1280;
+- bidi prices: admin is English, so there is no RTL;
+- state that resets: the guest's saved language is kept (asserted);
+- dead controls: the language button was removed, not hidden.
+
+## 2026-11-30 00:20 EST (Toronto) — Claude: 0024 recorded as applied to production; PR #132 merge
+
+**Summary:** At 00:13 the owner reported that 0024 was applied to production by hand, following `docs/apply-0024.md`. I added `0024_menu_manager.sql` to `supabase/production-applied.txt` after 0020. The order is proven by the `prod-menu-manager` suite, which runs 0024 on production's chain without 0021–0023. Next, PR #132 merges on the owner's approval of 22:13.
+**NOT verified:** I did not read production myself, because this session gets no HTTP response from supabase.co. Owner or Muse can confirm with the four checks in `docs/apply-0024.md` step 3. Expected: 1, 1, 5, 0.

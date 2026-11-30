@@ -8,7 +8,7 @@
   const S = {
     en: {
       team:"Team & access", add:"Add team member", edit:"Edit access", name:"Full name", email:"Email", role:"Role", admin:"Admin", manager:"Manager", staff:"Staff",
-      branches:"Branch access", save:"Save access", cancel:"Cancel", pending:"Pending account", revokeInvite:"Revoke invitation", pendingNote:"No email was sent. Access will attach after this person creates and verifies an account through the existing sign-up flow.",
+      branches:"Branch access", save:"Save access", cancel:"Cancel", pending:"Pending account", revokeInvite:"Revoke invitation", renewInvite:"Renew invitation", auditBy:"by", audit_team_invite_recorded:"Invitation prepared", audit_team_invite_accepted:"Invitation accepted", audit_team_invite_revoked:"Invitation revoked", audit_team_access_granted:"Access granted", audit_team_access_revoked:"Access removed", audit_orders_account_provisioned:"Branch Orders account created", audit_orders_password_reset_requested:"Orders password reset started", audit_orders_password_reset_completed:"Orders password reset", audit_orders_password_reset_failed:"Orders password reset failed", audit_customer_anonymized:"Customer data erased", audit_branch_receipt_info_set:"Receipt details updated", auditOther:"Other change", pendingNote:"No email was sent. Access will attach after this person creates and verifies an account through the existing sign-up flow.",
       members:"Team members", lastSeen:"Last sign-in", neverSignedIn:"No sign-in recorded", noMembers:"No named team members yet.", remove:"Remove access", reason:"Reason (required)", confirm:"Confirm removal",
       orders:"Branch Orders accounts", accessHistory:"Recent access history", teamSearch:"Search name or email", teamRole:"Role", teamBranch:"Branch", teamStatus:"Status", teamAll:"All", teamActive:"Active team", teamPending:"Pending invitations", auditUnavailable:"Access history is temporarily unavailable.", provision:"Create branch Orders account", reset:"Reset password", password:"New password (16+ characters)", provisionAccount:"Create account",
       assigned:"Access saved.", removed:"Access revoked.", created:"Branch Orders account created.", resetDone:"Branch password reset.", error:"The action could not be completed. Refresh and check the current state before retrying.",
@@ -18,7 +18,7 @@
     },
     fr: {
       team:"Équipe et accès", add:"Ajouter un membre", edit:"Modifier l’accès", name:"Nom complet", email:"Courriel", role:"Rôle", admin:"Admin", manager:"Gestionnaire", staff:"Personnel",
-      branches:"Accès aux succursales", save:"Enregistrer l’accès", cancel:"Annuler", pending:"Compte en attente", revokeInvite:"Révoquer l’invitation", pendingNote:"Aucun courriel n’a été envoyé. L’accès sera attribué lorsque la personne aura créé et vérifié un compte avec le processus d’inscription existant.",
+      branches:"Accès aux succursales", save:"Enregistrer l’accès", cancel:"Annuler", pending:"Compte en attente", revokeInvite:"Révoquer l’invitation", renewInvite:"Renouveler l’invitation", auditBy:"par", audit_team_invite_recorded:"Invitation préparée", audit_team_invite_accepted:"Invitation acceptée", audit_team_invite_revoked:"Invitation révoquée", audit_team_access_granted:"Accès accordé", audit_team_access_revoked:"Accès retiré", audit_orders_account_provisioned:"Compte Commandes de succursale créé", audit_orders_password_reset_requested:"Réinitialisation du mot de passe Commandes lancée", audit_orders_password_reset_completed:"Mot de passe Commandes réinitialisé", audit_orders_password_reset_failed:"Échec de la réinitialisation du mot de passe Commandes", audit_customer_anonymized:"Données client effacées", audit_branch_receipt_info_set:"Informations du reçu mises à jour", auditOther:"Autre modification", pendingNote:"Aucun courriel n’a été envoyé. L’accès sera attribué lorsque la personne aura créé et vérifié un compte avec le processus d’inscription existant.",
       members:"Membres de l’équipe", lastSeen:"Dernière connexion", neverSignedIn:"Aucune connexion enregistrée", noMembers:"Aucun membre nommé pour le moment.", remove:"Révoquer l’accès", reason:"Motif (obligatoire)", confirm:"Confirmer la révocation",
       orders:"Comptes Commandes par succursale", accessHistory:"Historique récent des accès", teamSearch:"Rechercher nom ou courriel", teamRole:"Rôle", teamBranch:"Succursale", teamStatus:"État", teamAll:"Tous", teamActive:"Équipe active", teamPending:"Invitations en attente", auditUnavailable:"L’historique des accès est temporairement indisponible.", provision:"Créer un compte Commandes", reset:"Réinitialiser le mot de passe", password:"Nouveau mot de passe (16 caractères ou plus)", provisionAccount:"Créer le compte",
       assigned:"Accès enregistré.", removed:"Accès révoqué.", created:"Compte Commandes créé.", resetDone:"Mot de passe de succursale réinitialisé.", error:"L’action n’a pas abouti. Actualisez et vérifiez l’état avant de réessayer.",
@@ -28,7 +28,7 @@
     },
     ar: {
       team:"الفريق والصلاحيات", add:"إضافة عضو للفريق", edit:"تعديل الصلاحية", name:"الاسم الكامل", email:"البريد الإلكتروني", role:"الدور", admin:"مدير النظام", manager:"مدير فرع", staff:"موظف",
-      branches:"الفروع المصرّح بها", save:"حفظ الصلاحية", cancel:"إلغاء", pending:"حساب بانتظار التفعيل", revokeInvite:"إلغاء الدعوة", pendingNote:"لم يُرسل أي بريد. ستُربط الصلاحية بعد أن ينشئ الشخص حساباً ويتحقق من بريده عبر مسار التسجيل الحالي.",
+      branches:"الفروع المصرّح بها", save:"حفظ الصلاحية", cancel:"إلغاء", pending:"حساب بانتظار التفعيل", revokeInvite:"إلغاء الدعوة", renewInvite:"تجديد الدعوة", auditBy:"بواسطة", audit_team_invite_recorded:"تم تجهيز دعوة", audit_team_invite_accepted:"تم قبول الدعوة", audit_team_invite_revoked:"تم إلغاء الدعوة", audit_team_access_granted:"تم منح صلاحية", audit_team_access_revoked:"تمت إزالة صلاحية", audit_orders_account_provisioned:"تم إنشاء حساب طلبات الفرع", audit_orders_password_reset_requested:"بدأت إعادة تعيين كلمة مرور الطلبات", audit_orders_password_reset_completed:"تمت إعادة تعيين كلمة مرور الطلبات", audit_orders_password_reset_failed:"فشلت إعادة تعيين كلمة مرور الطلبات", audit_customer_anonymized:"تم مسح بيانات عميل", audit_branch_receipt_info_set:"تم تحديث بيانات الإيصال", auditOther:"تغيير آخر", pendingNote:"لم يُرسل أي بريد. ستُربط الصلاحية بعد أن ينشئ الشخص حساباً ويتحقق من بريده عبر مسار التسجيل الحالي.",
       members:"أعضاء الفريق", lastSeen:"آخر تسجيل دخول", neverSignedIn:"لا يوجد تسجيل دخول مسجّل", noMembers:"لا يوجد أعضاء فريق مسجلون بعد.", remove:"إلغاء الصلاحية", reason:"السبب (مطلوب)", confirm:"تأكيد الإلغاء",
       orders:"حسابات الطلبات للفروع", accessHistory:"سجل الصلاحيات الأخير", teamSearch:"ابحث بالاسم أو البريد", teamRole:"الدور", teamBranch:"الفرع", teamStatus:"الحالة", teamAll:"الكل", teamActive:"الفريق النشط", teamPending:"دعوات معلّقة", auditUnavailable:"سجل الصلاحيات غير متاح مؤقتاً.", provision:"إنشاء حساب طلبات للفرع", reset:"إعادة تعيين كلمة المرور", password:"كلمة مرور جديدة (16 حرفاً فأكثر)", provisionAccount:"إنشاء الحساب",
       assigned:"تم حفظ الصلاحية.", removed:"تم إلغاء الصلاحية.", created:"تم إنشاء حساب الطلبات.", resetDone:"تم تغيير كلمة مرور الفرع.", error:"تعذّر إتمام الإجراء. حدّث الصفحة وتحقق من الحالة قبل إعادة المحاولة.",
@@ -39,6 +39,12 @@
   };
   const lang = () => ["en","fr","ar"].includes(document.documentElement.lang) ? document.documentElement.lang : "en";
   const L = (k) => S[lang()][k] || S.en[k];
+  // Team and audit times are Toronto business times, whatever zone the admin's device uses.
+  const loc = () => ({ en:"en-CA", fr:"fr-CA", ar:"ar-CA-u-nu-latn" })[lang()];
+  const when = (iso) => new Intl.DateTimeFormat(loc(), { timeZone:"America/Toronto", dateStyle:"medium", timeStyle:"short" }).format(new Date(iso));
+  const day = (iso) => new Intl.DateTimeFormat(loc(), { timeZone:"America/Toronto", dateStyle:"medium" }).format(new Date(iso));
+  // An audit action code becomes a sentence; a code this screen does not know yet is still named, never shown raw alone.
+  const auditLabel = (a) => S.en["audit_"+a] ? L("audit_"+a) : L("auditOther")+" ("+a+")";
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!=null)n.textContent=String(value); return n; };
   const label = (text, control) => { const l=el("label","admin-team-label",text); l.append(control); return l; };
   let token = "", role = "none", branches = [], lastRoot = null, busy = false, mountBusy = false, mountAgain = false;
@@ -156,7 +162,7 @@
     card.append(el("strong",null,member.name||member.email),el("span","admin-record-meta",member.email||""),
       el("span","admin-record-meta",(member.roles||[]).map(x=>L(x)).join(" · ")),
       el("span","admin-record-meta",(member.branches||[]).join(", ")||"—"),
-      el("span","admin-record-meta",L("lastSeen")+": "+(member.last_sign_in_at?new Date(member.last_sign_in_at).toLocaleString(lang()):L("neverSignedIn"))));
+      el("span","admin-record-meta",L("lastSeen")+": "+(member.last_sign_in_at?when(member.last_sign_in_at):L("neverSignedIn"))));
     if(!member.is_orders_account && !(member.roles||[]).includes("admin")){
       const edit=el("button","button admin-detail-button",L("edit")); edit.type="button";
       edit.addEventListener("click",()=>{
@@ -214,7 +220,7 @@
     for(const m of data.members||[])members.append(memberCard(m));
     const invites=panel.querySelector("#adminTeamInvites");invites.replaceChildren();
     for(const i of data.invites||[]){
-      const card=el("article","admin-record admin-team-filterable");card.dataset.search=(i.email||"").toLocaleLowerCase();card.dataset.role=i.role||"";card.dataset.branches=(i.branches||[]).join(",");card.append(el("strong",null,L("pending")+": "+i.email),el("span","admin-record-meta",L(i.role)+" · "+(i.branches||[]).join(", ")+" · "+new Date(i.expires_at).toLocaleDateString(lang())));
+      const card=el("article","admin-record admin-team-filterable");card.dataset.search=(i.email||"").toLocaleLowerCase();card.dataset.role=i.role||"";card.dataset.branches=(i.branches||[]).join(",");card.append(el("strong",null,L("pending")+": "+i.email),el("span","admin-record-meta",L(i.role)+" · "+(i.branches||[]).join(", ")+" · "+day(i.expires_at)));
       const revoke=el("button","button admin-detail-button",L("revokeInvite"));revoke.type="button";
       revoke.addEventListener("click",()=>{
         if(card.querySelector("form"))return;
@@ -231,7 +237,7 @@
     const byBranch=new Map((data.orders_accounts||[]).map(x=>[x.branch_slug,x]));
     for(const b of data.branches||[])orders.append(orderAccountCard(b,byBranch.get(b.slug)||null));
     const audit=panel.querySelector("#adminTeamAudit");audit.replaceChildren();
-    for(const a of auditRows||[]){const row=el("article","admin-record admin-audit-row");row.append(el("strong",null,a.action),el("span","admin-record-meta",(a.actor_name||"")+" · "+(a.target_type||"")+" · "+(a.target_id||"")),el("span","admin-record-meta",(a.branch_slug||"")+" · "+(a.reason||"")),el("span","admin-record-meta",new Date(a.created_at).toLocaleString(lang())));audit.append(row);}
+    for(const a of auditRows||[]){const row=el("article","admin-record admin-audit-row");const join=(...xs)=>xs.filter(Boolean).join(" · ");row.dataset.action=a.action||"";row.append(el("strong",null,auditLabel(a.action||"")));for(const line of [join(a.actor_name?L("auditBy")+" "+a.actor_name:"",a.target_type&&a.target_id?a.target_type+" "+a.target_id:""),join(a.branch_slug,a.reason),when(a.created_at)])if(line)row.append(el("span","admin-record-meta",line));audit.append(row);}
     const form=panel.querySelector(".admin-team-form");
     const old=panel.querySelector(".admin-team-branches");
     if(old){const next=branchChecks(data.branches||[]);next.hidden=panel.querySelector("[name=role]").value==="admin";old.replaceWith(next);}
@@ -253,8 +259,8 @@
           const card=el("article","admin-record");
           card.append(el("strong",null,o.order_code!=null?String(o.order_code):""),
             el("span","admin-record-meta",L("status")+": "+o.fulfilment_status),
-            el("span","admin-record-meta",L("time")+": "+new Date(o.placed_at).toLocaleString(lang())),
-            el("span","admin-record-meta",L("pickup")+": "+(o.scheduled_for?new Date(o.scheduled_for).toLocaleString(lang()):"—")),
+            el("span","admin-record-meta",L("time")+": "+when(o.placed_at)),
+            el("span","admin-record-meta",L("pickup")+": "+(o.scheduled_for?when(o.scheduled_for):"—")),
             el("span","admin-record-meta",L("items")+": "+(o.items||[]).map(x=>(x.quantity||1)+" × "+(lang()==="fr"?x.name_fr:lang()==="ar"?x.name_en:x.name_en)).join(" · ")));
           list.append(card);
         }

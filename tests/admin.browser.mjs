@@ -64,10 +64,10 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   const t = (await p.textContent("#adminRoot")).replace(/\s+/g, " ");
   ok(/Signed in as info@example\.invalid · Administrator/.test(t), "admin page: who and which role");
   ok(/New, paid ?1/.test(t) && /Collected ?1/.test(t) && /Unpaid \(never reach the kitchen\) ?1/.test(t) && /Collected sales today: \$22\.59/.test(t) && /Active Majlis members: 42/.test(t), "overview: today's counts, collected sales, member count from the server");
-  ok(/ottawa: 3 orders today, 1 collected/.test(t), "per-branch line");
+  ok(/Ottawa: 3 orders today, 1 collected/.test(t), "per-branch line");
   const destinations = await p.locator("#adminRoot .admin-shell-link").allTextContents();
-  ok(["Home","Orders","Customers","Reports","More"].every(x => destinations.includes(x)), "T-27 Admin shell exposes exactly the five adjudicated destinations");
-  ok(!/Menu|Availability/.test(destinations.join(" ")), "no dead Menu or Availability destination before T-21/T-29");
+  ok(JSON.stringify(destinations) === JSON.stringify(["Home","Orders","Menu","Customers","Reports","More"]), "Admin shell: the five T-27 destinations plus Menu (T-21, phase 1b), in order");
+  ok(!/Availability/.test(destinations.join(" ")), "no separate dead Availability destination (availability lives in Menu)");
   const attentionDebug = await p.locator('#adminScreen-orders [data-order-card="1"]').evaluateAll(cards=>cards.map(c=>({status:c.dataset.status,payment:c.dataset.paymentStatus,code:c.dataset.orderCode})));
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
   console.log("T27 attention diagnostic", attentionDebug, "links", await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count());
@@ -135,13 +135,13 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
 { const { p } = await open("admin", { lang: "ar", w: 320 });
   const t = await p.textContent("#adminRoot");
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
-  ok(/مدير/.test(t) && /جديدة ومدفوعة/.test(t) && /⁦/.test(t), "Arabic overview, prices isolated");
-  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/حساب بانتظار التفعيل/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "Arabic pending invitation appears in Needs attention");
-  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Arabic at 320px: no horizontal scroll");
+  ok(/New, paid/.test(t) && !/جديدة ومدفوعة/.test(t) && !/⁦/.test(t) && await p.evaluate(() => document.documentElement.dir === "ltr" && document.documentElement.lang === "en"), "saved site language Arabic: management stays English and left-to-right");
+  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Pending account/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "saved site language Arabic: pending invitation in Needs attention, in English");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "saved Arabic at 320px: no horizontal scroll");
   await p.close(); }
 { const { p } = await open("admin", { lang: "fr", w: 390 });
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
-  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Compte en attente/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "French pending invitation appears in Needs attention");
+  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Pending account/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()) && await p.evaluate(() => localStorage.getItem("azal-language") === "fr"), "saved site language French: management in English, and the guest's saved choice is kept");
   await p.close(); }
 { // ChatGPT #62 review: a sign-out in ANOTHER tab wipes the counts here at once
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 } });

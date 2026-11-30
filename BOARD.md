@@ -894,3 +894,11 @@ completion and says "ادمج الفروع الخضراء السليمة الم�
 | `supabase-config.js`, `.github/workflows/staging-migrations.yml`, `.github/workflows/site-check.yml` (new `staging-flow-checks` job only), `tools/staging/*`, `supabase/production-applied.txt`, `tests/environments.test.mjs`, `tests/sql/rehearse-staging-flow.sh`, `docs/staging.md`, `.gitignore` | Claude | `claude/project-thread-tp3ezf` (PR into main) | Claimed and released in the same push. Nothing applied to any Supabase project. |
 
 **Pending owner:** create the free `azal-staging` project and the `STAGING_DB_URL` secret on a GitHub environment `staging` (`docs/staging.md` §2). No paid plan.
+
+## 2026-11-29 22:00 EST — Claude claim: admin defects + Phase 1 admin rebuild (branch `claude/project-thread-f7apk5`)
+
+| Files | Owner | Branch | Status |
+|---|---|---|---|
+| `admin.js`, `admin-team.js`, `tests/admin-polish.browser.mjs`, HTML cache version | Claude | `claude/project-thread-f7apk5` | Four confirmed admin defects fixed and pinned; PR open for review. Released on merge. |
+| Phase 1 (standalone admin shell, menu manager, cancel/refund/points) | Claude | next `claude/*` branches | Planned, owner said start 2026-11-29 21:50 EST. Will claim files before each starts. |
+| `admin.html`, `admin-shell.js`, `admin-menu.js`, `menu-source.js`, `script.js` (language lock only), `styles.css` (admin block), `supabase/migrations/0024_menu_manager.sql`, `docs/apply-0024.md`, admin tests, `tests/sql/*` | Claude | `claude/project-thread-f7apk5` (PR #132) | Phase 1a and 1b plus "management is English only" (owner, 2026-11-29 22:15). 0024 applied to staging (run 46345051574). Production: owner approved 22:13, applied by hand per `docs/apply-0024.md`, then merge. Released on merge. |

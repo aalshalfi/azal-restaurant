@@ -94,9 +94,11 @@
     const cfg = root.AZAL_SUPABASE;
     if (!state.loaded || !cfg || !cfg.url || !cfg.anonKey || !liveAllowed() || typeof fetch !== "function") return false;
     try {
-      const url = String(cfg.url).replace(/\/+$/, "") +
-        "/rest/v1/branch_menu_items?select=menu_item_id,price_cents,available&branch_slug=eq.ottawa";
-      const res = await fetch(url, { headers: { apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey } });
+      const base = String(cfg.url).replace(/\/+$/, "") + "/rest/v1/branch_menu_items?branch_slug=eq.ottawa&select=menu_item_id,price_cents,available";
+      const headers = { apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey };
+      // 0024 adds "Sold out today" (sold_out_until). A database without 0024 refuses the column, so ask again without it.
+      let res = await fetch(base + ",sold_out_until", { headers });
+      if (!res.ok && res.status === 400) res = await fetch(base, { headers });
       if (!res.ok) return false;
       const rows = await res.json();
       if (!Array.isArray(rows) || !rows.length) return false;
@@ -105,7 +107,8 @@
       for (const item of state.items) {
         const row = live.get(item.id);
         if (!row) continue;
-        const available = row.available !== false;
+        const paused = row.sold_out_until && Date.parse(row.sold_out_until) > Date.now();
+        const available = row.available !== false && !paused;
         const priceCents = Number.isInteger(row.price_cents) ? row.price_cents : item.priceCents;
         if (available !== item.available || priceCents !== item.priceCents) changed = true;
         item.available = available; item.priceCents = priceCents; item.price = priceCents / 100;

@@ -57,9 +57,9 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  // before the directory page RPC had rendered). A real failure still shows: the checks below read what is there.
  await page.waitForFunction(()=>{const t=document.querySelector("#adminRoot")?.textContent||"";return t.includes("amal@example.invalid")&&t.includes("402913")},null,{timeout:5000}).catch(()=>{});
  const text=await page.textContent("#adminRoot");
- const directory=lang==="en"?"Customer directory":lang==="fr"?"Répertoire des clients":"دليل العملاء";
- const orders=lang==="en"?"All orders":lang==="fr"?"Toutes les commandes":"جميع الطلبات";
- check(text.includes(directory)&&text.includes(orders),lang+" "+width+": directory and order history localized");
+ const directory="Customer directory";
+ const orders="All orders";
+ check(text.includes(directory)&&text.includes(orders),lang+" "+width+": directory and order history in English whatever the saved site language (management is English only)");
  check(text.includes("100")&&text.includes("+1")&&text.includes("Amal")&&text.includes("Sara")&&text.includes("amal@example.invalid"),lang+" "+width+": customer profiles, phone and member numbers visible");
  check(text.includes("Handed over")||text.includes("Remise")||text.includes("تم التسليم"),lang+" "+width+": handed-over order remains visible");
  check(text.includes("402913"),lang+" "+width+": public six-digit order code 402913 is shown");
@@ -117,11 +117,11 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
 for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  const {page,requests}=await open({role:"manager",lang,width});
  const managerDestinations=await page.locator("#adminRoot .admin-shell-link").allTextContents();
- const expectedManagerDestinations=lang==="fr"?["Commandes","Rapports"]:lang==="ar"?["الطلبات","التقارير"]:["Orders","Reports"];
- check(managerDestinations.length===2&&expectedManagerDestinations.every(x=>managerDestinations.includes(x)),lang+" "+width+": Manager sees only authorized Orders and Reports destinations");
+ const expectedManagerDestinations=["Orders","Menu","Reports"];
+ check(managerDestinations.length===3&&expectedManagerDestinations.every(x=>managerDestinations.includes(x)),lang+" "+width+": Manager sees only authorized Orders, Menu (own branch, 0024) and Reports destinations");
  await page.locator('.admin-shell-nav a[href="#reports"]').click();
  await page.waitForSelector(".admin-report-form select");
- check(await page.locator(".admin-report-form select option").count()===2&&await page.locator(".admin-report-form select option").first().textContent()===(lang==="fr"?"Toutes les succursales attribuées":lang==="ar"?"كل الفروع المعيّنة":"All assigned branches")&&await page.locator(".admin-report-form select option").nth(1).textContent()==="ottawa",lang+" "+width+": Manager can choose all assigned branches or the authorized Ottawa branch");
+ check(await page.locator(".admin-report-form select option").count()===2&&await page.locator(".admin-report-form select option").first().textContent()==="All assigned branches"&&await page.locator(".admin-report-form select option").nth(1).textContent()==="ottawa",lang+" "+width+": Manager can choose all assigned branches or the authorized Ottawa branch");
  await page.locator(".admin-report-form button[type=submit]").click();
  await page.waitForSelector(".admin-report-results .admin-report-kpis");
  const allBranchesCall=requests.filter(x=>x.url.includes("/rpc/azal_sales_report")).at(-1);
@@ -132,7 +132,7 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  const oneBranchCall=requests.filter(x=>x.url.includes("/rpc/azal_sales_report")).at(-1);
  check(JSON.parse(oneBranchCall.body).p_branch_slug==="ottawa",lang+" "+width+": Manager can filter to one authorized branch");
  const managerReportText=await page.textContent("#adminScreen-reports");
- const netLabel=lang==="fr"?/Total net encaissé/:lang==="ar"?/صافي المحصّل/:/Net collected/; const restrictedBreakdown=/Refunds|Remboursements|المبالغ المستردة|Subtotal|Sous-total|المجموع الفرعي|Discount|Rabais|الخصم|HST|TVH|Tax|ضريبة/; check(netLabel.test(managerReportText)&&!restrictedBreakdown.test(managerReportText),lang+" "+width+": Manager report exposes localized net and counts only, with no tax/refund breakdown");
+ const netLabel=/Net collected/; const restrictedBreakdown=/Refunds|Remboursements|المبالغ المستردة|Subtotal|Sous-total|المجموع الفرعي|Discount|Rabais|الخصم|HST|TVH|Tax|ضريبة/; check(netLabel.test(managerReportText)&&!restrictedBreakdown.test(managerReportText),lang+" "+width+": Manager report exposes the net (English) and counts only, with no tax/refund breakdown");
  await page.waitForFunction(()=>/Lamb Mandi|Mandi/.test(document.querySelector("#managerOperations")?.textContent||""));
  const text=await page.textContent("#managerOperations");
  check(text.includes("Lamb Mandi")||text.includes("Mandi"),lang+" "+width+": Manager sees assigned-branch operational orders");

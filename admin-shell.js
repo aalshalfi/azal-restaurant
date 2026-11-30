@@ -12,9 +12,9 @@
   };
   const locale = () => document.documentElement.lang === "fr" ? "fr" : document.documentElement.lang === "ar" ? "ar" : "en";
   const words = {
-    en: { home:"Home",orders:"Orders",customers:"Customers",reports:"Reports",more:"More",daily:"Daily",monthly:"Monthly",yearly:"Yearly",run:"Run report",from:"From",to:"To",all:"All",active:"Active",scheduled:"Scheduled",history:"History",open:"Open",back:"Back to customers",collected:"Gross collected",refunds:"Refunds",netCollected:"Net collected",count:"Orders",collectedCount:"Collected orders",subtotal:"Subtotal",discount:"Discount",tax:"HST",noReport:"Choose a period and run the report.",reportError:"The report could not be loaded. Try again.",team:"Team & access",accounts:"Orders accounts",audit:"Access history",branch:"Branch",allAssignedBranches:"All assigned branches",needsAttention:"Needs attention",noAssignedBranch:"No assigned branch is available for this report." },
-    fr: { home:"Accueil",orders:"Commandes",customers:"Clients",reports:"Rapports",more:"Plus",daily:"Quotidien",monthly:"Mensuel",yearly:"Annuel",run:"Afficher",from:"Du",to:"Au",all:"Toutes",active:"Actives",scheduled:"Planifiées",history:"Historique",open:"Ouvrir",back:"Retour aux clients",collected:"Total brut encaissé",refunds:"Remboursements",netCollected:"Total net encaissé",count:"Commandes",collectedCount:"Commandes encaissées",subtotal:"Sous-total",discount:"Rabais",tax:"TVH",noReport:"Choisissez une période et affichez le rapport.",reportError:"Impossible de charger le rapport. Réessayez.",team:"Équipe et accès",accounts:"Comptes de commandes",audit:"Historique d’accès",branch:"Succursales attribuées",allAssignedBranches:"Toutes les succursales attribuées",needsAttention:"À traiter",noAssignedBranch:"Aucune succursale attribuée n’est disponible pour ce rapport." },
-    ar: { home:"الرئيسية",orders:"الطلبات",customers:"العملاء",reports:"التقارير",more:"المزيد",daily:"يومي",monthly:"شهري",yearly:"سنوي",run:"عرض التقرير",from:"من",to:"إلى",all:"الكل",active:"النشطة",scheduled:"المجدولة",history:"السجل",open:"فتح",back:"العودة إلى العملاء",collected:"إجمالي المحصّل",refunds:"المبالغ المستردة",netCollected:"صافي المحصّل",count:"الطلبات",collectedCount:"الطلبات المستلمة",subtotal:"المجموع الفرعي",discount:"الخصم",tax:"ضريبة HST",noReport:"اختر الفترة ثم اعرض التقرير.",reportError:"تعذّر تحميل التقرير. حاول مرة أخرى.",team:"الفريق والصلاحيات",accounts:"حسابات الطلبات",audit:"سجل الوصول",branch:"الفروع المعيّنة",allAssignedBranches:"كل الفروع المعيّنة",needsAttention:"تحتاج إلى متابعة",noAssignedBranch:"لا يوجد فرع معيّن متاح لهذا التقرير." }
+    en: { home:"Home",orders:"Orders",menu:"Menu",customers:"Customers",reports:"Reports",more:"More",daily:"Daily",monthly:"Monthly",yearly:"Yearly",run:"Run report",from:"From",to:"To",all:"All",active:"Active",scheduled:"Scheduled",history:"History",open:"Open",back:"Back to customers",collected:"Gross collected",refunds:"Refunds",netCollected:"Net collected",count:"Orders",collectedCount:"Collected orders",subtotal:"Subtotal",discount:"Discount",tax:"HST",noReport:"Choose a period and run the report.",reportError:"The report could not be loaded. Try again.",team:"Team & access",accounts:"Orders accounts",audit:"Access history",branch:"Branch",allAssignedBranches:"All assigned branches",needsAttention:"Needs attention",noAssignedBranch:"No assigned branch is available for this report." },
+    fr: { home:"Accueil",orders:"Commandes",menu:"Menu",customers:"Clients",reports:"Rapports",more:"Plus",daily:"Quotidien",monthly:"Mensuel",yearly:"Annuel",run:"Afficher",from:"Du",to:"Au",all:"Toutes",active:"Actives",scheduled:"Planifiées",history:"Historique",open:"Ouvrir",back:"Retour aux clients",collected:"Total brut encaissé",refunds:"Remboursements",netCollected:"Total net encaissé",count:"Commandes",collectedCount:"Commandes encaissées",subtotal:"Sous-total",discount:"Rabais",tax:"TVH",noReport:"Choisissez une période et affichez le rapport.",reportError:"Impossible de charger le rapport. Réessayez.",team:"Équipe et accès",accounts:"Comptes de commandes",audit:"Historique d’accès",branch:"Succursales attribuées",allAssignedBranches:"Toutes les succursales attribuées",needsAttention:"À traiter",noAssignedBranch:"Aucune succursale attribuée n’est disponible pour ce rapport." },
+    ar: { home:"الرئيسية",orders:"الطلبات",menu:"المنيو",customers:"العملاء",reports:"التقارير",more:"المزيد",daily:"يومي",monthly:"شهري",yearly:"سنوي",run:"عرض التقرير",from:"من",to:"إلى",all:"الكل",active:"النشطة",scheduled:"المجدولة",history:"السجل",open:"فتح",back:"العودة إلى العملاء",collected:"إجمالي المحصّل",refunds:"المبالغ المستردة",netCollected:"صافي المحصّل",count:"الطلبات",collectedCount:"الطلبات المستلمة",subtotal:"المجموع الفرعي",discount:"الخصم",tax:"ضريبة HST",noReport:"اختر الفترة ثم اعرض التقرير.",reportError:"تعذّر تحميل التقرير. حاول مرة أخرى.",team:"الفريق والصلاحيات",accounts:"حسابات الطلبات",audit:"سجل الوصول",branch:"الفروع المعيّنة",allAssignedBranches:"كل الفروع المعيّنة",needsAttention:"تحتاج إلى متابعة",noAssignedBranch:"لا يوجد فرع معيّن متاح لهذا التقرير." }
   };
   const L = (key) => words[locale()][key] || words.en[key] || key;
   const cad = (cents) => new Intl.NumberFormat(locale()==="fr"?"fr-CA":locale()==="ar"?"ar-CA-u-nu-latn":"en-CA",{style:"currency",currency:"CAD"}).format(Number(cents||0)/100);
@@ -72,7 +72,7 @@
         results.append(grid);
         for(const row of data.rows||[]) {
           const card=make("article","admin-record");
-          card.append(make("strong",null,String(row.period_start||"")+" · "+(row.branch_slug||L("all"))),
+          card.append(make("strong",null,String(row.period_start||"")+" · "+(row.branch_slug?(root.AZALBranchName?root.AZALBranchName(row.branch_slug):row.branch_slug):L("all"))),
             make("span","admin-record-meta",L("count")+": "+row.order_count+" · "+L("collectedCount")+": "+row.collected_count),
             make("span","admin-record-meta",L("netCollected")+": "+cad(row.net_collected_cents)));
           if(isAdmin)card.append(make("span","admin-record-meta",L("collected")+": "+cad(row.collected_cents)+" · "+L("refunds")+": "+cad(row.refunds_cents)));
@@ -100,7 +100,8 @@
     const shell=make("div","admin-shell-layout");
     const nav=make("nav","admin-shell-nav");nav.setAttribute("aria-label",locale()==="fr"?"Navigation de gestion":locale()==="ar"?"تنقّل الإدارة":"Management navigation");
     const content=make("div","admin-shell-content");
-    const destinations=role==="admin"?["home","orders","customers","reports","more"]:["orders","reports"];
+    const hasMenu=!!(root.AZALAdminMenu&&root.AZALAdminMenu.panel);
+    const destinations=role==="admin"?["home","orders",...(hasMenu?["menu"]:[]),"customers","reports","more"]:["orders",...(hasMenu?["menu"]:[]),"reports"];
     const screens={};
     for(const id of destinations){
       const screen=make("section","admin-shell-screen");screen.id="adminScreen-"+id;screen.dataset.screen=id;
@@ -121,9 +122,11 @@
         screens.more.append(workspace);
       }
       screens.reports.append(reportPanel(role,[]));
+      if(screens.menu)screens.menu.append(root.AZALAdminMenu.panel("admin",[]));
     } else {
       screens.orders.append(manager);
       screens.reports.append(reportPanel(role,root.AZALAdminAccess&&root.AZALAdminAccess.branches||[]));
+      if(screens.menu)screens.menu.append(root.AZALAdminMenu.panel("manager",root.AZALAdminAccess&&root.AZALAdminAccess.branches||[]));
     }
     const top=make("div","admin-shell-heading");top.append(title);
     shell.append(nav,content);
