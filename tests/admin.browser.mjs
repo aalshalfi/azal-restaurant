@@ -62,16 +62,16 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   await p.close(); }
 { const { p, sent } = await open("admin");
   const t = (await p.textContent("#adminRoot")).replace(/\s+/g, " ");
-  ok(/Signed in as info@example\.invalid · Administrator/.test(t), "admin page: who and which role");
-  ok(/New, paid ?1/.test(t) && /Collected ?1/.test(t) && /Unpaid \(never reach the kitchen\) ?1/.test(t) && /Collected sales today: \$22\.59/.test(t) && /Active Majlis members: 42/.test(t), "overview: today's counts, collected sales, member count from the server");
+  ok(/Signed in as info@example\.invalid · Administrator/.test(await p.getAttribute("#adminMe", "aria-label")) && /Signed in as info@example\.invalid · Administrator/.test(await p.textContent(".admin-me-pop")), "admin page: who and which role, behind the header badge (concept 2026-11-30)");
+  ok(/New ?1/.test(t) && /Picked up ?1/.test(t) && /1 unpaid checkout\(s\) today never reached the kitchen/.test(t) && /Collected sales today ?\$22\.59/.test(t) && /42 Majlis members/.test(t), "overview: today's counts, collected sales first, member count from the server");
   ok(/Ottawa: 3 orders today, 1 collected/.test(t), "per-branch line");
   const destinations = await p.locator("#adminRoot .admin-shell-link").allTextContents();
-  ok(JSON.stringify(destinations) === JSON.stringify(["Home","Orders","Menu","Customers","Reports","More"]), "Admin shell: the five T-27 destinations plus Menu (T-21, phase 1b), in order");
+  ok(JSON.stringify(destinations) === JSON.stringify(["Today","Orders","Menu","Customers","Reports","More"]), "Admin shell: the five T-27 destinations plus Menu (T-21, phase 1b), in order");
   ok(!/Availability/.test(destinations.join(" ")), "no separate dead Availability destination (availability lives in Menu)");
   const attentionDebug = await p.locator('#adminScreen-orders [data-order-card="1"]').evaluateAll(cards=>cards.map(c=>({status:c.dataset.status,payment:c.dataset.paymentStatus,code:c.dataset.orderCode})));
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
   console.log("T27 attention diagnostic", attentionDebug, "links", await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count());
-  ok(await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count() === 2, "Needs attention includes paid actionable orders and pending invitations, not unpaid orders");
+  ok(await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count() === 2, "Needs you: what waits on a person (here a new order nobody accepted) and a pending invitation; never an unpaid order");
   const inviteAlert=p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]');
   ok(await inviteAlert.count()===1&&/pending@example\.invalid/.test(await inviteAlert.textContent()), "pending invitation appears as a sourced Home attention item");
   await inviteAlert.click();
@@ -105,7 +105,7 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   await p.waitForSelector("#adminScreen-orders .admin-order-detail");
   ok(await p.evaluate(()=>location.hash)==="#orders/654321"&&await p.locator("#adminScreen-orders .admin-order-detail").isVisible(), "order opens as its own six-digit #orders/<code> detail view");
   ok(/Order 654321/.test(await p.textContent("#adminScreen-orders .admin-order-detail")), "detail data matches the requested order code");
-  ok(await p.locator("#adminScreen-orders .admin-order-tabs").isHidden()&&await historyCard.isHidden(), "order detail view hides the list, filters and tabs");
+  ok(await p.locator("#adminScreen-orders .admin-order-tabs").count()===1&&await historyCard.count()===1&&await p.locator("#adminScreen-orders .admin-sheet-scrim").isVisible()&&await p.evaluate(()=>{const r=document.querySelector("#adminScreen-orders .admin-order-detail").getBoundingClientRect();return getComputedStyle(document.querySelector("#adminScreen-orders .admin-order-detail")).position==="fixed"&&Math.abs(r.bottom-innerHeight)<2;}), "phone: the details open as a sheet over the list, which keeps its place (concept frame 3)");
   await p.locator("#adminScreen-orders .admin-order-detail > button").click();
   await p.waitForFunction(()=>location.hash==="#orders/history");
   ok(await p.locator('#adminScreen-orders [data-order-view="history"]').getAttribute("aria-pressed")==="true"&&await historyCard.isVisible(), "Back restores the exact originating History tab");
@@ -135,7 +135,7 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
 { const { p } = await open("admin", { lang: "ar", w: 320 });
   const t = await p.textContent("#adminRoot");
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
-  ok(/New, paid/.test(t) && !/جديدة ومدفوعة/.test(t) && !/⁦/.test(t) && await p.evaluate(() => document.documentElement.dir === "ltr" && document.documentElement.lang === "en"), "saved site language Arabic: management stays English and left-to-right");
+  ok(/Collected sales today/.test(t) && !/جديدة ومدفوعة/.test(t) && !/⁦/.test(t) && await p.evaluate(() => document.documentElement.dir === "ltr" && document.documentElement.lang === "en"), "saved site language Arabic: management stays English and left-to-right");
   ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Pending account/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "saved site language Arabic: pending invitation in Needs attention, in English");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "saved Arabic at 320px: no horizontal scroll");
   await p.close(); }

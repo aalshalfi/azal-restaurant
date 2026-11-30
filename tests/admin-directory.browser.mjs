@@ -92,12 +92,14 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  await page.locator("#adminScreen-customers .admin-customer-detail > button").click();
  await page.waitForFunction(()=>document.querySelectorAll('#adminScreen-customers .admin-record[data-user-id="u1"] .admin-customer-anonymize').length===0);
  await page.locator('.admin-shell-nav a[href="#orders"]').click();
+ // 402913 was collected, so it lives under History (the tabs now really hide the other lists).
+ await page.locator('#adminScreen-orders [data-order-view="history"]').click();
  const button=page.locator('#adminScreen-orders [data-admin-screen-part="orders"] .admin-record button').first();await button.click();await page.waitForSelector(".admin-order-detail");
  await page.waitForFunction(()=>location.hash==="#orders/402913");
  const detail=await page.textContent(".admin-order-detail");
- check(detail.includes("402913")&&detail.includes("Lamb Mandi")&&detail.includes("Extra sauce")&&detail.includes("hand_over")&&detail.includes("No onions"),lang+" "+width+": item snapshots, options, event and note detail");
+ check(detail.includes("402913")&&detail.includes("Lamb Mandi")&&detail.includes("Extra sauce")&&detail.includes("Picked up")&&detail.includes("No onions"),lang+" "+width+": item snapshots, options, event and note detail");
  await page.goBack();
- await page.waitForFunction(()=>location.hash==="#orders");
+ await page.waitForFunction(()=>/^#orders(\/history)?$/.test(location.hash));
  check(await page.locator("#adminScreen-orders").isVisible(),lang+" "+width+": browser Back returns from order detail");
  await page.goForward();
  await page.waitForFunction(()=>location.hash==="#orders/402913");

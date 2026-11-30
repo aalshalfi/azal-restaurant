@@ -47,7 +47,7 @@
       if (count) headers.Prefer = "count=exact";
       try { res = await fetchFn(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined }); }
       catch { throw Object.assign(new Error("network"), { code: "network" }); }
-      if (!res.ok) throw Object.assign(new Error("http_" + res.status), { code: res.status === 401 ? "signed_out" : "error" });
+      if (!res.ok) throw Object.assign(new Error("http_" + res.status), { code: res.status === 401 ? "signed_out" : "error", status: res.status });
       const data = await res.json().catch(() => null);
       if (count) { const r = res.headers && res.headers.get && res.headers.get("content-range"); const n = r ? Number(String(r).split("/")[1]) : NaN; return Number.isFinite(n) ? n : (Array.isArray(data) ? data.length : 0); }
       return data;
@@ -85,11 +85,15 @@
       async overview() {
         const s = await getSession();
         const since = torontoMidnight(now());
-        const [orders, members] = await Promise.all([
+        // The kitchen line on Today: is any branch paused (0027)? Asked in the same round trip as the counts, so the
+        // overview is not later than before; a server without the column, or any error, gives no line.
+        const [orders, members, branches] = await Promise.all([
           call("/rest/v1/orders?select=id,order_code,branch_slug,fulfilment_status,payment_status,total_cents,placed_at&placed_at=gte." + encodeURIComponent(since) + "&order=placed_at.desc&limit=1000", s.access_token),
-          call("/rest/v1/memberships?select=user_id&status=eq.active&limit=1", s.access_token, { count: true })
+          call("/rest/v1/memberships?select=user_id&status=eq.active&limit=1", s.access_token, { count: true }),
+          call("/rest/v1/branches?select=slug,orders_paused_until", s.access_token).catch(() => null)
         ]);
-        return Object.assign(summarise(orders), { members, since, truncated: (orders || []).length >= 1000 });
+        const kitchen = Array.isArray(branches) ? branches.filter((x) => x.orders_paused_until && Date.parse(x.orders_paused_until) > now()).map((x) => ({ slug: x.slug, until: x.orders_paused_until })) : null;
+        return Object.assign(summarise(orders), { members, since, kitchen, truncated: (orders || []).length >= 1000 });
       },
       // A1: the server filters and pages the directory; only one bounded page and its balances cross the wire.
       async customers({ search = "", limit = 50, offset = 0 } = {}) {
@@ -108,12 +112,20 @@
         };
       },
       async orders({ search = "", status = "all" } = {}) {
-        const s = await getSession();
+        const s = await getSession(); let rich = null;
         if (!s || !s.access_token) throw Object.assign(new Error("signed_out"), { code: "signed_out" });
         const rows = [];
         for (let offset = 0; ; offset += 500) {
           // Order-list reads deliberately exclude every customer contact field.
-          const page = await call("/rest/v1/orders?select=id,order_code,branch_slug,fulfilment_status,payment_status,subtotal_cents,discount_cents,redeemed_points,tax_rate_bps,tax_cents,total_cents,placed_at,scheduled_for,pickup_slot&order=placed_at.desc,id.desc&limit=500&offset=" + offset, s.access_token);
+          // Concept 2026-11-30 (admin): the promised ready time and a pending question to the customer label each line;
+          // the list stays contact-blind (no account ids, names or phones) until one order is opened. ready_by needs 0027 and removal_state 0029; an older server answers 400 and the base list is used.
+          const base = "/rest/v1/orders?select=id,order_code,branch_slug,fulfilment_status,payment_status,subtotal_cents,discount_cents,redeemed_points,tax_rate_bps,tax_cents,total_cents,placed_at,scheduled_for,pickup_slot";
+          const tail = "&order=placed_at.desc,id.desc&limit=500&offset=" + offset;
+          let page;
+          for (const extra of rich === false ? [""] : [",ready_by,removal_state", ",ready_by", ""]) {
+            try { page = await call(base + extra + tail, s.access_token); rich = extra !== ""; break; }
+            catch (e) { if (e.status !== 400 || extra === "") throw e; }
+          }
           rows.push(...(page || []));
           if (!page || page.length < 500) break;
           if (rows.length >= 100000) throw Object.assign(new Error("result_too_large"), { code: "error" });
@@ -148,7 +160,7 @@
   // T-27 report screen calls the narrow RPC client; the server remains the authorization boundary.
   root.AZALAdminAPI = adm;
 
-  const S = {"en":{"title":"Management","teamAccount":"Team account (placed while signed in as staff, a manager or the Admin; not a customer)","inert":"The management area turns on when the site is connected.","signedOut":"Sign in first on the Majlis page with your management account.","signIn":"Go to sign in","notAdmin":"This area is for AZAL management. Your account doesn’t have access.","staffGo":"Open the kitchen orders screen","signedAs":"Signed in as {email} · {role}","r_admin":"Administrator","r_manager":"Manager","r_staff":"Branch staff","r_customer":"Member","previous":"Previous","next":"","page":"Page {current} of {total}","managerOperations":"Branch operations","managerScope":"Only your assigned branch is available here.","overview":"Today","since":"Since midnight, all branches","k_new":"New, paid","k_kitchen":"In the kitchen","k_ready":"Ready for pickup","k_collected":"Collected","k_cancelled":"Cancelled","k_unpaid":"Unpaid (never reach the kitchen)","sales":"Collected sales today: {amount}","members":"Active Majlis members: {n}","kitchen":"Kitchen orders screen","branch":"{branch}: {orders} orders today, {collected} collected","signOut":"Sign out","signingOut":"Signing out…","error":"We couldn’t load the overview. Refresh to try again.","truncated":"Showing the first 1,000 orders of today.","directory":"Customer directory","customerSearch":"Search name, phone, email or member number","search":"Search","noCustomers":"No matching customers.","memberNo":"Member #","balance":"Points balance","membership":"Membership","active":"Active","suspended":"Suspended","noMembership":"No membership row","ordersTitle":"All orders","orderSearch":"Search order code or branch","allStatuses":"All statuses","placed":"Received","accepted":"Accepted","preparing":"Preparing","ready":"Ready","handed_over":"Handed over","cancelled":"Cancelled","unpaid":"Unpaid","paid":"Paid","refunded":"Refunded","voided":"Voided","noOrders":"No matching orders.","view":"View details","order":"Order","customer":"Customer","branchLabel":"Branch","payment":"Payment","fulfilment":"Fulfilment","subtotal":"Subtotal","discount":"Discount","tax":"Tax","total":"Total","items":"Items","events":"Order timeline","note":"Customer note","guest":"Guest","back":"Close details","dataError":"Could not load the directory or order history.","showing":"Showing {n} of {total}","viewSite":"View site"},"fr":{"title":"Gestion","inert":"L’espace de gestion s’active quand le site est connecté.","signedOut":"Connectez-vous d’abord sur la page Majlis avec votre compte de gestion.","signIn":"Aller à la connexion","notAdmin":"Cet espace est réservé à la gestion d’AZAL. Votre compte n’y a pas accès.","staffGo":"Ouvrir l’écran des commandes de cuisine","signedAs":"Connecté : {email} · {role}","r_admin":"Administrateur","r_manager":"Gestionnaire","r_staff":"Personnel de succursale","r_customer":"Membre","previous":"Précédent","next":"","page":"Page {current} sur {total}","managerOperations":"Opérations de la succursale","managerScope":"Seule votre succursale attribuée est accessible.","overview":"Aujourd’hui","since":"Depuis minuit, toutes les succursales","k_new":"Nouvelles, payées","k_kitchen":"En cuisine","k_ready":"Prêtes à emporter","k_collected":"Récupérées","k_cancelled":"Annulées","k_unpaid":"Non payées (n’arrivent jamais en cuisine)","sales":"Ventes récupérées aujourd’hui : {amount}","members":"Membres Majlis actifs : {n}","kitchen":"Écran des commandes de cuisine","branch":"{branch} : {orders} commandes aujourd’hui, {collected} récupérées","signOut":"Se déconnecter","signingOut":"Déconnexion…","error":"Impossible de charger l’aperçu. Actualisez pour réessayer.","truncated":"Les 1 000 premières commandes d’aujourd’hui sont affichées.","directory":"Répertoire des clients","customerSearch":"Rechercher par nom, téléphone, courriel ou numéro de membre","search":"Rechercher","noCustomers":"Aucun client correspondant.","memberNo":"Membre nº","balance":"Solde de points","membership":"Adhésion","active":"Active","suspended":"Suspendue","noMembership":"Aucune adhésion","ordersTitle":"Toutes les commandes","orderSearch":"Rechercher le code de commande ou la succursale","allStatuses":"Tous les statuts","placed":"Reçue","accepted":"Acceptée","preparing":"En préparation","ready":"Prête","handed_over":"Remise","cancelled":"Annulée","unpaid":"Non payée","paid":"Payée","refunded":"Remboursée","voided":"Annulée","noOrders":"Aucune commande correspondante.","view":"Voir les détails","order":"Commande","customer":"Client","branchLabel":"Succursale","payment":"Paiement","fulfilment":"État","subtotal":"Sous-total","discount":"Rabais","tax":"Taxes","total":"Total","items":"Articles","events":"Historique","note":"Note du client","guest":"Invité","back":"Fermer les détails","dataError":"Impossible de charger le répertoire ou l’historique.","showing":"Affichage de {n} sur {total}","viewSite":"Voir le site"},"ar":{"title":"الإدارة","inert":"تعمل صفحة الإدارة عند ربط الموقع.","signedOut":"سجّل دخولك أولاً من صفحة المجلس بحساب الإدارة.","signIn":"اذهب لتسجيل الدخول","notAdmin":"هذه الصفحة لإدارة أزال فقط، وحسابك لا يملك صلاحية الدخول إليها.","staffGo":"افتح شاشة طلبات المطبخ","signedAs":"مسجّل باسم {email} · {role}","r_admin":"مدير","r_manager":"مدير فرع","r_staff":"موظف فرع","r_customer":"عضو","previous":"السابق","next":"","page":"الصفحة {current} من {total}","managerOperations":"عمليات الفرع","managerScope":"يمكنك الوصول إلى فرعك المعيّن فقط.","overview":"اليوم","since":"منذ منتصف الليل، كل الفروع","k_new":"جديدة ومدفوعة","k_kitchen":"في المطبخ","k_ready":"جاهزة للاستلام","k_collected":"استُلمت","k_cancelled":"أُلغيت","k_unpaid":"غير مدفوعة (لا تصل إلى المطبخ)","sales":"مبيعات الطلبات المستلمة اليوم: {amount}","members":"أعضاء المجلس النشطون: {n}","kitchen":"شاشة طلبات المطبخ","branch":"{branch}: {orders} طلبات اليوم، استُلم منها {collected}","signOut":"تسجيل الخروج","signingOut":"جارٍ تسجيل الخروج…","error":"تعذّر تحميل الملخص. حدّث الصفحة وحاول مرة أخرى.","truncated":"نعرض أول 1,000 طلب من طلبات اليوم.","directory":"دليل العملاء","customerSearch":"ابحث بالاسم أو الهاتف أو البريد أو رقم العضوية","search":"بحث","noCustomers":"لا يوجد عملاء مطابقون.","memberNo":"رقم العضوية","balance":"رصيد النقاط","membership":"العضوية","active":"نشطة","suspended":"موقوفة","noMembership":"لا توجد عضوية","ordersTitle":"جميع الطلبات","orderSearch":"ابحث برقم الطلب أو الفرع","allStatuses":"كل الحالات","placed":"وصل الطلب","accepted":"تم القبول","preparing":"قيد التحضير","ready":"جاهز للاستلام","handed_over":"تم التسليم","cancelled":"ملغي","unpaid":"غير مدفوع","paid":"مدفوع","refunded":"مسترد","voided":"ملغي الدفع","noOrders":"لا توجد طلبات مطابقة.","view":"عرض التفاصيل","order":"الطلب","customer":"العميل","branchLabel":"الفرع","payment":"الدفع","fulfilment":"حالة التنفيذ","subtotal":"المجموع الفرعي","discount":"الخصم","tax":"الضريبة","total":"الإجمالي","items":"الأصناف","events":"سجل الأحداث","note":"ملاحظة العميل","guest":"ضيف","back":"إغلاق التفاصيل","dataError":"تعذّر تحميل دليل العملاء أو سجل الطلبات.","showing":"نعرض {n} من {total}","viewSite":"عرض الموقع"}};
+  const S = {"en":{"title":"Management","teamAccount":"Team account (placed while signed in as staff, a manager or the Admin; not a customer)","inert":"The management area turns on when the site is connected.","signedOut":"Sign in first on the Majlis page with your management account.","signIn":"Go to sign in","notAdmin":"This area is for AZAL management. Your account doesn’t have access.","staffGo":"Open the kitchen orders screen","signedAs":"Signed in as {email} · {role}","r_admin":"Administrator","r_manager":"Manager","r_staff":"Branch staff","r_customer":"Member","previous":"Previous","next":"Next","page":"Page {current} of {total}","managerOperations":"Branch operations","managerScope":"Only your assigned branch is available here.","overview":"Today","since":"Since midnight, all branches","k_new":"New","k_kitchen":"Cooking","k_ready":"Ready","k_collected":"Picked up","k_cancelled":"Cancelled","k_unpaid":"Unpaid (never reach the kitchen)","sales":"Collected sales today: {amount}","members":"Active Majlis members: {n}","kitchen":"Kitchen screen","branch":"{branch}: {orders} orders today, {collected} collected","signOut":"Sign out","signingOut":"Signing out…","error":"We couldn’t load the overview. Refresh to try again.","truncated":"Showing the first 1,000 orders of today.","directory":"Customer directory","customerSearch":"Search name, phone, email or member number","search":"Search","noCustomers":"No matching customers.","memberNo":"Member #","balance":"Points balance","membership":"Membership","active":"Active","suspended":"Suspended","noMembership":"No membership row","ordersTitle":"All orders","orderSearch":"Search order code or branch","allStatuses":"All statuses","placed":"Received","accepted":"Accepted","preparing":"Preparing","ready":"Ready","handed_over":"Handed over","cancelled":"Cancelled","unpaid":"Unpaid","paid":"Paid","refunded":"Refunded","voided":"Voided","noOrders":"No matching orders.","view":"View details","order":"Order","customer":"Customer","branchLabel":"Branch","payment":"Payment","fulfilment":"Fulfilment","subtotal":"Subtotal","discount":"Discount","tax":"Tax","total":"Total","items":"Items","events":"Timeline","note":"Note","guest":"Guest","back":"Close","dataError":"Could not load the directory or order history.","showing":"Showing {n} of {total}","viewSite":"View site","heroLabel":"Collected sales today","heroSub":"{orders} orders today · {collected} picked up · {members} Majlis members","unpaidNote":"{n} unpaid checkout(s) today never reached the kitchen.","kitchenOn":"Kitchen taking orders","kitchenPaused":"Kitchen paused until {time}","kitchenPausedSome":"{branches} paused until {time}","openKitchen":"Open kitchen","st_new":"New","st_waiting":"Waiting for customer","st_cooking":"Cooking","st_cookingBy":"Cooking · ready {time}","st_late":"Late · promised {time}","st_ready":"Ready","st_done":"Picked up","st_doneRefunded":"Picked up · refunded","st_refundDue":"Cancelled · refund due","st_refunded":"Cancelled · refunded","st_cancelled":"Cancelled","st_unpaid":"Not paid","member":"Member","guestShort":"Guest","pointsUsed":"Points used ({n})","discountLine":"Discount","taxLine":"Tax ({rate}%)","totalPaid":"Total paid","ev_placed":"Placed","ev_paid":"Paid","ev_payment_succeeded":"Paid","ev_accept":"Accepted","ev_ready_by_set":"Ready time set · {min} min","ev_ready":"Ready","ev_hand_over":"Picked up","ev_reject":"Rejected by the kitchen · “{reason}”","ev_cancel":"Cancelled · “{reason}”","ev_admin_cancel":"Cancelled · “{reason}”","ev_refund_succeeded":"Refunded","ev_refund_due":"Refund due (the payment provider must refund it)","ev_partial_refund_succeeded":"Part refunded · {amount}","ev_removal_proposed":"Kitchen asked the customer: out of {items}","ev_removal_accepted":"Customer continued without the missing items","ev_removal_refused":"Customer cancelled the order","ev_removal_expired":"No answer in 10 minutes: cancelled","ev_other":"{type}"},"fr":{"title":"Gestion","inert":"L’espace de gestion s’active quand le site est connecté.","signedOut":"Connectez-vous d’abord sur la page Majlis avec votre compte de gestion.","signIn":"Aller à la connexion","notAdmin":"Cet espace est réservé à la gestion d’AZAL. Votre compte n’y a pas accès.","staffGo":"Ouvrir l’écran des commandes de cuisine","signedAs":"Connecté : {email} · {role}","r_admin":"Administrateur","r_manager":"Gestionnaire","r_staff":"Personnel de succursale","r_customer":"Membre","previous":"Précédent","next":"","page":"Page {current} sur {total}","managerOperations":"Opérations de la succursale","managerScope":"Seule votre succursale attribuée est accessible.","overview":"Aujourd’hui","since":"Depuis minuit, toutes les succursales","k_new":"Nouvelles, payées","k_kitchen":"En cuisine","k_ready":"Prêtes à emporter","k_collected":"Récupérées","k_cancelled":"Annulées","k_unpaid":"Non payées (n’arrivent jamais en cuisine)","sales":"Ventes récupérées aujourd’hui : {amount}","members":"Membres Majlis actifs : {n}","kitchen":"Écran des commandes de cuisine","branch":"{branch} : {orders} commandes aujourd’hui, {collected} récupérées","signOut":"Se déconnecter","signingOut":"Déconnexion…","error":"Impossible de charger l’aperçu. Actualisez pour réessayer.","truncated":"Les 1 000 premières commandes d’aujourd’hui sont affichées.","directory":"Répertoire des clients","customerSearch":"Rechercher par nom, téléphone, courriel ou numéro de membre","search":"Rechercher","noCustomers":"Aucun client correspondant.","memberNo":"Membre nº","balance":"Solde de points","membership":"Adhésion","active":"Active","suspended":"Suspendue","noMembership":"Aucune adhésion","ordersTitle":"Toutes les commandes","orderSearch":"Rechercher le code de commande ou la succursale","allStatuses":"Tous les statuts","placed":"Reçue","accepted":"Acceptée","preparing":"En préparation","ready":"Prête","handed_over":"Remise","cancelled":"Annulée","unpaid":"Non payée","paid":"Payée","refunded":"Remboursée","voided":"Annulée","noOrders":"Aucune commande correspondante.","view":"Voir les détails","order":"Commande","customer":"Client","branchLabel":"Succursale","payment":"Paiement","fulfilment":"État","subtotal":"Sous-total","discount":"Rabais","tax":"Taxes","total":"Total","items":"Articles","events":"Historique","note":"Note du client","guest":"Invité","back":"Fermer les détails","dataError":"Impossible de charger le répertoire ou l’historique.","showing":"Affichage de {n} sur {total}","viewSite":"Voir le site"},"ar":{"title":"الإدارة","inert":"تعمل صفحة الإدارة عند ربط الموقع.","signedOut":"سجّل دخولك أولاً من صفحة المجلس بحساب الإدارة.","signIn":"اذهب لتسجيل الدخول","notAdmin":"هذه الصفحة لإدارة أزال فقط، وحسابك لا يملك صلاحية الدخول إليها.","staffGo":"افتح شاشة طلبات المطبخ","signedAs":"مسجّل باسم {email} · {role}","r_admin":"مدير","r_manager":"مدير فرع","r_staff":"موظف فرع","r_customer":"عضو","previous":"السابق","next":"","page":"الصفحة {current} من {total}","managerOperations":"عمليات الفرع","managerScope":"يمكنك الوصول إلى فرعك المعيّن فقط.","overview":"اليوم","since":"منذ منتصف الليل، كل الفروع","k_new":"جديدة ومدفوعة","k_kitchen":"في المطبخ","k_ready":"جاهزة للاستلام","k_collected":"استُلمت","k_cancelled":"أُلغيت","k_unpaid":"غير مدفوعة (لا تصل إلى المطبخ)","sales":"مبيعات الطلبات المستلمة اليوم: {amount}","members":"أعضاء المجلس النشطون: {n}","kitchen":"شاشة طلبات المطبخ","branch":"{branch}: {orders} طلبات اليوم، استُلم منها {collected}","signOut":"تسجيل الخروج","signingOut":"جارٍ تسجيل الخروج…","error":"تعذّر تحميل الملخص. حدّث الصفحة وحاول مرة أخرى.","truncated":"نعرض أول 1,000 طلب من طلبات اليوم.","directory":"دليل العملاء","customerSearch":"ابحث بالاسم أو الهاتف أو البريد أو رقم العضوية","search":"بحث","noCustomers":"لا يوجد عملاء مطابقون.","memberNo":"رقم العضوية","balance":"رصيد النقاط","membership":"العضوية","active":"نشطة","suspended":"موقوفة","noMembership":"لا توجد عضوية","ordersTitle":"جميع الطلبات","orderSearch":"ابحث برقم الطلب أو الفرع","allStatuses":"كل الحالات","placed":"وصل الطلب","accepted":"تم القبول","preparing":"قيد التحضير","ready":"جاهز للاستلام","handed_over":"تم التسليم","cancelled":"ملغي","unpaid":"غير مدفوع","paid":"مدفوع","refunded":"مسترد","voided":"ملغي الدفع","noOrders":"لا توجد طلبات مطابقة.","view":"عرض التفاصيل","order":"الطلب","customer":"العميل","branchLabel":"الفرع","payment":"الدفع","fulfilment":"حالة التنفيذ","subtotal":"المجموع الفرعي","discount":"الخصم","tax":"الضريبة","total":"الإجمالي","items":"الأصناف","events":"سجل الأحداث","note":"ملاحظة العميل","guest":"ضيف","back":"إغلاق التفاصيل","dataError":"تعذّر تحميل دليل العملاء أو سجل الطلبات.","showing":"نعرض {n} من {total}","viewSite":"عرض الموقع"}};
   const lang = () => { const l = document.documentElement.lang; return l === "fr" || l === "ar" ? l : "en"; };
   const L = (k, v) => { let s = S[lang()][k] || S.en[k] || k; for (const x in v || {}) s = s.split("{" + x + "}").join(v[x]); return s; };
   const loc = () => ({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" })[lang()];
@@ -162,6 +174,29 @@
   // A branch is shown by name (ottawa -> Ottawa, new-york -> New York); the slug stays the key everywhere else.
   const branchName = (slug) => String(slug || "").split(/[-_]+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
   root.AZALBranchName = branchName;
+  const torontoDay = (d) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const clock = (iso) => new Intl.DateTimeFormat(loc(), { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+  // Concept 2026-11-30: a line shows only the time for today's orders, the full Toronto date and time otherwise.
+  const whenShort = (iso) => (iso && torontoDay(new Date(iso)) === torontoDay(new Date()) ? clock(iso) : when(iso));
+  // One colour-coded status per order, joining what the kitchen and the payment say (concept frame 2).
+  function orderStatus(o) {
+    const f = o.fulfilment_status, pay = o.payment_status, rb = o.ready_by && Date.parse(o.ready_by);
+    if (f === "cancelled") return pay === "paid" ? ["st_refundDue", "is-red"] : pay === "refunded" ? ["st_refunded", "is-muted"] : ["st_cancelled", "is-muted"];
+    if (pay !== "paid" && pay !== "refunded") return ["st_unpaid", "is-muted"];
+    if (f === "handed_over") return [pay === "refunded" ? "st_doneRefunded" : "st_done", "is-muted"];
+    if (f === "placed") return o.removal_state === "pending" ? ["st_waiting", "is-amber"] : ["st_new", "is-gold"];
+    if (f === "accepted" || f === "preparing") return rb && rb < Date.now() ? ["st_late", "is-red", { time: clock(o.ready_by) }] : rb ? ["st_cookingBy", "is-green", { time: clock(o.ready_by) }] : ["st_cooking", "is-green"];
+    if (f === "ready") return ["st_ready", "is-blue"];
+    return [f || "—", "is-muted"];
+  }
+  const statusChip = (o) => { const [k, tone, v] = orderStatus(o); return el("span", "admin-chip " + tone, L(k, v)); };
+  function eventText(ev) {
+    const d = ev.details || {}, t = ev.event_type || "";
+    const key = "ev_" + t;
+    if (S.en[key]) return L(key, { min: d.minutes != null ? num(d.minutes) : "—", reason: d.reason || "—", amount: money(d.refund_cents || d.amount_cents || 0),
+      items: (d.items || []).map((x) => (x.quantity || 1) + "× " + (x.name_en || "")).join(", ") || "—" });
+    return L("ev_other", { type: t.replace(/_/g, " ") });
+  }
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const link = (href, text, cls) => { const a = el("a", cls || "text-link dark-link", text); a.href = href; return a; };
 
@@ -218,24 +253,39 @@
     orders.append(oform,el("p","admin-note",L("showing",{n:num(Math.min(orderVisible,orderRows.length)),total:num(orderRows.length)})));
     if(!orderRows.length) orders.append(el("p","admin-note",L("noOrders")));
     for(const o of orderRows.slice(0,orderVisible)){
-      const card=el("article","admin-record");
+      const card=el("article","admin-record admin-order-row");
       card.dataset.orderCard="1"; card.dataset.orderId=o.id; card.dataset.orderCode=publicCode(o); card.dataset.status=o.fulfilment_status; card.dataset.paymentStatus=o.payment_status; card.dataset.scheduled=String(Boolean(o.scheduled_for && new Date(o.scheduled_for).getTime()>Date.now()));
-      card.append(el("strong",null,L("order")+" "+publicCode(o)),
-        el("span","admin-record-meta",branchName(o.branch_slug)+" · "+L(o.fulfilment_status)+" / "+L(o.payment_status)),
-        el("span","admin-record-meta",money(o.total_cents)+" · "+when(o.placed_at)));
-      const view=el("button","button admin-detail-button",L("view"));view.type="button";view.addEventListener("click",async()=>{view.disabled=true;const requestSeq=seq;try{const row=await adm.orderDetail(o.id);if(requestSeq!==seq||!acc||acc.status!=="signed_in"||acc.role!=="admin"||signingOut)return;detailRow=row;workspaceError=false;}catch{if(requestSeq!==seq||!acc||acc.role!=="admin"||signingOut)return;workspaceError=true;}paint();});
+      card.dataset.placedAt=o.placed_at||""; card.dataset.branch=o.branch_slug||""; if(o.ready_by)card.dataset.readyBy=o.ready_by; if(o.removal_state)card.dataset.removal=o.removal_state; card.dataset.totalCents=String(o.total_cents||0);
+      const code=el("strong","admin-row-code"); code.append(el("span","visually-hidden",L("order")+" "),document.createTextNode(publicCode(o)));
+      card.append(code,statusChip(o),
+        el("span","admin-record-meta admin-row-who",whenShort(o.placed_at)),
+        el("span","admin-row-branch",branchName(o.branch_slug)),
+        el("span","admin-row-amt",money(o.total_cents)));
+      const view=el("button","button admin-detail-button admin-row-open",L("view"));view.type="button";view.setAttribute("aria-label",L("view")+" · "+L("order")+" "+publicCode(o));view.addEventListener("click",async()=>{view.disabled=true;const requestSeq=seq;try{const row=await adm.orderDetail(o.id);if(requestSeq!==seq||!acc||acc.status!=="signed_in"||acc.role!=="admin"||signingOut)return;detailRow=row;workspaceError=false;}catch{if(requestSeq!==seq||!acc||acc.role!=="admin"||signingOut)return;workspaceError=true;}paint();});
       card.append(view);orders.append(card);
     }
     if(orderRows.length>orderVisible){const more=el("button","button admin-detail-button",L("more"));more.type="button";more.addEventListener("click",()=>{orderVisible+=100;paint();});orders.append(more);}
     if(detailRow){
-      const d=el("section","admin-panel admin-order-detail");d.dataset.orderId=detailRow.id;d.dataset.orderCode=publicCode(detailRow);d.dataset.status=detailRow.fulfilment_status;d.dataset.paymentStatus=detailRow.payment_status;d.dataset.totalCents=String(detailRow.total_cents||0);d.dataset.redeemedPoints=String(detailRow.redeemed_points||0);d.append(el("h2",null,L("order")+" "+publicCode(detailRow)));
+      const d=el("section","admin-panel admin-order-detail");d.dataset.orderId=detailRow.id;d.dataset.orderCode=publicCode(detailRow);d.dataset.status=detailRow.fulfilment_status;d.dataset.paymentStatus=detailRow.payment_status;d.dataset.totalCents=String(detailRow.total_cents||0);d.dataset.redeemedPoints=String(detailRow.redeemed_points||0);
+      // The close button stays the only direct child button (the shell's Back and deep links press it).
+      const close=el("button","button admin-detail-button admin-detail-close",L("back"));close.type="button";close.addEventListener("click",()=>{detailRow=null;paint();});
+      const head=el("div","admin-detail-head");head.append(el("h2",null,L("order")+" "+publicCode(detailRow)),statusChip(detailRow));
+      d.append(close,head);
       const cust=detailRow.customer;
-      for(const [k,v] of [["customer",cust?((cust.display_name||"—")+" · "+(cust.phone||"—")+" · "+(cust.email||"—")+" · #"+(cust.member_number||"—")):detailRow.user_id?L("teamAccount"):(detailRow.guest_name||L("guest")+" · "+(detailRow.guest_email||"")+" · "+(detailRow.contact_phone||""))],["branchLabel",detailRow.branch_slug],["fulfilment",L(detailRow.fulfilment_status)],["payment",L(detailRow.payment_status)],["subtotal",money(detailRow.subtotal_cents)],["discount",money(detailRow.discount_cents)],["tax",money(detailRow.tax_cents)+" ("+(Number(detailRow.tax_rate_bps||0)/100)+"%)"],["total",money(detailRow.total_cents)],["note",detailRow.customer_note||"—"]])d.append(el("p","admin-line",L(k)+": "+v));
-      d.append(el("h3",null,L("items")));
-      for(const it of detailRow.order_items||[]){d.append(el("p","admin-line",num(it.quantity)+" × "+it.item_name_en_snapshot+" · "+money(it.line_total_cents)));for(const op of it.order_item_options||[])d.append(el("p","admin-record-meta","— "+op.option_name_en_snapshot+" × "+num(op.quantity)+" · "+money(op.line_delta_cents)));}
+      d.append(el("p","admin-line admin-detail-who",L("customer")+": "+(cust?((cust.display_name||"—")+" · #"+(cust.member_number||"—")+" · "+(cust.phone||"—")+" · "+(cust.email||"—")):detailRow.user_id?L("teamAccount"):[detailRow.guest_name||L("guest"),detailRow.guest_email,detailRow.contact_phone].filter(Boolean).join(" · "))+" · "+branchName(detailRow.branch_slug)+" · "+when(detailRow.placed_at)));
+      const rec=el("ul","admin-receipt");
+      const line=(label,amount,cls)=>{const li=el("li",cls||null);li.append(el("span",null,label),el("span","admin-receipt-amt",amount));rec.append(li);return li;};
+      for(const it of detailRow.order_items||[]){line(num(it.quantity)+"× "+it.item_name_en_snapshot,money(it.line_total_cents),it.removed_at?"is-removed":null);for(const op of it.order_item_options||[])line("— "+op.option_name_en_snapshot+(Number(op.quantity)>1?" × "+num(op.quantity):""),money(op.line_delta_cents),"is-option");}
+      line(L("subtotal"),money(detailRow.subtotal_cents),"is-sub");
+      if(Number(detailRow.discount_cents)>0)line(Number(detailRow.redeemed_points)>0?L("pointsUsed",{n:"−"+num(detailRow.redeemed_points)}):L("discountLine"),"−"+money(detailRow.discount_cents),"is-sub");
+      line(L("taxLine",{rate:Number(detailRow.tax_rate_bps||0)/100}),money(detailRow.tax_cents),"is-sub");
+      line(L("totalPaid"),money(detailRow.total_cents),"is-total");
+      d.append(rec);
+      if(detailRow.customer_note)d.append(el("p","admin-line admin-detail-note",L("note")+": "+detailRow.customer_note));
       d.append(el("h3",null,L("events")));
-      for(const ev of detailRow.order_events||[])d.append(el("p","admin-record-meta",when(ev.created_at)+" · "+ev.event_type+" · "+(ev.from_status||"—")+" → "+(ev.to_status||"—")+" · "+JSON.stringify(ev.details||{})));
-      const close=el("button","button admin-detail-button",L("back"));close.type="button";close.addEventListener("click",()=>{detailRow=null;paint();});d.append(close);
+      const tl=el("ol","admin-timeline");
+      for(const ev of detailRow.order_events||[]){const li=el("li");li.dataset.event=ev.event_type||"";li.append(el("b",null,whenShort(ev.created_at)),el("span",null,eventText(ev)));tl.append(li);}
+      d.append(tl);
       wrap.append(d);
     }
     wrap.append(customers,orders);return wrap;
@@ -263,21 +313,37 @@
       return rootEl.replaceChildren(...parts);
     }
     const parts = [h, who];
-    const sec = el("section", "admin-panel"); sec.setAttribute("aria-labelledby", "admOverview");
-    const h2 = el("h2", null, L("overview")); h2.id = "admOverview"; sec.append(h2, el("p", "admin-since", L("since")));
-    if (failed) sec.append(el("p", "member-history-error", L("error")));
-    else if (!ov) sec.append(el("p", "admin-note", "…"));
+    // Concept 2026-11-30 (admin, frame 1): the money first, then the day's flow; the kitchen line on top.
+    const sec = el("section", "admin-panel admin-today"); sec.setAttribute("aria-labelledby", "admOverview");
+    const kline = el("p", "admin-kitchen-line");
+    const paused = ov && Array.isArray(ov.kitchen) ? ov.kitchen : null;
+    if (paused && paused.length) { kline.classList.add("is-paused"); const until = paused.map((x) => Date.parse(x.until)).sort((x, y) => y - x)[0];
+      kline.append(el("span", "admin-kitchen-dot"), el("b", null, Object.keys(ov.byBranch).length > 1 || paused.length > 1 ? L("kitchenPausedSome", { branches: paused.map((x) => branchName(x.slug)).join(", "), time: clock(new Date(until).toISOString()) }) : L("kitchenPaused", { time: clock(new Date(until).toISOString()) }))); }
+    else kline.append(el("span", "admin-kitchen-dot"), el("b", null, paused ? L("kitchenOn") : L("kitchen")));
+    kline.append(link("staff.html", L("openKitchen"), "admin-kitchen-open"));
+    const h2 = el("h2", "admin-today-label", L("overview")); h2.id = "admOverview";
+    sec.append(kline);
+    const hero = el("div", "admin-hero"); hero.append(h2, el("p", "admin-since", L("since")));
+    if (failed) hero.append(el("p", "member-history-error", L("error")));
+    else if (!ov) hero.append(el("p", "admin-note", "…"));
     else {
-      const grid = el("dl", "admin-kpis");
-      for (const [k, v] of [["k_new", ov.newPaid], ["k_kitchen", ov.inKitchen], ["k_ready", ov.ready], ["k_collected", ov.collected], ["k_cancelled", ov.cancelled], ["k_unpaid", ov.unpaid]]) {
-        const d = el("div", "admin-kpi"); d.append(el("dt", null, L(k)), el("dd", null, num(v))); grid.append(d);
+      const total = Object.values(ov.byBranch).reduce((a, x) => a + x.orders, 0);
+      hero.append(el("p", "admin-hero-label", L("heroLabel")), el("p", "admin-hero-amount", money(ov.salesCents)),
+        el("p", "admin-hero-sub", L("heroSub", { orders: num(total), collected: num(ov.collected), members: num(ov.members) })));
+      const grid = el("dl", "admin-kpis admin-flow");
+      for (const [k, v, view] of [["k_new", ov.newPaid, "active"], ["k_kitchen", ov.inKitchen, "active"], ["k_ready", ov.ready, "active"], ["k_collected", ov.collected, "history"], ["k_cancelled", ov.cancelled, "history"]]) {
+        const d = el("div", "admin-kpi" + (k === "k_new" && v > 0 ? " is-hot" : "")); d.dataset.view = view; d.dataset.kpi = k; d.append(el("dt", null, L(k)), el("dd", null, num(v))); grid.append(d);
       }
-      sec.append(grid, el("p", "admin-line", L("sales", { amount: money(ov.salesCents) })), el("p", "admin-line", L("members", { n: num(ov.members) })));
-      for (const [b, x] of Object.entries(ov.byBranch)) sec.append(el("p", "admin-line", L("branch", { branch: branchName(b), orders: num(x.orders), collected: num(x.collected) })));
+      hero.append(grid);
+    }
+    sec.append(hero);
+    if (ov && !failed) {
+      const by = Object.entries(ov.byBranch);
+      if (by.length) { const bl = el("div", "admin-branch-lines"); for (const [b, x] of by) bl.append(el("p", "admin-line", L("branch", { branch: branchName(b), orders: num(x.orders), collected: num(x.collected) }))); sec.append(bl); }
+      if (ov.unpaid) sec.append(el("p", "admin-note", L("unpaidNote", { n: num(ov.unpaid) })));
       if (ov.truncated) sec.append(el("p", "admin-note", L("truncated")));
     }
-    parts.push(sec, el("p", "admin-actions"));
-    parts[parts.length - 1].append(link("staff.html", L("kitchen"), "button button-gold"));
+    parts.push(sec);
     parts.push(workspace());
     rootEl.replaceChildren(...parts);
   }

@@ -95,6 +95,7 @@ const item = (p, id) => p.locator(`.admin-menu-item[data-item="${id}"]`);
   await p.close(); }
 
 { const { p } = await open({ lang: "ar", w: 390 });
+  await p.waitForSelector("#adminMenu .admin-menu-filters", { timeout: 5000 }).catch(() => {}); // the counts row (with "Sold out today") appears once the menu loads
   ok(await p.locator('.admin-shell-link[aria-current="page"]').textContent() === "Menu" && /Sold out today/.test(await p.locator("#adminMenu").textContent()) && await p.evaluate(() => document.documentElement.dir === "ltr"), "saved Arabic: the menu manager stays English and left-to-right");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), "saved Arabic: no horizontal scroll at 390");
   await p.close(); }
