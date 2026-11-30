@@ -87,19 +87,44 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ locale: "en-CA" });
 let returned = false;
 try {
-  await page.goto(sess.url, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForSelector("#cardNumber, [data-testid='card-accordion-item-button']", { timeout: 60000 });
-  const accordion = page.locator("[data-testid='card-accordion-item-button']");
-  if (await accordion.count() && await accordion.first().isVisible()) await accordion.first().click();
-  const fill = async (sel, v) => { const l = page.locator(sel); if (await l.count() && await l.first().isVisible()) { await l.first().fill(v); return true; } return false; };
-  await fill("#email", email);
-  await fill("#cardNumber", "4242 4242 4242 4242");
-  await fill("#cardExpiry", "12 / 34");
-  await fill("#cardCvc", "123");
-  await fill("#billingName", "Staging E2E");
-  const country = page.locator("#billingCountry");
-  if (await country.count() && await country.isVisible()) { try { await country.selectOption("CA"); } catch { /* keep the default */ } }
-  await fill("#billingPostalCode", "K1A 0B1");
+  await page.goto(sess.url, { waitUntil: "load", timeout: 60000 });
+  // Stripe's hosted page renders its fields late and may put them in a frame: look in every frame, by id or name.
+  const inAnyFrame = async (sels) => {
+    for (const f of page.frames()) for (const sl of sels) {
+      const l = f.locator(sl);
+      try { if (await l.count() && await l.first().isVisible()) return l.first(); } catch { /* detached frame */ }
+    }
+    return null;
+  };
+  const CARD = ["#cardNumber", "input[name=cardNumber]", "input[name=cardnumber]", "input[autocomplete='cc-number']"];
+  const deadline = Date.now() + 60000;
+  let card = null;
+  while (!card && Date.now() < deadline) {
+    const acc = await inAnyFrame(["[data-testid='card-accordion-item-button']", "button[value=card]", "[data-testid='card-tab']"]);
+    if (acc) { try { await acc.click({ timeout: 3000 }); } catch { /* already open */ } }
+    card = await inAnyFrame(CARD);
+    if (!card) await page.waitForTimeout(1500);
+  }
+  if (!card) {
+    const dump = [];
+    for (const f of page.frames()) {
+      let fields = [];
+      try { fields = await f.$$eval("input, select, button", (els) => els.slice(0, 40).map((e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (e.name ? "[name=" + e.name + "]" : "") + (e.getAttribute("data-testid") ? "[testid=" + e.getAttribute("data-testid") + "]" : "") + (e.tagName === "BUTTON" ? "{" + (e.textContent || "").trim().slice(0, 30) + "}" : ""))); } catch { /* detached */ }
+      dump.push(String(f.url()).slice(0, 90) + " -> " + fields.join(" "));
+    }
+    let text = ""; try { text = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 400); } catch { /* no body */ }
+    console.log("      Stripe page title: " + (await page.title()) + "\n      text: " + text + "\n      frames:\n        " + dump.join("\n        "));
+    throw new Error("the card field never appeared");
+  }
+  const fill = async (sels, v) => { const l = await inAnyFrame([].concat(sels)); if (l) { await l.fill(v); return true; } return false; };
+  await fill(["#email", "input[name=email]"], email);
+  await card.fill("4242 4242 4242 4242");
+  await fill(["#cardExpiry", "input[name=cardExpiry]", "input[name=exp-date]"], "12 / 34");
+  await fill(["#cardCvc", "input[name=cardCvc]", "input[name=cvc]"], "123");
+  await fill(["#billingName", "input[name=billingName]"], "Staging E2E");
+  const country = await inAnyFrame(["#billingCountry", "select[name=billingCountry]"]);
+  if (country) { try { await country.selectOption("CA"); } catch { /* keep the default */ } }
+  await fill(["#billingPostalCode", "input[name=billingPostalCode]"], "K1A 0B1");
   await page.screenshot({ path: shots + "/1-filled.png", fullPage: true });
   await page.locator("button[type=submit], .SubmitButton").first().click();
   await page.waitForURL((u) => String(u).startsWith(ORIGIN), { timeout: 90000 });
