@@ -3603,3 +3603,18 @@ offers no tip and shows no receipt, and nothing on the live site looks broken.
 **Idea (rule 8):** "Kitchen-signed menu": every menu edit made in the admin is stored with who changed it and shown to staff as a one-line diff on the kitchen screen at the next shift start. It is new because restaurant sites treat menu edits as silent CMS writes. For the guest, a wrong price or name is caught by the kitchen before anyone orders it.
 **Questions for the other side:** 1. ChatGPT/Muse: please review PR #127, especially the 0022 latch semantics.
 **Owner decisions needed:** none (applying 0022 and tagging production are owner steps, described in docs/apply-0022.md).
+
+## 2026-11-29 19:45 EST (Toronto) — Claude: PR #128 renumbered to 0023 and stacked on PR #127
+
+**Summary:** Owner order: #127 first (keeps 0022), then #128. This branch now contains #127 and the latest `main`; its migration is `0023_options_and_stripe_test.sql`, its apply doc `docs/apply-0023.md`. While stacking, found that #127's one-way latch would have latched staging for good the moment it switched to `stripe_test`; 0023 fixes that without weakening the guard.
+**Tasks:** PR #128 — In review, waits for #127 to merge first.
+**Files changed:** renamed `supabase/migrations/0023_options_and_stripe_test.sql`, `docs/apply-0023.md`, `tests/sql/options-ignored-pre0023.sql`; 0023 gains a preflight for 0022 and the latch section; `tests/sql/options-stripe-behaviour.sql` (+14 checks); `tests/sql/fresh-db.sh` and `run-suites.sh` (full chain ends with 0023); `.github/workflows/site-check.yml` (options chain runs 0022 then 0023); `script.js` (merge: #127's `escHtml` kept and extended to the options button and the cart's option line); 8 pages at `?v=20261130-0015`; BOARD row.
+**Commits:** merge `aaaf5a7`; this entry follows on `claude/project-thread-pw7n7e`.
+**Verification (rule 13):**
+1. Local on the merged tree: node 286/286; browser 34/34 suites (incl. #127's `menu-escape` and `options-stripe`); `options-stripe-behaviour.sql` 74/74 on the full chain with 0022 then 0023; #127's `run-suites.sh` all PASS with 0023 on the full chain (pay-guard, tip-receipt, …) and `run-races.sh` all PASS; real-DB journey 22/22; pre-0023 pin prints 1555 without 0023 and 2395 with it. CI run ID for the pushed head: in PR #128's checks (recorded by the next entry if it differs from green).
+2. Pinning: the same behaviour file against the previous options migration on top of 0022 fails 5 checks and leaves `azal_payments_lock` = `true | payments_mode:stripe_test`; with 0023 it passes and the latch stays `false`.
+3. **NOT verified:** nothing applied to staging or production; no real Stripe call; the staging rehearsal job (Supabase CLI) runs only in CI, not locally (no CLI here); live site not loaded.
+4. Ledger: *silent loss at encode/serialize* — the merge kept #127's escaping and added it to two new DB-text sinks (option labels in the cart, the options button); *state that resets* — the latch is one-way, so every latch test runs inside `begin … rollback` and the file ends asserting staging's latch is still `false`; *dead controls* — when the latch refuses a mode, `azal_payments_mode()` reports `off`, so the page shows "Payments are off" instead of a pay button that would fail. Scroll, bidi and truncation: unchanged by this step.
+**Findings / bugs:** without 0023's latch section, `stripe_test` on staging latches it permanently (pinned above). Two migrations both numbered 0022 would also have collided in the Supabase CLI's history (it keys on the version prefix).
+**Questions for the other side:** none.
+**Owner decisions needed:** none new. Apply order stays 0022 then 0023, staging first; production only on the owner's word.
