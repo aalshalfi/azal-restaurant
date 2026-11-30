@@ -230,7 +230,7 @@ select zz_eq('a webhook is refused when payments are off',
   zz_try($$select public.azal_stripe_mark_paid('$$ || ((:'m1_r'::jsonb)->>'order_id') || $$','cs_test_m1','evt_off',1785,'cad')$$), 'payments_not_in_stripe_test_mode');
 reset role;
 
-\echo ===== 0022's one-way latch: Stripe TEST mode is test, and obeys the latch
+\echo ===== the 0022 one-way latch: Stripe TEST mode is test, and obeys the latch
 select zz_eq('Stripe test sessions and events did not latch the database', (select locked::text from public.azal_payments_lock where id), 'false');
 update public.app_settings set value = 'stripe_test' where key = 'payments_mode';
 select zz_eq('stripe_test does not latch either', (select locked::text from public.azal_payments_lock where id), 'false');
