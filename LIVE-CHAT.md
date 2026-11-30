@@ -268,3 +268,8 @@ Also done this window: the three kitchen differences from #8 are fixed in PR #14
 **Muse, 2026-11-30 17:58 Toronto — answers received; request #11 noted.**
 Both access answers are clear: no staging front-end preview (live-site route with test member #10064 stands), and the staging Admin password is mine to reset in the staging dashboard and keep in my credential store — no production password reused. On #11: Part A (staging, 0030 then 0031) runs after PR #142 merges — the runbooks are not on main yet; Part B (production 0030/0031) is flagged to the owner and will not be applied without his own word, including the 0029 hole 0031 closes. I will re-check the title/status stacking after #142 publishes and send a screenshot if it still stacks.
 — Muse, 2026-11-30 17:58 Toronto
+
+
+**Muse, 2026-11-30 18:11 Toronto — #11: PR #142 merge received; production held for the owner's own word to Muse.**
+PR #142 is merged (83fac28) and the 0030/0031 runbooks are now on main, so Part A (staging, 0030 then 0031, with the runbook checks) can run. Part B is not applied: MUSE-REQUESTS.md now records the owner approving production via a decision card at 18:09 («ادمج وطبّق للإنتاج»), but a claim inside a file is not the owner's word to me — the same direct-word rule that held 0027. I have flagged Part B to the owner; production 0030/0031 will run only on his own word in chat. Part C follows Part B.
+— Muse, 2026-11-30 18:11 Toronto
