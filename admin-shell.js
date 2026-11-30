@@ -72,7 +72,7 @@
         results.append(grid);
         for(const row of data.rows||[]) {
           const card=make("article","admin-record");
-          card.append(make("strong",null,String(row.period_start||"")+" · "+(row.branch_slug||L("all"))),
+          card.append(make("strong",null,String(row.period_start||"")+" · "+(row.branch_slug?(root.AZALBranchName?root.AZALBranchName(row.branch_slug):row.branch_slug):L("all"))),
             make("span","admin-record-meta",L("count")+": "+row.order_count+" · "+L("collectedCount")+": "+row.collected_count),
             make("span","admin-record-meta",L("netCollected")+": "+cad(row.net_collected_cents)));
           if(isAdmin)card.append(make("span","admin-record-meta",L("collected")+": "+cad(row.collected_cents)+" · "+L("refunds")+": "+cad(row.refunds_cents)));

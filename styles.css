@@ -1186,3 +1186,14 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .options-button{border:0;background:transparent;color:var(--clay);padding:10px 4px;font-size:12px;letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px}
 .options-button:hover{color:var(--brown)}
 .options-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* Phase 1a: the management area is a work tool, not a page of the public site: own header, wide canvas, no footer. */
+.page-admin .admin-header{justify-content:flex-start;gap:14px;padding-block:10px;position:sticky;top:0;z-index:40}
+.admin-header-label{font-family:'Source Serif 4',Georgia,serif;font-size:1.15rem;color:var(--brown);padding-inline-start:14px;border-inline-start:1px solid #e5d8ca}
+.admin-header-site{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--brown);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.page-admin .admin{max-width:1240px;padding-block:24px 48px}
+.page-admin .admin-title{font-size:clamp(1.7rem,3vw,2.4rem);margin-bottom:4px}
+.page-admin .admin-shell-layout{grid-template-columns:210px minmax(0,1fr)}
+.page-admin .admin-shell-content [tabindex="-1"]:focus:not(:focus-visible){outline:none}
+.page-admin .admin-shell-content h2[tabindex="-1"]:focus{outline:none}
+@media(max-width:800px){.admin-header-label{display:none}.page-admin .admin{padding-block:20px 24px}}
