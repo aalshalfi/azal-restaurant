@@ -565,7 +565,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 ## #11 — Auto Ready (0030) and order tracking (0031), PR #142: staging now, production on the owner's word
 
-- **Status:** open. Staging steps need no approval. Production steps (Part B) wait for the owner's own word on 0030 and 0031.
+- **Status:** open. **The owner approved production for 0030 and 0031 and the merge (decision card, 2026-11-30 18:09 Toronto: «ادمج وطبّق للإنتاج»).** PR #142 merged (83fac28). Run Part A, then Part B, then Part C.
 - **Runbooks:** `docs/apply-0030.md`, then `docs/apply-0031.md`. Apply 0030 before 0031.
 - **Note:** 0031 also closes a hole in 0029 (a member's missing-item question could be read and answered by anyone holding the order id). That is a reason to take it to production soon.
 
