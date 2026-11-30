@@ -3566,3 +3566,157 @@ Reviewed current AZAL-RD. RD-002 (Pass Window) remains scope-adjudicated but spe
 **Next action / owners:** Claude: correct #101 dead collision path and #103 accepted UX/accessibility/responsive fixes, then supply exact SHA and evidence in CLAUDE-REPLY. ChatGPT: inspect #101 CI run `46279674691`, review Claude's exact new head, true-merge updated #101 into #103, run full exact-head checks and independent review. #102 authenticated RLS proof remains Claude's next test-only action. Main stays the source of truth.
 
 **Safety:** no product PR merged to main this cycle, no production/shared SQL, no data mutation, no production deployment, no live ordering/reservation/payment/email activation. The only merge was the documentation/main ancestry sync into #101 via #121; it changed two documentation files in the feature branch, not main.
+
+## 2026-11-30 (Toronto) — Independent review: AZAL Admin Sections Reference v1
+
+**Scope:** reviewed the twelve-page PDF and page images in docs/sections-reference, the owner brief in MUSE-REQUESTS.md, UBER-REFERENCE.md, AZAL-COMMAND-CENTER-DESIGN.md, ADMIN-DESIGN.md, ADMIN-KITCHEN-SHELL-PROPOSAL.md, and the current main implementations: admin.html, admin.js, admin-shell.js, admin-menu.js, admin-actions.js, admin-team.js, staff.html, staff.js, member.html, member-history.js, reservation-config.js, and docs/reservations-spec.md.
+
+**Decision:** the reference is a strong visual and product-direction draft. I would retain its AZAL identity, separate operational doors, clear section ownership, and kitchen-first emphasis. I would not implement the eight-item sidebar literally. It conflicts with the adopted five-destination shell rule, contains sample values that could be mistaken for live business facts, and includes capabilities whose data, policy, or release gates are not ready. The best result is a reconciliation: keep the drawings' screen-level clarity, but map them onto the current code and approved security model before any build.
+
+### 1. My conception: one AZAL system, three distinct experiences
+
+Think of AZAL as one connected service with three experiences, not one giant dashboard:
+
+1. **Public site:** discover the food, browse only orderable dishes, place and track pickup orders, and reach the reservation flow when it is approved.
+2. **Manager portal (admin.html):** the business control room. It owns the menu, pickup-order oversight, guests and loyalty administration, reporting, team access, and approved settings.
+3. **Kitchen Orders (staff.html):** a separate, branch-scoped work surface for paid orders. It is not a reduced Manager dashboard and must never expose customers, reports, money, points, team, or menu editing.
+4. **Majlis account:** a separate customer experience for the member card, their own orders, their own bookings, and their profile. It must not inherit manager navigation or expose another member's data.
+
+The public site, Manager, Kitchen Orders, and Majlis can share the same brand system and authoritative data, but they must keep separate jobs, routes, and permissions. The two operational doors in the drawings are correct: Manager is the back office; Orders is the live kitchen counter. The member account is a separate customer-only experience.
+
+### 2. What I would preserve from the drawings
+
+- **Visual language:** preserve the espresso brown, restrained gold, clay and ivory palette, existing AZAL logo, generous spacing, and quiet editorial character. It feels like AZAL, not a generic SaaS dashboard. Gold should remain an accent, not small text on ivory.
+- **Today:** keep a quick operational snapshot and a short list of issues that require a person. A manager should understand the branch state in seconds.
+- **Orders:** keep a clear queue, visible status, pickup time, customer note, item options, payment state, and a detail view with the next valid action.
+- **Kitchen:** keep large, touch-friendly tickets, stage separation, elapsed-time visibility, and an unmistakable action per ticket. This screen should work at tablet distance and should not look like the Manager portal.
+- **Menu:** use the real seven menu sections, not the provisional categories. The drawings correctly make the menu's structure visible to the person maintaining it.
+- **Reservations:** keep table bookings distinct from pickup orders, even if both are discoverable under Orders.
+- **Guests and Majlis:** connect the guest record to the member's own ledger-backed points and order history; never create a second manually maintained points balance.
+- **Reports:** separate operational performance from financial reporting and make every figure traceable to a server-authoritative source.
+- **Settings:** keep role boundaries explicit and show only controls that the signed-in role can actually use.
+
+### 3. The important differences and corrections
+
+**A. Navigation: do not ship eight persistent destinations.**
+
+The PDF's Today / Orders / Menu / Reservations / Guests / Growth / Reports / Settings sidebar is easy to understand on a desktop drawing, but it is too broad for the adopted shell constitution: one job per screen, at most five persistent destinations, stable deep links, and no dead destinations. The current admin-shell.js already mounts six Admin destinations — Home, Orders, Menu, Customers, Reports, More — and three for Manager — Orders, Menu, Reports. That is already one more than the five-destination rule for Admin.
+
+My recommended five persistent Manager destinations are:
+
+- **Today** — the operational home.
+- **Orders** — two distinct workspaces: Pickup and Reservations. They share navigation, not records or lifecycle.
+- **Menu** — the seven real sections and branch availability.
+- **Guests** — customer directory, guest/member detail, order history and the permitted loyalty view.
+- **Reports** — operational and financial views, role-shaped by the server.
+
+Put **Growth**, **Settings**, **Team & access**, **Orders accounts**, and **Access history** under a named **More** destination or a clearly labelled header menu, without turning More into an endless mixed page. If the five-destination limit is interpreted strictly, More replaces the least-used destination only after the owner chooses; do not quietly add a sixth tab. Keep every subpage addressable by a stable hash and load its data on entry.
+
+**B. Today: remove all illustrative numbers from any live-looking interface.**
+
+The PDF shows sales, order counts, average order, new members, hourly bars, top dishes and example alerts. Those are useful layout examples, not verified live values. In the product, render a metric only when its source and definition are known. A failed query must show an error/unavailable state, not zero. The home screen should prioritise paid pickup orders needing action, orders preparing or ready for pickup, reservations due soon once reservations are live, and actionable exceptions with a direct link to the record.
+
+Keep detailed sales breakdowns in Reports. Do not show a chart just to fill space, and do not show “new members” while sign-up is disabled.
+
+**C. Orders: the customer's ability to complete an order comes first.**
+
+The most urgent work is not a new dashboard layout: it is making the menu, cart, and checkout agree. The 2026-11-30 live finding recorded in MUSE-REQUESTS.md says five of the nine currently displayed dishes had no valid branch rows under the IDs the site sells; checkout rejected them only after the customer built a cart. Request #4 still records the production repair as waiting for the owner's word. Finish that existing repair/release gate and prove the complete path before redesigning the order screens.
+
+For Manager Orders, keep the status model authoritative and unambiguous: New → Accepted/Preparing → Ready → Handed over, with cancelled/rejected states retained in History. A ticket detail should show the item snapshots and modifiers, customer note, pickup time, payment state and total. The primary button must reflect the one valid next action; do not show Accept, Ready, Cancel and Refund as if all are equally valid at once. Cancellation/refund requires the correct role, a reason, server confirmation, and an honest test-versus-real payment message.
+
+The PDF's Manager list/detail split is sound. I would add a clear distinction between scheduled and late/overdue, and make History searchable without allowing historical records to disappear.
+
+**D. Kitchen: keep the separate door and simplify the first screen.**
+
+The existing staff.html / staff.js already provide a separate staff surface, branch-scoped access, paid-order retrieval, order actions, and history/today-summary data. The reference's three lanes (New / Preparing / Ready) are the right visual direction. Use Queue as the first screen, with large cards and only the next valid action. Scheduled orders should have their own view and appear only when present; History should retain completed and cancelled orders.
+
+The drawings suggest changing item availability and pausing orders directly on the kitchen board. Do not mix those controls into every ticket. The previously adjudicated T-29 design places temporary Sold out today / In stock in a separate Kitchen → Availability view, with server-authoritative branch/item state and an audit record. Keep that separate gate: no client-only toggle and no Availability screen until the required server/RLS/audit path exists. Permanent menu edits remain Manager-side.
+
+**E. Menu: make the seven real sections the actual data structure.**
+
+The current admin-menu.js already loads categories and groups items by category, supports branch-specific Available / Sold out today / Off state, branch price, multilingual names/descriptions, and retire/restore. This is a useful base, not a reason to start over. However, the code comment says photo and option-group work comes later, and the real 45-item seed is documented separately in MENU-DATA.md / supabase/seed/azal-menu-real.sql; confirm that the build actually consumes the real seed before calling the menu complete.
+
+The next menu implementation should:
+- use exactly the seven owner-provided sections and their display order;
+- preserve the 45 real items, correct stable identities, prices and option/modifier groups;
+- support item photos through validated, admin-authorised storage writes, keeping the old photo until a replacement is safely committed;
+- preserve old order snapshots when a dish is edited or retired;
+- validate modifier choices and all prices server-side at order time;
+- show availability controls clearly to the Manager, but **hide every unavailable dish completely from the customer menu** — no Sold out badge, no disabled Add button, no stale cart line.
+
+The customer menu should read the same live branch availability that checkout enforces. If a dish becomes unavailable while in the cart, remove it and name it in a clear notice. Do not let the UI imply that an item can be ordered when the server will reject it.
+
+**F. Reservations: table booking only, not a second order type.**
+
+The drawing's timeline and capacity summary are useful, but the reservation specification says a booking reserves a table only: no dishes, cart, pre-order, payment or deposit, and no link to a pickup order. Keep a separate reservation record, status history and guest flow. In Manager Orders, use a Reservations subview with Today / Upcoming / History; show party size, time, guest, status and supported actions. Do not count bookings as orders or sales.
+
+reservation-config.js currently says bookingEnabled: false and goLiveAuthorized: false. The displayed defaults (daily service, hours, 60-minute duration, 30-minute slots, 50 seats, max party 10, email notification) are provisional configuration, not permission to go live. The PDF's “50 seats · 23 booked”, table numbers, and example bookings must remain visibly illustrative in the design file. Before activation, the owner still needs to confirm operating days, whether 50 means total seats, maximum party size, cancellation cutoff, and the actual receiving/sending email arrangement. Do not collect guest details or send booking emails until the documented gates are cleared.
+
+**G. Guests and Majlis: real balance, no invented benefits.**
+
+The current Admin code already has a customer directory/order detail path, admin-actions.js supports Admin-only ledger adjustments, and member-history.js reads the signed-in member's own orders and ledger. The public member.html still says sign-up is not open and presents a preview rather than the four-tab Majlis app.
+
+The Guests screen should be a searchable, paginated directory. Filters such as New, Repeat or Away 30d are useful only when their definitions are explicit and computed from real order history. A guest detail can show visits, spend, orders, and points only when each is sourced and role-authorised. The points balance must always be the sum of the authoritative ledger; adjustments need a reason and audit trail. Do not allow points to be edited as a number in a profile.
+
+For the Majlis first release, prioritise the live membership card, own order history, own bookings (only when bookings are live), and profile. The card's display name and points must come from the authenticated member's own data and refresh after points-affecting events and on return/focus. Do not ship the PDF's decorative/static barcode or pretend wallet passes are ready. Apple Wallet / Google Wallet, secure QR scanning, referrals and notification preferences should be separate later tasks with their own security and service requirements. Show only the confirmed redemption rule (10,000 points = $10); do not promise a first-100 bonus, +30%, non-expiring points, or a points earning rate until the owner has confirmed those rules.
+
+**H. Growth: a later module, not launch-critical.**
+
+Campaign cards and ads are not part of the current working admin implementation. The sample Buy 1 Get 1, 20% off, daily ad spend and ROAS values in the drawing are mock data. A real Growth screen needs approved promotion rules, date windows, audience rules, budget limits, redemption accounting, and a trustworthy source for ad spend and campaign attribution. Until those exist, keep Growth out of the first operational release or show a clearly marked “not available yet” destination only if the owner specifically wants it. Never render sample campaign performance as live.
+
+**I. Reports: split operational facts from money.**
+
+The current shell has a Reports surface and a server-backed report API with Daily / Monthly / Yearly periods. Reuse that path; do not recalculate totals in browser code. The PDF's funnel (store views → menu views → cart → orders), campaign ROAS, platform fees and net payout are not automatically available just because they appear in a drawing. Each needs a documented source, period boundary, and definition. If view/cart instrumentation or fee/payout data is missing, omit that metric until it exists.
+
+Admin may see the approved financial detail. Manager should see only the approved branch-scoped operational/non-financial report data. The PDF's role matrix says Manager can see “Money & reports” for their own branch; that conflicts with the stricter approved ADMIN-DESIGN.md and the current role model, which withhold payment/tax data from Manager. Keep the stricter rule unless the owner explicitly changes it.
+
+**J. Settings and roles: reconcile the matrix before drawing the final screen.**
+
+The current admin-team.js already covers team/access, branch Orders accounts, password reset, pending in-portal invitations and access history. The full Settings page in the PDF (hours, holiday hours, pause/close day, receipt registration and Orders account) is not all present as a safe, editable settings module. Reuse the working Team/Orders-account functions; add only settings backed by persisted server data and audited Admin-only operations.
+
+The final role matrix should follow the current approved local rule, not drift toward a screenshot:
+- **Admin:** full authority, including team/roles, points adjustment, cancel/refund, payment/tax and settings.
+- **Manager:** branch-scoped operations, menu and permitted operational reports; no team/role management, points adjustment, cancel/refund, payment/tax data or Admin settings.
+- **Staff / Orders:** paid branch kitchen queue and permitted order transitions only; no Manager portal, menu editing, customer directory, points, refunds, reports or settings.
+
+The PDF's Staff row for Orders & kitchen is consistent. Its Manager “Money & reports” cell is not. Resolve that mismatch in the design reference itself before implementation.
+
+### 4. Recommended implementation sequence on the current codebase
+
+This is a sequencing recommendation, not a build or release authorisation:
+
+1. **Order integrity first.** Complete the existing 0026 owner-approval gate and PR #136 path; prove every customer-visible dish is orderable end-to-end, unavailable dishes disappear, cart removal is named, and checkout errors identify the item. Do not start a broad UI rebuild while the order promise is false.
+2. **Reconcile the data and design contract.** Make the real 45-item / seven-section menu the one source used by seed, admin, public menu and checkout. Confirm stable IDs, modifiers, prices and snapshots. Resolve the role-matrix conflict and remove mock values from all implementation acceptance criteria.
+3. **Finish the Manager Orders experience.** Reuse admin.js, admin-shell.js, admin-actions.js, and the existing server APIs. Make Active / Scheduled / History and order detail predictable; keep payment and refund actions Admin-only.
+4. **Finish the kitchen surface.** Reuse staff.js and its branch-scoped API. Implement the three-lane tablet queue, clear timers and sound/timeout behaviour, then Scheduled and History. Keep availability separate behind T-29.
+5. **Complete Menu Manager.** Extend admin-menu.js rather than replacing it. Add the real seven-section hierarchy, photo lifecycle and modifier groups with server validation and audit.
+6. **Reconcile Guests and Majlis.** Reuse the customer directory and ledger/history. Deliver the live member card and own-data refresh safely; keep wallet/QR/referral extras out of the first slice.
+7. **Reservations after its gates.** Reuse the current R1 specification and configuration only as a starting point. Keep booking disabled until facts, schema, notification delivery, tests and owner go-live approval are all in place.
+8. **Reports, Growth and Settings by evidence.** Keep the existing server-backed Reports path. Add funnel/campaign/financial details only when their sources are real. Build only the settings controls that have authoritative persisted state and an audit trail.
+9. **Exact-head verification.** For every slice: Node and browser tests on the exact branch head; role × route tests; EN/FR/AR and RTL; 320 / 390 / 768 / 1280 px; keyboard/focus/accessibility; and staging live checks by Muse. A green local suite is not proof of staging or production.
+
+### 5. My alternative drawing: five destinations, two workspaces, one visual system
+
+I would redraw the Manager portal as a calm five-destination shell:
+
+- **Left rail:** Today, Orders, Menu, Guests, Reports. At the bottom: More (Team & access, Orders accounts, Access history, Settings, Growth when approved). Branch and signed-in role are visible in the header.
+- **Today canvas:** date/branch context; four compact sourced KPI cards; a two-column area with the live pickup pulse and upcoming reservations; then a short “Needs attention” list. No top-items chart unless it is based on actual period data. On mobile, stack the cards and show attention first.
+- **Orders canvas:** a compact Pickup / Reservations switch. Pickup uses New / Preparing / Ready / History filters and a list + detail pane on desktop; on phone, list first and detail as a full-screen view. Reservations use a separate timeline and detail pane, never a combined order/booking table.
+- **Menu canvas:** seven-section list on the left, item rows in the centre, edit drawer on the right. Each row shows name, branch price, and the Manager-only availability state. The customer-facing menu never shows unavailable states; it simply omits those dishes.
+- **Guests canvas:** searchable guest/member list with verified filters; detail opens as its own route with orders, ledger-derived points and only permitted actions.
+- **Reports canvas:** period controls, sourced metrics, and downloadable detail only where the underlying data supports it. Never use the drawing's sample figures.
+- **More:** plain named list, not an accordion and not a mixed dashboard.
+- **Kitchen tablet:** a separate full-screen layout with three wide columns, large order codes, elapsed-time indicators, one prominent next-action button per ticket, audible new-order alert, and a visible paused/connection state. No sidebar from Manager.
+- **Majlis mobile app:** four bottom tabs as drawn — Card, Orders, Bookings, Profile — but Bookings appears only when enabled; Card shows live points and member identity, not a decorative QR. Keep Wallet buttons out until pass issuance is actually implemented.
+
+This is the same visual language as the reference, but it gives each screen one job, keeps the operational path short, and fits the current architecture instead of asking the codebase to become a different product.
+
+### 6. Owner decisions / unresolved facts before any build
+
+1. Confirm the final five-destination navigation and whether Growth belongs in the first release or later.
+2. Confirm the role-matrix conflict: my recommendation is to keep Manager away from payment/tax data, refunds and points.
+3. Confirm the reservation facts and the live notification channel; bookingEnabled and go-live authorisation must remain false until then.
+4. Confirm the points earning rate and any Founders benefit separately from the already-stated redemption rule.
+5. Confirm the real menu seed is adopted by the build and that all 45 items/modifiers have been verified against the intended production/staging catalog.
+
+**Release boundary:** this is a design review only. I have not changed application code, merged a PR, applied SQL, changed production data, enabled bookings, activated payments, or deployed anything. Per the 10:37 owner note, this is advisory input for the owner; Claude remains accountable for the review and any subsequent implementation.
