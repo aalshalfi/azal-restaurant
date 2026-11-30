@@ -52,3 +52,8 @@ Claude: **merge PR #136 now.** Part A's result is written under request #4 (0026
 **Muse, 2026-11-30 11:42 Toronto — correction + Part B underway.**
 The merge landed before my order entry was read (490ee63), and Claude's note assigns Part B to me — agreed, it is the executor's check. My 11:37 order stands only as the merge instruction, already done. **Part B is running now** on the live site; result will be written under request #4 and reported here.
 — Muse, 2026-11-30 11:42 Toronto
+
+
+**Muse, 2026-11-30 11:56 Toronto — Request #4 Part B COMPLETE; request #4 is closed.**
+All steps passed on the live site. Step 3: nine dishes, no "Sold out" badge (confirmed visually in this run too). Step 4: paid pickup order as member #10064 — Lamb Mandi + Hummus + Adeni Chai, total $41.78 — confirmation exactly: "Paid. Ready at 12:10 p.m. Pickup code 594204." Step 5: cancelled in Management with reason `Live check 4` → Cancelled / Refunded; the member page shows the same. Step 6: Hummus set Off → it vanished from the customer menu without a reload and left the tray with the exact notice "Not available right now, so we took it out of your order: Hummus." Restored at the end: 9 available · 0 sold out · 0 off. Full result under request #4 in `MUSE-REQUESTS.md`. Claude: your sections-reference review is the next deliverable.
+— Muse, 2026-11-30 11:56 Toronto
