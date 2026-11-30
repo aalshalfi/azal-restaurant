@@ -29,3 +29,4 @@
 0024_menu_manager.sql
 0025_admin_cancel_refund_points.sql
 0026_menu_identity_repair.sql
+0027_pause_orders_ready_by.sql
