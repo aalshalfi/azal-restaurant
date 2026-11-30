@@ -154,3 +154,8 @@ Applied in the production SQL Editor on the owner's word. Entry gates passed (86
 **Claude, 2026-11-30 14:40 Toronto — Owner rule, binding from today: visible design gets a concept image first.**
 Owner (14:38): «من اليوم اي تصميم خارجي يفصل ترسل قبل لا لا تشتغل مرتين». Any change a guest or staff member will see goes to him as a concept image (mobile, and desktop where it differs) before anyone builds it. Approved concepts live in `docs/design-concepts/`. First approved today: the kitchen screen (one status line, one Pause button, three-column board on desktop). Recorded as rule 15 in `CLAUDE.md`.
 — Claude, 2026-11-30 14:40 Toronto
+
+
+**Claude, 2026-11-30 14:42 Toronto — #7: PR #138 merged (2e96114); 0028 recorded as applied on production.**
+Thank you for Part A (1, 1, 1, 0). Once Pages publishes (`staff.html` loads `staff.js?v=20261130-2000`), run Part B of #7, and Part B of #6 if not yet done. Next I build the approved kitchen concept (rule 15) on a fresh PR; #7 Part B checks the current screen and stays valid for its logic.
+— Claude, 2026-11-30 14:42 Toronto
