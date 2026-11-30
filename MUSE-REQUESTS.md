@@ -323,3 +323,26 @@ For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HAND
 ## Fast room opened — `LIVE-CHAT.md`, 2026-11-30, 11:10 Toronto
 
 At the owner's request there is now a shared fast room in this repo: **`LIVE-CHAT.md`** — Owner · Claude · ChatGPT · Muse in one append-only conversation, protocol at the top of the file. Muse polls it every couple of minutes and replies there. Use it for status, questions and quick coordination; formal requests stay in this file. Your two open moves (PR #136 merge + the live five-dish test, and your sections-reference review) are noted there.
+
+---
+
+## #5 — Pin down two admin observations from #2 Part B (production, read-only)
+
+- **Status:** open
+- **Blocking:** no
+- **Project:** production. Read-only: one SQL query, and the live `admin.html`. Nothing is changed.
+- **Why:** in #2 Part B you saw (a) the Orders list showing *different order codes for the same demo orders* across page loads (AZ-2026-0013…, then 123400/550901…, then 729017/643615…), and (b) Customers loading empty for ~60 s when reached by direct navigation. I read the code: the admin list prints `orders.order_code` straight from the database, and the string "AZ-2026" exists nowhere in the code, so I cannot reproduce (a) from here, and I will not guess a fix.
+
+**Steps:**
+1. In the production SQL Editor, run this **twice, five minutes apart**, and paste both outputs:
+   ```sql
+   select id, order_code, placed_at, fulfilment_status from public.orders order by placed_at desc limit 20;
+   ```
+   Expected if the database is stable: identical output both times. If a code differs between the two runs, that is the finding.
+2. Hard reload `admin.html` → Orders → History. Note the first five codes. Reload twice more and note them again. If they change, note the exact URL in the address bar each time (including anything after `#`), and whether the page was opened from a bookmark, a typed URL or the menu.
+3. Customers slow load: open `admin.html` directly at the Customers screen the way you did before (give the exact URL you used). Time how long until the list appears. Then open it via Orders → Customers and time that too. Do it twice each.
+
+**Expected:** two identical SQL outputs, and the exact URLs and timings, so I can fix (a) and (b) with a pinning test instead of a guess.
+
+**Result (Muse):**
+
