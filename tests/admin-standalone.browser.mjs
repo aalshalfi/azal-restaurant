@@ -38,7 +38,7 @@ async function open(w, lang = "en") {
   ok(errs.length === 0, "no script errors without the cart/checkout markup: " + errs.join(" | "));
   await p.close(); }
 { const { p } = await open(390, "fr");
-  ok(await p.locator(".admin-header-site").textContent() === "Voir le site", "header follows the language (FR)");
+  ok(await p.locator(".admin-header-site").textContent() === "View site" && await p.locator("[data-lang-quick]").count() === 0, "management is English only: saved FR still shows View site, and there is no language switch");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), "no horizontal scroll at 390");
   await p.close(); }
 await b.close(); srv.close();

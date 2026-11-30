@@ -63,7 +63,9 @@ for (const [pg, role, btn, data] of [["admin", "admin", "#adminSignOut", /Collec
   ok(sent.some((u) => u.includes("/auth/v1/logout")) && await p.evaluate((k) => localStorage.getItem(k) === null, KEY) && await p.locator("#authForm").count() === 1, "member: sign-out ends the session, clears the key, shows the sign-in form");
   await ctx.close();
 }
-for (const [lang, word] of [["fr", /Se déconnecter/], ["ar", /تسجيل الخروج/]]) for (const [pg, role, btn] of [["admin", "admin", "#adminSignOut"], ["staff", "staff", "#staffSignOut"]]) {
+// Management is English only (owner, 2026-11-29): admin keeps "Sign out" whatever the saved language; staff follows it.
+for (const [lang, staffWord] of [["fr", /Se déconnecter/], ["ar", /تسجيل الخروج/]]) for (const [pg, role, btn] of [["admin", "admin", "#adminSignOut"], ["staff", "staff", "#staffSignOut"]]) {
+  const word = pg === "admin" ? /Sign out/ : staffWord;
   const { ctx } = await ctxFor(role, lang, 320); const p = await ctx.newPage();
   await p.goto(`${base}/${pg}.html`); await p.waitForTimeout(600);
   ok(word.test(await p.textContent(btn)) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${pg} @320: labelled control, no horizontal scroll`);

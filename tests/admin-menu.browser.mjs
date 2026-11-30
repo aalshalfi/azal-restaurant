@@ -67,11 +67,11 @@ const item = (p, id) => p.locator(`.admin-menu-item[data-item="${id}"]`);
   await p.click('.admin-menu-filters [data-filter="all"]');
   await item(p, TEA).locator(".admin-menu-edit").click();
   const ed = p.locator(`.admin-menu-editor[data-item="${TEA}"]`);
-  ok(await ed.locator('input[name="nameAr"]').getAttribute("dir") === "rtl", "admin: names in three languages, Arabic typed right to left");
+  ok(await ed.locator('input[name="nameEn"]').count() === 1 && await ed.locator('textarea[name="descEn"]').count() === 1 && await ed.locator('[name="nameFr"],[name="nameAr"],[name="descFr"],[name="descAr"]').count() === 0 && /French and Arabic names guests see stay/.test(await ed.textContent()), "admin: English name and description only; French and Arabic are left as they are");
   await ed.locator('input[name="price"]').fill("4.5"); await ed.locator('input[name="nameEn"]').fill("Aden Tea");
   await ed.locator('button[type="submit"]').click(); await p.waitForTimeout(250);
   const up = calls.find((c) => c.u.endsWith("update_item"));
-  ok(up && up.body.p_price_cents === 450 && up.body.p_name_en === "Aden Tea" && up.body.p_branch_slug === "ottawa", "save sends integer cents and the new name");
+  ok(up && up.body.p_price_cents === 450 && up.body.p_name_en === "Aden Tea" && up.body.p_branch_slug === "ottawa" && !("p_name_fr" in up.body) && !("p_name_ar" in up.body) && !("p_description_fr" in up.body) && !("p_description_ar" in up.body), "save sends integer cents and the new English name, and never touches French or Arabic");
   ok(/Aden Tea/.test(await item(p, TEA).textContent()) && /\$4\.50/.test(await item(p, TEA).textContent()) && /Saved/.test(await p.locator(".admin-menu-status").textContent()), "the row shows the saved name and price, and says Saved");
   await item(p, TEA).locator(".admin-menu-edit").click();
   await ed.locator('input[name="price"]').fill("12.345"); await ed.locator('button[type="submit"]').click(); await p.waitForTimeout(100);
@@ -95,8 +95,8 @@ const item = (p, id) => p.locator(`.admin-menu-item[data-item="${id}"]`);
   await p.close(); }
 
 { const { p } = await open({ lang: "ar", w: 390 });
-  ok(await p.locator('.admin-shell-link[aria-current="page"]').textContent() === "المنيو" && /نفد اليوم/.test(await p.locator("#adminMenu").textContent()), "Arabic: destination and states translated");
-  ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), "Arabic: no horizontal scroll at 390");
+  ok(await p.locator('.admin-shell-link[aria-current="page"]').textContent() === "Menu" && /Sold out today/.test(await p.locator("#adminMenu").textContent()) && await p.evaluate(() => document.documentElement.dir === "ltr"), "saved Arabic: the menu manager stays English and left-to-right");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), "saved Arabic: no horizontal scroll at 390");
   await p.close(); }
 
 await b.close(); srv.close();

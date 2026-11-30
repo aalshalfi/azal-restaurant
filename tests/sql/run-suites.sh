@@ -52,6 +52,7 @@ suite full-contact-phone tests/sql/contact-phone-behaviour.sql         full
 suite full-order-detail  tests/sql/order-detail-rls.sql                full
 suite full-tip-receipt   tests/sql/tip-receipt-behaviour.sql           full
 suite full-menu-manager  tests/sql/menu-manager-behaviour.sql          full
+suite prod-menu-manager  tests/sql/menu-manager-behaviour.sql          0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0024
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"

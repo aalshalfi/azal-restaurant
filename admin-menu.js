@@ -10,7 +10,7 @@
     en: { title: "Menu", branch: "Branch", search: "Search dishes", all: "All", available: "Available", soldOut: "Sold out today",
       off: "Off", retired: "Retired", edit: "Edit", save: "Save", cancel: "Cancel", saving: "Saving…", saved: "Saved.",
       price: "Price ($)", nameEn: "Name (English)", nameFr: "Name (French)", nameAr: "Name (Arabic)", descEn: "Description (English)",
-      descFr: "Description (French)", descAr: "Description (Arabic)", retire: "Retire dish", restore: "Restore dish",
+      descFr: "Description (French)", descAr: "Description (Arabic)", otherLangsKept: "The French and Arabic names guests see stay as they are.", retire: "Retire dish", restore: "Restore dish",
       backAt: "Back on sale {time}", notOnBranch: "Not on this branch's menu", loading: "Loading the menu…",
       empty: "No dishes match.", error: "That did not save. Check the connection and try again.",
       loadError: "The menu could not be loaded. Is migration 0024 applied?", stateLabel: "Availability of {name}",
@@ -161,9 +161,10 @@
       const canNames = ui.data && ui.data.can_edit_names === true;
       const texts = {};
       if (canNames) {
-        texts.p_name_en = field("nameEn", item.name_en, { max: 80 }); texts.p_name_fr = field("nameFr", item.name_fr, { max: 80 }); texts.p_name_ar = field("nameAr", item.name_ar, { max: 80, dir: "rtl" });
-        texts.p_description_en = field("descEn", item.description_en, { max: 600, area: true }); texts.p_description_fr = field("descFr", item.description_fr, { max: 600, area: true });
-        texts.p_description_ar = field("descAr", item.description_ar, { max: 600, area: true, dir: "rtl" });
+        // Management is English only (owner, 2026-11-29): the French and Arabic names guests see are left untouched.
+        texts.p_name_en = field("nameEn", item.name_en, { max: 80 });
+        texts.p_description_en = field("descEn", item.description_en, { max: 600, area: true });
+        f.append(el("p", "admin-note", L("otherLangsKept")));
       } else f.append(el("p", "admin-note", L("namesAdminOnly")));
       const actions = el("div", "admin-menu-editor-actions");
       const save = el("button", "button button-gold", L("save")); save.type = "submit";
@@ -188,7 +189,7 @@
         const body = {};
         if (canNames) {
           for (const [k, inp] of Object.entries(texts)) body[k] = inp.value.trim();
-          if (!body.p_name_en || !body.p_name_fr) { say(L("e_invalid_name"), true); (body.p_name_en ? texts.p_name_fr : texts.p_name_en).focus(); return; }
+          if (!body.p_name_en) { say(L("e_invalid_name"), true); texts.p_name_en.focus(); return; }
         }
         save.disabled = true; say(L("saving"));
         try {

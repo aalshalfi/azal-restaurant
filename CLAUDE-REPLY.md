@@ -3668,3 +3668,26 @@ offers no tip and shows no receipt, and nothing on the live site looks broken.
 **Verification:** node 292/292; `tests/sql/run-suites.sh` all PASS locally on PostgreSQL 16 (full chain now includes 0024); admin browser suites pass. CI run IDs: in the PR.
 **NOT verified:** staging and the published site not loaded; real devices, Safari, screen readers not tested; "Back on sale" time is shown in Toronto time but only checked with fake data.
 **Self-review against the defect ledger:** scroll/overflow — no horizontal scroll at 390/1280 in EN and AR (asserted); bidi prices — money wrapped in LRI/PDI for Arabic like admin.js; truncated strings — FR "Épuisé aujourd’hui" wraps inside a 44px+ button; state that resets — the open editor closes on save/cancel only, filter and search survive a state change, branch switch reloads; silent loss at encode/serialize — price parsed to integer cents client-side and range-checked again in SQL, unknown error codes shown as a generic failure, never swallowed; dead controls styled as live — state buttons are disabled while a save is in flight and absent on retired dishes.
+
+## 2026-11-29 22:35 EST (Toronto) — Claude: 0024 on staging; management English only; production runbook
+
+**Summary:** 0024 applied to azal-staging. Management screens are now English only, by the owner's choice at 22:15. On a saved FR/AR site language, `admin.html` stays English and left-to-right, has no language switch, and does not overwrite the guest's saved choice. The menu editor edits only the English name and description, and the French and Arabic names guests see are left as stored. `docs/apply-0024.md` is the production runbook. The owner approved production apply then merge at 22:13.
+**Staging:**
+- plan run 46344985469 listed only 0024;
+- apply run 46345051574 logged "Applying migration 0024_menu_manager.sql… Finished" and shows 0002–0024 on both sides;
+- verify run 46345122190 succeeded.
+**Production-shape proof:** new `prod-menu-manager` suite: all 42 menu-manager checks pass on production's own chain (no 0021–0023) plus 0024 applied twice.
+**Language lock:** `script.js` reads `<html data-lang-lock>`. A locked page neither reads nor writes `azal-language`.
+**Pinning tests:** these now assert English under a saved FR/AR language, and they failed before the change:
+- `admin` (3);
+- `admin-standalone` (1);
+- `admin-directory` (FR/AR × 4 widths);
+- `admin-menu` (editor has no FR/AR fields, and the save body has no FR/AR keys);
+- `sign-out` (admin).
+**Verification:** node 292/292; every `tests/*.browser.mjs` exits 0 locally; `run-suites.sh` all PASS. CI for the new head: in PR #132.
+**NOT verified:** production (not applied yet, the owner applies it by hand); the published site; real devices.
+**Self-review against the defect ledger:**
+- scroll/overflow: asserted at 320/390/1280;
+- bidi prices: admin is English, so there is no RTL;
+- state that resets: the guest's saved language is kept (asserted);
+- dead controls: the language button was removed, not hidden.

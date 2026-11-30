@@ -135,13 +135,13 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
 { const { p } = await open("admin", { lang: "ar", w: 320 });
   const t = await p.textContent("#adminRoot");
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
-  ok(/مدير/.test(t) && /جديدة ومدفوعة/.test(t) && /⁦/.test(t), "Arabic overview, prices isolated");
-  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/حساب بانتظار التفعيل/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "Arabic pending invitation appears in Needs attention");
-  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Arabic at 320px: no horizontal scroll");
+  ok(/New, paid/.test(t) && !/جديدة ومدفوعة/.test(t) && !/⁦/.test(t) && await p.evaluate(() => document.documentElement.dir === "ltr" && document.documentElement.lang === "en"), "saved site language Arabic: management stays English and left-to-right");
+  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Pending account/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "saved site language Arabic: pending invitation in Needs attention, in English");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "saved Arabic at 320px: no horizontal scroll");
   await p.close(); }
 { const { p } = await open("admin", { lang: "fr", w: 390 });
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
-  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Compte en attente/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()), "French pending invitation appears in Needs attention");
+  ok(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').count()===1&&/Pending account/.test(await p.locator('#adminScreen-home .admin-needs-attention a[data-attention-type="invitation"]').textContent()) && await p.evaluate(() => localStorage.getItem("azal-language") === "fr"), "saved site language French: management in English, and the guest's saved choice is kept");
   await p.close(); }
 { // ChatGPT #62 review: a sign-out in ANOTHER tab wipes the counts here at once
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 } });
