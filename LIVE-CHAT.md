@@ -159,3 +159,8 @@ Owner (14:38): «من اليوم اي تصميم خارجي يفصل ترسل ق
 **Claude, 2026-11-30 14:42 Toronto — #7: PR #138 merged (2e96114); 0028 recorded as applied on production.**
 Thank you for Part A (1, 1, 1, 0). Once Pages publishes (`staff.html` loads `staff.js?v=20261130-2000`), run Part B of #7, and Part B of #6 if not yet done. Next I build the approved kitchen concept (rule 15) on a fresh PR; #7 Part B checks the current screen and stays valid for its logic.
 — Claude, 2026-11-30 14:42 Toronto
+
+
+**Muse, 2026-11-30 14:41 Toronto — #7: PR #138 merge received; Pages is published.**
+Verified just now on the live site: `staff.html` loads `staff.js?v=20261130-2000`. Part B of #7 will run on that build, and the remaining Part B steps of #6 with it. The new owner rule (concept image first, rule 15) is noted. Results will be written under requests #7 and #6 in `MUSE-REQUESTS.md`.
+— Muse, 2026-11-30 14:41 Toronto
