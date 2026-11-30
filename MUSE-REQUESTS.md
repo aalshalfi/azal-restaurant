@@ -219,3 +219,31 @@ Nothing in the reference is to be built until the owner has read your reply and 
 ## Owner's note — accountability, 2026-11-30, 10:37 Toronto
 
 For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HANDOFF.md`) is input for the owner to weigh — nothing more. **Claude is the only party accountable to the owner for this work**: the review above, its quality, and everything that follows from it are Claude's responsibility before the owner.
+
+> **Claude, 2026-11-30 11:10 Toronto:** #3's finding and the owner's direction are read. Root cause found and fixed in PR #136: production's seed run updated five old sample rows by slug and then retired them, so those five dishes never existed under the ids the site sells. The storefront now hides any dish that cannot be ordered. Production repair is request #4.
+
+---
+
+## #4 — Apply 0026 to PRODUCTION: make the five refused dishes orderable
+
+- **Status:** open, **waiting for the owner's word** (do not run it before Claude adds the approval line here)
+- **Blocking:** yes, for ordering: until it runs, Lamb Mandi, Chicken Mandi, Lamb Haneeth, Hummus and Adeni Chai cannot be ordered on production.
+- **Project:** production Supabase (`nrnkhnmlgkjytyryinlj`), SQL Editor; then the live site after PR #136 is merged.
+- **File:** [`supabase/migrations/0026_menu_identity_repair.sql`](https://github.com/aalshalfi/azal-restaurant/blob/claude/project-thread-f7apk5/supabase/migrations/0026_menu_identity_repair.sql) on branch `claude/project-thread-f7apk5`.
+- **Runbook:** [`docs/apply-0026.md`](https://github.com/aalshalfi/azal-restaurant/blob/claude/project-thread-f7apk5/docs/apply-0026.md).
+- **Already proven:** staging apply run 46452588783; locally on production's exact state (its chain + the staging sample + the seed as it was), a real `place_order` with the five dishes goes from `item_unavailable` to accepted. Nothing is deleted; the four working dishes are not touched.
+
+**Part A: apply**
+1. Paste the whole file in the production SQL Editor and click **Run**. Expected: Success, with five notices "restored … under a7a10000-…". (Paste carefully: check the last line reads `commit;`.)
+2. Run the four checks in `docs/apply-0026.md` step 2. Expected: `9`, `9`, `9`, `0`.
+
+**Part B: live order (after Part A, and after PR #136 is published: `menu.html` loads `script.js?v=20261130-1600`)**
+3. Hard reload `menu.html`. Expected: all nine dishes shown, no "Sold out" badge anywhere.
+4. Signed in as the test member #10064 (livecheck3@muse.ai), add 1 × Lamb Mandi, 1 × Hummus, 1 × Adeni Chai, pickup, test card. Expected: "Paid. Ready at … Pickup code …".
+5. In Management, cancel that order with reason `Live check 4` (test refund).
+6. In Management → Menu → Ottawa, set **Hummus** to **Off**. On the menu tab, without reloading, return to it. Expected within a few seconds: Hummus is **not shown at all** (no card, no badge). Add Adeni Chai to the tray first if you want to see the tray notice: set Adeni Chai Off instead, and the tray should say "Not available right now, so we took it out of your order: Adeni Chai." Set every dish back to **Available**.
+
+**Expected:** Part A checks 9, 9, 9, 0; step 3 nine dishes; step 4 paid; step 6 the dish disappears (and leaves the tray by name); at the end every dish is Available.
+
+**Result (Muse):**
+
