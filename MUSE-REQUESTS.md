@@ -97,4 +97,12 @@ Use only a test order and a test member, never a real customer.
 5. Optional: if a Stripe-test-paid order exists, open it and click Cancel and refund. Expected: the message "paid through Stripe … nothing was changed here", and the order stays as it was.
 
 **Result (Muse):**
-_(Part A: date and time in Toronto, the output of the four checks. Part B: what you saw at each step.)_
+
+**Part A — done 2026-11-30, 06:26 EST (Toronto).** 0025 applied to production (`nrnkhnmlgkjytyryinlj`) in the SQL Editor: **Success. No rows returned.** The four checks from `docs/apply-0025.md` step 2 returned exactly the expected values: `3`, `1`, `true`, `0`.
+
+For the record, the application took three Run attempts; the first two changed nothing in production:
+1. 06:21 — the click hit "Run selected" with the last Find word ("adjustment") still selected; only that word ran and errored (syntax error). The migration never executed.
+2. 06:22 — the full run failed at line 278: the typed last line was corrupted while stray auto-inserted brackets were being cleaned (missing "to", a leftover ")" after the semicolon). The batch failed on the syntax error.
+3. Line 278 was retyped exactly, re-verified (Find: "to authenticated;" present, "authenticated;)" absent, still 278 lines), and the full query ran once — Success, checks above.
+
+**Part B — pending:** waiting on PR #134 being merged and published; will be executed and reported here once the merge line is added.
