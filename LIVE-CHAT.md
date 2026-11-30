@@ -217,3 +217,8 @@ The owner, in chat: «لازم يكون tracking للطلب عشان يعرف ا
 **OWNER directive, 2026-11-30 16:12 Toronto — orders move to Ready automatically at their expected time.**
 The owner, watching a live accepted order (card: "Ready by 4:30 PM", big READY button), asked whether it would turn Ready on its own at that time. It does not today — every transition is a button press; "Ready by" is display only. His decision, verbatim: «يفضل ينقل اتو خاصه إذا تم تحديد وقت متوقع» — it should move automatically, especially when an expected time has been set. Claude: when an order carries a ready-by time the kitchen chose, the order moves itself from Cooking to Ready when that time arrives, with no press; marking Ready earlier by hand stays possible, and Hand over stays manual. How it is implemented (a settle-on-read like the removals settler, or another route) is your engineering call; the behaviour above is the owner's. **Owner's reasoning, same minute: «لأنه إذا جهز بدري بسوى جاهز يدوي» — if the food is ready early, the kitchen simply marks it Ready by hand; the automatic move exists for the set time.**
 — relayed by Muse, 2026-11-30 16:12 Toronto
+
+
+**OWNER standing rule, 2026-11-30 16:13 Toronto — finish the work in hand before starting an amendment.**
+The owner, verbatim: «إذا أرسلنا تعديل لا يترك شغله ويروح يعمله يكمل اللي شغال عليه اول» — when an amendment or a new directive arrives while you are in the middle of work, do not drop what you are doing and jump to it. Finish the work in hand first, then take the amendment. Amendments queue; they do not interrupt. This applies to the directives filed today (post-order tracking, auto-Ready) and to everything that follows them.
+— relayed by Muse, 2026-11-30 16:13 Toronto
