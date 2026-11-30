@@ -82,11 +82,18 @@ function corsFor(req, origins) {
   return { allow, headers: h };
 }
 
+// A signed-in member sends a session JWT, passed on so the database sees who they are. A guest sends the
+// site's publishable key (sb_publishable_…), which is not a JWT: the call then goes as plain anon.
+export function callerJwt(authHeader) {
+  const h = String(authHeader || "");
+  return /^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(h) ? h : "";
+}
+
 async function rpc(fetchFn, env, name, body, authHeader, useServiceKey) {
   const key = useServiceKey ? env.SUPABASE_SERVICE_ROLE_KEY : env.SUPABASE_ANON_KEY;
   const res = await fetchFn(String(env.SUPABASE_URL).replace(/\/+$/, "") + "/rest/v1/rpc/" + name, {
     method: "POST",
-    headers: { apikey: key, Authorization: useServiceKey ? "Bearer " + key : authHeader || "Bearer " + key, "Content-Type": "application/json" },
+    headers: { apikey: key, Authorization: useServiceKey ? "Bearer " + key : callerJwt(authHeader) || "Bearer " + key, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   let data = null; try { data = await res.json(); } catch { /* empty body */ }
