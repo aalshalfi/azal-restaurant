@@ -96,7 +96,7 @@ try {
     }
     return null;
   };
-  const CARD = ["#cardNumber", "input[name=cardNumber]", "input[name=cardnumber]", "input[autocomplete='cc-number']"];
+  const CARD = ["#payment-numberInput", "#cardNumber", "input[name=cardNumber]", "input[name=cardnumber]", "input[autocomplete='cc-number']"];
   const deadline = Date.now() + 60000;
   let card = null;
   while (!card && Date.now() < deadline) {
@@ -119,12 +119,20 @@ try {
   const fill = async (sels, v) => { const l = await inAnyFrame([].concat(sels)); if (l) { await l.fill(v); return true; } return false; };
   await fill(["#email", "input[name=email]"], email);
   await card.fill("4242 4242 4242 4242");
-  await fill(["#cardExpiry", "input[name=cardExpiry]", "input[name=exp-date]"], "12 / 34");
-  await fill(["#cardCvc", "input[name=cardCvc]", "input[name=cvc]"], "123");
-  await fill(["#billingName", "input[name=billingName]"], "Staging E2E");
-  const country = await inAnyFrame(["#billingCountry", "select[name=billingCountry]"]);
-  if (country) { try { await country.selectOption("CA"); } catch { /* keep the default */ } }
-  await fill(["#billingPostalCode", "input[name=billingPostalCode]"], "K1A 0B1");
+  // Stripe's newer page puts the card in a Payment Element (ids payment-*Input) and picks the billing country from
+  // the visitor's location, so the postal code is set after the country, in that country's format.
+  await fill(["#payment-expiryInput", "#cardExpiry", "input[name=cardExpiry]", "input[name=exp-date]"], "1234");
+  await fill(["#payment-cvcInput", "#cardCvc", "input[name=cardCvc]", "input[name=cvc]"], "123");
+  await fill(["#payment-nameInput", "#billingName", "input[name=billingName]"], "Staging E2E");
+  const country = await inAnyFrame(["#payment-countryInput", "#billingCountry", "select[name=billingCountry]"]);
+  let cc = "";
+  if (country) { try { await country.selectOption("CA"); } catch { /* keep the default */ } try { cc = await country.inputValue(); } catch { /* unknown */ } }
+  await fill(["#payment-postalCodeInput", "#billingPostalCode", "input[name=billingPostalCode]"], cc === "US" ? "10001" : "K1A 0B1");
+  // Do not sign the test guest up for Link: untick its "save my information" box when the page shows one.
+  const link = await inAnyFrame(["input[type=checkbox][id*=link i]", "input[type=checkbox][name*=link i]"]);
+  if (link) { try { if (await link.isChecked()) await link.uncheck({ timeout: 3000 }); } catch { /* not a checkbox we can change */ } }
+  await page.waitForTimeout(500);
+  if (await inAnyFrame(["#payment-linkMobilePhoneInput"])) console.log("      Link still asks for a phone number; the test does not give one");
   await page.screenshot({ path: shots + "/1-filled.png", fullPage: true });
   const pay = await inAnyFrame(["[data-testid='hosted-payment-submit-button']", "button.SubmitButton", "button[type=submit]"]);
   if (!pay) throw new Error("no visible Pay button");
