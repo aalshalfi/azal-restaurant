@@ -20,7 +20,7 @@
       removed: "taken out, refunded", keep: "This page updates by itself. Come back to it any time.", copy: "Copy link", copied: "Link copied", copyFail: "Keep this link:",
       guestNote: "The same link is yours to keep: save it or copy it now.", memberNote: "It is also in your Majlis.",
       notFound: "We couldn’t open this order. Use the link you kept, or the email used for the order.", email: "Email used for the order", open: "Open my order",
-      error: "We couldn’t refresh just now. Trying again…", pageTitle: "Your order" },
+      error: "We couldn’t refresh just now. Trying again…", pageTitle: "Your order", trackLink: "Track and receipt", decideShort: "Choose below on the order page." },
     fr: { order: "Commande {code}", live: "En direct", paid: "Payée. En attente de la cuisine.", paidSub: "La cuisine accepte d’habitude en quelques minutes.",
       cooking: "La cuisine prépare votre commande.", acceptedAt: "Acceptée à {time}", ready: "Prête à emporter.", readySince: "Prête depuis {time}",
       done: "Récupérée à {time}. Merci.", doneSub: "Bon appétit.", cancelled: "Cette commande a été annulée.", refunded: "Le montant est remboursé sur votre carte.",
@@ -32,7 +32,7 @@
       removed: "retiré, remboursé", keep: "Cette page se met à jour seule. Revenez-y quand vous voulez.", copy: "Copier le lien", copied: "Lien copié", copyFail: "Gardez ce lien :",
       guestNote: "Ce lien est à vous : enregistrez-le ou copiez-le maintenant.", memberNote: "Elle est aussi dans votre Majlis.",
       notFound: "Impossible d’ouvrir cette commande. Utilisez le lien gardé ou le courriel de la commande.", email: "Courriel utilisé pour la commande", open: "Ouvrir ma commande",
-      error: "Actualisation impossible pour l’instant. Nouvel essai…", pageTitle: "Votre commande" },
+      error: "Actualisation impossible pour l’instant. Nouvel essai…", pageTitle: "Votre commande", trackLink: "Suivi et reçu", decideShort: "Choisissez sur la page de la commande." },
     ar: { order: "الطلب {code}", live: "مباشر", paid: "تم الدفع. بانتظار المطبخ.", paidSub: "عادةً يقبل المطبخ الطلب خلال دقائق.",
       cooking: "المطبخ يحضّر طلبك.", acceptedAt: "قُبل الساعة {time}", ready: "جاهز للاستلام.", readySince: "جاهز منذ {time}",
       done: "استُلم الساعة {time}. شكراً لك.", doneSub: "بالهناء والعافية.", cancelled: "أُلغي هذا الطلب.", refunded: "يُعاد المبلغ إلى بطاقتك.",
@@ -44,7 +44,7 @@
       removed: "حُذف وأُعيد ثمنه", keep: "هذه الصفحة تتحدّث وحدها. ارجع إليها متى شئت.", copy: "انسخ الرابط", copied: "نُسخ الرابط", copyFail: "احتفظ بهذا الرابط:",
       guestNote: "هذا الرابط لك: احفظه أو انسخه الآن.", memberNote: "وتجده أيضاً في صفحة المجلس.",
       notFound: "تعذّر فتح هذا الطلب. استخدم الرابط المحفوظ أو البريد المستخدم في الطلب.", email: "البريد المستخدم في الطلب", open: "افتح طلبي",
-      error: "تعذّر التحديث الآن. نحاول مجدداً…", pageTitle: "طلبك" }
+      error: "تعذّر التحديث الآن. نحاول مجدداً…", pageTitle: "طلبك", trackLink: "التتبع والإيصال", decideShort: "اختر في صفحة الطلب." }
   };
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const CLOSED = ["handed_over", "cancelled"];
@@ -104,6 +104,21 @@
     function paint() {
       if (!data) return;
       const st = stage(data);
+      // The Majlis page (concept member-v2): one short card, the state, the one time that matters, the bar, a link.
+      if (opts.compact) {
+        let line = "";
+        if (st.key === "cooking" && data.ready_by) { const left = Math.ceil((Date.parse(data.ready_by) - Date.now()) / 60000); line = L("readyBy") + " " + tf(data.ready_by) + " · " + (left > 0 ? L("aboutMin", { n: left }) : L("anyMoment")); }
+        else if (st.key === "paid" && data.pickup_at) line = L("readyAbout") + " " + tf(data.pickup_at);
+        else if (st.key === "ready" && data.ready_at) line = L("readySince", { time: tf(data.ready_at) }) + (data.order_code != null ? " · " + L("code") + " " + data.order_code : "");
+        else if (st.key === "decide") line = L("decideShort");
+        else if (st.key === "done") line = L("doneSub");
+        const head = st.key === "done" ? L("done", { time: data.handed_over_at ? tf(data.handed_over_at) : "" }) : L(st.key);
+        box.innerHTML = '<div class="trk-mini" data-status="' + esc(data.status) + '"><div class="trk-mini-top"><b class="trk-state">' + esc(head) + '</b><span>' + esc(L("order", { code: data.order_code == null ? "" : data.order_code })) + '</span></div>' +
+          (line ? '<p class="trk-sub">' + esc(line) + '</p>' : "") +
+          (st.key === "cancelled" || st.key === "unpaid" ? "" : '<div class="trk-steps" aria-hidden="true">' + [0, 1, 2, 3].map((i) => '<span class="' + (i < st.filled ? "on" : i === st.now ? "now" : "") + '"></span>').join("") + '</div>') +
+          '<a class="trk-mini-link" href="order.html?o=' + encodeURIComponent(id) + '">' + esc(L("trackLink")) + ' <span aria-hidden="true">›</span></a></div>';
+        return;
+      }
       const items = data.items || [];
       const kept = items.filter((i) => !i.removed);
       const n = kept.reduce((a, i) => a + (Number(i.quantity) || 1), 0);
@@ -161,7 +176,7 @@
       }
       paint();
       if (first) { first = false; if (opts.onReady) opts.onReady(data); }
-      if (data && CLOSED.includes(data.status)) stop();
+      if (data && CLOSED.includes(data.status)) { stop(); if (opts.onClosed) opts.onClosed(data); }
     }
     box.addEventListener("click", async (e) => {
       const t = e.target.closest && e.target.closest("button");

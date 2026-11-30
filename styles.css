@@ -1582,3 +1582,95 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .co-tracking #checkoutMessage > .co-code,.co-tracking #coReceipt,.co-tracking .co-rc-missing{display:none}
 @media(max-width:999px){ .trk-state{margin-top:-2px}.trk-sub{margin-top:-8px}.trk-steps{margin-top:0}.trk-labels{margin-top:-8px} }
 .co-track .trk-sub{margin-top:-8px}.co-track .trk-steps{margin-top:0}.co-track .trk-labels{margin-top:-8px}
+/* Majlis page v2 (concept approved 2026-11-30 18:21 Toronto, docs/design-concepts/2026-11-30-member-v2-*.png):
+   one short column, no tabs. Greeting line, the order on its way, the points card, then My orders. */
+body.mj .member-preview{background:var(--ivory);display:block;padding:18px 16px 0}
+body.mj .member-card{width:auto;max-width:640px;margin:0 auto;background:none;box-shadow:none;padding:0;display:grid;gap:14px}
+body.mj .member-history{max-width:640px;padding:22px 16px 48px;gap:14px}
+body.mj .member-history h2{font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+html[lang="ar"] body.mj .member-history h2{letter-spacing:0;font-size:15px}
+.mj-hi{margin:0;font-size:15px;color:var(--muted);font-weight:600;line-height:1.5}
+.mj-hi b{color:var(--brown);font-size:17px}
+.mj-hi bdi{color:var(--brown)}
+.mj-founder{color:var(--clay);font-weight:700}
+.mj-live[hidden]{display:none}
+.trk-mini{background:#fff;border:2px solid var(--gold);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
+.trk-mini-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.trk-mini-top b{font-size:17px;line-height:1.3}
+.trk-mini-top span{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.trk-mini .trk-sub{margin:0;font-size:14px;color:#5b4637}
+.trk-mini .trk-steps{display:flex;gap:4px;margin:4px 0 0}
+.trk-mini .trk-steps span{flex:1;height:6px;border-radius:3px;background:#e7dccf}
+.trk-mini .trk-steps span.on{background:var(--gold)}
+.trk-mini .trk-steps span.now{background:linear-gradient(90deg,var(--gold) 55%,#e7dccf 55%)}
+html[dir="rtl"] .trk-mini .trk-steps span.now{background:linear-gradient(270deg,var(--gold) 55%,#e7dccf 55%)}
+.trk-mini-link{justify-self:end;font-weight:800;color:var(--clay);font-size:14px;min-height:32px;display:inline-flex;align-items:center;gap:4px}
+html[dir="rtl"] .trk-mini-link span{display:inline-block;transform:scaleX(-1)}
+.mj-points{background:var(--brown);color:#fff;border-radius:16px;padding:16px;display:grid;gap:8px}
+.mj-pts-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mj-pts-row strong{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.mj-pts-row span{font-size:13px;color:#e8d4b8;font-weight:600}
+.mj-points .mh-cups{margin:0}
+.mj-points .mh-cup{width:24px;height:24px}
+.mj-points .mh-cups-more{color:var(--gold)}
+.mj-use{margin:0;font-size:14px;color:#e8d4b8}
+.mj-more{background:none;border:0;padding:0 2px;min-height:32px;color:#f1d9a8;font-weight:700;text-decoration:underline}
+.mj-points .mcard-next{margin:0;color:#F8F1E7}
+.mj-ledger{background:var(--ivory);color:var(--brown);border-radius:10px;padding:8px 12px}
+.mj-ledger[hidden]{display:none}
+.mj-ledger .mh-cups-text{margin:4px 0 0;font-size:14px}
+body.mj .member-stats{margin:0}
+body.mj .auth-founder-note{margin:0;font-size:14px;color:var(--muted)}
+body.mj .mh-order{background:#fff;border:1px solid #e5d8ca;border-left:1px solid #e5d8ca;border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+body.mj .mh-top{flex-wrap:nowrap;justify-content:space-between;font-weight:800;font-size:15px}
+body.mj .mh-code{letter-spacing:.02em}
+body.mj .mh-total{margin:0}
+body.mj .mh-items{margin:0;font-size:14px;color:#5b4637}
+.mh-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.mh-chip{font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;background:#efe7dc;color:#6b5646}
+.mh-again{min-height:40px;border-radius:999px;border:1px solid var(--clay);background:#fff;color:var(--clay);font-weight:800;font-size:14px;padding:0 16px}
+.mh-again.is-done{background:var(--brown);border-color:var(--brown);color:#fff}
+.mh-again:disabled{opacity:.6}
+.mh-again-msg{margin:0;font-size:13px;color:var(--clay);font-weight:600}
+body.mj .mh-status{font-size:13px;color:var(--muted)}
+body.mj .mh-toggle{justify-self:start;font-size:13px;min-height:32px}
+@media(min-width:900px){
+  body.mj main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px 22px;max-width:980px;margin:0 auto;padding:26px 16px 48px;align-items:start}
+  body.mj .member-preview,body.mj .member-card,body.mj #memberHistory{display:contents}
+  body.mj .member-banner{display:none}
+  body.mj .mj-hi,body.mj .member-stats,body.mj .auth-claimed,body.mj .auth-founder-note{grid-column:1 / -1}
+  body.mj .mj-live{grid-column:1}
+  body.mj .mj-points{grid-column:2;grid-row:2 / span 4}
+  body.mj .mh-orders-block,body.mj .member-history-error{grid-column:1}
+  body.mj .mh-orders{grid-template-columns:1fr 1fr;gap:12px}
+}
+/* Behind the profile icon: offers switches (0032) and the membership card, compact */
+.pf-offers{margin-top:14px;padding-top:12px;border-top:1px solid rgba(66,34,14,.14)}
+.pf-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;font-size:15px;cursor:pointer}
+.pf-switch b{display:block}
+.pf-switch small{display:block;color:var(--muted);font-size:13px}
+.pf-switch input{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;border-radius:13px;background:#d6c8b8;position:relative;margin:0;cursor:pointer;transition:background .15s}
+.pf-switch input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.pf-switch input:checked{background:#2d6a3e}
+.pf-switch input:checked::after{inset-inline-start:21px}
+.pf-switch input:disabled{opacity:.5;cursor:not-allowed}
+.pf-switch input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pf-offers .auth-note{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.pf-offers .auth-message:empty{display:none}
+.mcard-panel{margin:14px 0 0;padding:14px 14px 12px;max-width:none}
+.mcard-panel .mcard-meta{margin:8px 0 10px}
+/* After paying: the join card (concept member-v2-join) */
+.co-join-card{background:var(--brown);color:#fff;border-radius:16px;padding:16px;display:grid;gap:10px;margin-top:14px;text-align:start}
+.co-join-card[hidden]{display:none}
+.co-join-card .cj-earn{margin:0;font-size:14px;color:#e8d4b8}
+.co-join-card .cj-pts{margin:-6px 0 0;font-size:30px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.co-join-card h3{margin:0;font-size:20px;color:#fff;font-family:inherit;font-weight:800}
+.co-join-card .cj-text{margin:0;font-size:14px;color:#e8d4b8;line-height:1.5}
+.co-join-card .cj-email{margin:0;background:#fff;color:var(--brown);border-radius:10px;padding:11px 12px;font-size:15px;overflow-wrap:anywhere;text-align:start}
+.co-join-card .cj-offers{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#f3e6d4;text-transform:none;letter-spacing:0;margin:0;cursor:pointer;line-height:1.45}
+.co-join-card .cj-offers input{display:block;width:20px;height:20px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--gold)}
+.co-join-card .co-join{width:100%;margin:0;border-radius:12px;min-height:48px}
+.co-join-card .cj-later{background:none;border:0;color:#e8d4b8;text-decoration:underline;font-size:14px;min-height:40px;justify-self:center}
+.co-join-card .cj-tiny{margin:0;font-size:12px;color:#cdb79c}
+body.mj .mh-toggle{text-transform:none;letter-spacing:0;font-weight:700;color:var(--clay)}
+body.mj .mj-founder-note{margin:2px 0 0;padding:10px 0 0;border:0;border-top:1px solid rgba(205,142,45,.4);background:none;color:#e8d4b8;font-size:13px;line-height:1.5}

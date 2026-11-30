@@ -40,8 +40,8 @@ test("sign in stores the session; requests carry apikey and bearer", async () =>
   await a.signIn("a@example.invalid", "secret123");
   assert.ok(JSON.parse(st.getItem(KEY)).access_token === "A1");
   const state = await a.state();
-  assert.deepEqual(state, { status: "signed_in", email: "a@example.invalid", name: "Amal", phone: null, hasPhoneField: false, memberSince: null, memberNumber: null, membership: "active", points: 279 });
-  assert.match(s.calls.find((c) => /profiles/.test(c.url)).url, /select=id,display_name,phone,member_number,created_at&/, "T-23: the number is asked for first");
+  assert.deepEqual(state, { status: "signed_in", email: "a@example.invalid", name: "Amal", phone: null, hasPhoneField: false, memberSince: null, memberNumber: null, membership: "active", points: 279, hasOffers: false, offersEmail: false, offersSms: false });
+  assert.match(s.calls.find((c) => /profiles/.test(c.url)).url, /select=id,display_name,phone,member_number,created_at,offers_email,offers_sms&/, "0032: the offers consent and the number are asked for first");
   const q = s.calls.find((c) => /points_ledger/.test(c.url));
   assert.equal(q.init.headers.apikey, "anon-test");
   assert.equal(q.init.headers.Authorization, "Bearer A1");
@@ -193,4 +193,36 @@ test("lead 14:47: the email link never creates an account; unknown and known ema
   assert.ok(bodies.every((b) => b.create_user === false), "every link request says create_user:false");
   await assert.rejects(mk(429, { msg: "For security purposes, you can only request this after 60 seconds" }).requestCode("x@example.invalid"), { code: "rate_limited" }, "rate limits still surface");
   await assert.rejects(createAuth({ config: CFG, storage: mem(), fetch: async () => { throw new TypeError("x"); } }).requestCode("x@example.invalid"), { code: "network" });
+});
+
+test("0032: offers consent is read with the profile, and a server without 0032 steps down to the 0013 row", async () => {
+  const mk = (withOffers) => server([
+    [/token\?grant_type=password/, () => json(200, tok())],
+    [/profiles\?select=[^&]*offers_email/, () => withOffers ? json(200, [{ id: "u-1", display_name: "Amal", phone: "+13439990151", offers_email: true, offers_sms: false }]) : json(400, { message: "column profiles.offers_email does not exist" })],
+    [/profiles/, () => json(200, [{ id: "u-1", display_name: "Amal", phone: null, member_number: 10064 }])],
+    [/memberships/, () => json(200, [{ status: "active" }])],
+    [/points_ledger/, () => json(200, [])]
+  ]);
+  let s = mk(true), a = createAuth({ config: CFG, fetch: s.fetch, storage: mem(), now: () => 1e12 });
+  await a.signIn("a@example.invalid", "secret123");
+  let st = await a.state();
+  assert.equal(st.hasOffers, true); assert.equal(st.offersEmail, true); assert.equal(st.offersSms, false);
+  s = mk(false); a = createAuth({ config: CFG, fetch: s.fetch, storage: mem(), now: () => 1e12 });
+  await a.signIn("a@example.invalid", "secret123");
+  st = await a.state();
+  assert.equal(st.status, "signed_in"); assert.equal(st.hasOffers, false); assert.equal(st.memberNumber, 10064, "the page still works before 0032");
+});
+
+test("0032: setOffers sends only the changed channel, with its source, to the RPC", async () => {
+  const s = server([
+    [/token\?grant_type=password/, () => json(200, tok())],
+    [/rpc\/azal_set_offers/, () => json(200, { offers_email: true, offers_sms: false })]
+  ]);
+  const a = createAuth({ config: CFG, fetch: s.fetch, storage: mem(), now: () => 1e12 });
+  await a.signIn("a@example.invalid", "secret123");
+  const r = await a.setOffers(true, null, "profile");
+  assert.deepEqual(r, { offers_email: true, offers_sms: false });
+  const c = s.calls.find((x) => /azal_set_offers/.test(x.url));
+  assert.deepEqual(JSON.parse(c.init.body), { p_email: true, p_sms: null, p_source: "profile" });
+  assert.equal(c.init.headers.Authorization, "Bearer A1");
 });

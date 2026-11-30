@@ -168,12 +168,13 @@ test("0014 exposes only explicit customer fields behind a fixed-path admin-only 
   assert.match(sql, /grant execute on function public\.azal_admin_customer_directory\(\) to authenticated/i);
 });
 
-test("T-23C founder badge is rendered after the member name and before member metadata", () => {
+test("T-23C founder badge is rendered after the member name and number, in the greeting line", () => {
   const auth = read("auth.js");
-  const name = auth.indexOf('<div class="mcard-name">');
-  const badge = auth.indexOf('id="authFounderMark"');
-  const meta = auth.indexOf('<div class="mcard-meta">', name);
-  assert.ok(name >= 0 && badge > name && meta > badge);
+  const name = auth.indexOf('<b>${esc(st.name || st.email || "")}</b>');
+  const number = auth.indexOf('id="authMemberNo"', name);
+  const badge = auth.indexOf('id="authFounderMark"', name);
+  const end = auth.indexOf('`</p>`', name);
+  assert.ok(name >= 0 && number > name && badge > number && end > badge);
 });
 
 

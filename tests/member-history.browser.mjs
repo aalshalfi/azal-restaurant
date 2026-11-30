@@ -31,18 +31,22 @@ async function open({ lang = "en", signedIn = true, failOrders = false, extraEar
   const t = await page.textContent("#memberHistory");
   ok(await page.locator(".mh-order").count() === 2 && /Code 123456/.test(t) && /2× Lamb Mandi/.test(t), "orders listed newest-first data with code and items");
   ok(!/ABC123|DEF456/.test(t), "UUID-only order never falls back to a six-character UUID prefix");
-  ok(/Collected · Paid · Pickup/.test(t) && /Received · Not paid/.test(t), "status, payment and pickup time shown");
-  ok(/Balance: 559 points/.test(t) && /Earned · order 123456/.test(t) && /\+559/.test(t), "points balance and ledger row linked to the order code");
+  ok(/Collected · Nov 25/.test(await page.textContent(".mh-chip")) && /Received · Nov 26/.test(t) && /Not paid/.test(t) && !/Collected · Paid/.test(t), "each order: a chip with what happened and the day; only what the chip does not say is added (Not paid)");
+  // Concept member-v2: the balance is on the points card; the history sits behind its Details button.
+  ok(/559/.test(await page.textContent("#authCardPoints")) && await page.locator("#mjLedger").isHidden() && await page.locator(".mh-balance").count() === 0, "points card: the balance, history folded");
+  await page.click("#mjPtsToggle");
+  const lg = await page.textContent("#mjLedger");
+  ok(/Earned · order 123456/.test(lg) && /\+559/.test(lg) && await page.getAttribute("#mjPtsToggle", "aria-expanded") === "true", "Details opens the ledger row linked to the order code");
   ok(await page.evaluate(() => !window.__xss && !document.querySelector("#memberHistory img")) && /<img src=x/.test(t), "item name with markup rendered as text, no element, no script");
   ok(urls.filter((u) => /\/rest\/v1\/(orders|points_ledger\?select=entry_type)/.test(u)).every((u) => /user_id=eq\.u1/.test(u)), "every history request filtered to the member's own user_id");
-  ok(await page.locator(".mh-cup").count() === 1 && /1 cup of qahwa poured for you/.test(t) && /Balance: 559 points/.test(t), "V3: one cup for one collected order, and the exact number still shown");
+  ok(await page.locator("#mjCups .mh-cup").count() === 1 && /1 cup of qahwa poured for you/.test(await page.textContent("#mjLedger")) && /559/.test(await page.textContent("#authCardPoints")), "V3: one cup for one collected order, and the exact number still shown");
   await page.screenshot({ path: process.env.SHOT || "/tmp/member-history.png", fullPage: true });
   await page.close();
 }
 { const { page } = await open({ extraEarns: 14 }); await page.waitForSelector(".mh-cups");
   ok(await page.locator(".mh-cup").count() === 12 && /\+3/.test(await page.textContent(".mh-cups")) && /15 cups/.test(await page.getAttribute(".mh-cups", "aria-label")), "V3: 15 orders -> 12 cups + '+3', full count in the accessible label"); await page.close(); }
 { const { page } = await open({ lang: "fr" }); await page.waitForSelector(".mh-order"); const t = await page.textContent("#memberHistory");
-  ok(/Vos commandes/.test(t) && /Solde : 559 points/.test(t) && /2× Mandi d’agneau/.test(t) && /Récupérée · Payée/.test(t), "French labels and FR dish names"); await page.close(); }
+  ok(/Mes commandes/.test(t) && /559/.test(await page.textContent("#authCardPoints")) && /2× Mandi d’agneau/.test(t) && /Récupérée · 25 nov\./.test(t) && /Commander de nouveau/.test(t), "French labels and FR dish names"); await page.close(); }
 { const { page, urls } = await open({ signedIn: false }); await page.waitForTimeout(500);
   ok(await page.locator("#memberHistory").isHidden() && !urls.some((u) => /rest\/v1\/orders/.test(u)), "signed out: hidden, no orders request"); await page.close(); }
 { const { page } = await open({ failOrders: true }); await page.waitForSelector(".member-history-error");

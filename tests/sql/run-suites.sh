@@ -74,6 +74,8 @@ suite prod-auto-ready   tests/sql/auto-ready-behaviour.sql  0002 0003 0004 0006 
 suite full-auto-ready   tests/sql/auto-ready-behaviour.sql  full
 suite prod-tracking     tests/sql/order-tracking-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0031
 suite full-tracking     tests/sql/order-tracking-behaviour.sql  full
+suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0032
+suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -148,6 +150,18 @@ elif grep -q "FAIL  the order's email opens it: status new  (got function public
   echo "PASS  without 0031, a guest cannot follow the order, and 0029's check lets a stranger see a member's choice"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the tracking suite failed without 0031, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0032 the offers suite must FAIL (no consent record, no Order again)"
+db=azal_suite_pin32
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/member-offers-reorder-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the offers suite passed WITHOUT 0032, so it does not pin the feature"; fails=$((fails+1))
+elif grep -q 'FAIL  ticking the box after the order turns both on  (got function public.azal_set_offers' "$log" && grep -q 'FAIL  the member gets both dishes of their order  (got function public.azal_reorder_lines' "$log"; then
+  echo "PASS  without 0032, consent cannot be recorded and a past order cannot be ordered again"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the offers suite failed without 0032, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 

@@ -73,7 +73,7 @@ const txt = (p, s) => p.evaluate((s) => document.querySelector(s)?.textContent.r
 }
 {
   const { p } = await open({ lang: "ar", w: 320 });
-  ok(/وصلنا طلبك|تم الاستلام/.test(await txt(p, ".mh-status")) && !/استُلم/.test(await txt(p, "#memberHistory")), "Arabic status never says استُلم for a received order");
+  ok(/وصلنا طلبك|تم الاستلام/.test(await txt(p, ".mh-chip")) && !/استُلم/.test(await txt(p, "#memberHistory")), "Arabic status never says استُلم for a received order");
   await p.locator(".mh-toggle").click(); await p.waitForSelector(".mh-detail .mh-lines");
   const prices = await p.evaluate(() => [...document.querySelectorAll(".mh-detail dd, .mh-line-total")].map((e) => e.textContent));
   ok(prices.length >= 6 && prices.every((s) => s.startsWith("⁦") && s.endsWith("⁩")), "Arabic: every price is one LTR isolate");
