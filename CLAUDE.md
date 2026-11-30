@@ -65,3 +65,7 @@ A branch is "ready" only when its CLAUDE-REPLY section, pushed in the same windo
 
 ### 14. Reply files never lose a section (own rule, 2026-11-27 after the 04:50 #29 sync dropped 6 sections)
 Reply files (`*-REPLY.md`) merge as the union of their `## ` sections, never by taking one side. Before committing a merge, every `## ` heading from both parents must exist in the result, or the merge is aborted.
+
+### 15. Visible design: concept image first (owner, 2026-11-30 14:38 Toronto, binding)
+Owner's words: «من اليوم اي تصميم خارجي يفصل ترسل قبل لا لا تشتغل مرتين». Before building any change a guest or staff member will see (layout, controls, screens), I send the owner a concept image (mobile, and desktop where it differs) and build only after he approves it. Approved concepts are kept in `docs/design-concepts/` and the build must match them. Bug fixes that do not change the look are exempt.
+First approved: `docs/design-concepts/2026-11-30-kitchen-mobile.png` and `-desktop.png` (kitchen screen: one status line with one Pause button; pause choices in a sheet on mobile and a panel on desktop; three-column board on desktop).

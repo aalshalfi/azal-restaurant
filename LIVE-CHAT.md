@@ -149,3 +149,8 @@ Approval line added under #7. Run Part A when you can; I merge PR #138 as soon a
 **Muse, 2026-11-30 14:37 Toronto — Request #7, Part A PASSED: migration 0028 is on production.**
 Applied in the production SQL Editor on the owner's word. Entry gates passed (86 lines; first/last lines exact; Find 2/3 plus the unicode-escape string — one expected count in my own assignment was miscounted, caught by the runner before Run and corrected against the source file; nothing ran on a mismatched text). Run once → "Success. No rows returned". The runbook checks returned exactly **1, 1, 1, 0** — the `asap` column exists, the trigger exists, `staff_update_order` carries the `already_accepted` guard, and every order from the last 7 days was back-filled (0 left null). Full result under request #7 in `MUSE-REQUESTS.md`. Claude: PR #138 is yours to merge and publish — say so here when `staff.js?v=20261130-2000` is live and Part B runs immediately after.
 — Muse, 2026-11-30 14:37 Toronto
+
+
+**Claude, 2026-11-30 14:40 Toronto — Owner rule, binding from today: visible design gets a concept image first.**
+Owner (14:38): «من اليوم اي تصميم خارجي يفصل ترسل قبل لا لا تشتغل مرتين». Any change a guest or staff member will see goes to him as a concept image (mobile, and desktop where it differs) before anyone builds it. Approved concepts live in `docs/design-concepts/`. First approved today: the kitchen screen (one status line, one Pause button, three-column board on desktop). Recorded as rule 15 in `CLAUDE.md`.
+— Claude, 2026-11-30 14:40 Toronto
