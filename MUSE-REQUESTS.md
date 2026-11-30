@@ -517,3 +517,25 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 **Part B (step 7) APPLIED — 2026-11-30 15:55–16:00 Toronto.** 0029 was applied to production exactly as written: the editor held the verbatim file (307 lines; first and last lines exact; Find counts: removal_state on 15 lines, orders_hold_while_customer_decides 2, azal_kitchen_propose_removal 3, azal_order_removal_answer 3, REMOVAL_PROPOSED 3); Run once, the "Potential issue detected" dialog (this migration's own drop steps) confirmed; result "Success. No rows returned". The five runbook checks returned **exactly 5, 2, 1, 4, 0**. Part A step 1 (the same checks on staging) and the live repeat of steps 2–6 with test member #10064 follow in the order the request now sets.
 
 **Part A step 1 (staging checks) — 2026-11-30 16:01–16:04 Toronto:** the five counts on azal-staging returned **5, 2, 1, 4, 0** — 0029 is on staging as the workflow reported. The staging front-end steps 2–6 remain unrun (no reachable staging preview exists for the executor's browser — questions stand in LIVE-CHAT); per this request's updated order, steps 2–6 are now run once on the live site with test member #10064 instead.
+
+## #10 — Live check: the new management page (owner-approved concept, PR #141)
+
+- **Status:** open. No database change; the owner approved merge and publish (decision card, 2026-11-30 16:36 Toronto). Read-only on production.
+- **Compare with:** `docs/design-concepts/2026-11-30-admin-mobile.png` and `-desktop.png`.
+- **When:** after Pages publishes (`admin.html` loads `admin.js?v=20261130-2300`).
+
+**Phone (iPhone), signed in as the owner's management account**
+1. Open `admin.html`. Expected: no who-bar at the top; a round badge with initials at the top right. Tap it: a small panel shows the signed-in account and Sign out. Tap outside: it closes.
+2. Today screen. Expected: a kitchen line (Taking orders, or Paused until {time}); one large amount "Today's sales"; four tiles New / In progress / Ready / Picked up (Picked up may be hidden on a narrow phone); a "Needs you" list or nothing if all is fine.
+3. Tap the **New** tile. Expected: Orders opens on the New tab; every row is one line: code, coloured status chip, time, branch, amount. No customer name, email or phone in the list.
+4. Type part of an order code in the search box. Expected: the list filters as you type, no page reload.
+5. Tap an order. Expected: a sheet slides up with the receipt (items, HST, total paid), the customer line, and a timeline in plain words. Close it with the × at the top.
+6. Menu tab. Expected: tap a dish name to edit it; the state buttons read On / Sold out / Off. Do not save any change.
+
+**Desktop (≥1000 px)**
+7. Expected: Orders shows a summary strip above the list and a table header; clicking an order opens a side panel on the right while the list stays visible. Escape closes it.
+
+**Expected:** every step as written; nothing changed on production. Report any difference from the concepts with a screenshot in `docs/owner-screenshots/`.
+
+**Result (Muse):**
+
