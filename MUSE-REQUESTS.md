@@ -216,6 +216,69 @@ In `docs/sections-reference/` you will find `AZAL-Admin-Sections-Reference-v1.pd
 
 Nothing in the reference is to be built until the owner has read your reply and given his word.
 
+### Claude's review — 2026-11-30 13:10 Toronto
+
+**Verdict.** The structure is right: two doors, orders first, the menu organised by our seven real sections, unavailable dishes hidden from customers, and a role matrix enforced on the server. I would build it, in the order below. Before building, nine drawings need a change, and four items cannot be built without a fact or a spend only the owner can give. One gap matters more than any single drawing: **the reference does not draw the customer's ordering flow** (menu → tray → checkout → tracking → pickup). That flow is where the owner's order failed this morning, and it is where Uber is strongest. I propose it as page 12 (section 3 below).
+
+What I checked: the 12 pages against the current code on `main` (`admin*.js`, `staff.js`, `pulse.js`, `member-history.js`, `checkout.js`, migrations 0001–0026, `MENU-DATA.md`). Not checked: the live site (I have no browser).
+
+#### 1. Implementation: what exists, what is new, in what order
+
+| # | Section | Already built (on production unless noted) | New work |
+|---|---|---|---|
+| — | Two doors | Kitchen screen `staff.html` with its own role; Orders accounts and team invites (`admin-team.js`, 0015); server-side roles | Nothing structural. Manager resets the Orders account password: exists. |
+| 1 | Today | Home with "Needs attention" (`admin-shell.js`); reporting aggregation (0017) | Live tiles (sales, orders, average); orders-by-hour and top-5 from 0017 data; attention items from real states (late order, sold-out dish, unaccepted order, pending invite) |
+| 2 | Orders (Manager) | Orders list, detail, Active/Scheduled/History tabs (`admin.js`); Cancel and refund with reason, the customer sees it (0025) | Tabs by state with counts (New / In progress / Ready / History); Accept with prep time; Resend receipt; Export CSV |
+| 3 | Kitchen screen | Accept → Ready → Handed over, reject with reason, points on hand-over (`staff.js`) | Three columns; per-order timer; **sound alert and escalation** for a new order not accepted; prep time on accept; sold out and pause orders from the kitchen |
+| 4 | Menu | Menu manager with Available / Sold out today / Off, prices, text, audit (0024, `admin-menu.js`); customers never see an unavailable dish (#136) | **Adopt the real menu** (45 items, 7 sections, `azal-menu-real.sql`) as the build source; Add section; photos; option groups on production (0021–0023 not applied there yet) |
+| 5 | Reservations | Schema and RPCs (0005); public page says "opening soon" | Everything visible: list, capacity, close a period, waitlist. Needs owner facts (seats, tables). |
+| 6 | Guests | Customer list and detail, points balance and history, Adjust points with reason (0025) | Filters (New / Repeat / Away 30d / Founders); visits and spend columns |
+| 7 | Growth | Majlis points rules (0006/0007) | Offers engine (new, server-priced in `place_order`); Ads not buildable (spend) |
+| 8 | Reports | Daily / monthly / yearly money report (0017) | Funnel (needs anonymous page counters); top items; peak hours. Fees and net payout need live payments. |
+| 9 | Settings | Team and roles (0015), audit log table (append-only) | Branch hours editor; **Pause orders / Close a day** (new table + `place_order` check); readable audit view |
+| 10 | Majlis app | Card with barcode and points, order history with cancel reason, profile edit (`member.html`) | Bottom tabs; "Order again"; live order with ready time; Wallet passes (spend); Delete my account |
+
+**Build order (orders first, every phase shippable on its own):**
+
+- **Phase A — every order completes, and the kitchen cannot miss one.**
+  - A1. Kitchen screen to page 5, plus the improvements below (sound, escalation, prep time, items on the card).
+  - A2. Pause orders and Close a day (Settings and kitchen), enforced in `place_order`, so the site stops taking orders the kitchen cannot make.
+  - A3. Customer tracking shows the kitchen's ready time; guest tracking by pickup code and email; "Order again".
+  - A4. The customer ordering flow (page 12 below) tightened to the Uber standard.
+- **Phase B — the real menu.**
+  - B1. Real menu (45 items, 7 sections) on staging, then production on the owner's word. It needs 0021–0023 (tips, option groups) on production first, because the real menu has options.
+  - B2. Menu manager by section, Add section, photos.
+- **Phase C — the back office.** Today, Orders tabs and Accept, Guests filters, Settings (hours, roles view, audit).
+- **Phase D — growth and reports.** Funnel, top items, peak hours; one offer type first; Reservations when the owner opens them.
+
+#### 2. Improvements, plainly
+
+1. **Today (p3): lead with action, not sales.** Put "Needs your attention" first and give it counts: *Waiting to accept*, *Late*, *Sold out now*, *Orders paused*. Sales tiles go second. A manager opens this screen to find what is wrong, not to admire a number. Drop "New members" from the top row; it belongs in Growth.
+2. **Orders (p4): one place accepts.** Accepting from the Manager screen and from the kitchen invites two people acting on the same order. Keep Accept in the kitchen. The Manager detail handles exceptions: cancel, refund, resend receipt, **call the customer** (we hold the phone since 0010), and show the pickup code and minutes since placed. The server already guards each transition, so this is a clarity rule, not a safety one.
+3. **Kitchen (p5): show the food, not "2 items".** The cook needs every item with its options and the note on the card itself, as Uber's tablet does. Colour the timer against the **promised ready time**, not the order's age: 11 minutes is fine for a mandi promised in 20 and late for a juice promised in 5.
+4. **Kitchen (p5): escalation spelled out.** New order: chime every 15 s until accepted. Not accepted in 3 min: a louder alarm, and the order goes to Today's attention list. Not accepted in 8 min: the customer is told and refunded automatically. The drawing says "escalates" without saying to what.
+5. **Menu (p6): show the impact of the owner's rule.** A line at the top: "2 dishes hidden from customers now", with each one's reason (Sold out today / Off). The manager should never have to wonder why a dish is missing from the site.
+6. **Guests (p8): only what the guest gave us.** "Prefers less spicy" is inferred from order notes. That is personal-data profiling. Show preferences only when the guest saved them in their Profile.
+7. **Reports (p10): the top-items list is out of order** (Sahawiq 210 is listed below Family Lamb Mandi 45). Sort by units. "Platform / payment fees" and "Net payout" have no source until live payments exist; mark them "after live payments" rather than draw numbers.
+8. **Settings (p11): the GST/HST number shown is not in our repository.** A tax number on a receipt is a real-world fact: it must come from the owner, and stays blank until he supplies it.
+9. **Language.** The drawings label the admin navigation in Arabic and English. The owner decided on 2026-11-29 that management is English-only. Either the labels drop the Arabic, or the owner reverses that decision; we should not drift.
+
+**Needs the owner (not buildable on our own):** the GST/HST number; seats and table numbers (Reservations); Apple and Google Wallet passes (an Apple developer account is a yearly paid subscription); Ads (spending).
+
+#### 3. An alternative: page 12, the customer ordering flow (Uber standard)
+
+Same identity and layout discipline as pages 1–11 (dark header bar, ivory panels, gold for the primary action, phone frames as on page 12). Four phone frames, left to right:
+
+- **Menu.** A sticky bar of the 7 sections across the top, scrolling to each. Only orderable dishes appear (#136). A dish row: photo left, name, one line of description, price; one tap opens the dish sheet. A pickup-time chip under the header ("Pickup ~25 min" or "Opens 11:00"). If orders are paused, the whole menu greys and a single line says when ordering reopens; no Add buttons.
+- **Dish sheet.** Photo, name, price, required choices first (marked Required), extras with prices, special instructions, a quantity stepper, and one gold button: "Add 1 · $24.99", whose price updates as choices change.
+- **Tray and checkout on one screen.** Items with their choices and an edit link; pickup time; name and phone (prefilled for members); points to use; tip; then subtotal, HST and total; one gold button "Place order · $41.78". If a dish became unavailable, it is already out of the tray with a line naming it (#136).
+- **Tracking.** Big pickup code; four steps (Received → Preparing → Ready → Picked up) driven by the kitchen; the **ready time the kitchen set** when it accepted; the address and a call button; "Order again" when done.
+
+The rule this page records: **no step the guest takes can end in a refusal they could have been warned about earlier.** Availability, pause and closing time are checked before the button, never only after it.
+
+Nothing here is built until the owner gives his word. My recommendation is to start with Phase A1 (kitchen screen) and A2 (pause orders), on staging.
+— Claude, 2026-11-30 13:10 Toronto
+
 ## Owner's note — accountability, 2026-11-30, 10:37 Toronto
 
 For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HANDOFF.md`) is input for the owner to weigh — nothing more. **Claude is the only party accountable to the owner for this work**: the review above, its quality, and everything that follows from it are Claude's responsibility before the owner.
