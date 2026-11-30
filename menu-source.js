@@ -8,10 +8,9 @@
  * The ids in menu.json are the real database uuids, so the cart and place_order carry database ids.
  * Nothing is derived, mapped or padded. The old synthetic "a2a10000-…" + integer formula is gone.
  *
- * Availability can change during service, so refresh() re-reads price and the Sold Out flag from the
- * database. It is called when the guest opens the cart — the moment it matters — never on page load,
- * and it is silent on failure: the page already has a correct menu. place_order refuses an
- * unavailable item server-side regardless, so this is a courtesy to the guest, not the guard.
+ * Availability can change during service, so refresh() re-reads price and availability from the database.
+ * script.js calls it on load, on returning to the tab, every minute and when the tray opens. It is silent
+ * on failure. place_order refuses an unavailable item server-side regardless; this keeps the page honest.
  *
  * The refresh is skipped on localhost so that running the site locally, and the browser suites in CI,
  * never read the live project. Set window.AZAL_MENU_LIVE = true to opt in locally.
@@ -88,8 +87,9 @@
     return state;
   }
 
-  // Re-read price and availability for the dishes already on the page. Never adds or removes a dish:
-  // a menu change is a release, while Sold Out is a switch the kitchen flips during service.
+  // Re-read price and availability for the dishes already on the page. Never adds a dish: a menu change is
+  // a release, while Sold Out is a switch the kitchen flips during service. The storefront does not show a
+  // dish this marks unavailable (owner, 2026-11-30: an unavailable dish is not shown at all).
   async function refresh() {
     const cfg = root.AZAL_SUPABASE;
     if (!state.loaded || !cfg || !cfg.url || !cfg.anonKey || !liveAllowed() || typeof fetch !== "function") return false;
@@ -107,10 +107,12 @@
       let changed = false;
       for (const item of state.items) {
         const row = live.get(item.id);
-        if (!row) continue;
-        const paused = row.sold_out_until && Date.parse(row.sold_out_until) > Date.now();
-        const available = row.available !== false && !paused;
-        const priceCents = Number.isInteger(row.price_cents) ? row.price_cents : item.priceCents;
+        // A dish the branch has no row for cannot be ordered there (place_order refuses it), so it is not
+        // offered. Before 2026-11-30 a missing row was skipped and the dish stayed orderable on the page,
+        // which is how five dishes reached checkout and were refused (MUSE-REQUESTS #3).
+        const paused = row && row.sold_out_until && Date.parse(row.sold_out_until) > Date.now();
+        const available = Boolean(row) && row.available !== false && !paused;
+        const priceCents = row && Number.isInteger(row.price_cents) ? row.price_cents : item.priceCents;
         if (available !== item.available || priceCents !== item.priceCents) changed = true;
         item.available = available; item.priceCents = priceCents; item.price = priceCents / 100;
       }
@@ -127,6 +129,8 @@
     get provisionalPrices() { return state.provisionalPrices; },
     // Ordering is only ever possible against database ids. If the menu did not load there is nothing
     // the server could price, so the storefront keeps the cart but refuses to start a checkout.
+    // True when refresh() will read the live branch menu (a deployed page with Supabase configured).
+    get live() { const cfg = root.AZAL_SUPABASE; return Boolean(cfg && cfg.url && cfg.anonKey && liveAllowed() && typeof fetch === "function"); },
     get orderable() { return state.loaded && state.items.length > 0; },
     byId(id) { return state.items.find((i) => i.id === String(id)) || null; },
   };

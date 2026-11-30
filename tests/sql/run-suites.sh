@@ -55,6 +55,15 @@ suite full-menu-manager  tests/sql/menu-manager-behaviour.sql          full
 suite prod-menu-manager  tests/sql/menu-manager-behaviour.sql          0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0024
 suite full-cancel-refund tests/sql/cancel-refund-points-behaviour.sql     full
 suite prod-cancel-refund tests/sql/cancel-refund-points-behaviour.sql     0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0025
+# Production's menu as it really is: the staging sample, then the provisional seed AS IT WAS before 2026-11-30
+# (without the slug-freeing update), which left five dishes under retired sample ids. 0026 must repair that;
+# the fixed seed must not produce it in the first place.
+OLDSEED=tests/sql/.seed-before-0026.sql
+sed '/^update public.menu_items set slug = slug || .-sample-retired./,/^ where id::text like/d' supabase/seed/azal-menu-provisional.sql >"$OLDSEED"
+trap 'rm -f "$log" "$here/$OLDSEED"' EXIT
+PRODMENU=(0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 supabase/seed/staging-sample-menu.sql "$OLDSEED" 0024 0025)
+suite prod-menu-repair   tests/sql/menu-identity-repair-behaviour.sql  "${PRODMENU[@]}" 0026 0026
+suite seed-fixed-no-0026 tests/sql/menu-identity-repair-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 supabase/seed/staging-sample-menu.sql supabase/seed/azal-menu-provisional.sql 0024 0025
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -71,6 +80,18 @@ else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the guard suite failed without 0022, but not for the expected reason"; fails=$((fails+1))
 fi
 rm -f "$pin"; dropdb --if-exists "$db"
+
+echo "===== pinning: without 0026 the menu repair suite must FAIL (five dishes refused at checkout)"
+db=azal_suite_pin26
+bash tests/sql/fresh-db.sh "$db" "${PRODMENU[@]}" >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/menu-identity-repair-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the repair suite passed WITHOUT 0026, so it does not pin the fix"; fails=$((fails+1))
+elif grep -q 'FAIL  an order with the five repaired dishes is accepted  (got item_unavailable' "$log"; then
+  echo "PASS  without 0026, an order with Lamb Mandi, Hummus or Adeni Chai is refused (production's bug)"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the repair suite failed without 0026, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
 
 if (( fails > 0 )); then echo "ERROR: $fails suite(s) failed" >&2; exit 1; fi
 echo "PASS: every SQL behaviour suite"
