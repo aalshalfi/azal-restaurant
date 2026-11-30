@@ -56,6 +56,8 @@ const co = C.createCheckout({ config: { url: SUPA, anonKey: ANON }, fetch: fetch
 ok(await co.paymentsMode() === "stripe_test", "the page is told to pay on Stripe");
 const email = `staging-e2e-${Date.now()}@example.com`;
 const guest = { name: "Staging E2E", email };
+console.log("      Ottawa hours on staging: " + (psql(`select coalesce(string_agg(weekday || ' ' || opens_local || '-' || closes_local || case when closed then ' closed' else '' end, ', ' order by weekday), 'none') from public.branch_hours where branch_slug = 'ottawa'`) || "none")
+  + "  (timezone " + (psql(`select coalesce((select timezone from public.branches where slug = 'ottawa'), 'missing')`)) + ")");
 let order = null, lastErr = null;
 for (const plan of [{ choice: "asap" }, { choice: 12 * 60, day: "tomorrow" }, { choice: 13 * 60, day: "tomorrow" }]) {
   try { order = await co.place({ cart: new Map([[key, 1]]), ...plan, nowMs: Date.now(), guest, phone: "+16135550180" }); break; }

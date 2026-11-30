@@ -18,5 +18,9 @@ select 'options', count(*)::text, '' from public.menu_item_options
 union all
 select 'Ottawa option prices', count(*)::text, '' from public.branch_option_prices where branch_slug = 'ottawa'
 union all
-select 'dishes with options', count(distinct menu_item_id)::text, '' from public.menu_item_option_groups;
+select 'dishes with options', count(distinct menu_item_id)::text, '' from public.menu_item_option_groups
+union all
+select 'Ottawa branch (active, timezone)', coalesce((select active::text || ' ' || timezone from public.branches where slug = 'ottawa'), 'missing'), ''
+union all
+select 'Ottawa pickup hours (open days)', count(*)::text, coalesce(string_agg(weekday || ':' || opens_local || '-' || closes_local, ' ' order by weekday), '') from public.branch_hours where branch_slug = 'ottawa' and not closed;
 rollback;
