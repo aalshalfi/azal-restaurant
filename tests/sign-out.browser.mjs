@@ -42,8 +42,13 @@ for (const [pg, role, btn, data] of [["admin", "admin", "#adminSignOut", /Collec
     ok(await profile.isVisible() && /info@example\.invalid/.test(await profile.getAttribute("aria-label")), "staff: identity is behind the header profile control");
     ok(!(await p.locator(btn).isVisible()) && await p.locator("main #staffSignOut, main .staff-profile").count() === 0, "staff: Sign out is hidden until the header profile opens, and there is no copy in the main content");
     await profile.click();
+  } else { // admin concept 2026-11-30: who is signed in, and Sign out, live behind the round badge in the header
+    const badge = p.locator("header.admin-header #adminMe");
+    ok(await badge.isVisible() && /info@example\.invalid/.test(await badge.getAttribute("aria-label")), "admin: identity is behind the header badge");
+    ok(!(await p.locator(btn).isVisible()) && await p.locator("main #adminSignOut").count() === 0, "admin: Sign out is hidden until the badge opens, and there is no copy in the main content");
+    await badge.click();
   }
-  ok(await p.locator(btn).isVisible() && /Sign out/.test(await p.textContent(btn)) && (pg === "staff" ? /info@example\.invalid/.test(await p.textContent(".staff-profile-panel")) : /info@example\.invalid/.test(await p.textContent("main"))), `${pg}: identity line and a labelled Sign out control`);
+  ok(await p.locator(btn).isVisible() && /Sign out/.test(await p.textContent(btn)) && /info@example\.invalid/.test(await p.textContent(pg === "staff" ? ".staff-profile-panel" : ".admin-me-pop")), `${pg}: identity line and a labelled Sign out control`);
   ok(data.test(await p.textContent("main")), `${pg}: shows its data before signing out`);
   await p.click(btn); await p.waitForURL(/member\.html$/, { timeout: 5000 }).catch(() => {});
   ok(/member\.html$/.test(p.url()), `${pg}: sign-out lands on the member page`);
@@ -69,6 +74,10 @@ for (const [lang, staffWord] of [["fr", /Se déconnecter/], ["ar", /تسجيل �
   const { ctx } = await ctxFor(role, lang, 320); const p = await ctx.newPage();
   await p.goto(`${base}/${pg}.html`); await p.waitForTimeout(600);
   ok(word.test(await p.textContent(btn)) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${pg} @320: labelled control, no horizontal scroll`);
+  if (pg === "admin") {
+    await p.locator("#adminMe").click();
+    ok(await p.evaluate(() => { const r = document.querySelector(".admin-me-pop").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), `${lang} admin @320: the badge panel is fully on screen`);
+  }
   if (pg === "staff") { // the opened profile panel stays inside the viewport (RTL included)
     await p.locator(".staff-profile summary").click();
     ok(await p.evaluate(() => { const r = document.querySelector(".staff-profile-panel").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), `${lang} staff @320: the profile panel is fully on screen`);

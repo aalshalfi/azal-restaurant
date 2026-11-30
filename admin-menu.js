@@ -134,7 +134,8 @@
     function stateControl(item, st) {
       const g = el("div", "admin-menu-states"); g.setAttribute("role", "group"); g.setAttribute("aria-label", L("stateLabel", { name: pick(item, "name") }));
       for (const [k, label] of [["available", L("available")], ["sold_out_today", L("soldOut")], ["off", L("off")]]) {
-        const b = el("button", "admin-menu-state admin-menu-state-" + k, label); b.type = "button"; b.dataset.state = k; b.setAttribute("aria-pressed", String(st === k));
+        // Concept: a compact On · Sold out · Off switch beside the dish; the full state stays in its accessible name.
+        const b = el("button", "admin-menu-state admin-menu-state-" + k, { available: "On", sold_out_today: "Sold out", off: "Off" }[k]); b.type = "button"; b.setAttribute("aria-label", label); b.dataset.state = k; b.setAttribute("aria-pressed", String(st === k));
         b.disabled = ui.busy.has(item.id) || !item.active;
         b.addEventListener("click", async () => {
           if (st === k || ui.busy.has(item.id)) return;
@@ -205,7 +206,13 @@
       const st = stateOf(item, now);
       const card = el("article", "admin-record admin-menu-item"); card.dataset.item = item.id; card.dataset.state = st;
       const head = el("div", "admin-menu-item-head");
-      const name = el("strong", "admin-menu-name", pick(item, "name"));
+      // Concept 2026-11-30 (admin, frame 4): the dish name opens its editor; no Edit button under every dish.
+      const name = el("strong", "admin-menu-name");
+      if (item.on_branch && ui.editing !== item.id) {
+        const ed = el("button", "admin-menu-name-btn admin-menu-edit", pick(item, "name")); ed.type = "button"; ed.setAttribute("aria-label", L("edit") + " · " + pick(item, "name"));
+        ed.addEventListener("click", () => { ui.editing = item.id; renderList(); const first = wrap.querySelector(".admin-menu-editor input"); if (first) first.focus(); });
+        name.append(ed);
+      } else name.textContent = pick(item, "name");
       const price = el("span", "admin-menu-price", item.on_branch ? money(item.price_cents) : "—");
       head.append(name, price); card.append(head);
       if (st === "retired") card.append(el("p", "admin-record-meta", L("retiredNote")));
@@ -215,11 +222,6 @@
         card.append(stateControl(item, st));
       }
       if (ui.editing === item.id) card.append(editor(item));
-      else if (item.on_branch) {
-        const ed = el("button", "button admin-detail-button admin-menu-edit", L("edit")); ed.type = "button";
-        ed.addEventListener("click", () => { ui.editing = item.id; renderList(); const first = wrap.querySelector(".admin-menu-editor input"); if (first) first.focus(); });
-        card.append(ed);
-      }
       return card;
     }
 

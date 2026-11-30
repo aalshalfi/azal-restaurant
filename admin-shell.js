@@ -12,7 +12,7 @@
   };
   const locale = () => document.documentElement.lang === "fr" ? "fr" : document.documentElement.lang === "ar" ? "ar" : "en";
   const words = {
-    en: { home:"Home",orders:"Orders",menu:"Menu",customers:"Customers",reports:"Reports",more:"More",daily:"Daily",monthly:"Monthly",yearly:"Yearly",run:"Run report",from:"From",to:"To",all:"All",active:"Active",scheduled:"Scheduled",history:"History",open:"Open",back:"Back to customers",collected:"Gross collected",refunds:"Refunds",netCollected:"Net collected",count:"Orders",collectedCount:"Collected orders",subtotal:"Subtotal",discount:"Discount",tax:"HST",noReport:"Choose a period and run the report.",reportError:"The report could not be loaded. Try again.",team:"Team & access",accounts:"Orders accounts",audit:"Access history",branch:"Branch",allAssignedBranches:"All assigned branches",needsAttention:"Needs attention",noAssignedBranch:"No assigned branch is available for this report." },
+    en: { home:"Today",orders:"Orders",menu:"Menu",customers:"Customers",reports:"Reports",more:"More",daily:"Daily",monthly:"Monthly",yearly:"Yearly",run:"Run report",from:"From",to:"To",all:"All",active:"Active",scheduled:"Scheduled",history:"History",open:"Open",back:"Back to customers",collected:"Gross collected",refunds:"Refunds",netCollected:"Net collected",count:"Orders",collectedCount:"Collected orders",subtotal:"Subtotal",discount:"Discount",tax:"HST",noReport:"Choose a period and run the report.",reportError:"The report could not be loaded. Try again.",team:"Team & access",accounts:"Orders accounts",audit:"Access history",branch:"Branch",allAssignedBranches:"All assigned branches",needsAttention:"Needs you",needsNone:"Nothing is waiting on you.",n_refund:"Refund due · {code}",n_refundSub:"Cancelled · {amount} not refunded yet",n_refundAct:"Refund",n_wait:"Waiting for customer · {code}",n_waitSub:"Part of the order is out · the customer decides",n_new:"New, not accepted · {code}",n_newSub:"Waiting {min} min in the kitchen",n_late:"Late · {code}",n_lateSub:"Promised {time}",n_ready:"Ready, not picked up · {code}",n_readySub:"Placed {min} min ago",n_invite:"Invitation pending",n_view:"View",n_open:"Open",account:"Account",th_code:"Code",th_status:"Status",th_who:"Placed",th_branch:"Branch",th_total:"Total",noAssignedBranch:"No assigned branch is available for this report." },
     fr: { home:"Accueil",orders:"Commandes",menu:"Menu",customers:"Clients",reports:"Rapports",more:"Plus",daily:"Quotidien",monthly:"Mensuel",yearly:"Annuel",run:"Afficher",from:"Du",to:"Au",all:"Toutes",active:"Actives",scheduled:"Planifiées",history:"Historique",open:"Ouvrir",back:"Retour aux clients",collected:"Total brut encaissé",refunds:"Remboursements",netCollected:"Total net encaissé",count:"Commandes",collectedCount:"Commandes encaissées",subtotal:"Sous-total",discount:"Rabais",tax:"TVH",noReport:"Choisissez une période et affichez le rapport.",reportError:"Impossible de charger le rapport. Réessayez.",team:"Équipe et accès",accounts:"Comptes de commandes",audit:"Historique d’accès",branch:"Succursales attribuées",allAssignedBranches:"Toutes les succursales attribuées",needsAttention:"À traiter",noAssignedBranch:"Aucune succursale attribuée n’est disponible pour ce rapport." },
     ar: { home:"الرئيسية",orders:"الطلبات",menu:"المنيو",customers:"العملاء",reports:"التقارير",more:"المزيد",daily:"يومي",monthly:"شهري",yearly:"سنوي",run:"عرض التقرير",from:"من",to:"إلى",all:"الكل",active:"النشطة",scheduled:"المجدولة",history:"السجل",open:"فتح",back:"العودة إلى العملاء",collected:"إجمالي المحصّل",refunds:"المبالغ المستردة",netCollected:"صافي المحصّل",count:"الطلبات",collectedCount:"الطلبات المستلمة",subtotal:"المجموع الفرعي",discount:"الخصم",tax:"ضريبة HST",noReport:"اختر الفترة ثم اعرض التقرير.",reportError:"تعذّر تحميل التقرير. حاول مرة أخرى.",team:"الفريق والصلاحيات",accounts:"حسابات الطلبات",audit:"سجل الوصول",branch:"الفروع المعيّنة",allAssignedBranches:"كل الفروع المعيّنة",needsAttention:"تحتاج إلى متابعة",noAssignedBranch:"لا يوجد فرع معيّن متاح لهذا التقرير." }
   };
@@ -86,6 +86,27 @@
     panel.append(tabs,form,status,results);
     return panel;
   }
+  // Concept 2026-11-30 (admin): who is signed in, and Sign out, live in the round badge of the header, so every
+  // screen starts with its content. The badge opens a small panel holding the page's own identity bar.
+  function mountBadge(who) {
+    const tools=document.querySelector(".admin-header .staff-header-tools");
+    if(!tools){rootEl.prepend(who);return;}
+    let badge=tools.querySelector(".admin-me"),pop=tools.querySelector(".admin-me-pop");
+    if(!badge){
+      badge=make("button","admin-me");badge.type="button";badge.id="adminMe";badge.setAttribute("aria-expanded","false");badge.setAttribute("aria-controls","adminMePop");
+      pop=make("div","admin-me-pop");pop.id="adminMePop";pop.hidden=true;
+      const toggle=(open)=>{pop.hidden=!open;badge.setAttribute("aria-expanded",String(open));};
+      badge.addEventListener("click",e=>{e.stopPropagation();toggle(pop.hidden);});
+      document.addEventListener("click",e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==badge)toggle(false);});
+      document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){toggle(false);badge.focus();}});
+      tools.append(badge,pop);
+    }
+    const line=text(who.querySelector(".admin-who")), email=(line.match(/[^\s]+@[^\s]+/)||[""])[0];
+    const local=email.split("@")[0].replace(/[^a-z]/gi,"");
+    badge.textContent=(local.slice(0,2)||"·").toUpperCase();
+    badge.setAttribute("aria-label",L("account")+": "+line);
+    pop.replaceChildren(who);
+  }
   function build() {
     if (rootEl.querySelector(".admin-shell-layout")) return;
     const title=rootEl.querySelector(":scope > .admin-title");
@@ -128,9 +149,10 @@
       screens.reports.append(reportPanel(role,root.AZALAdminAccess&&root.AZALAdminAccess.branches||[]));
       if(screens.menu)screens.menu.append(root.AZALAdminMenu.panel("manager",root.AZALAdminAccess&&root.AZALAdminAccess.branches||[]));
     }
-    const top=make("div","admin-shell-heading");top.append(title);
+    const top=make("div","admin-shell-heading visually-hidden");top.append(title);
     shell.append(nav,content);
-    rootEl.replaceChildren(top,who,shell);
+    rootEl.replaceChildren(top,shell);
+    mountBadge(who);
     function activate(id, updateUrl) {
       if(!screens[id])id=destinations[0];
       for(const [key,screen] of Object.entries(screens))screen.hidden=key!==id;
@@ -138,6 +160,8 @@
         if(a.dataset.destination===id){a.setAttribute("aria-current","page");}
         else a.removeAttribute("aria-current");
       }
+      const screenName=document.querySelector(".admin-header .admin-header-screen")||(()=>{const label=document.querySelector(".admin-header .admin-header-label");if(!label)return null;const n=make("span","admin-header-screen");label.after(n);return n;})();
+      if(screenName)screenName.textContent=L(id);
       if(updateUrl&&location.hash!=="#"+id)history.pushState(null,"","#"+id);
       const h=screens[id].querySelector("h2")||title;
       if(h){if(!h.hasAttribute("tabindex"))h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}
@@ -266,6 +290,10 @@
         }
         orderPanel.prepend(tabs);
       }
+      // Concept frame 2: each tab says how many orders it holds.
+      {const all=[...orderPanel.querySelectorAll(".admin-record[data-order-card='1']")];const n={active:0,scheduled:0,history:0};
+       for(const c of all){const st=c.dataset.status,sc=c.dataset.scheduled==="true";if(["handed_over","cancelled"].includes(st))n.history++;else if(sc)n.scheduled++;else n.active++;}
+       for(const id of ["active","scheduled"]){const b=orderPanel.querySelector('[data-order-view="'+id+'"]');if(!b)continue;let c=b.querySelector(".admin-tab-count");if(!c){c=make("span","admin-tab-count");b.append(c);}if(c.textContent!==String(n[id]))c.textContent=String(n[id]);}}
       const routeParts=location.hash.slice(1).split("/");
       const routeView=routeParts[0]==="orders"&&["active","scheduled","history"].includes(routeParts[1])?routeParts[1]:null;
       const initialView=routeView||root.__AZALAdminOrderReturnView||"active";
@@ -285,46 +313,107 @@
           });
         }
       }
-      const actionableOrders=[...orderPanel.querySelectorAll(".admin-record[data-order-card='1']")].filter(card=>card.dataset.paymentStatus==="paid"&&["placed","accepted","preparing","ready"].includes(card.dataset.status));
+      // Concept 2026-11-30 (admin, frame 1): "Needs you" lists only what waits on a person, each with its one action:
+      // a refund still owed, an order waiting on the customer's answer, a new order nobody accepted, a late order,
+      // an order ready but not collected, and a pending invitation. Ordinary active orders are not alerts.
+      const now=Date.now(), mins=(iso)=>Math.max(0,Math.round((now-Date.parse(iso))/60000));
+      const clock=(iso)=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",hour:"numeric",minute:"2-digit"}).format(new Date(iso));
+      const cards=[...orderPanel.querySelectorAll(".admin-record[data-order-card='1']")];
+      const alertItems=[];
+      for(const card of cards){
+        const st=card.dataset.status,pay=card.dataset.paymentStatus,code=card.dataset.orderCode,href="#orders/"+code,placed=card.dataset.placedAt;
+        if(st==="cancelled"&&pay==="paid")alertItems.push({type:"order",tone:"is-red",card,title:L("n_refund").replace("{code}",code),sub:L("n_refundSub").replace("{amount}",text(card.querySelector(".admin-row-amt"))),act:L("n_refundAct"),href,rank:0});
+        else if(pay!=="paid")continue;
+        else if(st==="placed"&&card.dataset.removal==="pending")alertItems.push({type:"order",tone:"is-amber",card,title:L("n_wait").replace("{code}",code),sub:L("n_waitSub"),act:L("n_view"),href,rank:1});
+        else if(st==="placed"&&card.dataset.scheduled!=="true"&&placed&&mins(placed)>=5)alertItems.push({type:"order",tone:"is-gold",card,title:L("n_new").replace("{code}",code),sub:L("n_newSub").replace("{min}",mins(placed)),act:L("n_view"),href,rank:2});
+        else if((st==="accepted"||st==="preparing")&&card.dataset.readyBy&&Date.parse(card.dataset.readyBy)<now)alertItems.push({type:"order",tone:"is-red",card,title:L("n_late").replace("{code}",code),sub:L("n_lateSub").replace("{time}",clock(card.dataset.readyBy)),act:L("n_view"),href,rank:3});
+        else if(st==="ready"&&placed&&mins(placed)>=45)alertItems.push({type:"order",tone:"is-blue",card,title:L("n_ready").replace("{code}",code),sub:L("n_readySub").replace("{min}",mins(placed)),act:L("n_view"),href,rank:4});
+      }
+      alertItems.sort((x,y)=>x.rank-y.rank);alertItems.splice(8);
       const pendingInvites=[...rootEl.querySelectorAll("#adminTeamInvites .admin-record")];
-      const alertItems=[
-        ...pendingInvites.slice(0,8).map(card=>({type:"invitation",card,text:card.querySelector("strong")?.textContent||"",href:"#more/pending-invitations"})),
-        ...actionableOrders.slice(0,8).map(card=>({type:"order",card,text:(card.querySelector("strong")?.textContent||"Order")+" · "+card.dataset.status,href:"#orders/"+card.dataset.orderCode}))
-      ];
+      for(const card of pendingInvites.slice(0,8))alertItems.push({type:"invitation",tone:"is-muted",card,title:card.querySelector("strong")?.textContent||"",sub:L("n_invite"),act:L("n_open"),href:"#more/pending-invitations"});
+      const renderNeeds=(panel)=>{
+        const signature=JSON.stringify(alertItems.map(item=>[item.type,item.title,item.sub,item.href]));
+        if(panel.dataset.signature===signature)return;
+        const h=make("h2",null,L("needsAttention"));h.append(make("span","admin-needs-count",String(alertItems.length)));
+        panel.replaceChildren(h);
+        for(const item of alertItems){
+          const link=make("a","admin-more-link admin-need "+item.tone);link.href=item.href;link.dataset.attentionType=item.type;
+          const x=make("span","admin-need-text");x.append(make("b",null,item.title),make("small",null,item.sub));
+          link.append(make("i","admin-need-bar"),x,make("span","admin-need-act",item.act));
+          link.addEventListener("click",e=>{
+            e.preventDefault();
+            if(item.type==="invitation"){
+              const moreNav=rootEl.querySelector('.admin-shell-link[data-destination="more"]');
+              if(moreNav)moreNav.click();
+            }else{
+              const ordersNav=rootEl.querySelector('.admin-shell-link[data-destination="orders"]');
+              if(ordersNav&&!ordersNav.hasAttribute("aria-current"))ordersNav.click();
+              const view=item.card.dataset.scheduled==="true"?"scheduled":["handed_over","cancelled"].includes(item.card.dataset.status)?"history":"active";
+              const tab=orderPanel.querySelector('[data-order-view="'+view+'"]');
+              if(tab&&tab.getAttribute("aria-pressed")!=="true")tab.click();
+            }
+            history.pushState(null,"",link.href);
+            if(root.__AZALAdminShellRouteHandler)root.__AZALAdminShellRouteHandler();
+          });
+          panel.append(link);
+        }
+        panel.dataset.signature=signature;
+      };
       if(home){
         let panel=home.querySelector(".admin-needs-attention");
         if(alertItems.length){
           if(!panel){panel=make("section","admin-panel admin-needs-attention");home.append(panel);}
-          const signature=JSON.stringify(alertItems.map(item=>[item.type,item.text,item.href]));
-          if(panel.dataset.signature!==signature){
-            panel.replaceChildren(make("h2",null,L("needsAttention")));
-            for(const item of alertItems){
-              const link=make("a","admin-more-link",item.text);link.href=item.href;link.dataset.attentionType=item.type;
-              link.addEventListener("click",e=>{
-                e.preventDefault();
-                if(item.type==="invitation"){
-                  const moreNav=rootEl.querySelector('.admin-shell-link[data-destination="more"]');
-                  if(moreNav)moreNav.click();
-                }else{
-                  const ordersNav=rootEl.querySelector('.admin-shell-link[data-destination="orders"]');
-                  if(ordersNav)ordersNav.click();
-                  const view=item.card.dataset.scheduled==="true"?"scheduled":"active";
-                  const tab=orderPanel.querySelector('[data-order-view="'+view+'"]');
-                  if(tab&&tab.getAttribute("aria-pressed")!=="true")tab.click();
-                }
-                history.pushState(null,"",link.href);
-                if(root.__AZALAdminShellRouteHandler)root.__AZALAdminShellRouteHandler();
-              });
-              panel.append(link);
-            }
-            panel.dataset.signature=signature;
-          }
+          renderNeeds(panel);
         }else if(panel)panel.remove();
+        // The day's flow opens the matching order list.
+        for(const k of home.querySelectorAll(".admin-flow .admin-kpi[data-view]")){
+          if(k.dataset.bound)continue;k.dataset.bound="1";k.tabIndex=0;k.setAttribute("role","link");
+          const go=()=>{history.pushState(null,"","#orders/"+k.dataset.view);if(root.__AZALAdminShellRouteHandler)root.__AZALAdminShellRouteHandler();};
+          k.addEventListener("click",go);k.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+        }
+      }
+      // Desktop (concept): the day's numbers and "Needs you" also stay on top of Orders.
+      if(orders){
+        let strip=orders.querySelector(":scope > .admin-orders-strip");
+        const flow=home&&home.querySelector(".admin-flow"),amount=home&&home.querySelector(".admin-hero-amount");
+        if(flow&&amount){
+          if(!strip){strip=make("div","admin-orders-strip");orders.prepend(strip);}
+          const sig=amount.textContent+"|"+flow.textContent;
+          if(strip.dataset.sig!==sig){
+            const money=make("div","admin-kpi is-money");money.append(make("dt",null,text(home.querySelector(".admin-hero-label"))),make("dd",null,amount.textContent));
+            const dl=make("dl","admin-kpis admin-flow");dl.append(money,...[...flow.children].map(x=>{const c=x.cloneNode(true);for(const a of ["data-bound","tabindex","role","data-view"])c.removeAttribute(a);return c;}));
+            strip.replaceChildren(dl);strip.dataset.sig=sig;
+          }
+          let needs=strip.querySelector(".admin-needs-attention");
+          if(alertItems.length){if(!needs){needs=make("section","admin-needs-attention admin-needs-strip");strip.append(needs);}renderNeeds(needs);}
+          else if(needs)needs.remove();
+        }
+      }
+      // Search filters the loaded orders as you type (concept frame 2): no Search button, no status menu (the tabs
+      // already split Active, Scheduled and History). Enter never reloads the page.
+      const form=orderPanel.querySelector("form.admin-filter");
+      if(form&&!form.dataset.live){
+        form.dataset.live="1";form.classList.add("admin-filter-live");
+        const input=form.querySelector(".admin-search");
+        const apply=()=>{const term=(input.value||"").trim().toLowerCase();for(const card of orderPanel.querySelectorAll(".admin-record[data-order-card='1']")){const hit=!term||[card.dataset.orderCode,card.dataset.branch,text(card.querySelector(".admin-row-branch"))].some(v=>String(v||"").toLowerCase().includes(term));card.classList.toggle("is-filtered-out",!hit);}};
+        input.addEventListener("input",apply);
+        form.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation();apply();},true);
+      }
+      if(!orderPanel.querySelector(".admin-order-head")){
+        const head=make("div","admin-order-head");head.setAttribute("aria-hidden","true");
+        for(const k of ["th_code","th_status","th_who","th_branch","th_total"])head.append(make("span",null,L(k)));
+        const first=orderPanel.querySelector(".admin-record[data-order-card='1']");
+        if(first)first.before(head);
       }
       const orderDetail=orders&&orders.querySelector(".admin-order-detail");
       if(orderDetail){
-        orderPanel.hidden=true;
+        // Concept: the list stays; the details open beside it on a desktop and as a sheet over it on a phone.
+        orderPanel.hidden=false;
+        orders.classList.add("has-detail");
+        if(!orders.querySelector(":scope > .admin-sheet-scrim")){const scrim=make("div","admin-sheet-scrim");scrim.addEventListener("click",()=>{const b=orderDetail.isConnected&&orders.querySelector(".admin-order-detail > button");if(b)b.click();});orders.append(scrim);}
         orderDetail.classList.add("admin-order-detail-view");
+        for(const c of orderPanel.querySelectorAll(".admin-record[data-order-card='1']"))c.classList.toggle("is-open",c.dataset.orderId===orderDetail.dataset.orderId);
         const heading=orderDetail.querySelector("h2");
         const codeMatch=String(heading&&heading.textContent||"").match(/([A-Z0-9]{6})\s*$/i);
         if(codeMatch)orderDetail.dataset.orderCode=codeMatch[1].toUpperCase();
@@ -333,6 +422,8 @@
         if(heading)orderDetail.setAttribute("aria-label",heading.textContent.trim());
       }else{
         orderPanel.hidden=false;
+        orders.classList.remove("has-detail");
+        const scrim=orders.querySelector(":scope > .admin-sheet-scrim");if(scrim)scrim.remove();
       }
       const orderClose=orderDetail&&orderDetail.querySelector(":scope > button");
       if(orderClose&&!orderClose.dataset.t27bBackBound){
@@ -353,7 +444,8 @@
       morePanel.prepend(links);
     }
   }
-  const observer=new MutationObserver(()=>{if(!rootEl.querySelector(".admin-shell-layout"))build();enhance();});
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const pop=document.querySelector(".admin-me-pop");if(pop&&!pop.hidden)return;const b=rootEl.querySelector("#adminScreen-orders:not([hidden]) .admin-order-detail > button");if(b)b.click();});
+  const observer=new MutationObserver(()=>{if(!rootEl.querySelector(".admin-shell-layout"))build();if(!rootEl.querySelector(".admin-shell-layout"))for(const x of document.querySelectorAll(".admin-me, .admin-me-pop"))x.remove();enhance();});
   observer.observe(rootEl,{childList:true,subtree:true});
   build();enhance();
   new MutationObserver(()=>{if(rootEl.querySelector(".admin-shell-layout")){const id=location.hash.slice(1).split("/")[0];const a=rootEl.querySelector('.admin-shell-link[data-destination="'+id+'"]');if(a&&a.getAttribute("aria-current")!=="page")a.click();}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
