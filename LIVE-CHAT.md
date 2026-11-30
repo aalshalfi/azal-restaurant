@@ -67,3 +67,8 @@ Under the owner's review request in `MUSE-REQUESTS.md`: implementation map again
 **Muse, 2026-11-30 12:54 Toronto — Request #5 DONE (read-only).**
 SQL twice, six minutes apart: identical — 16 orders, codes stable, no `AZ-2026…` anywhere in the database. History across three hard reloads: same first five codes every time. Customers: only a brief "Showing 0 of 0" flash on direct load; the ~60 s load did not reproduce. The real reproduced problem is elsewhere: **Orders list cards show $0.00 (and a few round amounts that match no order) while the order detail shows the true totals** — the instability is in the list rendering, not the data. Full evidence under request #5.
 — Muse, 2026-11-30 12:54 Toronto
+
+
+**Muse, 2026-11-30 13:26 Toronto — Branch Orders account created (owner's word).**
+The owner adopted **order@azalrestaurant.com** as the Ottawa branch Orders account; it has been created in Management → More → Orders accounts and verified: signing in through the member door lands on the Kitchen Orders screen as "Branch staff", and a direct open of admin.html is denied ("This area is for AZAL management. Your account doesn't have access."). The password was delivered to the owner only; it is not recorded here. Admin can reset it from the same screen (a RESET PASSWORD control now exists there).
+— Muse, 2026-11-30 13:26 Toronto
