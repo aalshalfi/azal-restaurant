@@ -1520,3 +1520,65 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
  .staff-service-text{flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}
 }
 @media(max-width:800px){ #staffRoot .staff-shell-nav a.is-empty{display:none} }
+/* Order tracking (0031; owner-approved concept docs/design-concepts/2026-11-30-tracking-*.png) */
+.trk{--trk-line:#e5d8ca;--trk-muted:#6f5a4a;--trk-green:#2d6a3e;display:grid;gap:12px;color:#42220E;text-align:start}
+.trk-main,.trk-side{display:grid;gap:12px;min-width:0}
+.trk-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--trk-muted)}
+.trk-live{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.trk-live i{width:8px;height:8px;border-radius:50%;background:var(--trk-green)}
+.trk-state{margin:2px 0 0;font-size:clamp(22px,6vw,32px);line-height:1.15;font-weight:800;font-family:inherit;color:#42220E}
+.trk-sub{margin:0;font-size:15px;color:#5b4637}
+.trk-steps{display:flex;gap:4px;margin-top:10px}
+.trk-steps span{flex:1;height:6px;border-radius:3px;background:#e7dccf}
+.trk-steps span.on{background:#CD8E2D}
+.trk-steps span.now{background:linear-gradient(90deg,#CD8E2D 50%,#e7dccf 50%)}
+.trk-labels{display:flex;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:600;color:var(--trk-muted)}
+.trk-labels .is-here{color:#42220E;font-weight:800}
+.trk-card{background:#fff;border:1px solid var(--trk-line);border-radius:14px;padding:14px;min-width:0}
+.trk-time{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.trk-time span{font-size:14px;font-weight:600;color:var(--trk-muted)}
+.trk-time b{font-size:26px;white-space:nowrap}
+.trk-chip{display:inline-block;margin-inline-start:4px;font-style:normal;background:#e6efe6;color:var(--trk-green);border-radius:8px;padding:1px 8px;font-size:12.5px;font-weight:800}
+.trk-code{text-align:center}
+.trk-code small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--trk-muted)}
+.trk-code b{display:block;font-size:40px;letter-spacing:.14em;margin:2px 0;font-variant-numeric:tabular-nums}
+.trk-code span{font-size:13px;color:var(--trk-muted)}
+.trk-code.is-ready{background:var(--trk-green);border-color:var(--trk-green);color:#fff;padding:20px 12px}
+.trk-code.is-ready small{color:#d9ecdc}
+.trk-code.is-ready b{font-size:clamp(44px,14vw,64px);letter-spacing:.1em}
+.trk-toggle{all:unset;box-sizing:border-box;display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:700;font-size:15px}
+.trk-toggle:focus-visible,.trk-copy:focus-visible{outline:2px solid #CD8E2D;outline-offset:2px}
+.trk-more{color:#914820;font-size:13.5px}
+.trk-rows{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
+.trk-rows[hidden]{display:none}
+.trk-rows li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #eadfd2}
+.trk-rows li:last-child{border:0}
+.trk-rows .trk-total{font-weight:800}
+.trk-rows .is-removed span:first-child{text-decoration:line-through;color:var(--trk-muted)}
+.trk-rows .is-removed em{text-decoration:none;font-style:normal;font-size:12px}
+.trk-keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.trk-keep p{flex:1 1 180px;margin:0;font-size:13.5px;color:#5b4637}
+.trk-copy{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #914820;background:#fff;color:#914820;font:inherit;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+.trk-linktext{flex-basis:100%!important}
+.trk-linktext input{width:100%;margin-top:6px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--trk-line);border-radius:8px;box-sizing:border-box}
+.trk-error{margin:0;color:#914820;font-size:14px}
+.trk-slot:empty{display:none}
+.order-page{max-width:980px;margin-inline:auto}
+/* Phone (and the checkout confirmation): one column in the concept's order: status, time, code, order, link. */
+@media(max-width:999px){
+ .trk{display:flex;flex-direction:column}
+ .trk-main,.trk-side{display:contents}
+ .trk-time{order:1}.trk-code{order:2}.trk-receipt{order:3}.trk-keep{order:4}.trk-error{order:5}
+}
+.co-track .trk{display:flex;flex-direction:column}
+.co-track .trk-main,.co-track .trk-side{display:contents}
+.co-track .trk-time{order:1}.co-track .trk-code{order:2}.co-track .trk-receipt{order:3}.co-track .trk-keep{order:4}
+@media(min-width:1000px){
+ .order-page .trk{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+ .order-page .trk-error{grid-column:1/-1}
+}
+/* In the checkout confirmation the tracking view replaces the paid line, the big code and the receipt. */
+.co-track{margin:4px 0 12px}
+.co-tracking #checkoutMessage > .co-code,.co-tracking #coReceipt,.co-tracking .co-rc-missing{display:none}
+@media(max-width:999px){ .trk-state{margin-top:-2px}.trk-sub{margin-top:-8px}.trk-steps{margin-top:0}.trk-labels{margin-top:-8px} }
+.co-track .trk-sub{margin-top:-8px}.co-track .trk-steps{margin-top:0}.co-track .trk-labels{margin-top:-8px}

@@ -115,29 +115,31 @@
   }
   root.AZALRemovalMount = mount;
 
-  // order.html: the email link.
-  const page = document.getElementById("orderDecision");
-  if (!rm.enabled) { if (page) page.innerHTML = '<p class="removal-banner is-done">' + esc(L("notFound")) + '</p>'; return; }
-  if (page) {
+  // order.html before 0031 (no tracking view yet): the email link opens the choice alone. track.js calls this
+  // when the server has no azal_order_track; a page that still has #orderDecision runs it by itself.
+  function page(box) {
+    if (!rm.enabled) { box.innerHTML = '<p class="removal-banner is-done">' + esc(L("notFound")) + '</p>'; return; }
     const q = new URLSearchParams(root.location.search);
     const id = q.get("o") || "";
     const secret = q.get("t") || "";
-    const head = document.getElementById("orderDecisionTitle");
+    const head = document.getElementById("orderDecisionTitle") || document.getElementById("orderTrackTitle");
     if (head) head.textContent = L("pageTitle");
-    if (!UUID.test(id)) { page.innerHTML = '<p class="removal-banner is-done">' + esc(L("notFound")) + '</p>'; return; }
-    if (secret) { mount(page, id, secret); return; }
+    if (!UUID.test(id)) { box.innerHTML = '<p class="removal-banner is-done">' + esc(L("notFound")) + '</p>'; return; }
+    if (secret) { mount(box, id, secret); return; }
     // Signed in? A member opens their own order. Otherwise ask for the email used for the order.
     (async () => {
       const s = auth && (await auth.session().catch(() => null));
-      if (s) { mount(page, id, null); return; }
-      page.innerHTML = '<form class="removal-email"><label>' + esc(L("email")) + '<input type="email" name="email" required autocomplete="email"></label><button type="submit" class="removal-yes">' + esc(L("open")) + '</button></form>';
-      page.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); mount(page, id, e.target.email.value.trim()); });
+      if (s) { mount(box, id, null); return; }
+      box.innerHTML = '<form class="removal-email"><label>' + esc(L("email")) + '<input type="email" name="email" required autocomplete="email"></label><button type="submit" class="removal-yes">' + esc(L("open")) + '</button></form>';
+      box.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); mount(box, id, e.target.email.value.trim()); });
     })();
-    return;
   }
+  root.AZALRemovalPage = page;
+  const decision = document.getElementById("orderDecision");
+  if (decision) { page(decision); return; }
   // member.html: a banner above the Majlis card while an order waits for the member's answer.
   const anchor = document.querySelector(".member-preview");
-  if (anchor && auth) {
+  if (anchor && auth && rm.enabled) {
     const box = document.createElement("div"); box.className = "removal-slot"; anchor.prepend(box);
     const check = async () => { try { const s = await auth.session(); const uid = s && s.user && s.user.id; if (!uid) return; const id = await rm.pendingForMember(uid); if (id && box.dataset.order !== id) { box.dataset.order = id; mount(box, id, null); } } catch {} };
     check(); setInterval(() => { if (!document.hidden) check(); }, 30000);

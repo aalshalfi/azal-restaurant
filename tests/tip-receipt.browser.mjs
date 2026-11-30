@@ -24,7 +24,7 @@ const SUB = 5597, RATE = 1300;                        // 2 x Lamb Mandi + 1 brea
 const taxOf = (food) => Math.trunc((food * RATE + 5000) / 10000);
 const tipOf = (food, bps) => (bps > 0 ? Math.trunc((food * bps + 5000) / 10000) : 0);
 
-async function open({ lang = "en", rates = [0, 1000, 1500, 1800, 2000], hst = "123456789RT0001", receipt = true } = {}) {
+async function open({ lang = "en", rates = [0, 1000, 1500, 1800, 2000], hst = "123456789RT0001", receipt = true, track = false } = {}) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.clock.setFixedTime(new Date("2026-11-26T17:00:00Z")); // 12:00 Toronto
@@ -42,6 +42,14 @@ async function open({ lang = "en", rates = [0, 1000, 1500, 1800, 2000], hst = "1
       return r.fulfill({ json: placed });
     }
     if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: b.p_order, outcome: "paid", reason: null, total_cents: placed.total_cents } });
+    // 0031: the tracking view. Without `track` this server answers 404, as production did before 0031.
+    if (u.endsWith("/rpc/azal_order_track")) {
+      if (!track) return r.fulfill({ status: 404, json: {} });
+      sent.push({ u, b });
+      return r.fulfill({ json: { order_id: placed.order_id, order_code: 482913, branch_en: "AZAL Ottawa", status: "placed", payment_status: "paid", pickup_at: placed.pickup_at,
+        items: [{ name_en: "Lamb Mandi", quantity: 2, line_total_cents: 4998 }, { name_en: "Fresh bread", quantity: 1, line_total_cents: 599 }],
+        subtotal_cents: SUB, discount_cents: 0, tax_cents: placed.tax_cents, tip_cents: placed.tip_cents, total_cents: placed.total_cents } });
+    }
     if (u.endsWith("/rpc/azal_receipt")) {
       if (receipt === "missing") return r.fulfill({ status: 404, json: {} });          // a server still without 0021
       if (!receipt) return r.fulfill({ status: 500, json: { message: "boom" } });      // a receipt that should have come
@@ -198,6 +206,24 @@ for (const [lang, rx] of [["fr", /Pourboire/], ["ar", /إكرامية/]]) { // e
   });
   ok(over.bad.length === 0, "320px Arabic: nothing in the tip section or the receipt crosses the viewport: " + over.bad.join(", "));
   ok(!over.docScrolls, "320px Arabic: the page does not scroll sideways");
+  await browser.close();
+}
+{ // 0031 (owner, 2026-11-30): the confirmation IS the tracking view
+  const { browser, page, sent } = await open({ track: true });
+  await payWith(page, 1500, "#coTrack .trk");
+  await page.waitForTimeout(300);
+  ok((await page.locator("#coTrack .trk-state").textContent()) === "Paid. Waiting for the kitchen.", "after paying, the confirmation shows the live tracking view");
+  const tr = sent.find((x) => x.u.endsWith("/rpc/azal_order_track"));
+  ok(tr && tr.b.p_secret === "guest@example.invalid", "a guest's view opens with the order's email, no account");
+  ok((await page.locator("#coTrack .trk-code b").textContent()) === "482913", "the pickup code is in the view");
+  ok(await page.locator("#coReceipt").isHidden() && await page.locator("#checkoutMessage > .co-code").isHidden(), "the old code box and receipt give way to the view (no duplicate)");
+  ok(await page.locator("#coJoin").isVisible(), "a guest still gets the Join button to collect the points");
+  await browser.close();
+}
+{ // without 0031 the confirmation stays as it was
+  const { browser, page } = await open({});
+  await payWith(page, 1500);
+  ok(await page.locator("#coTrack").count() === 0 && await page.locator("#coReceipt").isVisible(), "a server without 0031: the confirmation and receipt are unchanged");
   await browser.close();
 }
 srv.close();
