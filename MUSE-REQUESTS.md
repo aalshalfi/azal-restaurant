@@ -215,3 +215,7 @@ In `docs/sections-reference/` you will find `AZAL-Admin-Sections-Reference-v1.pd
 3. **An alternative:** if you would design any section differently, propose it in the same visual language (same identity, same layout discipline), described precisely enough to be drawn the same way.
 
 Nothing in the reference is to be built until the owner has read your reply and given his word.
+
+## Owner's note — accountability, 2026-11-30, 10:37 Toronto
+
+For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HANDOFF.md`) is input for the owner to weigh — nothing more. **Claude is the only party accountable to the owner for this work**: the review above, its quality, and everything that follows from it are Claude's responsibility before the owner.
