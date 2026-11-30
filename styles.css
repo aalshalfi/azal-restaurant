@@ -1238,18 +1238,75 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .tray-notice{margin:12px 0 0;padding:11px 13px;background:#f3e3cc;border-left:3px solid var(--clay);color:var(--brown);font-size:13px;line-height:1.5}[dir=rtl] .tray-notice{border-left:0;border-right:3px solid var(--clay)}
 .orders-paused{grid-column:1/-1;margin:0;padding:14px 16px;background:var(--brown);color:var(--ivory);font-size:14px;line-height:1.5;text-align:center}
 /* 0027 kitchen live service: pause, sound, per-order timer, ready-in chips */
-.staff-service{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:10px 12px;background:#efe4d5;border-left:4px solid #2d6a3e}
-.staff-service.is-paused{background:#f6e0d3;border-left-color:var(--clay)}
-.staff-service-state{flex:1 1 100%;font-size:15px}
-.staff-pause-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.staff-pause-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.staff-service .button{padding:9px 12px;font-size:12px;border:1px solid var(--brown);background:transparent;color:var(--brown)}
-.staff-service .staff-sound[aria-pressed="true"]{background:var(--brown);color:var(--ivory)}
+/* Kitchen status line: one line, one button (owner-approved concept, docs/design-concepts/2026-11-30-kitchen-*.png) */
+.staff-topline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin:0 0 6px}
+.staff-topline .staff-title{margin:0;flex:none}
+.staff-service{order:-1;flex:1 1 100%;display:flex;align-items:center;gap:10px;min-width:0;padding:8px;padding-inline-start:14px;border-radius:999px;background:#e6efe6;border:1px solid #c5d8c7}
+.staff-service.is-paused{background:#f6e0d3;border-color:#e3bba5}
+.staff-dot{flex:none;width:11px;height:11px;border-radius:50%;background:#2d6a3e;box-shadow:0 0 0 4px rgba(45,106,62,.18)}
+.is-paused .staff-dot{background:var(--clay);box-shadow:0 0 0 4px rgba(145,72,32,.18)}
+.staff-service-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.staff-service-state{font-size:16px;overflow-wrap:anywhere}
+#staffRefresh.staff-service-sub{min-height:0;padding:0;font-size:12px;text-decoration:none;color:var(--muted)}
+.staff-service-sub{all:unset;cursor:pointer;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.staff-service-sub:focus-visible,.staff-sound:focus-visible,.staff-pill:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.staff-sound{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #c9b8a6;background:#fff;color:var(--brown);cursor:pointer}
+.staff-sound[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--gold)}
+.staff-pill{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--brown);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.is-paused .staff-pill{background:#2d6a3e}
+.staff-sheet-scrim{position:fixed;inset:0;z-index:40;background:rgba(29,20,16,.45)}
+.staff-sheet{position:fixed;z-index:41;inset:auto 0 0;max-height:90vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:10px max(18px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.staff-sheet-grab{display:block;width:44px;height:5px;border-radius:3px;background:#d8c8b8;margin:0 auto 14px}
+.staff-sheet h2{margin:0 0 4px;font-size:19px}
+.staff-sheet p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.staff-sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.staff-sheet-grid .staff-pause{min-height:62px;border-radius:14px;border:1px solid #d8c8b8;background:var(--ivory);color:var(--brown);font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.staff-sheet-grid small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.staff-sheet-reasons{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.staff-reason{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid #d8c8b8;background:#fff;color:var(--brown);font:inherit;font-size:13px;cursor:pointer}
+.staff-reason[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:#fff}
+.staff-sheet-cancel{display:block;margin:12px auto 0;min-height:44px;padding:0 20px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
+@media(min-width:801px){
+ .staff-service{order:0;flex:0 1 620px;margin-inline-start:auto}
+ .staff-shell-head{position:relative}
+ .staff-sheet-scrim{background:transparent}
+ .staff-sheet{position:absolute;inset:auto;top:100%;right:0;width:340px;max-height:none;border-radius:16px;padding:16px;border:1px solid #e5d8ca;box-shadow:0 14px 40px rgba(0,0,0,.22)}
+ [dir=rtl] .staff-sheet{right:auto;left:0}
+ .staff-sheet-grab{display:none}
+ .staff-sheet-grid .staff-pause{min-height:54px;font-size:15px}
+}
+/* The board: three columns on a wide screen; one at a time on a phone, chosen by the switch */
+.staff-seg{display:flex;margin:6px 0 14px;padding:4px;border-radius:12px;background:#eadfd2}
+.staff-seg .staff-stage-chip{flex:1 1 0;min-width:0;padding:6px 4px;gap:4px;font-size:14px;justify-content:center;min-height:42px;border:0;border-radius:9px;background:transparent;color:#6b5646;font-weight:700}
+.staff-seg .staff-stage-chip[aria-pressed=true]{background:#fff;color:var(--brown);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.staff-seg .staff-stage-chip span{margin-inline-start:6px;padding:1px 7px;border-radius:9px;background:var(--gold);color:#fff;opacity:1}
+.staff-col>h2{display:none}
+.staff-col:not(.is-current){display:none}
+.staff-empty{display:flex;flex-direction:column;align-items:center;gap:6px;margin:70px 20px;text-align:center;color:var(--muted)}
+.staff-empty strong{color:var(--brown);font-size:18px}
+@media(min-width:1000px){
+ .staff:has(.staff-board){max-width:1280px}
+ .staff-seg{display:none}
+ .staff-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+ .staff-col,.staff-col:not(.is-current){display:block;min-height:320px;padding:12px;border-radius:14px;background:#efe6da}
+ .staff-col>h2{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font-size:15px}
+ .staff-col>h2 span{padding:1px 9px;border-radius:9px;background:var(--gold);color:#fff;font-size:12px}
+ .staff-col .staff-slot h2{font-size:12px;margin:4px 2px 6px}
+}
 .staff-alarm{margin:8px 0;padding:12px 14px;background:#a8322a;color:#fff;font-weight:700;font-size:15px;line-height:1.5}
 .staff-sound-hint{margin:6px 0;color:var(--clay);font-weight:600}
 .staff-age{margin-inline-start:auto;padding:3px 8px;border-radius:999px;background:#efe4d5;font-size:12px;font-weight:700;white-space:nowrap}
 .staff-age.is-late{background:#a8322a;color:#fff}
-.staff-prep{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
-.staff-prep>span{font-size:12px;color:var(--muted)}
-.staff-prep-chip{border:1px solid #cbb79f;background:transparent;color:var(--brown);padding:6px 9px;font-size:12px;min-width:44px;min-height:36px}
-.staff-prep-chip[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--ivory)}
+.staff-prep{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:13px;color:var(--muted)}
+.staff-prep-select{min-height:36px;padding:0 8px;border:1px solid #cbb79f;border-radius:8px;background:#fff;color:var(--brown);font:inherit;font-weight:700}
+.staff-order{border-radius:12px}
+.staff-order.is-accepted,.staff-order.is-preparing,.staff-order.is-ready{border-left-color:#2d6a3e}
+.staff-order.is-placed{border-left-color:var(--gold)}
+.staff-order.is-overdue{border-left-color:#b3261e}
+[dir=rtl] .staff-order{border-left:0;border-right:6px solid var(--gold)}
+[dir=rtl] .staff-order.is-accepted,[dir=rtl] .staff-order.is-preparing,[dir=rtl] .staff-order.is-ready{border-right-color:#2d6a3e}
+[dir=rtl] .staff-order.is-overdue{border-right-color:#b3261e}
+.staff-order footer .staff-reject{flex:0 0 auto;border-radius:10px;border:1px solid #e3bba5;background:#fff;color:var(--clay)}
+.staff-order footer .staff-act{flex:1;border-radius:10px}
+.staff-order footer .staff-act.is-next{background:var(--brown);border-color:var(--brown);color:#fff}
+@media(min-width:1000px){ .staff-col .staff-order footer{flex-wrap:wrap} .staff-col .staff-order footer>span:first-child{flex-basis:100%} }

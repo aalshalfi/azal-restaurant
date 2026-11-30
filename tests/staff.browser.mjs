@@ -67,12 +67,12 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
 {
   const { page, acts, requests, summaryCalls } = await open({});
   await page.waitForSelector(".staff-order");
-  ok(await page.locator(".staff-slot").count() === 1 && await page.locator(".staff-order").count() === 2, "two paid orders grouped under one pickup slot");
+  ok(await page.locator(".staff-col[data-col='new'] .staff-order").count() === 1 && await page.locator(".staff-col[data-col='ready'] .staff-order").count() === 1, "owner concept 2026-11-30: the two paid orders sit in their columns (New, Ready)");
   ok(await page.locator(".staff-shell-nav a").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "T-28 shows Queue and History, with no dead Availability or Settings destination");
-  ok(await page.locator(".staff-stage-chip").count() === 4, "Queue has All / New / Preparing / Ready stage chips");
+  ok(await page.locator(".staff-stage-chip").count() === 3, "owner concept 2026-11-30: the phone queue has one New / Cooking / Ready switch");
   await page.locator(".staff-stage-chip[data-stage='ready']").click();
-  ok(await page.locator("#staffScreen-queue .staff-order").count() === 1 && /Ready/.test(await page.textContent("#staffScreen-queue")), "stage chip filters the live queue");
-  await page.locator(".staff-stage-chip[data-stage='all']").click();
+  ok(await page.locator("#staffScreen-queue .staff-order:visible").count() === 1 && /654321/.test(await page.locator("#staffScreen-queue .staff-col.is-current").textContent()), "the switch shows the Ready column on a phone");
+  await page.locator(".staff-stage-chip[data-stage='new']").click();
   ok(summaryCalls.length===0, "Queue does not poll or fetch the History-only T-26 summary");
   await page.locator(".staff-shell-nav a[href='#history']").click();
   await page.waitForFunction(()=>/\$67\.75/.test(document.querySelector("#staffScreen-history")?.textContent||""));
@@ -95,7 +95,9 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   ok(await page.locator(".staff-order.is-placed .staff-phone").getAttribute("aria-label") === "اتصل على +16135550101", "the Arabic call label stands alone before the number, with no dangling connector");
   await page.evaluate(() => { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; });
   await page.click(".staff-order.is-placed .staff-act"); await page.waitForFunction(() => /Ready/.test(document.querySelector(".staff-order.is-accepted .staff-act")?.textContent || ""));
+  await page.click(".staff-stage-chip[data-stage='cooking']"); // on a phone the accepted order moved to the Cooking column
   await page.click(".staff-order.is-accepted .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order.is-ready").length === 2);
+  await page.click(".staff-stage-chip[data-stage='ready']");
   await page.click(".staff-order.is-ready >> nth=0 >> .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order").length === 1);
   ok(JSON.stringify(acts.map((a) => a.p_action)) === '["accept","ready","hand_over"]', "Accept -> Ready -> Hand over, each through staff_update_order");
   await page.screenshot({ path: process.env.SHOT || "/tmp/staff.png" });
