@@ -64,6 +64,8 @@ trap 'rm -f "$log" "$here/$OLDSEED"' EXIT
 PRODMENU=(0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 supabase/seed/staging-sample-menu.sql "$OLDSEED" 0024 0025)
 suite prod-menu-repair   tests/sql/menu-identity-repair-behaviour.sql  "${PRODMENU[@]}" 0026 0026
 suite seed-fixed-no-0026 tests/sql/menu-identity-repair-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 supabase/seed/staging-sample-menu.sql supabase/seed/azal-menu-provisional.sql 0024 0025
+suite prod-pause-ready-by tests/sql/pause-ready-by-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0027
+suite full-pause-ready-by tests/sql/pause-ready-by-behaviour.sql  full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"

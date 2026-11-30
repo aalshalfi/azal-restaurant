@@ -25,7 +25,7 @@
   function createPulse({ config, fetch: fetchFn, getSession }) {
     const enabled = Boolean(config && config.url && config.anonKey && fetchFn);
     const base = enabled ? String(config.url).replace(/\/+$/, "") : "";
-    const cols = "select=id,order_code,fulfilment_status,payment_status,pickup_slot,rejection_reason,cancel_reason"; // "Last checked" is the client poll time, labelled as such
+    const cols = "select=id,order_code,fulfilment_status,payment_status,pickup_slot,rejection_reason,cancel_reason,ready_by"; // "Last checked" is the client poll time, labelled as such
     async function get(q, fallback = true) {
       const s = getSession ? await getSession() : null;
       const uid = s && s.user && s.user.id;
@@ -33,9 +33,10 @@
       let res;
       try { res = await fetchFn(base + "/rest/v1/orders?" + cols + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } });
         if (res.status === 400 && !fallback) return null;
-        // 0025 adds cancel_reason, 0012 rejection_reason: an older server answers 400, so step back one column at a time.
-        if (res.status === 400) res = await fetchFn(base + "/rest/v1/orders?" + cols.replace(",cancel_reason", "") + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } });
-        if (res.status === 400) res = await fetchFn(base + "/rest/v1/orders?" + cols.replace(",rejection_reason,cancel_reason", "") + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } }); }
+        // 0027 adds ready_by, 0025 cancel_reason, 0012 rejection_reason: an older server answers 400, so step back one column at a time.
+        if (res.status === 400) res = await fetchFn(base + "/rest/v1/orders?" + cols.replace(",ready_by", "") + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } });
+        if (res.status === 400) res = await fetchFn(base + "/rest/v1/orders?" + cols.replace(",cancel_reason,ready_by", "") + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } });
+        if (res.status === 400) res = await fetchFn(base + "/rest/v1/orders?" + cols.replace(",rejection_reason,cancel_reason,ready_by", "") + "&user_id=eq." + encodeURIComponent(uid) + q, { headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token } }); }
       catch { throw Object.assign(new Error("network"), { code: "network" }); }
       if (!res.ok) throw Object.assign(new Error("http"), { code: res.status === 401 ? "signed_out" : "error" });
       const rows = await res.json();
@@ -60,13 +61,13 @@
   if (!p.enabled || !card) return;
 
   const S = {
-    en: { title: "Your order", code: "Code {code}", updated: "Last checked {time}", refresh: "Refresh", pickup: "Pickup time: {time}",
+    en: { title: "Your order", readyBy: "The kitchen expects it ready at about {time}.", code: "Code {code}", updated: "Last checked {time}", refresh: "Refresh", pickup: "Pickup time: {time}",
       placed: "Received", accepted: "Accepted by the kitchen", preparing: "Being prepared", ready: "Ready for pickup", handed_over: "Collected", cancelled: "Order cancelled",
       rejected: "Rejected by the kitchen", cancelledByUs: "Cancelled by AZAL", reason: "Reason: {reason}", paidNote: "This rejection does not refund your payment automatically; a refund is handled separately.", now: "Now", unavailable: "Status unavailable right now. Try again.", inactive: "This order is no longer active: its payment was refunded or voided.", hint: "This updates by itself. It shows what the kitchen has confirmed, not an estimate." },
-    fr: { title: "Votre commande", code: "Code {code}", updated: "Dernière vérification à {time}", refresh: "Actualiser", pickup: "Heure de retrait : {time}",
+    fr: { title: "Votre commande", readyBy: "La cuisine prévoit qu’elle soit prête vers {time}.", code: "Code {code}", updated: "Dernière vérification à {time}", refresh: "Actualiser", pickup: "Heure de retrait : {time}",
       placed: "Reçue", accepted: "Acceptée par la cuisine", preparing: "En préparation", ready: "Prête à emporter", handed_over: "Récupérée", cancelled: "Commande annulée",
       rejected: "Refusée par la cuisine", cancelledByUs: "Annulée par AZAL", reason: "Motif : {reason}", now: "En cours", unavailable: "Statut indisponible pour le moment. Réessayez.", inactive: "Cette commande n’est plus active\u00a0: son paiement a été remboursé ou annulé.", hint: "Cette page se met à jour seule. Elle montre ce que la cuisine a confirmé, pas une estimation." },
-    ar: { title: "طلبك", code: "الرمز {code}", updated: "تحقّقنا آخر مرة الساعة {time}", refresh: "تحديث", pickup: "وقت الاستلام: {time}",
+    ar: { title: "طلبك", readyBy: "يتوقّع المطبخ أن يكون جاهزاً نحو الساعة {time}.", code: "الرمز {code}", updated: "تحقّقنا آخر مرة الساعة {time}", refresh: "تحديث", pickup: "وقت الاستلام: {time}",
       placed: "وصلنا طلبك", accepted: "قبله المطبخ", preparing: "قيد التحضير", ready: "جاهز للاستلام", handed_over: "تم الاستلام", cancelled: "أُلغي الطلب",
       rejected: "اعتذر المطبخ عن الطلب", cancelledByUs: "ألغى أزال الطلب", reason: "السبب: {reason}", paidNote: "هذا الرفض لا يُعيد مبلغك تلقائياً؛ يُعالَج الاسترداد بشكل منفصل.", now: "الآن", unavailable: "الحالة غير متاحة الآن. حاول مرة أخرى.", inactive: "هذا الطلب لم يعد قائماً: أُعيد مبلغه أو أُلغي دفعه.", hint: "تتحدّث هذه الصفحة وحدها، وتعرض ما أكّده المطبخ فعلاً، لا وقتاً تقديرياً." }
   };
@@ -102,6 +103,8 @@
         ol.append(li);
       }
       out.push(ol);
+      // 0027: the time the kitchen promised when it accepted. It is the kitchen's own word, so it is shown as such.
+      if (order.ready_by && ["accepted", "preparing"].includes(order.fulfilment_status)) out.push(el("p", "pulse-ready-by", L("readyBy", { time: time(new Date(order.ready_by)) })));
       if (order.pickup_slot && order.fulfilment_status !== "cancelled") out.push(el("p", "pulse-pickup", L("pickup", { time: time(new Date(order.pickup_slot)) })));
     }
     const foot = el("div", "pulse-foot");

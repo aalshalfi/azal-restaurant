@@ -62,7 +62,7 @@
     return state;
   }
 
-  const state = { items: [], categories: [], loaded: false, provisionalPrices: true, refreshedAt: null };
+  const state = { items: [], categories: [], loaded: false, provisionalPrices: true, refreshedAt: null, pausedUntil: null, pausedReason: "" };
 
   const liveAllowed = () => {
     if (root.AZAL_MENU_LIVE === true) return true;
@@ -98,6 +98,10 @@
       const headers = { apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey };
       // 0024 adds "Sold out today" (sold_out_until). A database without 0024 refuses the column, so ask again without it.
       // no-store: a switch flipped a moment ago must not come back from the browser cache.
+      // 0027: the branch can pause new orders. Read alongside the menu; a database without 0027 refuses the
+      // columns, which simply means "not paused".
+      const pauseRead = fetch(String(cfg.url).replace(/\/+$/, "") + "/rest/v1/branches?slug=eq.ottawa&select=orders_paused_until,orders_paused_reason", { headers, cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
       let res = await fetch(base + ",sold_out_until", { headers, cache: "no-store" });
       if (!res.ok) res = await fetch(base, { headers, cache: "no-store" });   // 400 without 0024; any refusal of the new column falls back too
       if (!res.ok) return false;
@@ -116,6 +120,11 @@
         if (available !== item.available || priceCents !== item.priceCents) changed = true;
         item.available = available; item.priceCents = priceCents; item.price = priceCents / 100;
       }
+      const pause = await pauseRead;
+      const row0 = Array.isArray(pause) && pause[0];
+      const until = row0 && row0.orders_paused_until && Date.parse(row0.orders_paused_until) > Date.now() ? row0.orders_paused_until : null;
+      if (until !== state.pausedUntil) changed = true;
+      state.pausedUntil = until; state.pausedReason = until ? (row0.orders_paused_reason || "") : "";
       state.refreshedAt = Date.now();
       return changed;
     } catch { return false; }
@@ -131,6 +140,8 @@
     // the server could price, so the storefront keeps the cart but refuses to start a checkout.
     // True when refresh() will read the live branch menu (a deployed page with Supabase configured).
     get live() { const cfg = root.AZAL_SUPABASE; return Boolean(cfg && cfg.url && cfg.anonKey && liveAllowed() && typeof fetch === "function"); },
+    // 0027: while the branch has paused new orders, the ISO time it reopens; otherwise null.
+    get pausedUntil() { return state.pausedUntil && Date.parse(state.pausedUntil) > Date.now() ? state.pausedUntil : null; },
     get orderable() { return state.loaded && state.items.length > 0; },
     byId(id) { return state.items.find((i) => i.id === String(id)) || null; },
   };

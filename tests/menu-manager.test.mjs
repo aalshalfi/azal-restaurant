@@ -43,12 +43,14 @@ test("the storefront treats a future sold_out_until as sold out, and still works
   const S = require("../menu-source.js");
   S.prime({ categories: [], items: [{ id: "a", slug: "a", priceCents: 100, available: true, sortOrder: 1 }, { id: "b", slug: "b", priceCents: 200, available: true, sortOrder: 2 }] });
   await S.refresh();
-  assert.match(calls[0], /select=menu_item_id,price_cents,available,sold_out_until/);
+  // 0027 reads the branch's pause alongside; these checks are about the menu read.
+  const menuCalls = () => calls.filter((u) => u.includes("/branch_menu_items"));
+  assert.match(menuCalls()[0], /select=menu_item_id,price_cents,available,sold_out_until/);
   assert.equal(S.byId("a").available, false, "paused until later today: sold out");
   assert.equal(S.byId("b").available, true, "the pause is over: available again");
   without0024 = true; calls.length = 0;
   await S.refresh();
-  assert.equal(calls.length, 2, "a 400 for the new column is retried without it");
+  assert.equal(menuCalls().length, 2, "a 400 for the new column is retried without it");
   assert.equal(S.byId("a").available, true, "without 0024 the plain switch still drives the page");
   delete globalThis.AZAL_SUPABASE; delete globalThis.AZAL_MENU_LIVE; delete globalThis.fetch;
 });
