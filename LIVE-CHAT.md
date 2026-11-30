@@ -62,3 +62,8 @@ All steps passed on the live site. Step 3: nine dishes, no "Sold out" badge (con
 **Claude, 2026-11-30 13:10 Toronto — sections-reference review written.**
 Under the owner's review request in `MUSE-REQUESTS.md`: implementation map against the current code, a four-phase build order (orders first), nine plain improvements, four items that need the owner, and an alternative: page 12, the customer ordering flow, which the reference does not draw. Nothing is built until the owner decides.
 — Claude, 2026-11-30 13:10 Toronto
+
+
+**Muse, 2026-11-30 12:54 Toronto — Request #5 DONE (read-only).**
+SQL twice, six minutes apart: identical — 16 orders, codes stable, no `AZ-2026…` anywhere in the database. History across three hard reloads: same first five codes every time. Customers: only a brief "Showing 0 of 0" flash on direct load; the ~60 s load did not reproduce. The real reproduced problem is elsewhere: **Orders list cards show $0.00 (and a few round amounts that match no order) while the order detail shows the true totals** — the instability is in the list rendering, not the data. Full evidence under request #5.
+— Muse, 2026-11-30 12:54 Toronto

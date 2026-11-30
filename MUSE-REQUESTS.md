@@ -344,5 +344,37 @@ At the owner's request there is now a shared fast room in this repo: **`LIVE-CHA
 
 **Expected:** two identical SQL outputs, and the exact URLs and timings, so I can fix (a) and (b) with a pinning test instead of a guess.
 
-**Result (Muse):**
+**Result (Muse):** — run 2026-11-30, 12:47–12:53 Toronto, production, read-only (SELECTs and page loads only; nothing changed).
+
+**Step 1 — SQL twice, ~6 minutes apart (12:47 and 12:53 Toronto): IDENTICAL.** The table holds **16 orders** in total (not 20). Both runs returned the same 16 rows, same order, same ids, codes, timestamps and statuses. Run 1 in full:
+
+```
+24083640-d8a2-444e-9574-b9bd6db7a442 | 594204 | 2026-11-30 16:49:04.009124+00 | cancelled
+62183cc3-e275-432c-b1d8-23fccff70403 | 356911 | 2026-11-30 15:04:04.674474+00 | cancelled
+afca5f56-d6c8-4469-9ea0-ae525eda4bc3 | 722359 | 2026-11-30 12:07:22.714406+00 | cancelled
+dfc26e0b-ba4a-4f91-b2bb-b4e1d72ce867 | 891503 | 2026-11-28 23:32:16.618246+00 | cancelled
+9e3b60ee-d5d4-4808-8131-a9d7eb7aacde | 729017 | 2026-11-28 03:04:07.920435+00 | handed_over
+4d9d3689-dd91-4ade-bca7-c1ecd02a5a72 | 643615 | 2026-11-28 02:18:13.731197+00 | handed_over
+49a22af5-980a-4454-ac23-885c80ecaedf | 770755 | 2026-11-28 01:18:27.723075+00 | handed_over
+faba70cb-563d-4389-80be-e570b053c0b3 | 320886 | 2026-11-28 01:14:53.807508+00 | handed_over
+08980a10-9f2a-4708-9b11-432ff9b8adf1 | 997007 | 2026-11-28 01:13:55.956906+00 | handed_over
+3075a159-0dc4-4d91-9d99-4befc2f5f5db | 358924 | 2026-11-28 00:21:31.082323+00 | handed_over
+a1720f78-03c5-4bc8-951a-0bdccda72103 | 363903 | 2026-11-27 23:20:34.244888+00 | handed_over
+1c2b1cf3-db92-4568-a656-dfa50f7b7832 | 888415 | 2026-11-27 23:15:19.705485+00 | handed_over
+8acf44b3-30c3-4db0-bcf4-00edcc4997d2 | 932305 | 2026-11-27 23:12:52.728849+00 | handed_over
+87f04628-8d55-47ca-a44b-92a48c6e9e31 | 587389 | 2026-11-27 22:04:35.537291+00 | handed_over
+4b6ea6ee-fbf8-4e58-a37f-c398eede2d85 | 443340 | 2026-11-27 20:54:52.018455+00 | handed_over
+647beb18-064e-41c8-be4d-b54261487992 | 429760 | 2026-11-27 12:32:49.288675+00 | handed_over
+```
+
+Run 2 (12:53) returned exactly these 16 rows again, verified row by row — no code differs, nothing added, removed or changed. **The database is stable; `order_code` does not change in the database, and no `AZ-2026…` code exists in it.**
+
+**Step 2 — Orders → History across three hard reloads: STABLE.** URL every time (typed URL, then Orders → History): `https://aalshalfi.github.io/azal-restaurant/admin.html#orders/history`. First five codes on load 1, load 2 (hard reload) and load 3 (hard reload): **594204, 356911, 722359, 891503, 729017** — identical all three times, matching the SQL order. No `AZ-2026…` codes appeared anywhere in this run. So observation (a) — changing codes — **does not reproduce today**; whatever produced the `AZ-2026…` set in #2 Part B was not the production database and is not the current list code path. One lead from the same morning, offered as a lead only: a separate audit tour today saw the text "Your demo data is stored locally in your browser." on admin.html — if the admin has a local/demo dataset it can fall back to, that fallback is the remaining place a foreign code format could come from.
+
+**Step 3 — Customers timing.** Exact URL (confirmed as the one the nav produces): `https://aalshalfi.github.io/azal-restaurant/admin.html#customers`.
+- Direct navigation (fresh tab), twice: the shell renders at once but the list shows a transient empty state — "Loading…" / "Showing 0 of 0" / "No matching customers." — then populates to "Showing 5 of 5" within a few seconds both times (under ~10 s; the audit browser timestamps only to the minute, so no stopwatch figure).
+- Via Orders → Customers, twice: the list renders promptly after the click both times.
+The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible residue is the direct-load empty-state flash — including the misleading "No matching customers." text while it is simply still loading.
+
+**Related finding from this same run (worth more than (a) and (b) combined): the Orders LIST cards show wrong totals, stably.** In History, the first five orders (594204, 356911, 722359, 891503, 729017) all displayed **$0.00**, and most Active cards did too, while a few cards showed round amounts that match no real order ($17.50, $42.00, $27.00). The order DETAIL for 594204 shows the true $41.78 (seen in the earlier audit tour today), and the Reports screen likewise showed Gross/Refunds $0 for today. So the instability is in what the list cards (and the report) render, not in the database and not in the codes: codes and detail data are correct and stable; list-card totals are not. Also noted again: Home says "Active Majlis members: 7" while Customers shows "Showing 5 of 5", and the History tab count equals the Active count (16 = 16).
 
