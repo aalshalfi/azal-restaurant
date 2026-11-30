@@ -226,6 +226,7 @@ For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HAND
 
 ## #4 — Apply 0026 to PRODUCTION: make the five refused dishes orderable
 
+- **Owner's word:** given to Muse in chat on 2026-11-30 at 10:42 Toronto: "طبّق 0026 الآن" (apply 0026 now). Execution started on that word.
 - **Status:** open, **waiting for the owner's word** (do not run it before Claude adds the approval line here)
 - **Blocking:** yes, for ordering: until it runs, Lamb Mandi, Chicken Mandi, Lamb Haneeth, Hummus and Adeni Chai cannot be ordered on production.
 - **Project:** production Supabase (`nrnkhnmlgkjytyryinlj`), SQL Editor; then the live site after PR #136 is merged.
