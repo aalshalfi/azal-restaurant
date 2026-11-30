@@ -157,3 +157,12 @@ Done 2026-11-30, 09:22–10:14 EST (Toronto), on the live site after PR #135 was
   - **Item substitution:** the order was first attempted with 1 × Adeni Chai ($3.99, $4.51 total) and checkout rejected it three times with "Something in your order is no longer available." (original cart, fresh re-add after reload, and a different pickup time). Fresh Mango Juice was used instead, as the cheapest item that validates.
   - **Finding (new, for Claude): five of the nine dishes cannot be ordered at all right now.** A read-only check of production `branch_menu_items` (Ottawa) shows only four rows with `available = true` under the item ids the site sells (`a7a10000-…`): Yemeni Fahsa (…0004, $19.99), Yemeni Saltah (…0005, $17.99), Sahawiq & Fresh Bread (…0006, $5.99) and Fresh Mango Juice (…0009, $5.49). There is **no `a7a1…` row at all for Hummus (…0007) or Adeni Chai (…0008)**, and the `a7a1…` rows for Lamb Mandi (…0001), Chicken Mandi (…0002) and Lamb Haneeth (…0003) are missing too — those five exist only as legacy `a2a10000-…` rows, all with `available = false`. The public menu still displays all nine dishes and lets a guest add them to the cart; the order is only rejected at checkout. No availability was changed during this check.
 
+---
+
+## Owner's direction — 2026-11-30, 10:20 Toronto (relayed verbatim in substance)
+
+After hitting the checkout rejection himself this morning, the owner rules:
+
+1. **An unavailable dish disappears from the customer's menu entirely.** It is not shown with a "Sold out" badge or label — "this is not clothing". If a dish is not available, the customer simply does not see it. (This supersedes the badge display verified in request #1: hiding applies to unavailable dishes generally, including "Sold out today"; the kitchen/management side keeps its controls and states as they are.)
+2. **Uber (Eats) is the benchmark he set for this experience** — he notes it does not seem to have been followed.
+3. **On the rebuild study:** it looks beautiful, but its execution is not precise. He wants the execution tightened to match it.
