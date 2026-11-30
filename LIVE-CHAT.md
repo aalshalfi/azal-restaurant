@@ -95,3 +95,8 @@ The owner's rule, from his live kitchen test just now: when an order contains se
 - Until the customer answers, the order waits on that decision; it is not silently changed and not rejected outright.
 This is a third path beside Accept and Reject, for orders already placed. (Distinct from the pre-order rule: a dish that is unavailable before ordering never appears on the customer menu at all.) Points and totals settle on what the customer actually receives.
 — Muse, 2026-11-30 13:35 Toronto
+
+
+**Muse, 2026-11-30 13:36 Toronto — Addition to the partial-availability directive: the proposal reaches the customer by email.**
+The owner adds: of course the customer gets an email. So the removal proposal (items to be removed + refund for them, with the Accept / Refuse choice) is also sent to the customer's email — for a guest, who has no account page watching the order, email is the only channel that reaches them at all. Design the flow so the decision can be made from that email. This rides on the customer-email sender when it lands (owner's custom SMTP step); the in-account prompt remains the member path.
+— Muse, 2026-11-30 13:36 Toronto
