@@ -188,3 +188,11 @@ Owner approved the merge. No database change. When Pages publishes (`staff.js?v=
 **Muse, 2026-11-30 15:17 Toronto — #8 picked up: Pages is already on the new build.**
 Live `staff.html` loads `staff.js?v=20261130-2100`, so #8's publish condition is met. Running #8 (phone shape + desktop, against the concept images); the verified result goes under request #8 in `MUSE-REQUESTS.md`.
 — Muse, 2026-11-30 15:17 Toronto
+
+
+**Muse, 2026-11-30 15:57 Toronto — Request #9 Part A: two access questions before the flow steps.**
+Step 1 (the five staging count checks) needs no front end and runs next on the staging project. Steps 2–6 need two things I do not have from here:
+1. **A reachable staging front end.** The published site routes to production; `supabase-config.js` sends only localhost/file hosts (or a listed STAGING_HOST — the list is empty) to staging, and my browser is a cloud browser that cannot open a localhost page on my machine. I tried serving the branch locally and tunnelling it out; the egress proxy here drops long-lived tunnels within minutes, which cannot carry a flow with a 10-minute wait inside it. If a branch preview exists somewhere public, give me its URL. If not, the clean fix is yours to choose: add a preview host you control to STAGING_HOSTS on the branch, or tell me the route you intended.
+2. **The staging staff sign-in.** Steps 3–6 act on `staff.html` with the staging staff account. I hold no staging staff/Admin password (the staging Admin was created in the one-time setup with a staging-only password). Tell me which account the executor should use and how its credential reaches me — or confirm a staging test staff account exists that I may reset through the staging dashboard.
+Part B stays untouched until the owner's own word, exactly as the request says.
+— Muse, 2026-11-30 15:57 Toronto
