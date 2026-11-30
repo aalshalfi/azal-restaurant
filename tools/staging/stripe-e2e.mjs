@@ -56,6 +56,14 @@ const co = C.createCheckout({ config: { url: SUPA, anonKey: ANON }, fetch: fetch
 ok(await co.paymentsMode() === "stripe_test", "the page is told to pay on Stripe");
 const email = `staging-e2e-${Date.now()}@example.com`;
 const guest = { name: "Staging E2E", email };
+// Staging had no pickup hours, so every time was "closed". Load the staging sample hours (the same rows as
+// supabase/seed/staging-sample-menu.sql: 11:00-21:00 daily, illustrative) only where a day has none.
+const added = psql(`with ins as (insert into public.branch_hours (branch_slug, weekday, opens_local, closes_local, closed)
+  select 'ottawa', d, time '11:00', time '21:00', false from generate_series(0, 6) d on conflict (branch_slug, weekday) do nothing returning 1)
+  select count(*) from ins`);
+if (added !== "0") console.log("      loaded staging sample pickup hours for " + added + " day(s) that had none");
+console.log("      Ottawa hours on staging: " + (psql(`select coalesce(string_agg(weekday || ' ' || opens_local || '-' || closes_local || case when closed then ' closed' else '' end, ', ' order by weekday), 'none') from public.branch_hours where branch_slug = 'ottawa'`) || "none")
+  + "  (timezone " + (psql(`select coalesce((select timezone from public.branches where slug = 'ottawa'), 'missing')`)) + ")");
 let order = null, lastErr = null;
 for (const plan of [{ choice: "asap" }, { choice: 12 * 60, day: "tomorrow" }, { choice: 13 * 60, day: "tomorrow" }]) {
   try { order = await co.place({ cart: new Map([[key, 1]]), ...plan, nowMs: Date.now(), guest, phone: "+16135550180" }); break; }
@@ -79,25 +87,77 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ locale: "en-CA" });
 let returned = false;
 try {
-  await page.goto(sess.url, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForSelector("#cardNumber, [data-testid='card-accordion-item-button']", { timeout: 60000 });
-  const accordion = page.locator("[data-testid='card-accordion-item-button']");
-  if (await accordion.count() && await accordion.first().isVisible()) await accordion.first().click();
-  const fill = async (sel, v) => { const l = page.locator(sel); if (await l.count() && await l.first().isVisible()) { await l.first().fill(v); return true; } return false; };
-  await fill("#email", email);
-  await fill("#cardNumber", "4242 4242 4242 4242");
-  await fill("#cardExpiry", "12 / 34");
-  await fill("#cardCvc", "123");
-  await fill("#billingName", "Staging E2E");
-  const country = page.locator("#billingCountry");
-  if (await country.count() && await country.isVisible()) { try { await country.selectOption("CA"); } catch { /* keep the default */ } }
-  await fill("#billingPostalCode", "K1A 0B1");
+  await page.goto(sess.url, { waitUntil: "load", timeout: 60000 });
+  // Stripe's hosted page renders its fields late and may put them in a frame: look in every frame, by id or name.
+  const inAnyFrame = async (sels) => {
+    for (const f of page.frames()) for (const sl of sels) {
+      const l = f.locator(sl);
+      try { if (await l.count() && await l.first().isVisible()) return l.first(); } catch { /* detached frame */ }
+    }
+    return null;
+  };
+  const CARD = ["#payment-numberInput", "#cardNumber", "input[name=cardNumber]", "input[name=cardnumber]", "input[autocomplete='cc-number']"];
+  const deadline = Date.now() + 60000;
+  let card = null;
+  while (!card && Date.now() < deadline) {
+    const acc = await inAnyFrame(["[data-testid='card-accordion-item-button']", "button[value=card]", "[data-testid='card-tab']"]);
+    if (acc) { try { await acc.click({ timeout: 3000 }); } catch { /* already open */ } }
+    card = await inAnyFrame(CARD);
+    if (!card) await page.waitForTimeout(1500);
+  }
+  if (!card) {
+    const dump = [];
+    for (const f of page.frames()) {
+      let fields = [];
+      try { fields = await f.$$eval("input, select, button", (els) => els.slice(0, 40).map((e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (e.name ? "[name=" + e.name + "]" : "") + (e.getAttribute("data-testid") ? "[testid=" + e.getAttribute("data-testid") + "]" : "") + (e.tagName === "BUTTON" ? "{" + (e.textContent || "").trim().slice(0, 30) + "}" : ""))); } catch { /* detached */ }
+      dump.push(String(f.url()).slice(0, 90) + " -> " + fields.join(" "));
+    }
+    let text = ""; try { text = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 400); } catch { /* no body */ }
+    console.log("      Stripe page title: " + (await page.title()) + "\n      text: " + text + "\n      frames:\n        " + dump.join("\n        "));
+    throw new Error("the card field never appeared");
+  }
+  const fill = async (sels, v) => { const l = await inAnyFrame([].concat(sels)); if (l) { await l.fill(v); return true; } return false; };
+  await fill(["#email", "input[name=email]"], email);
+  await card.fill("4242 4242 4242 4242");
+  // Stripe's newer page puts the card in a Payment Element (ids payment-*Input) and picks the billing country from
+  // the visitor's location, so the postal code is set after the country, in that country's format.
+  await fill(["#payment-expiryInput", "#cardExpiry", "input[name=cardExpiry]", "input[name=exp-date]"], "1234");
+  await fill(["#payment-cvcInput", "#cardCvc", "input[name=cardCvc]", "input[name=cvc]"], "123");
+  await fill(["#payment-nameInput", "#billingName", "input[name=billingName]"], "Staging E2E");
+  const country = await inAnyFrame(["#payment-countryInput", "#billingCountry", "select[name=billingCountry]"]);
+  let cc = "";
+  if (country) { try { await country.selectOption("CA"); } catch { /* keep the default */ } try { cc = await country.inputValue(); } catch { /* unknown */ } }
+  await fill(["#payment-postalCodeInput", "#billingPostalCode", "input[name=billingPostalCode]"], cc === "US" ? "10001" : "K1A 0B1");
+  // Do not sign the test guest up for Link: untick its "save my information" box when the page shows one.
+  const link = await inAnyFrame(["input[type=checkbox][id*=link i]", "input[type=checkbox][name*=link i]"]);
+  if (link) { try { if (await link.isChecked()) await link.uncheck({ timeout: 3000 }); } catch { /* not a checkbox we can change */ } }
+  await page.waitForTimeout(500);
+  if (await inAnyFrame(["#payment-linkMobilePhoneInput"])) console.log("      Link still asks for a phone number; the test does not give one");
   await page.screenshot({ path: shots + "/1-filled.png", fullPage: true });
-  await page.locator("button[type=submit], .SubmitButton").first().click();
-  await page.waitForURL((u) => String(u).startsWith(ORIGIN), { timeout: 90000 });
+  const pay = await inAnyFrame(["[data-testid='hosted-payment-submit-button']", "button.SubmitButton", "button[type=submit]"]);
+  if (!pay) throw new Error("no visible Pay button");
+  const state = async () => { let t = ""; try { t = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 600); } catch { /* none */ } return t; };
+  try { await pay.click({ timeout: 20000 }); }
+  catch (e) { console.log("      Pay button: " + (await pay.evaluate((b) => (b.disabled ? "disabled " : "") + b.outerHTML.slice(0, 200)).catch(() => "?")) + "\n      page text: " + await state()); throw e; }
+  try { await page.waitForURL((u) => String(u).startsWith(ORIGIN), { timeout: 90000 }); }
+  catch (e) {
+    // Say what Stripe's page shows: field errors, alerts, invalid fields, and any challenge frame.
+    const notes = [];
+    for (const f of page.frames()) {
+      try {
+        const got = await f.$$eval("[role=alert], .FieldError, .Notice, [aria-invalid=true], iframe", (els) => els.slice(0, 20).map((x) =>
+          x.tagName === "IFRAME" ? "iframe(" + String(x.src).slice(0, 80) + ")" : x.tagName.toLowerCase() + (x.id ? "#" + x.id : "") + (x.getAttribute("aria-invalid") === "true" ? "[invalid]" : "") + ":" + (x.textContent || "").trim().slice(0, 80)));
+        if (got.length) notes.push(String(f.url()).slice(0, 60) + " => " + got.join(" ; "));
+      } catch { /* detached */ }
+    }
+    console.log("      after Pay, still on " + page.url().slice(0, 60) + "\n        " + notes.join("\n        "));
+    await page.screenshot({ path: shots + "/2-after-pay.png", fullPage: true }).catch(() => {});
+    throw e;
+  }
   returned = /azal_pay=success/.test(page.url());
 } catch (e) {
-  console.log("      Stripe page step: " + e.message.split("\n")[0]);
+  console.log("      Stripe page step: " + e.message.split("\n").slice(0, 8).join(" | "));
+  try { console.log("      page text at failure: " + (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 600)); } catch { /* no page */ }
   try { await page.screenshot({ path: shots + "/2-failed.png", fullPage: true }); } catch { /* no page */ }
 }
 await browser.close();
