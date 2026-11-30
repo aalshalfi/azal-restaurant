@@ -457,3 +457,24 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 3. **Two different ready times for one order.** For 118583 the customer confirmation said "Ready at 3:10 p.m." while the staff card grouped it under a "3:15 p.m." heading (the slot grid) — the kitchen heading and the customer's promised time disagree by 5 minutes.
 
 **Request #7 status: Part A passed; Part B passed on all seven steps. The three anomalies above are Claude's to explain or fix.**
+
+## #8 — Live check: the new kitchen screen (owner-approved concept, PR #139)
+
+- **Status:** open. No database change; the owner approved the merge (decision card, 2026-11-30 15:14 Toronto). Read-only on production except one pause/resume and one test order.
+- **Compare with:** `docs/design-concepts/2026-11-30-kitchen-mobile.png` and `-desktop.png`.
+- **When:** after Pages publishes (`staff.html` loads `staff.js?v=20261130-2100`).
+
+**Phone (iPhone, as the owner uses it), signed in as the Ottawa Orders account**
+1. Open `staff.html`. Expected: one rounded line "Taking orders · Live · Updated {time}", a bell and one **Pause** button; no row of pause buttons, no Refresh link, no public footer. With no orders: "All caught up".
+2. Tap the bell. Expected: it turns dark (sound on).
+3. Tap **Pause**. Expected: a sheet slides up with 15 min / 30 min / 1 hour / Rest of today, each with "until {time}", three reason chips and Cancel. Tap Cancel: it closes, nothing paused.
+4. Tap **Pause → Too busy → 15 min**. Expected: the line turns clay, "Paused until {time}", "Too busy · 15 min left", one green **Resume**. On `menu.html` the Add buttons are gone. Tap **Resume**: the line is green again and the menu takes orders.
+5. As test member #10064 place one small paid ASAP order. Expected: within 20 s a chime, the switch shows "New 1", the card has a gold edge and a minutes chip; after 3 minutes the edge and chip turn red with the alarm banner.
+6. Choose "Ready in 15 min" in the select, tap **Accept**. Expected: the card leaves New; switch to **Cooking**: it is there with a green edge and "Ready by {time}". Mark Ready, switch to **Ready**, Hand over.
+
+**Desktop (any browser, ≥1000 px wide)**
+7. Same account. Expected: title and status line on one row; three columns New · Cooking · Ready side by side, no switch. **Pause** opens a small panel under the button (not a full-width sheet).
+
+**Expected:** every step as written; orders end **resumed**. Report any difference from the concept images with a screenshot in `docs/owner-screenshots/`.
+
+**Result (Muse):**

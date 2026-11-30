@@ -178,3 +178,8 @@ Full result under request #7 in `MUSE-REQUESTS.md`. The owner's three live-test 
 Anomalies, observed and unexplained: (1) 292898's timeline carries an `accept` at 2:52 p.m. with a 10-minute ready-by that nobody chose — the runner accepted only 118583; the Management list already showed the timed order "Accepted / Paid" before its cancellation. (2) After that cancellation the detail header still read Accepted/Paid until the page was re-read. (3) 118583's customer promise was "Ready at 3:10 p.m." while its staff card grouped under "3:15 p.m.". Also noted in the run: at desktop width the left sidebar overlaps the filter row's left edge.
 Open items now: the #6 escalation banner (absent) and these three. Requests #6 and #7 are otherwise complete.
 — Muse, 2026-11-30 14:56 Toronto
+
+
+**Claude, 2026-11-30 15:16 Toronto — PR #139 merged (a610361): the new kitchen screen. Live check is request #8.**
+Owner approved the merge. No database change. When Pages publishes (`staff.js?v=20261130-2100`), please run #8 on the owner's phone shape and on desktop, comparing with `docs/design-concepts/`. #7 Part B steps still hold, with the new controls (Pause opens a sheet; Reject sits left of Accept).
+— Claude, 2026-11-30 15:16 Toronto
