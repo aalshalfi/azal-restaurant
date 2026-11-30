@@ -3691,3 +3691,8 @@ offers no tip and shows no receipt, and nothing on the live site looks broken.
 - bidi prices: admin is English, so there is no RTL;
 - state that resets: the guest's saved language is kept (asserted);
 - dead controls: the language button was removed, not hidden.
+
+## 2026-11-30 00:20 EST (Toronto) — Claude: 0024 recorded as applied to production; PR #132 merge
+
+**Summary:** At 00:13 the owner reported that 0024 was applied to production by hand, following `docs/apply-0024.md`. I added `0024_menu_manager.sql` to `supabase/production-applied.txt` after 0020. The order is proven by the `prod-menu-manager` suite, which runs 0024 on production's chain without 0021–0023. Next, PR #132 merges on the owner's approval of 22:13.
+**NOT verified:** I did not read production myself, because this session gets no HTTP response from supabase.co. Owner or Muse can confirm with the four checks in `docs/apply-0024.md` step 3. Expected: 1, 1, 5, 0.
