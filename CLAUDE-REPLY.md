@@ -3753,3 +3753,20 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 **NOT verified:** production (0026 not applied; needs the owner's word, then Muse); the live site.
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
+
+## Claude — 2026-11-30 14:30 Toronto — Phase A1/A2: kitchen live service and pause orders (staging)
+
+**Trigger:** owner chose "نعم، ابدأ بالمطبخ" (start Phase A on staging: kitchen screen and pause orders), after my sections-reference review.
+
+**Built (branch `claude/project-thread-f7apk5`):**
+- `0027_pause_orders_ready_by.sql`: `branches.orders_paused_until/_reason`; trigger refusing new orders while paused (`orders_paused`); `orders.ready_by`; RPCs `azal_branch_pause_orders` (staff/manager/admin of the branch, audited) and `azal_kitchen_set_ready_by` (accepted/preparing only, order event). Runbook `docs/apply-0027.md`.
+- Storefront: while paused, a line says when ordering reopens (EN/FR/AR), no Add buttons, the tray keeps its items but cannot start a checkout; `orders_paused` at checkout is explained. Pre-0027 databases: not paused.
+- Kitchen screen: Pause 15/30/60 min / Rest of today / Resume; per-order timer; sound on a tap (chime every 15 s for a new order, louder alarm every 5 s and a banner naming the order after 3 min); ready-in chips (10–45, default 20) sent with Accept; Ready-by and Late chips. Steps back cleanly on a server without 0027.
+- Tracking (Majlis): "The kitchen expects it ready at about {time}" while accepted/preparing.
+- Removed the now-unreachable Sold out badge markup from the menu card.
+
+**Tests:** SQL `prod-pause-ready-by` and `full-pause-ready-by` (25 checks each); new `orders-paused.browser.mjs` (26) and `kitchen-service.browser.mjs` (22); pulse browser +3; 14 of the new browser checks fail on the old code. node 295/295; all SQL suites; every browser suite locally.
+
+**NOT verified:** production (0027 not applied; needs the owner's word); the live site; real speakers on a kitchen tablet (Web Audio tested only by call count in headless Chromium). **Not done from page 5:** the three-column board layout; the queue keeps its stage chips (All/New/Preparing/Ready).
+
+**Defect ledger:** state that resets (prep choice survives the 20 s refresh: stored per order id); dead controls (Add buttons removed while paused, not disabled-looking-live); silent loss (the tray is kept during a pause); overflow at 320 px Arabic checked on both pages.

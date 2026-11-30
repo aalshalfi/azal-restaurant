@@ -245,7 +245,7 @@
       declined: "Card declined. Your order is kept for 15 minutes: try another test card.", insufficient: "Insufficient funds. Your order is kept for 15 minutes: try another test card.",
       e_not_test_card: "Only the test card numbers shown work here.", e_name: "Please add your name.", e_email: "Please check your email address.",
       e_slot_full: "That time just filled up. Choose another time.", e_closed: "We’re closed for orders at that time. Choose another time.", e_too_soon: "That time is too soon now. Choose another time.",
-      e_item_unavailable: "Something in your order is no longer available.", e_item_gone: "{dishes}: not available right now, so we took it out of your order. Check the total and try again.", e_rate_limited: "Too many unpaid orders. Please wait a few minutes.",
+      e_item_unavailable: "Something in your order is no longer available.", e_item_gone: "{dishes}: not available right now, so we took it out of your order. Check the total and try again.", e_orders_paused: "We’re not taking orders right now. Nothing was charged. Please try again a little later.", e_rate_limited: "Too many unpaid orders. Please wait a few minutes.",
       e_payment_window_expired: "This order expired before payment. Start again.", e_payments_not_in_test_mode: "Payments are off right now. Nothing was charged.",
       e_note_too_long: "The note is too long (500 characters max).", e_network: "Connection problem. Check your connection and try again: you will not be charged twice.",
       e_error: "Something went wrong. Nothing was charged. Please try again.",
@@ -283,7 +283,7 @@
       declined: "Carte refusée. Votre commande est gardée 15 minutes : essayez une autre carte test.", insufficient: "Fonds insuffisants. Votre commande est gardée 15 minutes : essayez une autre carte test.",
       e_not_test_card: "Seuls les numéros de carte test indiqués fonctionnent ici.", e_name: "Veuillez indiquer votre nom.", e_email: "Veuillez vérifier votre courriel.",
       e_slot_full: "Cet horaire vient d’être complet. Choisissez un autre horaire.", e_closed: "Les commandes sont fermées à cette heure. Choisissez un autre horaire.", e_too_soon: "Cet horaire est trop proche. Choisissez un autre horaire.",
-      e_item_unavailable: "Un article de votre commande n’est plus disponible.", e_item_gone: "{dishes} : plus disponible pour le moment, nous l’avons retiré de votre commande. Vérifiez le total et réessayez.", e_rate_limited: "Trop de commandes non payées. Patientez quelques minutes.",
+      e_item_unavailable: "Un article de votre commande n’est plus disponible.", e_item_gone: "{dishes} : plus disponible pour le moment, nous l’avons retiré de votre commande. Vérifiez le total et réessayez.", e_orders_paused: "Nous ne prenons pas de commandes pour le moment. Rien n’a été débité. Réessayez un peu plus tard.", e_rate_limited: "Trop de commandes non payées. Patientez quelques minutes.",
       e_payment_window_expired: "Cette commande a expiré avant le paiement. Recommencez.", e_payments_not_in_test_mode: "Les paiements sont désactivés pour l’instant. Rien n’a été débité.",
       e_note_too_long: "La note est trop longue (500 caractères max.).", e_network: "Problème de connexion. Vérifiez votre connexion et réessayez : vous ne serez pas débité deux fois.",
       e_error: "Un problème est survenu. Rien n’a été débité. Veuillez réessayer.",
@@ -321,7 +321,7 @@
       declined: "رُفضت البطاقة. نحفظ طلبك 15 دقيقة، فجرّب بطاقة تجريبية أخرى.", insufficient: "الرصيد غير كافٍ. نحفظ طلبك 15 دقيقة، فجرّب بطاقة تجريبية أخرى.",
       e_not_test_card: "تعمل هنا أرقام البطاقات التجريبية المعروضة فقط.", e_name: "اكتب اسمك.", e_email: "تحقّق من بريدك الإلكتروني.",
       e_slot_full: "امتلأ هذا الوقت للتو. اختر وقتاً آخر.", e_closed: "الطلبات مغلقة في هذا الوقت. اختر وقتاً آخر.", e_too_soon: "اقترب هذا الوقت كثيراً. اختر وقتاً آخر.",
-      e_item_unavailable: "صنف في طلبك لم يعد متاحاً.", e_item_gone: "{dishes}: غير متاح الآن، فأخرجناه من طلبك. راجع المجموع وحاول مرة أخرى.", e_rate_limited: "عندك طلبات كثيرة لم تُدفع بعد. انتظر بضع دقائق.",
+      e_item_unavailable: "صنف في طلبك لم يعد متاحاً.", e_item_gone: "{dishes}: غير متاح الآن، فأخرجناه من طلبك. راجع المجموع وحاول مرة أخرى.", e_orders_paused: "لا نستقبل طلبات الآن، ولم يُخصم شيء. حاول بعد قليل.", e_rate_limited: "عندك طلبات كثيرة لم تُدفع بعد. انتظر بضع دقائق.",
       e_payment_window_expired: "انتهت مهلة هذا الطلب قبل الدفع. ابدأ من جديد.", e_payments_not_in_test_mode: "الدفع متوقف الآن. لم يُخصم شيء.",
       e_note_too_long: "الملاحظة أطول من 500 حرف. اختصرها قليلاً.", e_network: "مشكلة في الاتصال. تأكّد من الشبكة وحاول مرة أخرى، ولن يُخصم منك مرتين.",
       e_error: "حدث خطأ. لم يُخصم شيء. حاول مرة أخرى.",
@@ -693,11 +693,12 @@
       }
     } catch (e) {
       const code = (e && e.code) || "error";
-      if (["slot_full", "closed", "too_soon", "payment_window_expired", "item_unavailable", "invalid_items", "idempotency_conflict", "note_too_long", "points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only", "phone_required", "invalid_phone", "invalid_tip", "tip_exceeds_order", "tip_unavailable", "price_changed", "option_unavailable", "options_required", "options_too_many", "invalid_options", "order_closed"].includes(code)) { co.reset(); unlock(); }
+      if (["slot_full", "closed", "too_soon", "orders_paused", "payment_window_expired", "item_unavailable", "invalid_items", "idempotency_conflict", "note_too_long", "points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only", "phone_required", "invalid_phone", "invalid_tip", "tip_exceeds_order", "tip_unavailable", "price_changed", "option_unavailable", "options_required", "options_too_many", "invalid_options", "order_closed"].includes(code)) { co.reset(); unlock(); }
       if (["invalid_tip", "tip_exceeds_order"].includes(code)) { tipBps = 0; loadTip(); }
       if (["points_insufficient", "invalid_redeem", "redeem_exceeds_order", "redeem_members_only"].includes(code)) { setRedeem(0, 0); loadPoints(); }
       showError(code);
       // The server refused a dish: re-read the branch menu, which takes it out of the tray, and say which one.
+      if (code === "orders_paused" && typeof root.AZAL_MENU_RESYNC === "function") root.AZAL_MENU_RESYNC();
       if (["item_unavailable", "invalid_items"].includes(code) && typeof root.AZAL_MENU_RESYNC === "function") {
         Promise.resolve(root.AZAL_MENU_RESYNC()).then((gone) => {
           if (Array.isArray(gone) && gone.length) $("coError").textContent = L("e_item_gone", { dishes: gone.join(", ") });

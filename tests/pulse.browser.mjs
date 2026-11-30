@@ -15,6 +15,7 @@ async function open({ status = "accepted", lang = "en", w = 390, signedIn = true
     const u = decodeURIComponent(r.request().url());
     if (u.includes("/rest/v1/orders?select=id,order_code,fulfilment_status")) { st.polls++; if (failAll) return r.fulfill({ status: 500, json: {} });
       const row = { id: "abc12300-0000-4000-8000-000000000001", order_code: 482913, fulfilment_status: st.status, payment_status: st.pay, rejection_reason: st.reason, pickup_slot: "2026-11-27T17:30:00Z", updated_at: "2026-11-27T17:00:00Z" };
+      if (st.readyBy) { if (st.oldServer && u.includes("ready_by")) return r.fulfill({ status: 400, json: { message: "column orders.ready_by does not exist" } }); if (!st.oldServer) row.ready_by = st.readyBy; }
       if (u.includes("fulfilment_status=not.in") && ["handed_over", "cancelled"].includes(st.status)) return r.fulfill({ json: [] });
       if (u.includes("rejection_reason=not.is.null") && !st.reason) return r.fulfill({ json: [] });
       return r.fulfill({ json: [row] }); }
@@ -78,4 +79,16 @@ ok(/does not refund your payment automatically/.test(await page.textContent(".pu
 { const { page } = await open({ lang: "fr" }); await page.waitForSelector(".pulse-step"); ok(/Acceptée par la cuisine/.test(await page.textContent("#tablePulse")), "French"); await page.close(); }
 { const { page, st } = await open({ signedIn: false }); await page.waitForTimeout(400); ok(await page.locator("#tablePulse").isHidden() && st.polls === 0, "signed out: hidden, no request"); await page.close(); }
 { const page = await b.newPage(); await page.goto(`http://localhost:${port}/member.html`); await page.waitForTimeout(300); ok(await page.locator("#tablePulse").count() === 0, "inert with null config (demo mode)"); await page.close(); }
+{ // 0027: once the kitchen accepts with a ready time, the guest sees it, in the kitchen's words.
+  const { page, st } = await open({ status: "accepted" }); st.readyBy = "2026-11-27T17:25:00Z";
+  await page.locator("#tablePulse .pulse-refresh").click(); await page.waitForSelector(".pulse-ready-by", { timeout: 4000 }).catch(() => {});
+  ok(/expects it ready at about 12:25/.test(await page.locator(".pulse-ready-by").textContent().catch(() => "")), "accepted with a ready time: the guest sees it");
+  st.status = "ready"; await page.locator("#tablePulse .pulse-refresh").click(); await page.waitForTimeout(300);
+  ok(await page.locator(".pulse-ready-by").count() === 0, "once ready, the promised time is no longer shown");
+  await page.close(); }
+{ // A server without 0027 refuses ready_by: tracking steps back and still works.
+  const { page, st } = await open({ status: "accepted" }); st.readyBy = "2026-11-27T17:25:00Z"; st.oldServer = true;
+  await page.locator("#tablePulse .pulse-refresh").click(); await page.waitForTimeout(400);
+  ok(await page.locator(".pulse-step.is-current").count() === 1 && await page.locator(".pulse-error").count() === 0, "without 0027 tracking still shows the status");
+  await page.close(); }
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);
