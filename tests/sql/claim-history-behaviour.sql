@@ -23,8 +23,8 @@ select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-000
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000002','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g2 \gset
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000003','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g3 \gset
 select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',null,null,'g-key-0000000000004','Zed','zed@example.invalid',0,'(343) 999-0003'))->>'order_id' as z1 \gset
-select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '1 day') + interval '1 hour',null,'g-key-0000000000005','Unverified','unverified@example.invalid',0,'(343) 999-0005'))->>'order_id' as g5 \gset
-select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '2 days') + interval '2 hours',null,'g-key-0000000000006','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g6 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',((date_trunc('day', pg_catalog.now() at time zone 'America/Toronto') + interval '1 day 12 hours') at time zone 'America/Toronto'),null,'g-key-0000000000005','Unverified','unverified@example.invalid',0,'(343) 999-0005'))->>'order_id' as g5 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',((date_trunc('day', pg_catalog.now() at time zone 'America/Toronto') + interval '2 days 13 hours') at time zone 'America/Toronto'),null,'g-key-0000000000006','Amal','amal@example.invalid',0,'(343) 999-0002'))->>'order_id' as g6 \gset
 select public.pay_order_test(:'g1'::uuid,'tok_test_ok','amal@example.invalid')->>'outcome' as p1 \gset
 select public.pay_order_test(:'g2'::uuid,'tok_test_ok','amal@example.invalid')->>'outcome' as p2 \gset
 select public.pay_order_test(:'z1'::uuid,'tok_test_ok','zed@example.invalid')->>'outcome' as p3 \gset
@@ -80,6 +80,8 @@ select zz_eq('DB refuses stamping an ordinary guest order without an owner', zz_
 -- back: a customer who had claimed her guest orders could never be anonymized again. Reproduced on a
 -- fresh PostgreSQL 16 before the fix. The audit fact that a row began as a guest order survives in
 -- guest_claimed_at, not in the flag.
+-- Pickup times are fixed local hours (12:00-14:00 Toronto, tomorrow or the day after): times relative to now()
+-- fell outside the 00:00-23:59 window when CI ran between 21:00 and midnight Toronto and failed as 'closed'.
 -- auth.uid() must be clear here, or place_order treats these as member orders and raises invalid_guest.
 select set_config('request.jwt.claim.sub','',false) \gset
 select set_config('request.jwt.claim.email','',false) \gset
@@ -87,8 +89,8 @@ insert into auth.users(id,email,email_confirmed_at) values
   ('00000000-0000-0000-0000-0000000000d3','noor@example.invalid',now()),
   ('00000000-0000-0000-0000-0000000000d4','solo@example.invalid',now());
 set role anon;
-select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '1 day') + interval '2 hours',null,'n-key-0000000000001','Noor','noor@example.invalid',0,'(343) 999-0004'))->>'order_id' as n1 \gset
-select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',date_trunc('hour', pg_catalog.now() + interval '1 day') + interval '3 hours',null,'u-key-0000000000001','Solo','solo@example.invalid',0,'(343) 999-0005'))->>'order_id' as u1 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',((date_trunc('day', pg_catalog.now() at time zone 'America/Toronto') + interval '1 day 13 hours') at time zone 'America/Toronto'),null,'n-key-0000000000001','Noor','noor@example.invalid',0,'(343) 999-0004'))->>'order_id' as n1 \gset
+select (public.place_order('test','[{"menu_item_id":"00000000-0000-0000-0000-00000000a001","quantity":1}]',((date_trunc('day', pg_catalog.now() at time zone 'America/Toronto') + interval '1 day 14 hours') at time zone 'America/Toronto'),null,'u-key-0000000000001','Solo','solo@example.invalid',0,'(343) 999-0005'))->>'order_id' as u1 \gset
 select public.pay_order_test(:'n1'::uuid,'tok_test_ok','noor@example.invalid')->>'outcome' as pn \gset
 select public.pay_order_test(:'u1'::uuid,'tok_test_ok','solo@example.invalid')->>'outcome' as pu \gset
 reset role;
