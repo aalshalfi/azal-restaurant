@@ -597,7 +597,7 @@ function renderCart(){
  persistCart();
 }
 function openCart(){if(!cartDrawer||!backdrop)return;
- if(AZAL_MENU&&AZAL_MENU.loaded)AZAL_MENU.refresh().then(changed=>{if(changed){products=AZAL_MENU.items;renderProducts(tabs?.querySelector("button.active")?.dataset.category||"All",search?.value||"");renderCart()}});
+ syncMenu();
 cartDrawer.classList.add("open");backdrop.classList.add("open");cartDrawer.setAttribute("aria-hidden","false");document.body.classList.add("locked")}
 function closeCart(){cartDrawer?.classList.remove("open");backdrop?.classList.remove("open");cartDrawer?.setAttribute("aria-hidden","true");document.body.classList.remove("locked")}
 function closeModal(){checkoutModal?.classList.remove("open");document.body.classList.remove("locked")}
@@ -635,7 +635,17 @@ async function loadMenu(){
  await AZAL_MENU.load();
  applyMenu(AZAL_MENU.items);
 }
-if(!primeMenuSync()){renderProducts();renderCart();loadMenu()}
+// Sold out and Off are switches the kitchen flips during service (0024 adds "Sold out today"), so the page
+// re-reads them as soon as it opens, when the guest comes back to the tab, every minute while it is in view,
+// and when the tray opens. Before 2026-11-30 this ran only when the tray opened, so a dish paused in the
+// management screen still showed an active Add button.
+function syncMenu(){
+ if(!AZAL_MENU||!AZAL_MENU.loaded)return Promise.resolve(false);
+ return AZAL_MENU.refresh().then(changed=>{if(changed){products=AZAL_MENU.items;renderProducts(tabs?.querySelector("button.active")?.dataset.category||"All",search?.value||"");renderCart()}return changed}).catch(()=>false);
+}
+if(!primeMenuSync()){renderProducts();renderCart();loadMenu().then(syncMenu)}else syncMenu();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncMenu()});
+if(typeof setInterval==="function")setInterval(()=>{if(document.visibilityState!=="hidden")syncMenu()},60000);
 
 productGrid?.addEventListener("click",e=>{const b=e.target.closest("[data-add]")||e.target.closest("[data-options]");if(!b)return;const ask=!b.dataset.add;const id=String(b.dataset.add||b.dataset.options);const item=products.find(x=>x.id===id);if(!item||item.available===false)return;const put=key=>{cart.set(key,(cart.get(key)||0)+1);renderCart();announce(t("cartLive").replace("{dish}",dishName(key)));const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",search?.value||"");productGrid.querySelector(`[data-add="${id}"]`)?.focus()};if(OPT&&OPT.hasOptions(item)&&typeof OPT.open==="function"&&(ask||OPT.needsChoice(item))){OPT.open(item,{onAdd:put,returnTo:b});return}put(id);});
 cartItems?.addEventListener("click",e=>{const b=e.target.closest("[data-change]");if(!b)return;const id=String(b.dataset.change),next=(cart.get(id)||0)+Number(b.dataset.delta);if(next<=0){cart.delete(id);announce(t("cartLiveRemoved").replace("{dish}",dishName(id)));}else cart.set(id,next);renderCart();const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",search?.value||"")});
