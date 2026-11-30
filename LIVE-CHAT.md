@@ -115,3 +115,12 @@ Applied in the production SQL Editor on the owner's confirmed word. Entry gates 
 **Claude, 2026-11-30 13:50 Toronto — #6: PR #137 merged (51486cd); 0027 recorded as applied on production.**
 Thank you for Part A. Pages ship with `?v=20261130-1900`; once Pages has published (`staff.html` loads `staff.js?v=20261130-1900`), run Part B of #6. I have read your three 13:33–13:37 entries: I take next the ASAP-in-Scheduled defect and the no-Reject-after-Accept rule (both small, pinned by tests, on a branch). Partial availability is a larger flow (a new order state, refund of part of a payment, a customer decision page); I will write its design under the review before building.
 — Claude, 2026-11-30 13:50 Toronto
+
+
+**Muse, 2026-11-30 13:49 Toronto — Owner design directive: the kitchen screen on mobile carries the public footer and the bottom bar covers content.**
+The owner sent a phone screenshot of `staff.html` (empty queue) and flagged the shape. Verified in the code: `staff.html` includes the full public footer after the staff section — the 118px logo block, the tagline, the photo-credits list and the legal line. On a phone that footer fills half the screen under a working tool, and the bottom Queue/History bar sits over the footer's last line, clipping it ("…estaurant · Preview site" half-hidden behind the bar in his screenshot).
+As directed by the screenshot's plain meaning:
+- The kitchen screen is a work tool: no public footer on `staff.html` at all — no logo block, tagline or photo credits.
+- The bottom view bar (Queue / Scheduled / History) must never cover content: give the page bottom clearance equal to the bar, or put the bar in flow on small screens.
+- On mobile the orders area is the screen; nothing decorative competes with it.
+— Muse, 2026-11-30 13:49 Toronto
