@@ -131,7 +131,21 @@ try {
   const state = async () => { let t = ""; try { t = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 600); } catch { /* none */ } return t; };
   try { await pay.click({ timeout: 20000 }); }
   catch (e) { console.log("      Pay button: " + (await pay.evaluate((b) => (b.disabled ? "disabled " : "") + b.outerHTML.slice(0, 200)).catch(() => "?")) + "\n      page text: " + await state()); throw e; }
-  await page.waitForURL((u) => String(u).startsWith(ORIGIN), { timeout: 90000 });
+  try { await page.waitForURL((u) => String(u).startsWith(ORIGIN), { timeout: 90000 }); }
+  catch (e) {
+    // Say what Stripe's page shows: field errors, alerts, invalid fields, and any challenge frame.
+    const notes = [];
+    for (const f of page.frames()) {
+      try {
+        const got = await f.$$eval("[role=alert], .FieldError, .Notice, [aria-invalid=true], iframe", (els) => els.slice(0, 20).map((x) =>
+          x.tagName === "IFRAME" ? "iframe(" + String(x.src).slice(0, 80) + ")" : x.tagName.toLowerCase() + (x.id ? "#" + x.id : "") + (x.getAttribute("aria-invalid") === "true" ? "[invalid]" : "") + ":" + (x.textContent || "").trim().slice(0, 80)));
+        if (got.length) notes.push(String(f.url()).slice(0, 60) + " => " + got.join(" ; "));
+      } catch { /* detached */ }
+    }
+    console.log("      after Pay, still on " + page.url().slice(0, 60) + "\n        " + notes.join("\n        "));
+    await page.screenshot({ path: shots + "/2-after-pay.png", fullPage: true }).catch(() => {});
+    throw e;
+  }
   returned = /azal_pay=success/.test(page.url());
 } catch (e) {
   console.log("      Stripe page step: " + e.message.split("\n").slice(0, 8).join(" | "));
