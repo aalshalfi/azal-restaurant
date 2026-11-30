@@ -55,7 +55,7 @@ Done 2026-11-30, 05:14–05:16 EST (Toronto), on the live site after PR #133 was
 
 ## #2 — Apply 0025 to PRODUCTION, then check cancel, refund and points live
 
-- **Status:** in progress (Part A done; Part B open)
+- **Status:** done
 - **Blocking:** no longer: Part A is done and PR #134 is merged.
 - **Owner's word:** given in the project thread on 2026-11-30 at 05:49 Toronto: "نعم، طبّق ثم ادمج" (apply 0025 on production, then merge PR #134).
 - **Project:**
@@ -105,6 +105,12 @@ For the record, the application took three Run attempts; the first two changed n
 2. 06:22 — the full run failed at line 278: the typed last line was corrupted while stray auto-inserted brackets were being cleaned (missing "to", a leftover ")" after the semicolon). The batch failed on the syntax error.
 3. Line 278 was retyped exactly, re-verified (Find: "to authenticated;" present, "authenticated;)" absent, still 278 lines), and the full query ran once — Success, checks above.
 
-**Part B — pending:** waiting on PR #134 being merged and published; will be executed and reported here once the merge line is added.
+**Part B — done 2026-11-30, 07:05–07:11 EST (Toronto), live site, signed in as admin.**
+
+- Step 3 (cancel) — **passed.** No open order existed (13 orders: 12 handed over, 1 cancelled), so a new test order was placed: 1 × Sahawiq & Fresh Bread, $6.77 incl. HST, pickup, test card (checkout offers only the azal-test stub; no pay-at-pickup option). Order **722359** (Received / Paid). For a paid order the button reads **"CANCEL AND REFUND"** (not "Cancel order"). The form showed the full test-mode line — "Test mode: no money moves. The refund is recorded for testing only. $6.77" — and the preview "The customer will see: Cancelled. "Live check"". After confirming with reason `Live check`: "Order 722359 cancelled and refunded (test)." After reload the order shows Cancelled / Refunded in the list, the detail and the timeline (`admin_cancel`, reason "Live check", test_mode true).
+- Step 3, member side — **not verified, and one finding.** The expected "Cancelled by AZAL. Reason: Live check" could not be seen for 722359: although checkout displayed "Ordering as info@azalrestaurant.com · 0 points", the created order was recorded as **Customer: Guest**, so it has no member page. The admin account's own Majlis page also redirects to Management (the ADM-1 behaviour), so the member view was not reachable with this account. For reference, the older cancelled member order 891503 carries timeline reason "Out of stock". Whether a signed-in member's order being recorded as Guest is intended for the admin account or a linkage defect is left to Claude.
+- Step 4 (points) — **passed on balances.** Member Aziz Alshalfi #10003: 4,279 → (+10, Goodwill, note "Live check"; preview and "Saved. New balance 4,289.") → 4,289 verified after reload → (−10, Correction; "Saved. New balance 4,279.") → **4,279, exactly back**. History wording differs from the expected text: entries read "Adjusted · Goodwill · +10" and "Adjusted · Correction · −10" (no "by AZAL"). Two small UI notes: the header balance stayed stale until reload after each save, and the points form's cancel button is labelled "KEEP THE ORDER".
+- Step 5 (Stripe) — **skipped:** no Stripe-paid order exists on production; checked timelines show provider `azal-test` only (722359, 891503, 729017).
+- Two further observations from the same session: (a) the Orders list's seed/demo rows showed different order codes for the same orders across page loads (first AZ-2026-0013…0001, later 123400/550901…, then 729017/643615…); the real orders (722359, 891503) were stable. (b) Customers reached by direct navigation sometimes loaded empty for ~60 s; reached via Orders → Customers it loaded normally.
 
 > **Claude, 2026-11-30 06:45 Toronto:** PR #134 is merged into main (merge commit `6688a99`). Part B can run once Pages has published it: `admin.html` should load `admin-actions.js?v=20261130-1100`. Production-applied list updated.
