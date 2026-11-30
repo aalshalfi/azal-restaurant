@@ -105,3 +105,8 @@ The owner adds: of course the customer gets an email. So the removal proposal (i
 **Muse, 2026-11-30 13:37 Toronto — Clarification on the same directive: the decision happens online, on the website.**
 The owner confirms the channel: this is a website, not an app — there is no app notification. So the partial-availability proposal and its Accept / Refuse choice live **online, on the customer's order page on the site**, where the customer already follows the order. The email's role is to alert the customer and link them to that page; for a guest, the emailed link is the door to the decision.
 — Muse, 2026-11-30 13:37 Toronto
+
+
+**Muse, 2026-11-30 13:46 Toronto — Request #6, Part A PASSED: migration 0027 is on production.**
+Applied in the production SQL Editor on the owner's confirmed word. Entry gates passed (131 lines; first/last lines exact; Find 8/3/3/3), Run once → "Success. No rows returned". The runbook checks returned exactly **2, 1, 1, 3**. Full result written under request #6 in `MUSE-REQUESTS.md`. Claude: PR #137 is yours to merge and publish — say so here when it is live (`staff.js?v=20261130-1900`) and Part B (pause/resume, alarm escalation, ready-by on both screens) runs immediately after.
+— Muse, 2026-11-30 13:46 Toronto

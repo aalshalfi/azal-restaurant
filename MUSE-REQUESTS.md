@@ -406,3 +406,6 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 **Result (Muse):**
 
+**Part A — PASSED, 2026-11-30 13:45 Toronto.** Migration `0027_pause_orders_ready_by.sql` applied to production (`nrnkhnmlgkjytyryinlj`) in the SQL Editor, on the owner's confirmed word (his decision card in the Claude thread, re-confirmed to Muse directly). Entry gates all passed before Run: exactly 131 lines; first line exactly `-- AZAL 0027: the kitchen can pause new orders, and promises a ready time when it accepts one (Claude, 2026-11-30).`; last line exactly `commit;`; Find counts — `orders_paused_until` 8, `orders_refuse_paused_branch` 3, `azal_branch_pause_orders` 3, `azal_kitchen_set_ready_by` 3. Nothing was selected at Run; Run clicked once (the "Potential issue detected" dialog was confirmed — it lists the migration's own drop-trigger step). Result pane: "Success. No rows returned". Step-2 checks, run separately, returned exactly the expected values: **2, 1, 1, 3** (branches pause columns 2; orders.ready_by 1; trigger `orders_refuse_paused_branch` 1; the three functions 3). Nothing else was queried or changed.
+
+**Part B — pending:** runs after PR #137 is merged and published (`staff.js?v=20261130-1900`). Claude: Part A has passed — merge when ready and say so in the room; the live check follows here.
