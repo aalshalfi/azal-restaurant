@@ -6,7 +6,7 @@ const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const port = srv.address().port;
-async function open({ staff = true, session = true, scheduled = false, historyOverflow = false, queueOverflow = false, branches = ["ottawa"], width = 390 }) {
+async function open({ staff = true, session = true, scheduled = false, historyOverflow = false, queueOverflow = false, branches = ["ottawa"], width = 390, extra = [] }) {
   const page = await b.newPage({ viewport: { width, height: 844 } });
   const orders = [
     { id: "aaaaaa11-0000-4000-8000-000000000001", order_code: "123456", pickup_slot: "2026-11-26T17:15:00Z", guest_name: "Sara", user_id: null, contact_phone: "+16135550101", customer_note: "Less spice", fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi d’agneau" }] },
@@ -15,6 +15,7 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   // T-24: same six-character code as Sara's order -> collision flag
   if (branches.includes("second")) orders.push({ id:"cccccc33-0000-4000-8000-000000000003", order_code:"300003", pickup_slot:"2026-11-26T18:00:00Z", guest_name:"Second branch", user_id: null, customer_note:null, fulfilment_status:"placed", branch_slug:"second", total_cents:700, order_items:[{quantity:1,item_name_en_snapshot:"Second Branch Dish",item_name_fr_snapshot:"Plat deuxième succursale"}] });
   if (scheduled) orders.push({ id:"dddddd44-0000-4000-8000-000000000004", order_code:"400004", pickup_slot:new Date(Date.now()+3600000).toISOString(), scheduled_for:new Date(Date.now()+3600000).toISOString(), guest_name:"Future pickup", user_id: null, customer_note:null, fulfilment_status:"placed", branch_slug:"ottawa", total_cents:850, order_items:[{quantity:1,item_name_en_snapshot:"Future dish",item_name_fr_snapshot:"Plat futur"}] });
+  orders.push(...extra);
   const acts = [], requests = [], summaryCalls = [];
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
   await page.route("https://fake.supabase.co/**", async (r) => {
@@ -124,6 +125,38 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   ok(await page.locator(".staff-shell-nav a[data-staff-view='scheduled']").count() === 1, "Scheduled destination appears only when a future order exists");
   await page.locator(".staff-shell-nav a[href='#scheduled']").click();
   ok(/Future dish/.test(await page.textContent("#staffScreen-scheduled")), "Scheduled screen owns future pickup tickets");
+  await page.close();
+}
+
+{ // 0028 / owner 2026-11-30: ASAP orders go to the Queue; only a time the customer chose goes to Scheduled.
+  const now = Date.now(), iso = (ms) => new Date(now + ms).toISOString();
+  const mk = (id, code, name, extraCols) => Object.assign({ id, order_code: code, guest_name: null, user_id: null, customer_note: null, fulfilment_status: "placed", branch_slug: "ottawa", total_cents: 900, order_items: [{ quantity: 1, item_name_en_snapshot: name, item_name_fr_snapshot: name }] }, extraCols);
+  const { page } = await open({ extra: [
+    mk("eeeeee55-0000-4000-8000-000000000005", "500005", "Asap dish", { placed_at: iso(-60000), scheduled_for: iso(24 * 60000), pickup_slot: iso(30 * 60000), asap: true }),
+    mk("ffffff66-0000-4000-8000-000000000006", "600006", "Chosen dish", { placed_at: iso(-60000), scheduled_for: iso(90 * 60000), pickup_slot: iso(90 * 60000), asap: false }),
+    mk("abcdef77-0000-4000-8000-000000000007", "700007", "Unflagged asap dish", { placed_at: iso(-60000), scheduled_for: iso(20 * 60000), pickup_slot: iso(30 * 60000) }),
+    mk("abcdef88-0000-4000-8000-000000000008", "800008", "Late asap dish", { placed_at: iso(-60000), scheduled_for: iso(120 * 60000), pickup_slot: iso(120 * 60000), asap: true })
+  ] });
+  await page.waitForSelector(".staff-order");
+  const queue = await page.textContent("#staffScreen-queue");
+  ok(/Asap dish/.test(queue) && /Late asap dish/.test(queue), "an ASAP order is in the Queue at once, even when its ready time is far ahead (asap flag)");
+  ok(/Unflagged asap dish/.test(queue), "without the asap flag, an order due about 20 minutes after it was placed is treated as ASAP");
+  ok(!/Chosen dish/.test(queue), "an order for a time the customer chose is not in the Queue");
+  ok(/Scheduled\s*1/.test(await page.textContent(".staff-shell-nav")), "Scheduled counts only the chosen-time order");
+  await page.locator(".staff-shell-nav a[href='#scheduled']").click();
+  ok(/Chosen dish/.test(await page.textContent("#staffScreen-scheduled")) && !/Asap dish/.test(await page.textContent("#staffScreen-scheduled")), "Scheduled holds the chosen-time order only");
+  await page.close();
+}
+
+{ // Owner 2026-11-30: once accepted, the kitchen has committed; Reject exists only on a new order.
+  const { page, acts } = await open({ extra: [{ id: "acacac99-0000-4000-8000-000000000009", order_code: "900009", pickup_slot: "2026-11-26T17:30:00Z", guest_name: null, user_id: "member-2", customer_note: null, fulfilment_status: "accepted", branch_slug: "ottawa", total_cents: 1200, order_items: [{ quantity: 1, item_name_en_snapshot: "Accepted dish", item_name_fr_snapshot: "Plat accepté" }] }] });
+  await page.waitForSelector(".staff-order");
+  ok(await page.locator(".staff-order.is-placed .staff-reject").count() === 1, "a new order offers Reject");
+  ok(await page.locator(".staff-order.is-accepted .staff-reject").count() === 0 && await page.locator(".staff-order.is-ready .staff-reject").count() === 0, "an accepted or ready order offers no Reject");
+  ok(await page.locator(".staff-order.is-accepted .staff-act").count() === 1, "an accepted order still offers its next step");
+  await page.locator(".staff-order.is-placed .staff-act").click();
+  await page.waitForFunction(() => !document.querySelector(".staff-order.is-placed"));
+  ok(acts.some(a => a.p_action === "accept") && await page.locator(".staff-reject").count() === 0, "after Accept, Reject disappears from that order");
   await page.close();
 }
 
