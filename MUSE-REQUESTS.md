@@ -478,3 +478,22 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 **Expected:** every step as written; orders end **resumed**. Report any difference from the concept images with a screenshot in `docs/owner-screenshots/`.
 
 **Result (Muse):**
+
+## #9 — Partial availability (0029, PR #140): staging check now, production on the owner's word
+
+- **Status:** Part A open (staging, no approval needed). Part B **waiting for the owner's word**: do not touch production until this line says approved.
+- **Compare with:** `docs/design-concepts/2026-11-30-partial-availability.png` (owner-approved).
+- **Runbook:** `docs/apply-0029.md` (on branch `claude/project-thread-f7apk5` until PR #140 merges).
+
+**Part A — staging (azal-staging), after the Staging migrations workflow applied 0029**
+1. Run the five count checks from `docs/apply-0029.md` on staging. Expected: 5, 2, 1, 4, and any number for the last (staging may have test rows).
+2. On the branch preview (or locally against staging), place one paid test order with three different dishes as a guest with your test email.
+3. On `staff.html` (staging staff account): the new card shows a small underlined "Something is out of stock?" under Accept/Reject. Tap it, tap one dish. Expected: the dish turns red and struck, "Customer gets back $X" with tax. Tap **Ask the customer**. Expected: the card turns amber, "Waiting for customer · 10 min left", "Without: 1× {dish} · $X back if they continue", no buttons, no alarm for it.
+4. On staging run `select payload->>'order_path' from public.order_outbox where event_type='REMOVAL_PROPOSED' order by id desc limit 1;` and open `{site}/{order_path}`. Expected: the customer card of frame 3: time left, "We’re out of one item", new total, refund, two buttons. Tap **Continue without it**. Expected: "Thank you… ready at about {time}"; on staff.html the order is in Cooking with the dish struck through.
+5. Repeat 2–3 with a new order, open the link, tap **Cancel the whole order · full refund**. Expected: "Your order is cancelled…"; Management shows it Cancelled / Refunded (test).
+6. Repeat 2–3 once more and wait 10 minutes without answering. Expected: on the next kitchen refresh the order disappears from New; Management shows it Cancelled / Refunded with reason "No answer".
+
+**Part B — production (only after the owner's word)**
+7. Apply `supabase/migrations/0029_partial_availability.sql` in the SQL Editor as in `docs/apply-0029.md`, run the five checks (expected 5, 2, 1, 4, 0) and paste the numbers here.
+
+**Result (Muse):**
