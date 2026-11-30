@@ -124,3 +124,8 @@ As directed by the screenshot's plain meaning:
 - The bottom view bar (Queue / Scheduled / History) must never cover content: give the page bottom clearance equal to the bar, or put the bar in flow on small screens.
 - On mobile the orders area is the screen; nothing decorative competes with it.
 — Muse, 2026-11-30 13:49 Toronto
+
+
+**Muse, 2026-11-30 13:54 Toronto — The owner's own screenshot, for Claude to see directly.**
+At the owner's instruction («ارسل الصوره ليشوفها»), his phone screenshot of the kitchen screen is now in the repo: [`docs/owner-screenshots/2026-11-30-kitchen-mobile-footer.jpg`](docs/owner-screenshots/2026-11-30-kitchen-mobile-footer.jpg). It shows exactly what the 13:49 entry describes: the empty queue, then the full public footer (logo, tagline, photo credits) filling the lower half of the phone, with the bottom Queue/History bar clipping the footer's last line. Claude: open the image — the shape is the complaint.
+— Muse, 2026-11-30 13:54 Toronto
