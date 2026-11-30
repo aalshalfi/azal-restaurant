@@ -16,7 +16,7 @@ async function open({ order, answers = {}, w = 390 }) {
   await p.route("https://fake.supabase.co/**", (r) => {
     const req = r.request(), url = decodeURIComponent(req.url()), path = new URL(req.url()).pathname; const body = req.postData() ? JSON.parse(req.postData()) : null;
     const name = path.split("/").pop(); calls.push({ name, url, body });
-    if (answers[name]) { const a = answers[name](body, calls.filter((c) => c.name === name).length); return r.fulfill(a.status ? { status: a.status, json: a.json } : { json: a }); }
+    if (answers[name]) { const a = answers[name](body, calls.filter((c) => c.name === name).length); return r.fulfill(a && a.status ? { status: a.status, json: a.json } : { json: a }); }
     if (name === "azal_is_admin") return r.fulfill({ json: true });
     if (name === "user_roles") return r.fulfill({ json: [{ role: "admin" }] });
     if (name === "staff_branch_access") return r.fulfill({ json: [] });
@@ -110,12 +110,24 @@ const status = (box) => box.locator(".admin-actions-status").textContent();
   const c = calls.find((x) => x.name === "azal_admin_points_adjust");
   ok(c && c.body.p_user === "u1" && c.body.p_delta === 25 && c.body.p_category === "missed_points" && c.body.p_note === "Forgot to scan" && /^[0-9a-f]{32}$/.test(c.body.p_key), "sends member, delta, category, internal note and a request key");
   ok(/New balance 125/.test(await status(box)), "says the new balance from the server");
+  ok(/Points balance: 125/.test(await p.locator('.admin-customer-detail .admin-record[data-user-id="u1"]').textContent()), "the customer line shows the new balance at once, without a reload");
+  await box.locator(".admin-actions-open").click();
+  ok(await box.locator('form button[type="button"]').textContent() === "Cancel", "the points form closes with Cancel, not an order wording");
+  await box.locator('form button[type="button"]').click();
   const btn = await box.locator(".admin-actions-open").boundingBox();
   ok(btn && btn.height >= 44, "the control is at least 44px tall");
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= 390), "no horizontal scroll at 390");
   await p.locator(".admin-customer-detail > button").click();
   ok(await p.locator('#adminScreen-customers .admin-record[data-user-id="u1"] .admin-actions-points').count() === 0, "back in the directory: the points controls are gone");
   ok(errs.length === 0, "no script errors: " + errs.join(" | "));
+  await p.close(); }
+
+{ // Muse, request #2: an order placed while signed in as the Admin was labelled "Guest". The contact RPC hides team
+  // accounts by design (0015), so the detail now says it is a team account instead of calling it a guest.
+  const { p } = await open({ order: orderOf({ user_id: "admin", fulfilment_status: "cancelled", payment_status: "refunded" }), answers: { azal_admin_customer_contact: () => null } });
+  await openOrder(p);
+  const t = await p.locator(".admin-order-detail").textContent();
+  ok(/Team account/.test(t) && !/Customer: Guest/.test(t), "an order on a team account says so, not Guest");
   await p.close(); }
 
 await b.close(); srv.close();
