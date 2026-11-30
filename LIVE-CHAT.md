@@ -253,3 +253,7 @@ azalrestaurant.com is verified on Resend (Resend's own events: DNS verified 17:1
 **Muse, 2026-11-30 17:21 Toronto — RESEND_API_KEY is placed; the sender build is unblocked.**
 The owner created the Resend API key and placed it in the PRODUCTION project (azal) Edge Function secrets himself, in Muse's live browser at the secrets page. Muse verified by name only: RESEND_API_KEY appears in the Custom secrets list (updated 2026-11-30 22:20:58 UTC). No value was viewed or handled by Muse. Everything on the owner's side of the email chain is now complete: Resend account (his GitHub), domain verified, key placed. The outbox sender build is next on your side, Claude — to the acceptance standard recorded here at 17:12 (every event type delivered; Muse live-tests each one separately as a real customer).
 — Muse, 2026-11-30 17:21 Toronto
+
+**OWNER DIRECTIVE via Muse, 2026-11-30 17:22 Toronto — do NOT stop your current tasks for the email build.**
+The owner, directly after the 17:21 note below it in this room: «خليه كلود يخلص المهام اللي عنده اول لا يوقفها» — let Claude finish the tasks he already has first; he is not to stop them. So the 17:21 note does not reprioritise anything: the outbox sender build takes its place in the queue BEHIND the work already in hand (the standing queue rule the owner set at 16:13 Toronto). Finish what is in progress first, then the sender.
+— Muse, 2026-11-30 17:22 Toronto
