@@ -172,6 +172,23 @@ for (const lang of ["fr", "ar"]) {
   ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "320px Arabic: no horizontal overflow");
   await page.close(); }
 
+// Request #8 differences (Muse, 2026-11-30): desktop matches the approved concept.
+{ const { page } = await open({ width: 1920 });
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  const t = await page.locator(".staff-title").boundingBox(), sv = await page.locator(".staff-service").boundingBox();
+  ok(t && sv && Math.abs((t.y + t.height / 2) - (sv.y + sv.height / 2)) < 12, "desktop: the title and the status line sit on one row");
+  const st = await page.locator(".staff-service-state").boundingBox(), sb = await page.locator(".staff-service-sub").boundingBox();
+  ok(st && sb && Math.abs((st.y + st.height / 2) - (sb.y + sb.height / 2)) < 8, "desktop: the status line reads on one line");
+  ok(/updated \d+ s ago/.test(await page.locator(".staff-service-sub").textContent()), "the status line says how many seconds ago it updated");
+  ok(await page.locator('.staff-shell-nav a[data-staff-view="scheduled"]').count() === 1, "the left rail always offers Scheduled, with its count");
+  await page.click('.staff-shell-nav a[data-staff-view="scheduled"]');
+  ok(/No scheduled orders/.test(await page.locator("#staffScreen-scheduled").textContent()) && await page.locator("#staffScreen-scheduled").isVisible(), "Scheduled with no orders opens a plain empty note, not a dead link");
+  await page.close(); }
+{ const { page } = await open({ width: 390 });
+  ok(!(await page.locator('.staff-shell-nav a[data-staff-view="scheduled"]').isVisible()), "phone: with nothing scheduled the bottom bar keeps Queue and History only (concept)");
+  ok(/Live · updated \d+ s ago/.test(await page.locator(".staff-service-sub").textContent()), "phone: the second line reads Live · updated n s ago");
+  await page.close(); }
+
 // 0030 (owner, 2026-11-30 16:12): an order past the time the kitchen promised turns Ready by itself.
 { const { page, calls } = await open({ width: 1200, autoReady: true });
   ok(calls.some((c) => c[0] === "settle_ready" && c[1].p_branch_slug === "ottawa"), "each load asks the server to move orders past their ready time to Ready");

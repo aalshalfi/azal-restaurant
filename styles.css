@@ -1515,3 +1515,8 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .page-admin .admin-detail-button,.page-admin .admin-menu-state{min-height:44px}
 #adminScreen-customers .admin-record[data-user-id]{position:relative}
 #adminScreen-customers .admin-record[data-user-id][hidden]{display:none}
+/* Kitchen, request #8 differences: on a wide screen the status line reads on one line (approved concept). */
+@media(min-width:801px){
+ .staff-service-text{flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}
+}
+@media(max-width:800px){ #staffRoot .staff-shell-nav a.is-empty{display:none} }

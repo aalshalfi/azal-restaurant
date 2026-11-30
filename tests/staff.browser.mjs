@@ -68,7 +68,7 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   const { page, acts, requests, summaryCalls } = await open({});
   await page.waitForSelector(".staff-order");
   ok(await page.locator(".staff-col[data-col='new'] .staff-order").count() === 1 && await page.locator(".staff-col[data-col='ready'] .staff-order").count() === 1, "owner concept 2026-11-30: the two paid orders sit in their columns (New, Ready)");
-  ok(await page.locator(".staff-shell-nav a").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "T-28 shows Queue and History, with no dead Availability or Settings destination");
+  ok(await page.locator(".staff-shell-nav a:visible").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "T-28 shows Queue and History, with no dead Availability or Settings destination");
   ok(await page.locator(".staff-stage-chip").count() === 3, "owner concept 2026-11-30: the phone queue has one New / Cooking / Ready switch");
   await page.locator(".staff-stage-chip[data-stage='ready']").click();
   ok(await page.locator("#staffScreen-queue .staff-order:visible").count() === 1 && /654321/.test(await page.locator("#staffScreen-queue .staff-col.is-current").textContent()), "the switch shows the Ready column on a phone");
