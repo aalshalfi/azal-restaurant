@@ -23,4 +23,11 @@ union all
 select 'Ottawa branch (active, timezone)', coalesce((select active::text || ' ' || timezone from public.branches where slug = 'ottawa'), 'missing'), ''
 union all
 select 'Ottawa pickup hours (open days)', count(*)::text, coalesce(string_agg(weekday || ':' || opens_local || '-' || closes_local, ' ' order by weekday), '') from public.branch_hours where branch_slug = 'ottawa' and not closed;
+-- The latest orders with their Stripe test sessions and payment events, for checking against the Stripe dashboard.
+select o.order_code, o.placed_at, o.payment_status, o.total_cents,
+       (select string_agg(ps.session_id, ' ' order by ps.created_at) from public.payment_sessions ps where ps.order_id = o.id) as stripe_sessions,
+       (select string_agg(pe.provider || ':' || pe.amount_cents || ':' || pe.provider_event_id, ' ') from public.payment_events pe where pe.order_id = o.id) as payment_events
+from public.orders o order by o.placed_at desc limit 8;
+select (select count(*) from public.orders) as orders_total, (select count(*) from public.payment_sessions) as stripe_sessions_total,
+       (select count(*) from public.payment_events) as payment_events_total;
 rollback;
