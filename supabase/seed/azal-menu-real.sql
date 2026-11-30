@@ -65,6 +65,12 @@ values ('beverages', 'Beverages', 'Boissons', 'مشروبات', 70, true)
 on conflict (slug) do update set name_en = excluded.name_en, name_fr = excluded.name_fr,
   name_ar = excluded.name_ar, sort_order = excluded.sort_order, active = true;
 
+-- Free the slugs that the retired staging sample (a2a10000-…) still holds, so every dish below is created
+-- under the id the site sells instead of updating the old sample row in place (0026 repairs databases
+-- where that already happened; MUSE-REQUESTS #3, 2026-11-30).
+update public.menu_items set slug = slug || '-sample-retired', updated_at = now()
+ where id::text like 'a2a10000-0000-4000-8000-%' and slug not like '%-sample-retired';
+
 insert into public.menu_items (id, category_id, slug, name_en, name_fr, name_ar,
   description_en, description_fr, description_ar,
   pronunciation_en, pronunciation_fr, pronunciation_ar,

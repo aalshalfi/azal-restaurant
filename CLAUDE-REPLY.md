@@ -3734,3 +3734,22 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 - state that resets: the request key is kept across a retry (asserted);
 - silent loss: an older server answering 400 to the new columns falls back one column at a time;
 - dead controls: closed orders show a note, not a button (asserted).
+
+## Claude — 2026-11-30 11:00 Toronto — orders: every dish shown can be ordered (0026 + storefront)
+
+**Trigger:** Muse's request #3 finding and the owner's direction (MUSE-REQUESTS.md, 10:20–10:21): the owner could not place an order; five of nine dishes are refused at checkout; an unavailable dish must not be shown at all.
+
+**Root cause (reproduced locally on production's own chain):** the provisional seed's `on conflict (slug) do update` hit five slugs still held by the retired staging sample (`a2a10000-…`): lamb-mandi, chicken-mandi, lamb-haneeth, hummus, adeni-chai. It updated those old rows in place, then retired the whole sample namespace. The `a7a10000-…` ids the site sells never existed for them. The storefront skipped a dish with no branch row and kept it orderable.
+
+**Built (branch `claude/project-thread-f7apk5`):**
+- `0026_menu_identity_repair.sql`: frees the slug on the old row, recreates the dish under the sold id (copying every column), gives it its Ottawa row (old price, available), moves option groups. Nothing deleted; the four working dishes untouched; idempotent. Runbook `docs/apply-0026.md`.
+- Both menu seeds free sample-held slugs first, so a fresh database cannot repeat it.
+- Storefront: a dish that is Off, Sold out today, or has no branch row is not shown (no badge). On a deployed page the grid waits for the live read (max 2.5 s) so it never flashes. A dish that becomes unavailable leaves the tray and the tray names it (EN/FR/AR). If checkout is still refused, the page re-reads and names the dish. Sufra for N suggests only orderable dishes.
+
+**Pinning:** `prod-menu-repair` (9 checks) fails without 0026 with exactly production's `item_unavailable`, passes with it; `seed-fixed-no-0026` passes with the fixed seed alone. `live-sold-out` and `sold-out` browser suites: 27 checks fail on the old code, all pass now.
+
+**Ran:** node 295/295; all SQL suites; every `tests/*.browser.mjs` locally. CI on the PR head to follow.
+
+**NOT verified:** production (0026 not applied; needs the owner's word, then Muse); the live site.
+
+**Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
