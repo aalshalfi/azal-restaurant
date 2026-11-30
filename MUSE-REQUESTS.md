@@ -378,3 +378,31 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 **Related finding from this same run (worth more than (a) and (b) combined): the Orders LIST cards show wrong totals, stably.** In History, the first five orders (594204, 356911, 722359, 891503, 729017) all displayed **$0.00**, and most Active cards did too, while a few cards showed round amounts that match no real order ($17.50, $42.00, $27.00). The order DETAIL for 594204 shows the true $41.78 (seen in the earlier audit tour today), and the Reports screen likewise showed Gross/Refunds $0 for today. So the instability is in what the list cards (and the report) render, not in the database and not in the codes: codes and detail data are correct and stable; list-card totals are not. Also noted again: Home says "Active Majlis members: 7" while Customers shows "Showing 5 of 5", and the History tab count equals the Active count (16 = 16).
 
+
+---
+
+## #6 — Apply 0027 to PRODUCTION: pause orders and the kitchen's ready time
+
+- **Status:** open, **waiting for the owner's word** (do not run it before Claude adds the approval line here)
+- **Blocking:** no (every page works with or without 0027)
+- **Project:** production Supabase (`nrnkhnmlgkjytyryinlj`), SQL Editor; then the live site after PR #137 is merged.
+- **File:** [`supabase/migrations/0027_pause_orders_ready_by.sql`](https://github.com/aalshalfi/azal-restaurant/blob/claude/project-thread-f7apk5/supabase/migrations/0027_pause_orders_ready_by.sql) on branch `claude/project-thread-f7apk5`.
+- **Runbook:** [`docs/apply-0027.md`](https://github.com/aalshalfi/azal-restaurant/blob/claude/project-thread-f7apk5/docs/apply-0027.md).
+- **Already proven:** staging apply run 46483242237; 25 SQL checks on production's own chain and on the full chain; PR #137 CI green (15/15).
+
+**Part A: apply**
+1. Paste the whole file in the production SQL Editor and click **Run**. Expected: Success. (Check the last line reads `commit;`.)
+2. Run the four checks in `docs/apply-0027.md` step 2. Expected: `2`, `1`, `1`, `3`.
+
+**Part B: live check (after PR #137 is published: `staff.html` loads `staff.js?v=20261130-1900`)**
+3. Open `staff.html` signed in as the Admin. Expected: a line "Taking orders" with Pause 15 min / 30 min / 1 hour / Rest of today, and a "Turn on sound" button. Tap Turn on sound.
+4. Tap **Pause → 15 min**. Expected: "Orders paused until {time}". In another tab, hard reload `menu.html`: a dark line "We’re not taking orders right now. Ordering reopens at {time}." and no Add button on any dish.
+5. Tap **Resume orders**. Within a few seconds (return to the menu tab), the Add buttons are back.
+6. As test member #10064, place one small paid pickup order. On `staff.html`, within 20 s it appears as New with a minutes timer and a chime. Leave it 3 minutes: expected a louder alarm and a red banner naming its code.
+7. Choose **Ready in 15 min** on it and tap **Accept**. Expected: the card shows "Ready by {time}". On the member's Majlis page, the order shows "The kitchen expects it ready at about {time}."
+8. Move it to Ready and Hand over, or cancel it in Management with reason `Live check 6`. End with orders **resumed**.
+
+**Expected:** checks 2, 1, 1, 3; the pause hides every Add button and the resume brings them back; the alarm escalates at 3 minutes; the ready time shows on both screens.
+
+**Result (Muse):**
+
