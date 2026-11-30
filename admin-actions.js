@@ -10,7 +10,7 @@
   const T = {
     cancel: "Cancel order", cancelPaid: "Cancel and refund", refund: "Refund",
     reasonLabel: "Reason (the customer sees this)", reasonRefund: "Reason (kept in the order history)",
-    confirmCancel: "Confirm cancellation", confirmRefund: "Confirm refund", close: "Keep the order",
+    confirmCancel: "Confirm cancellation", confirmRefund: "Confirm refund", close: "Keep the order", closeForm: "Cancel",
     testMode: "Test mode: no money moves. The refund is recorded for testing only.",
     seesCancel: "The customer will see: Cancelled. “{reason}”",
     pointsBack: "{n} redeemed points go back to the customer.",
@@ -159,7 +159,7 @@
       const note = document.createElement("textarea"); note.name = "note"; note.rows = 2; note.maxLength = 500; ln.append(note);
       const prev = el("p", "admin-note admin-actions-preview");
       const go = el("button", "button button-gold", L("confirmAdjust")); go.type = "submit";
-      const keep = el("button", "button admin-detail-button", L("close")); keep.type = "button";
+      const keep = el("button", "button admin-detail-button", L("closeForm")); keep.type = "button";
       keep.addEventListener("click", () => { f.remove(); open.hidden = false; say(msg, ""); });
       const showPreview = () => {
         const d = parseDelta(amt.value);
@@ -180,6 +180,8 @@
         try {
           const r = await api.adjust(user, d, cat.value, note.value, key);
           balance = Number(r && r.balance != null ? r.balance : balance + d); card.dataset.balance = String(balance);
+          // The directory line "+1… · Points balance: 4,279" follows the server's new balance at once (Muse, request #2).
+          for (const span of card.querySelectorAll(".admin-record-meta")) if (/balance: [\d,]+/i.test(span.textContent)) span.textContent = span.textContent.replace(/(balance: )[\d,]+/i, "$1" + num(balance));
           say(msg, L("doneAdjust", { n: num(balance) }) + (r && r.duplicate ? L("duplicate") : ""));
           f.remove(); open.hidden = false; loadLedger(); after();
         } catch (err) { go.disabled = false; keep.disabled = false; say(msg, errorText(err), true); }
