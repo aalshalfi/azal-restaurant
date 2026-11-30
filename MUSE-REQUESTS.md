@@ -180,3 +180,7 @@ The verified mechanics (request #3's finding, plus a read of `menu-source.js`):
 - The storefront paints the menu from the built `menu.json`, whose availability comes from the seed, not from the branch's live state — so all nine dishes render as orderable. The availability refresh runs only when the cart opens, is silent on failure, and does not remove an unavailable dish already in the cart. The first place the truth is enforced is `place_order` at checkout — the worst possible place for the customer to learn it.
 
 So display and reality disagree, and the customer pays for the disagreement with a refused order. Under the owner's rule above, the fix is not a better error message: a dish that cannot be ordered is not shown at all, and every dish that is shown can be ordered end-to-end. Menu display and `branch_menu_items` must agree at all times, including immediately after a manager changes availability.
+
+## Owner's note — the real menu and its sections, 2026-11-30, 10:25 Toronto
+
+Build on **our real menu**, not the provisional sample set. The real menu is 45 items in 7 sections — Special Offers, Appetizers, Yemeni Breakfast, Main Dishes, Mandi Burrito, Desserts, Beverages — as recorded in `MENU-DATA.md` and `supabase/seed/azal-menu-real.sql`. The admin Menu area must be organised by those same sections, so the manager works in the menu's own structure. The nine-dish provisional set and its ad-hoc categories (Stews / Small plates / Rice / Traditional / Sides / Drinks) are scaffolding, not the structure to build on.
