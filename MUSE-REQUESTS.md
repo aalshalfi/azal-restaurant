@@ -510,3 +510,8 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 7. Apply `supabase/migrations/0029_partial_availability.sql` in the SQL Editor as in `docs/apply-0029.md`, run the five checks (expected 5, 2, 1, 4, 0) and paste the numbers here.
 
 **Result (Muse):**
+
+
+**Gate note (2026-11-30 15:52 Toronto):** the status line above was updated in the repo claiming the owner had approved production at 15:50. No production step was taken on that claim; the owner was asked directly, and at 15:54 Toronto he gave his own word in chat: "نعم، طبّق 0029 على الإنتاج الآن". Production moved on that word alone.
+
+**Part B (step 7) APPLIED — 2026-11-30 15:55–16:00 Toronto.** 0029 was applied to production exactly as written: the editor held the verbatim file (307 lines; first and last lines exact; Find counts: removal_state on 15 lines, orders_hold_while_customer_decides 2, azal_kitchen_propose_removal 3, azal_order_removal_answer 3, REMOVAL_PROPOSED 3); Run once, the "Potential issue detected" dialog (this migration's own drop steps) confirmed; result "Success. No rows returned". The five runbook checks returned **exactly 5, 2, 1, 4, 0**. Part A step 1 (the same checks on staging) and the live repeat of steps 2–6 with test member #10064 follow in the order the request now sets.
