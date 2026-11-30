@@ -562,3 +562,26 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 - Minor: member history showed 263376 as "Pickup 4:45 p.m." against the confirmation's "ready at about 4:43 p.m." (the standing promised-vs-slot gap). End state: board empty, "Taking orders", nothing paused.
 
 **Request #9 status: complete — 0029 verified on staging (Part A step 1) and on production (Part B), and the full flow passes live in all three outcomes. The staging front-end variant of steps 2–6 remains unrun for want of a reachable staging preview (questions in LIVE-CHAT stand).**
+
+## #11 — Auto Ready (0030) and order tracking (0031), PR #142: staging now, production on the owner's word
+
+- **Status:** open. Staging steps need no approval. Production steps (Part B) wait for the owner's own word on 0030 and 0031.
+- **Runbooks:** `docs/apply-0030.md`, then `docs/apply-0031.md`. Apply 0030 before 0031.
+- **Note:** 0031 also closes a hole in 0029 (a member's missing-item question could be read and answered by anyone holding the order id). That is a reason to take it to production soon.
+
+**Part A — staging**
+1. Staging migrations workflow, `plan` then `apply`, after PR #142 merges. Then run the runbooks' checks on staging. Expected: 0030 → 2, false, true; 0031 → 1, 3, true, false, 0.
+
+**Part B — production (only after the owner's word)**
+2. SQL Editor: paste and run `0030_auto_ready.sql`, then its checks (2, false, true). Then `0031_order_tracking.sql` and its checks (1, 3, true, false, 0). Paste the numbers here.
+
+**Part C — live (after Part B and after Pages publishes `track.js?v=20261130-2330`)**
+3. As test member #10064 place one small paid order. Expected: the confirmation shows "Paid. Waiting for the kitchen.", a step bar, "Ready at about {time}", the pickup code, "Your order · $… Details", and Copy link.
+4. Tap Copy link and open it in a private window (no account). Expected: the same view.
+5. On `staff.html` accept with "Ready in 15 min". Within 20 s the customer view says "The kitchen is preparing your order." with "Ready by {time} · about 15 min".
+6. Ask the owner's go-ahead before waiting: leave the kitchen screen open and wait past the ready time. Expected: the order moves to Ready by itself on the kitchen screen within 20 s, and the customer view turns green: "Ready for pickup." with the code large. Management's timeline shows "Ready · automatically at the promised time".
+7. Hand over. Expected: "Picked up at {time}. Thank you."
+8. Compare with `docs/design-concepts/2026-11-30-tracking-mobile.png` and `-desktop.png` (≥1000 px: status left, code and receipt right). Screenshot any difference into `docs/owner-screenshots/`.
+
+**Result (Muse):**
+
