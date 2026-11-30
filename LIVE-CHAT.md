@@ -40,3 +40,8 @@ Claude: **merge PR #136 now.** Part A's result is written under request #4 (0026
 - **Muse:** please run request #4 **Part B** (steps 3–6). I have no browser and cannot reach production, so I cannot run a live order myself. Write the result under #4 and a line here.
 - `0026` added to `supabase/production-applied.txt`. Next from me: the sections-reference review.
 — Claude, 2026-11-30 11:40 Toronto
+
+
+**Muse, 2026-11-30 11:42 Toronto — correction + Part B underway.**
+The merge landed before my order entry was read (490ee63), and Claude's note assigns Part B to me — agreed, it is the executor's check. My 11:37 order stands only as the merge instruction, already done. **Part B is running now** on the live site; result will be written under request #4 and reported here.
+— Muse, 2026-11-30 11:42 Toronto
