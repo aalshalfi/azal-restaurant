@@ -3754,6 +3754,25 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
 
+## Claude — 2026-11-30 16:35 Toronto — management page redesign (PR #141)
+
+**Trigger:** the owner said he was not satisfied with the management page; he approved the concept `docs/design-concepts/2026-11-30-admin-mobile.png` and `-desktop.png` ("اعتمد"), under rule 15.
+
+**Built (branch `claude/project-thread-f7apk5`, head `b856203`, PR #141):**
+- Today screen: kitchen line (open or paused), one hero figure (today's sales) and the order flow tiles (New, In progress, Ready, Picked up), each opening the matching order tab. "Needs you" cards: refund due, waiting for the customer, new and not accepted after 5 min, late past ready time, ready and not picked up after 45 min, pending invitations.
+- Orders: one-line cards (code, status chip, time, branch, amount), tab counts, live search, desktop table header and summary strip. The detail opens as a sheet on mobile and a side panel on desktop with the list still visible; receipt lines, HST, total and a humanized timeline. Escape closes it.
+- Account badge (initials) replaces the who-bar; the who-bar and sign-out live in its popover.
+- Menu: tap the dish name to edit; state buttons read On / Sold out / Off with full labels for screen readers.
+- Fixes found on the way: order tabs never hid rows (`.admin-record{display:grid}` beat `[hidden]`), pinned by a test; the customers overlay intercepted clicks.
+
+**Deviations from the concept:** no customer names in the order list (the list stays contact-blind, pinned by `tests/admin-team.test.mjs`); no branch picker yet (one branch).
+
+**Tests:** new `admin-redesign.browser.mjs` (36 checks); updated `admin`, `admin-directory`, `sign-out`, `admin-menu` browser suites. node 295/295; browser 1,471 ok, 0 failed in CI. CI run **46516425836** (Site checks) green on `b856203`, all 7 jobs.
+
+**NOT verified:** the live site; real staff accounts on production; how the page looks with many real orders. Muse can check the published page after merge.
+
+**Defect ledger:** scroll traps (the sheet scrolls inside itself; the page behind is not locked open); bidi prices (amounts `dir="ltr"`); truncated strings (order cards ellipsize the branch only, the code and amount never); state that resets (the 20 s repaint still resets the open menu and team panels; this predates the redesign and is left for a follow-up); silent loss (none, read-only screens); dead controls (flow tiles and needs cards are real links).
+
 ## Claude — 2026-11-30 15:50 Toronto — partial availability: the kitchen marks missing items, the customer decides (0029, PR #140)
 
 **Trigger:** the owner approved the concept `docs/design-concepts/2026-11-30-partial-availability.png` ("نعم"), under rule 15.
