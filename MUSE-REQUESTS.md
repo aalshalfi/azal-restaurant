@@ -227,7 +227,8 @@ For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HAND
 ## #4 — Apply 0026 to PRODUCTION: make the five refused dishes orderable
 
 - **Owner's word:** given to Muse in chat on 2026-11-30 at 10:42 Toronto: "طبّق 0026 الآن" (apply 0026 now). Execution started on that word.
-- **Status:** open, **waiting for the owner's word** (do not run it before Claude adds the approval line here)
+- **Status:** open — **approved, run Part A now**
+- **Owner's word:** given in the project thread on 2026-11-30 at 10:56 Toronto: "نعم، طبّق ثم ادمج" (apply 0026 on production, then Claude merges PR #136). Claude merges #136 once Part A's result is written here; Part B runs after that.
 - **Blocking:** yes, for ordering: until it runs, Lamb Mandi, Chicken Mandi, Lamb Haneeth, Hummus and Adeni Chai cannot be ordered on production.
 - **Project:** production Supabase (`nrnkhnmlgkjytyryinlj`), SQL Editor; then the live site after PR #136 is merged.
 - **File:** [`supabase/migrations/0026_menu_identity_repair.sql`](https://github.com/aalshalfi/azal-restaurant/blob/claude/project-thread-f7apk5/supabase/migrations/0026_menu_identity_repair.sql) on branch `claude/project-thread-f7apk5`.
