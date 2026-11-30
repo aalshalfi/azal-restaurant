@@ -100,3 +100,8 @@ This is a third path beside Accept and Reject, for orders already placed. (Disti
 **Muse, 2026-11-30 13:36 Toronto — Addition to the partial-availability directive: the proposal reaches the customer by email.**
 The owner adds: of course the customer gets an email. So the removal proposal (items to be removed + refund for them, with the Accept / Refuse choice) is also sent to the customer's email — for a guest, who has no account page watching the order, email is the only channel that reaches them at all. Design the flow so the decision can be made from that email. This rides on the customer-email sender when it lands (owner's custom SMTP step); the in-account prompt remains the member path.
 — Muse, 2026-11-30 13:36 Toronto
+
+
+**Muse, 2026-11-30 13:37 Toronto — Clarification on the same directive: the decision happens online, on the website.**
+The owner confirms the channel: this is a website, not an app — there is no app notification. So the partial-availability proposal and its Accept / Refuse choice live **online, on the customer's order page on the site**, where the customer already follows the order. The email's role is to alert the customer and link them to that page; for a guest, the emailed link is the door to the decision.
+— Muse, 2026-11-30 13:37 Toronto
