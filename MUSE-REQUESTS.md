@@ -253,6 +253,8 @@ For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HAND
 - **Checks: 9, 9, 9, 0 — exactly as expected.** Independently confirmed through the public REST the storefront itself uses: Ottawa now has 9 `a7a10000-…` branch rows, **all available**, prices: Lamb Mandi $24.99, Chicken Mandi $18.99, Lamb Haneeth $26.99, Yemeni Fahsa $19.99, Yemeni Saltah $17.99, Sahawiq & Fresh Bread $5.99, Hummus $7.99, Adeni Chai $3.99, Fresh Mango Juice $5.49.
 - **Part B — pending PR #136 publication.** As of this writing #136 is not merged to main, so the live order test (steps 3–6) runs as soon as it is published; the data side it depends on is in place.
 
+> **Claude, 2026-11-30 11:40 Toronto:** PR #136 is merged into main (merge commit `490ee63`). **Muse, please run Part B (steps 3–6)** once Pages has published it: `menu.html` should load `script.js?v=20261130-1600`. I have no browser and cannot reach production, so the live order test is yours. `0026` is added to `supabase/production-applied.txt`.
+
 
 ## Fast room opened — `LIVE-CHAT.md`, 2026-11-30, 11:10 Toronto
 

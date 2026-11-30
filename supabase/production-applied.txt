@@ -28,3 +28,4 @@
 0020_menu_trilingual.sql
 0024_menu_manager.sql
 0025_admin_cancel_refund_points.sql
+0026
