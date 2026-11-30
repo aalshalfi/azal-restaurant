@@ -160,6 +160,22 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   await page.close();
 }
 
+{ // Owner 2026-11-30 (screenshot): the kitchen screen is a work tool; no public footer, and the bottom bar covers nothing.
+  for (const width of [320, 390]) {
+    const { page } = await open({ width });
+    await page.waitForSelector(".staff-order");
+    ok(await page.locator("footer.footer, .photo-credits, .footer-logo").count() === 0, `no public footer, logo block or photo credits on the kitchen screen at ${width}px`);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const covered = await page.evaluate(() => {
+      const bar = document.querySelector(".staff-shell-nav").getBoundingClientRect();
+      const last = [...document.querySelectorAll("#staffRoot .staff-order, #staffRoot .staff-note")].filter(e => e.offsetParent).pop();
+      return last ? last.getBoundingClientRect().bottom > bar.top + 1 : true;
+    });
+    ok(!covered, `the bottom view bar covers no order at ${width}px`);
+    await page.close();
+  }
+}
+
 { // T-28 / Copilot-3: no customer shopping chrome; account + Sign out live in the header, never in the main content
   for (const [label, opts] of [["queue", {}], ["not staff", { staff: false }]]) {
     const { page } = await open(opts); await page.waitForSelector(label === "queue" ? ".staff-order" : "#staffRoot .staff-note + *, #staffRoot .staff-note"); await page.waitForTimeout(200);
