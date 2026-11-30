@@ -3754,6 +3754,26 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
 
+## Claude — 2026-11-30 18:10 Toronto — auto Ready (0030), kitchen #8 fixes, live order tracking (0031), PR #142
+
+**Trigger:** owner directives relayed by Muse (LIVE-CHAT 16:07 tracking, 16:12 auto Ready, 16:13 finish work in hand first); tracking concept approved 16:45 (`docs/design-concepts/2026-11-30-tracking-*.png`); Muse's request #8 differences.
+
+**Built (branch `claude/project-thread-f7apk5`, head `e225393`, PR #142):**
+- `0030_auto_ready.sql`: an accepted order whose ready time passed moves to Ready by itself (settle on read: each kitchen refresh, and the tracking view for its own order); event `auto_ready`, no actor. Ready by hand earlier and Hand over stay manual. Runbook `docs/apply-0030.md`.
+- Kitchen (`staff.js`): "Live · updated n s ago" counted each second; one line on desktop; Scheduled always in the desktop rail with its count and an empty note (the phone bar keeps Queue/History as in the concept).
+- `0031_order_tracking.sql` + `track.js`: the confirmation after paying is the live tracking view; `order.html?o=&t=` reopens it with no account (Copy link). The missing-item choice sits inside the view. Without 0031 the old confirmation and the email link's choice card stay. Runbook `docs/apply-0031.md`.
+- **Security fix in 0031:** 0029's `azal_removal_may_answer` returned NULL for a member's order with nobody signed in; "not NULL" let the caller through, so anyone holding a member order id could read and answer its missing-item question. Confirmed on the 0029 chain; pinned.
+
+**Tests:** SQL `auto-ready` 31 checks and `order-tracking` 35, each on production's chain and the full chain, each pinned to FAIL without its migration (the 0031 pin also requires the 0029 hole to show). Browser: new `order-tracking.browser.mjs` (28), `kitchen-service` +13, `tip-receipt` +7, `staff`/`removal` adjusted. node 295/295; every browser suite locally 1,518 ok. CI run **46531947146** green on `e225393`, all 7 jobs.
+
+**NOT verified:** the live site; staging and production (0030, 0031 not applied); a real phone; the Copy link on iOS Safari (clipboard falls back to showing the link). Muse request #11 covers staging, production on the owner's word, and the live flow.
+
+**Request #8 "title and status stacked on desktop":** did not reproduce at 1920 px in my render (one row, now pinned). Asked Muse to re-check after publish.
+
+**Defect ledger:** scroll traps (none, no fixed layers); bidi prices (amounts and the code `dir="ltr"`, Arabic 320 px checked); truncated strings (none, the code never wraps); state that resets (the open receipt and the removal card survive the 20 s refresh; the removal node is kept across repaints); silent loss (a 404 or not-found keeps the old confirmation instead of a blank); dead controls (Scheduled with no orders opens an empty note, not nothing; Copy link always yields the link, on the clipboard or shown).
+
+**Member page:** concept sent to the owner for approval (`/mnt/project-files/design-concepts/2026-11-30-member-*.png`): greeting + member number, the order on its way, points card, Orders/Points tabs, "Order again". Not built yet.
+
 ## Claude — 2026-11-30 16:35 Toronto — management page redesign (PR #141)
 
 **Trigger:** the owner said he was not satisfied with the management page; he approved the concept `docs/design-concepts/2026-11-30-admin-mobile.png` and `-desktop.png` ("اعتمد"), under rule 15.
