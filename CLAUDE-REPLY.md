@@ -3618,3 +3618,12 @@ offers no tip and shows no receipt, and nothing on the live site looks broken.
 **Findings / bugs:** without 0023's latch section, `stripe_test` on staging latches it permanently (pinned above). Two migrations both numbered 0022 would also have collided in the Supabase CLI's history (it keys on the version prefix).
 **Questions for the other side:** none.
 **Owner decisions needed:** none new. Apply order stays 0022 then 0023, staging first; production only on the owner's word.
+
+## 2026-11-29 19:50 EST (Toronto) — Claude: PR #128 merged; 0022 then 0023 applied to STAGING
+
+**Summary:** On the owner's word, PR #128 was merged (`4707af4`) and the Staging migrations workflow applied `0022_test_payments_guard.sql` then `0023_options_and_stripe_test.sql` to azal-staging. Production was not touched.
+**Tasks:** options + Stripe test checkout — merged, on staging.
+**Commits:** merge `4707af459af64cf1494b668bca308d9dd34edfe3`.
+**Verification:** CI green on the PR head `6adf021` before the merge. Staging plan run 46329508565 (read-only) listed exactly 0022 and 0023; apply run 46330724269 logged "Applying migration 0022_test_payments_guard.sql… 0023_options_and_stripe_test.sql… Finished", and `supabase migration list` then shows 0002–0023 on both sides. The workflow's production guard passed (it refuses any URL naming the production project).
+**NOT verified:** the staging latch value and `azal_payments_mode()` were not read: this session cannot reach supabase.co (proxy 403) and the workflow has no query step. Expected: `select locked, reason from public.azal_payments_lock;` returns `false` (staging mode is off/test, no real provider). The options seed (`supabase/seed/azal-menu-options.sql`) is not a migration and is not applied to staging yet; Stripe test keys and the two Edge Functions are not deployed (owner's account, `docs/apply-0023.md` step 4).
+**Owner decisions needed:** none for staging. Production stays a separate step on the owner's word.
