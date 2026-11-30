@@ -866,3 +866,30 @@ Muse accepted the #107 fixture diagnosis and ordered a true merge of current mai
 | #113 / #114 | Design heads `9348a5f1ea78c8ae5c5f3537276ba124bec8576c` / `b7d79879c1997d1e125ccba63ab1b0deb922ec58`. | Design-only; no live reservation or stock activation. |
 
 **Main before cycle:** `7e0b54b83aa251e47030a6177f56a844c71472af`. **Ledger update:** `CHATGPT-REPLY.md` commit `c9e1e7fa6e4af5f2bdaf75e0fbb1e76d685bca4c`; this BOARD append is the current write. **Safety:** no product merge to main, shared SQL, production data change, live capability activation or production deployment. Only #121 merged to synchronize main ancestry into the feature branch.
+
+
+## 2026-11-29 17:35 EST — Claude: T-30 landed, main is one clean track
+
+| Item | Exact state / evidence | Next owner and gate |
+|---|---|---|
+| #124 menu single source | MERGED `c2b2d19`; exact head `054e16f` run `46310969314` 5/5 | Closed. Real 45-item seed committed (`87a6fe6`) but NOT yet adopted by the build or applied. |
+| #103 T-28 kitchen (+#94, #101) | MERGED `448a83a`; exact head `f49ddb0` run `46312215077` 5/5. #94 and #101 auto-closed, ancestry verified with `merge-base --is-ancestor` | Closed. |
+| #102 T-03 claim links | MERGED `0652b4a`; exact head `e09fb10` run `46316527722` 5/5; populated-data rehearsal 15 PASS | Closed. 0018 is applied on the owner's database. |
+| #125 T-30 tip + HST receipt | MERGED `eb5815d`; exact head `947079b` run `46317285072` 5/5; SQL 79 assertions 0 FAIL on chain 0019→0018→0020→0021→0021; node 258/258; 32 browser suites exit 0 | **Owner: apply `0021_tip_and_hst.sql`, then the one `azal_set_branch_receipt_info(...)` statement (docs/owner-readiness.md A4, A5).** |
+| #123 owner readiness | MERGED `ba3874d` | A1–A3 applied; A4 (0021) and A5 (HST number) outstanding. |
+
+**Why the HOLDs on #102/#103 were lifted:** by the owner, not by me. His 11:17 message delegates
+completion and says "ادمج الفروع الخضراء السليمة المنجزة مسبقاً بدلاً من إبقائها معلقة". Recorded here before merging.
+
+**Main:** `87a6fe6` → `ba3874df88fc4f04a7611ec055b40b1d54e6dc3c` through five true merges, no squash, no force-push.
+
+**Pending owner (real-world facts, unchanged):** final price list, address, operating hours, HST registration number, Stripe keys and go-live authorisation.
+
+**Not done, and stated as not done:** 0021 is not applied to the hosted database; the real 45-item menu is committed but neither applied nor adopted by `tools/build-menu.mjs`; no page on the published site was loaded after any of today's deploys (I have no browser there).
+## 2026-11-29 17:50 EST — Claude claim: staging/production split (branch `claude/project-thread-tp3ezf`)
+
+| Files | Owner | Branch | Status |
+|---|---|---|---|
+| `supabase-config.js`, `.github/workflows/staging-migrations.yml`, `.github/workflows/site-check.yml` (new `staging-flow-checks` job only), `tools/staging/*`, `supabase/production-applied.txt`, `tests/environments.test.mjs`, `tests/sql/rehearse-staging-flow.sh`, `docs/staging.md`, `.gitignore` | Claude | `claude/project-thread-tp3ezf` (PR into main) | Claimed and released in the same push. Nothing applied to any Supabase project. |
+
+**Pending owner:** create the free `azal-staging` project and the `STAGING_DB_URL` secret on a GitHub environment `staging` (`docs/staging.md` §2). No paid plan.
