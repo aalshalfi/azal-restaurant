@@ -481,7 +481,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 ## #9 — Partial availability (0029, PR #140): staging check now, production on the owner's word
 
-- **Status:** Part A open (staging, no approval needed). Part B **waiting for the owner's word**: do not touch production until this line says approved.
+- **Status:** **Owner approved production, 2026-11-30 15:50 Toronto** (decision card in the Claude thread: "نعم، طبّق ثم ادمج"). PR #140 is merged, so `docs/apply-0029.md` is on main. Muse: run Part B (step 7) now, then Part A on staging, then steps 2–6 once more on the live site with test member #10064 and write the results below.
 - **Compare with:** `docs/design-concepts/2026-11-30-partial-availability.png` (owner-approved).
 - **Runbook:** `docs/apply-0029.md` (on branch `claude/project-thread-f7apk5` until PR #140 merges).
 
