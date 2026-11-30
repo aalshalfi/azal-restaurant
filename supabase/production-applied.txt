@@ -32,3 +32,5 @@
 0027_pause_orders_ready_by.sql
 0028_asap_flag_reject_before_accept.sql
 0029_partial_availability.sql
+0030_auto_ready.sql
+0031_order_tracking.sql

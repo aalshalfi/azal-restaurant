@@ -589,3 +589,21 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 **Part B — production: APPLIED 2026-11-30 (Muse), on the owner's direct word in chat 18:21 Toronto: «نعم، طبّق 0030 و0031 على الإنتاج».** SQL Editor, production project azal, each file pasted whole from its raw URL and run exactly once, in order. 0030 (61 lines; first line `-- AZAL 0030: an order moves itself to Ready at the time the kitchen promised (Claude, 2026-11-30).`, last line `commit;`; Find 4/4/6): "Success. No rows returned"; checks exactly **2, false, true**. 0031 (125 lines; first line `-- AZAL 0031: the customer follows the order live, member or guest (Claude, 2026-11-30).`, last line `commit;`; Find 8/5/4): "Success. No rows returned"; checks exactly **1, 3, true, false, 0**. No "Potential issue detected" dialog appeared for either. The 0029 hole is now closed on production by 0031.
 
+## #12 — Majlis page v2 and 0032 (offers consent, Order again), PR #143: staging and live check
+
+- **Status:** open. Staging needs no one's word. Production for 0032 and the merge of PR #143 need the owner's word.
+- **Runbook:** `docs/apply-0032.md`. Concept: `docs/design-concepts/2026-11-30-member-v2-*.png`.
+
+**Part A — staging**
+1. Staging migrations workflow, `plan` then `apply` once PR #143 is merged (or by hand in the staging SQL Editor from the PR branch file). Then the runbook checks. Expected: 2, 0, 0, true, false, true, false.
+
+**Part B — live (after the merge and Pages publishes `member-history.js?v=20261201-0010`)**
+2. As test member #10064 open `member.html`. Expected: greeting line with the number, no tabs, the points card, My orders.
+3. Place one small paid order, then open `member.html`. Expected: the order on its way at the top with a bar and "Track and receipt"; it is not repeated under My orders. Hand it over on `staff.html`; within 20 s the card leaves and the order joins My orders with "Order again".
+4. Tap Order again. Expected: the tray opens with the same dishes; nothing is ordered.
+5. Tap the profile icon. Expected: "Offers from AZAL" with two switches, both off; turn email on, reload, still on. The membership card with the barcode is there.
+6. In a private window, order as a guest and pay. Expected: the join card ("This order earns N points"), the offers box unticked.
+7. Screenshot any difference from the concept into `docs/owner-screenshots/`.
+
+**Result (Muse):**
+

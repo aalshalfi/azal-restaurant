@@ -3754,6 +3754,22 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
 
+## Claude — 2026-11-30 19:25 Toronto — Majlis page v2, Order again, offers consent (0032), PR #143
+
+**Trigger:** the owner rejected the first member-page concept, asked for a journey map and research first (Claude Doc «حساب العميل في أزال: الخريطة والبحث»), then said (18:20): no forced account, join after the order, but membership is a marketing asset (email and mobile to reach the customer again). Revised concept approved 18:21: `docs/design-concepts/2026-11-30-member-v2-{mobile,desktop,join}.png`.
+
+**Built (branch `claude/project-thread-f7apk5`, PR #143, head 6558696):**
+- Majlis page: greeting with number; compact live order card (`track.js` `compact` mode, only when an order is in progress); points card (balance, cups, next reward, Details for the ledger); My orders with Order again on collected orders. Desktop two columns. Membership card with barcode moved behind the profile icon. `pulse.js` is no longer loaded on the page (the live card replaces it; `azal:order-collected` now comes from the live card).
+- Order again: `0032 azal_reorder_lines` (own orders only, options kept, removed lines left out), `window.AZAL_REORDER` refills the tray and names what is gone. Fallback to plain order lines before 0032.
+- Offers consent (CASL): `profiles.offers_email/offers_sms` default false, only `azal_set_offers()` changes them, every change in `marketing_consent_events`. Switches behind the profile icon. Join card after a guest pays, with an unticked offers box; the choice waits in the browser for the same email when confirmation is needed. Nothing is sent anywhere.
+- Runbook `docs/apply-0032.md`; MUSE-REQUESTS #12.
+
+**Tests:** SQL every suite passes, including `prod-offers-reorder` and `full-offers-reorder`; pin: without 0032 the suite fails on `azal_set_offers` and `azal_reorder_lines`. Node 297/297. Browser 1,527 ok, 0 FAIL, including the new `tests/member-v2.browser.mjs` (34). CI on 6558696: pending at the time of writing.
+
+**NOT verified:** staging and live (0032 not applied anywhere); a real email/SMS sender does not exist and is out of scope (it may cost money: owner's word).
+
+**Defect ledger:** silent loss at serialize boundaries (Order again names every dish or choice it could not add); dead controls (Order again works before 0032 through the plain lines; offers switches hidden, not shown dead, before 0032); state that resets (the live card and the ledger are re-attached after every repaint of the card); overflow (checked at 320/390/1280, EN/FR/AR).
+
 ## Claude — 2026-11-30 18:10 Toronto — auto Ready (0030), kitchen #8 fixes, live order tracking (0031), PR #142
 
 **Trigger:** owner directives relayed by Muse (LIVE-CHAT 16:07 tracking, 16:12 auto Ready, 16:13 finish work in hand first); tracking concept approved 16:45 (`docs/design-concepts/2026-11-30-tracking-*.png`); Muse's request #8 differences.
