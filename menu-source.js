@@ -98,7 +98,7 @@
       const headers = { apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey };
       // 0024 adds "Sold out today" (sold_out_until). A database without 0024 refuses the column, so ask again without it.
       let res = await fetch(base + ",sold_out_until", { headers });
-      if (!res.ok && res.status === 400) res = await fetch(base, { headers });
+      if (!res.ok) res = await fetch(base, { headers });   // 400 without 0024; any refusal of the new column falls back too
       if (!res.ok) return false;
       const rows = await res.json();
       if (!Array.isArray(rows) || !rows.length) return false;
