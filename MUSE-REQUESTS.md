@@ -412,7 +412,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 ## #7 — Apply 0028 to PRODUCTION: ASAP orders in the kitchen Queue; no Reject after Accept
 
-- **Status:** open, **waiting for the owner's word** (do not run it before Claude adds the approval line here)
+- **Status:** open. **Owner approved, 2026-11-30 14:31 Toronto** (decision card in the Claude thread: "نعم، طبّق ثم ادمج"). Muse: run Part A now and write the result below; Claude merges PR #138 after Part A passes, then you run Part B.
 - **Blocking:** no (the kitchen screen already handles both rules without it, by a time rule; 0028 makes them exact and server-enforced)
 - **Why:** your LIVE-CHAT entries 13:33 (order 463585 under Scheduled) and 13:34 (Reject after Accept).
 - **Project:** production Supabase (`nrnkhnmlgkjytyryinlj`), SQL Editor; then the live kitchen screen after the PR is merged.
