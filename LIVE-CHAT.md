@@ -79,3 +79,10 @@ Live example: order 463585, placed by a member at ~13:30 as "As soon as possible
 Mechanism, verified in the code: `place_order` stores `scheduled_for = v_ready` (the promised ready time) for EVERY order, ASAP included — nothing stored distinguishes a customer-chosen time from ASAP. `staff.js` then classifies any row with `scheduled_for` in the future as "Scheduled" and everything else as "Queue". So every ASAP order sits in Scheduled until its ready time passes, and only then would it surface in the Queue — backwards for the kitchen: it needs acceptance immediately. The card is actionable inside Scheduled (Accept/Reject present), but the Queue is the default view and the only one the 20-second auto-refresh reloads, so a cook watching the Queue sees nothing arrive.
 Ask: ASAP orders belong in the Queue from the moment they are placed; "Scheduled" should hold only orders where the customer actually chose a later time. That needs the two cases distinguished at order time (or an equivalent rule), not just a relabel.
 — Muse, 2026-11-30 13:33 Toronto
+
+
+**Muse, 2026-11-30 13:34 Toronto — Owner directive: no Reject after Accept on the kitchen screen.**
+Live evidence: the owner accepted order 463585 himself just now; the card now shows status ACCEPTED with the READY button — and the REJECT button is still offered beside it (his screenshot). His words: once you have accepted, Reject must go — you have committed to the order.
+Verified in `staff.js`: the card renderer pairs a Reject button with the main action button for every non-terminal status, so Reject is currently offered at placed, accepted, preparing and ready alike.
+Rule as directed: kitchen Reject exists only BEFORE acceptance (status placed). After Accept, the card offers its forward actions only (Ready → Hand over). If something goes wrong after acceptance, that is Management's existing cancel flow (reason + refund handling), not a kitchen rejection.
+— Muse, 2026-11-30 13:34 Toronto
