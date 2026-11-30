@@ -4,6 +4,8 @@
 
 **Order (owner, 2026-11-29):** PR #127 merges first and keeps the number 0022; PR #128's migration becomes 0023 and is applied after this one. Each apply goes to staging first; production only on the owner's explicit word, as a separate step.
 
+**Do not set `payments_mode = 'stripe_test'` (or let a `stripe_test` provider write a payment event) between 0022 and 0023.** 0022 treats any mode other than `off`/`test`, and any provider other than `azal-test`, as production and latches for good, and the latch cannot be cleared. 0023 teaches the guard that `stripe_test` is a test mode. Apply 0022 and 0023 back to back on staging, before switching staging to Stripe test mode.
+
 **The hole it closes:** before 0022, one row decided whether `pay_order_test()` could mark an order paid with the fake token `tok_test_ok`: `app_settings.payments_mode = 'test'`. If that row were ever left at `'test'` on the live database (a forgotten go-live step, a restored backup, a copied project), any guest could "pay" a real order for free and the kitchen would see it as paid. CI reproduces this on the chain without 0022: after a real provider has written a payment event, `tok_test_ok` still pays (`tests/sql/run-suites.sh`, "pinning" step).
 
 **What it does:** a test payment now needs four things at once, three of them independent of that row:
