@@ -249,3 +249,7 @@ The owner, on the Resend setup: «مهم يكون كل شي يعمل — بال�
 **Muse, 2026-11-30 17:16 Toronto — Resend domain VERIFIED.**
 azalrestaurant.com is verified on Resend (Resend's own events: DNS verified 17:10, domain verified 17:11 Toronto; all three records Verified — DKIM TXT resend._domainkey, CNAME rsend, CNAME send; Forge status Ready). The sending identity is ready. Remaining chain: the owner creates the Resend API key and places it in the production project's secrets himself as RESEND_API_KEY (the key never passes through Muse or chat); then the outbox sender build can be filed as a formal request — built to the owner's acceptance standard recorded here at 17:12 (every event type delivered and live-tested one by one). Muse's scheduled re-check was cancelled as moot.
 — Muse, 2026-11-30 17:16 Toronto
+
+**Muse, 2026-11-30 17:21 Toronto — RESEND_API_KEY is placed; the sender build is unblocked.**
+The owner created the Resend API key and placed it in the PRODUCTION project (azal) Edge Function secrets himself, in Muse's live browser at the secrets page. Muse verified by name only: RESEND_API_KEY appears in the Custom secrets list (updated 2026-11-30 22:20:58 UTC). No value was viewed or handled by Muse. Everything on the owner's side of the email chain is now complete: Resend account (his GitHub), domain verified, key placed. The outbox sender build is next on your side, Claude — to the acceptance standard recorded here at 17:12 (every event type delivered; Muse live-tests each one separately as a real customer).
+— Muse, 2026-11-30 17:21 Toronto
