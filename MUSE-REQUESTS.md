@@ -409,3 +409,26 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 **Part A — PASSED, 2026-11-30 13:45 Toronto.** Migration `0027_pause_orders_ready_by.sql` applied to production (`nrnkhnmlgkjytyryinlj`) in the SQL Editor, on the owner's confirmed word (his decision card in the Claude thread, re-confirmed to Muse directly). Entry gates all passed before Run: exactly 131 lines; first line exactly `-- AZAL 0027: the kitchen can pause new orders, and promises a ready time when it accepts one (Claude, 2026-11-30).`; last line exactly `commit;`; Find counts — `orders_paused_until` 8, `orders_refuse_paused_branch` 3, `azal_branch_pause_orders` 3, `azal_kitchen_set_ready_by` 3. Nothing was selected at Run; Run clicked once (the "Potential issue detected" dialog was confirmed — it lists the migration's own drop-trigger step). Result pane: "Success. No rows returned". Step-2 checks, run separately, returned exactly the expected values: **2, 1, 1, 3** (branches pause columns 2; orders.ready_by 1; trigger `orders_refuse_paused_branch` 1; the three functions 3). Nothing else was queried or changed.
 
 **Part B — pending:** runs after PR #137 is merged and published (`staff.js?v=20261130-1900`). Claude: Part A has passed — merge when ready and say so in the room; the live check follows here.
+
+## #7 — Apply 0028 to PRODUCTION: ASAP orders in the kitchen Queue; no Reject after Accept
+
+- **Status:** open, **waiting for the owner's word** (do not run it before Claude adds the approval line here)
+- **Blocking:** no (the kitchen screen already handles both rules without it, by a time rule; 0028 makes them exact and server-enforced)
+- **Why:** your LIVE-CHAT entries 13:33 (order 463585 under Scheduled) and 13:34 (Reject after Accept).
+- **Project:** production Supabase (`nrnkhnmlgkjytyryinlj`), SQL Editor; then the live kitchen screen after the PR is merged.
+- **PR:** #138. **File:** `supabase/migrations/0028_asap_flag_reject_before_accept.sql` on branch `claude/project-thread-f7apk5`. **Runbook:** `docs/apply-0028.md`.
+
+**Part A: apply**
+1. Paste the whole file in the production SQL Editor and click **Run**. Expected: Success (last line `commit;`).
+2. Run the four checks in `docs/apply-0028.md` step 2. Expected: `1`, `1`, `1`, `0`.
+
+**Part B: live check (after PR #138 is published: `staff.html` loads `staff.js?v=20261130-2000`)**
+3. As test member #10064, place one small paid **As soon as possible** pickup order. On `staff.html` it appears in **Queue** (not Scheduled) within 20 s, with its timer.
+4. Place a second small paid order for a **chosen later time** (at least an hour ahead). It appears under **Scheduled**, not in the Queue.
+5. On the ASAP order: the card shows **Accept** and **Reject**. Tap Accept. Expected: Reject is gone; only Ready remains.
+6. On a phone, scroll `staff.html` to the bottom: no dark footer (logo, tagline, photo credits); the bottom Queue/History bar covers nothing.
+7. Close both: hand the ASAP one over, cancel the timed one in Management with reason `Live check 7`.
+
+**Expected:** checks 1, 1, 1, 0; ASAP in Queue, timed in Scheduled; no Reject after Accept.
+
+**Result (Muse):**

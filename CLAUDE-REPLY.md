@@ -3770,3 +3770,23 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 **NOT verified:** production (0027 not applied; needs the owner's word); the live site; real speakers on a kitchen tablet (Web Audio tested only by call count in headless Chromium). **Not done from page 5:** the three-column board layout; the queue keeps its stage chips (All/New/Preparing/Ready).
 
 **Defect ledger:** state that resets (prep choice survives the 20 s refresh: stored per order id); dead controls (Add buttons removed while paused, not disabled-looking-live); silent loss (the tray is kept during a pause); overflow at 320 px Arabic checked on both pages.
+
+## Claude — 2026-11-30 14:20 Toronto — kitchen: ASAP orders in the Queue; no Reject after Accept (0028)
+
+**Trigger:** the owner's live kitchen test, relayed by Muse in LIVE-CHAT 13:33 (order 463585, an ASAP order, sat under Scheduled) and 13:34 (Reject still offered after Accept; owner: once accepted, the kitchen has committed).
+
+**Cause (checked in the code):** `place_order` stores the promised ready time in `scheduled_for` for every order, so the kitchen screen's rule "scheduled_for in the future = Scheduled" caught every ASAP order. The card renderer paired Reject with every forward action.
+
+**Built (branch `claude/project-thread-f7apk5`):**
+- `0028_asap_flag_reject_before_accept.sql`: `orders.asap`, set from the `placed` event `place_order` already writes (trigger `order_events_set_asap`), back-filled from past events; `place_order` untouched. Kitchen `staff_update_order(reject)` refuses with `already_accepted` once the order is past `placed`. Runbook `docs/apply-0028.md`.
+- `staff.js`: Scheduled holds only orders the customer timed (`asap = false`); ASAP orders are in the Queue at once, so the new-order chime and 3-minute alarm cover them. Without 0028, an order due within 26 minutes of being placed counts as ASAP (ASAP = placed + 20 min, rounded up to 5). Reject shows only on a new order; an open rejection form closes if the order moves on elsewhere. `e_already_accepted` in EN/FR/AR.
+
+**Tests:** SQL `prod-asap-reject` and `full-asap-reject` (13 checks each); pin: without 0028 the suite fails with "an accepted order cannot be rejected (got ok)" and no `asap` column. `staff.browser.mjs` +8 checks (ASAP flagged, unflagged ASAP, chosen time, Scheduled count; Reject only on new). node 295/295; every SQL suite; `staff` and `kitchen-service` browser suites (the full browser run is in progress).
+
+- Owner screenshot 13:54: the public footer is removed from `staff.html`; a browser check fails on the old page (footer present) and guards that the bottom bar covers no order at 320 and 390 px.
+
+**NOT verified:** production (0028 not applied; needs the owner's word); the live kitchen screen. Staging apply dispatched.
+
+**Defect ledger:** dead controls (Reject removed, not disabled-looking-live); state that resets (an open rejection on an order accepted elsewhere is cleared, so the card buttons do not stay disabled).
+
+**Next:** partial availability (owner, LIVE-CHAT 13:35–13:37): design first, written here before any build, because it changes a paid order's total and needs a customer decision page.
