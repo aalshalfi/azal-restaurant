@@ -40,7 +40,7 @@
         name: i18n.en.name, description: i18n.en.description, story: i18n.en.story,
         tag: i18n.en.tag, say: i18n.en.say, type: i18n.en.type,
         price: raw.priceCents / 100,
-        // 0022: the dish's option groups (size, extras, removals), as the database holds them. The
+        // 0023: the dish's option groups (size, extras, removals), as the database holds them. The
         // storefront shows them and a running price; place_order prices them again and is the authority.
         groups: (Array.isArray(raw.options) ? raw.options : []).map((g) => ({
           id: String(g.id), name: g.name || {}, required: g.required === true,

@@ -1,4 +1,4 @@
-/* AZAL dish options and extras (Claude, 2026-11-29, 0022).
+/* AZAL dish options and extras (Claude, 2026-11-29, 0023).
    A dish with option groups (a size, extra toppings, toppings to leave off, extra Sahawiq) opens a
    small sheet when it is added. The guest's choices travel to place_order as option ids and counts
    only: the server checks every choice against the dish and prices it from the database. The running

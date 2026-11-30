@@ -15,6 +15,9 @@ psql -d azal_review -t -A -f tests/sql/review-behaviour.sql | grep -E '^(PASS|FA
 
 Every line must start with `PASS`. The script inserts fixtures and leaves them, so use a fresh database per run. Test users use `*@example.invalid`.
 
+## Running everything (CI job `sql-suites`, 2026-11-29)
+`tests/sql/fresh-db.sh <db> <chain…|full>` builds one disposable database (stub + 0001 baseline + the listed migrations, in order). `tests/sql/run-suites.sh` runs every behaviour suite on the chain its header documents, then the suites that still describe today's behaviour again on the full chain (0002–0022), then the 0022 pinning run. `tests/sql/run-races.sh` runs the two-session races (same-key order retry, points double-spend, last seats, booking and cancel throttles) and asserts their outcomes. Both need only `PGHOST`/`PGUSER` (and `PGPASSWORD`) pointing at a throwaway PostgreSQL 16 server.
+
 ## Ordering, payments and guest claims (0004)
 Fresh DB, then stub + 0001 baseline + 0002 + 0003 + 0004, then `psql -t -A -f tests/sql/ordering-behaviour.sql` (every line PASS; 80 checks at the time of writing). The script switches payments_mode to test itself after asserting it ships off.
 Concurrent same-key retry: run `tests/sql/ordering-concurrency.sql` in two sessions about 0.4 s apart on the same DB. The first prints `false`, the second waits for the lock and prints `true` (replayed), and exactly one order exists for that key.

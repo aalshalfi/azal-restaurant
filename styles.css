@@ -1151,7 +1151,7 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .product-tag-out{background:var(--clay);color:var(--ivory)}
 .sold-out-note{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--clay)}
 
-/* 0022 dish options and extras (dish-options.js). A bottom sheet on a phone, a centred card on a wide
+/* 0023 dish options and extras (dish-options.js). A bottom sheet on a phone, a centred card on a wide
    screen. The choices scroll inside the sheet; the title and the Add button stay in view, so the sheet
    is never a scroll trap and the price is always visible. */
 .dish-options-backdrop{position:fixed;inset:0;z-index:40;background:rgba(20,10,4,.6);display:flex;align-items:flex-end;justify-content:center}

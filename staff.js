@@ -104,7 +104,7 @@
   const locOf = () => ({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" })[lang()];
   const L = (k, v) => { let s = S[lang()][k] || S.en[k] || k; for (const x in v || {}) s = s.replace("{" + x + "}", v[x]); return s; };
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  // 0022: what the kitchen must make — the size, the extras and what to leave off — under each dish.
+  // 0023: what the kitchen must make — the size, the extras and what to leave off — under each dish.
   // Rows describe ONE dish of the line, so "Extra Sahawiq ×2" on a line of 3 means two with each.
   const optionsLine = (i) => {
     const ops = Array.isArray(i.order_item_options) ? i.order_item_options : [];

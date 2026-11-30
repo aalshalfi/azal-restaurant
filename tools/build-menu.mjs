@@ -48,7 +48,7 @@ const prices = new Map();
 for (const m of seed.matchAll(/insert into public\.branch_menu_items[\s\S]*?values \('ottawa', \(select id from public\.menu_items where slug = ('(?:[^']|'')*')\), (\d+), (\w+), (\d+)\)/g))
   prices.set(unq(m[1]), { priceCents: Number(m[2]), available: m[3] === "true", sortOrder: Number(m[4]) });
 
-// Options and extras (0022): supabase/seed/azal-menu-options.sql is their source, keyed on the dish slug.
+// Options and extras (0023): supabase/seed/azal-menu-options.sql is their source, keyed on the dish slug.
 // The storefront needs them to show the choices and an honest running price; place_order still prices
 // every option from the database and refuses any choice the dish does not offer.
 const optionSeed = readFileSync(root + "supabase/seed/azal-menu-options.sql", "utf8");

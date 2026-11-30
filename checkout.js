@@ -66,7 +66,7 @@
     if ([...t].length > NOTE_MAX) throw Object.assign(new Error("note_too_long"), { code: "note_too_long" });
     return t || null;
   }
-  // 0022: a cart key is a dish id, or "<dish id>~<option id>[*count].<option id>..." for a dish with chosen
+  // 0023: a cart key is a dish id, or "<dish id>~<option id>[*count].<option id>..." for a dish with chosen
   // options (dish-options.js). The options travel as ids and counts; place_order prices them.
   function lineOf(key, q) {
     const [id, rest] = String(key).split("~");
@@ -187,7 +187,7 @@
         }
         return order;
       },
-      // 0022: which payment flow the server runs. A server without 0022 has no azal_payments_mode and
+      // 0023: which payment flow the server runs. A server without 0023 has no azal_payments_mode and
       // runs the fake-card test mode, so a 404 means "test".
       async paymentsMode() {
         if (!enabled) return null;
@@ -413,7 +413,7 @@
   // T-30: tipRates stays null until the server states which rates the owner offers; while it is null the
   // section is not shown at all, so no guest is offered a tip the server would refuse.
   let tipRates = null, tipBps = 0;
-  // 0022: "test" = fake test cards on this page (pay_order_test); "stripe_test" = Stripe's hosted page in test
+  // 0023: "test" = fake test cards on this page (pay_order_test); "stripe_test" = Stripe's hosted page in test
   // mode; "off" = the server takes no payments. Until the server answers, the page keeps today's test flow.
   let payMode = "test";
   const stripeMode = () => payMode === "stripe_test";
@@ -573,7 +573,7 @@
       const nm = (l === "ar" && it.name_ar) || (l === "fr" && it.name_fr) || it.name_en || "";
       const q = document.createElement("span"); q.className = "co-rc-item";
       q.textContent = nm + " " + L("rcQty", { n: nf().format(Number(it.quantity) || 0) });
-      // 0022: the options chosen for the dish, as the order recorded them.
+      // 0023: the options chosen for the dish, as the order recorded them.
       const ops = Array.isArray(it.options) ? it.options : [];
       if (ops.length) {
         const sm = document.createElement("small"); sm.className = "co-rc-options";
@@ -668,7 +668,7 @@
       placedSig = sig();
       await co.place({ cart: oc, choice: ps.choice || "asap", day: ps.plan && ps.plan.day, note: $("coNote").value, guest, nowMs: Date.now(), redeem: guest ? 0 : redeem, phone, tipBps });
       $("coName").disabled = $("coEmail").disabled = $("coPhone").disabled = true; // the order is tied to these details now
-      // 0022: a cart with options must come back at the price the guest saw. A server still on place_order v4
+      // 0023: a cart with options must come back at the price the guest saw. A server still on place_order v4
       // takes the same arguments but ignores options, so it would price a Half chicken as a Quarter: stop
       // before any payment instead of charging something the guest did not choose.
       if (c && [...c.keys()].some((k) => String(k).includes("~")) && Number(co.order.subtotal_cents) !== subtotalNow()) {
@@ -712,7 +712,7 @@
     try { const c = typeof cart !== "undefined" ? cart : null; c.clear(); if (typeof renderCart === "function") renderCart(); } catch {}
     co.reset(); unlock(); box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true;
   }
-  // 0022: back from Stripe. ?azal_pay=success|cancel&order=<id>. The page never trusts the URL for the
+  // 0023: back from Stripe. ?azal_pay=success|cancel&order=<id>. The page never trusts the URL for the
   // outcome: "success" only means Stripe sent the guest back, so the order is read from the database
   // (azal_receipt) until the webhook has marked it paid. The cart is cleared only then.
   async function stripeReturn() {

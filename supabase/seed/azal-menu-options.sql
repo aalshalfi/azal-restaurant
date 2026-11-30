@@ -1,5 +1,5 @@
 -- AZAL dish options and extras — owner-provided (MENU-DATA.md, 2026-11-29), lifted unchanged from the
--- structured record at the end of azal-menu-real.sql into the option tables. Requires 0022.
+-- structured record at the end of azal-menu-real.sql into the option tables. Requires 0023.
 --
 -- Source of truth for options: tools/build-menu.mjs reads THIS file to put the options in menu.json,
 -- and tests/menu-options.test.mjs fails if the two drift. Re-runnable: every row keys on its id.

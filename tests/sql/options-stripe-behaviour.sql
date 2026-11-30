@@ -1,5 +1,5 @@
--- 0022 options + Stripe test mode: behaviour tests. Run on a FRESH db after stub + 0001 baseline +
--- 0002..0021 + 0022. Output lines start with PASS/FAIL. Synthetic users only (*@example.invalid),
+-- 0023 options + Stripe test mode: behaviour tests. Run on a FRESH db after stub + 0001 baseline +
+-- 0002..0021 + 0022 (test-payment guard) + 0023. Output lines start with PASS/FAIL. Synthetic users only (*@example.invalid),
 -- synthetic Stripe ids (cs_test_*, evt_*), no network and no real money anywhere.
 --
 -- What these pin: the browser says WHICH options, never what they cost; every choice is checked
@@ -54,8 +54,12 @@ grant execute on function public.zz_place(text,text) to anon;
 
 \echo ===== the payment flow the page is told about
 select zz_eq('payments_mode ships off and the page is told off', public.azal_payments_mode()->>'mode', 'off');
+-- An unknown mode latches the database for good (0022), so it is tried inside a transaction that is undone.
+begin;
 update public.app_settings set value = 'banana' where key = 'payments_mode';
 select zz_eq('an unknown mode is reported as off, never passed through', public.azal_payments_mode()->>'mode', 'off');
+rollback;
+select zz_eq('entering stripe_test later does not count as going live (the latch stays open)', (select locked::text from public.azal_payments_lock where id), 'false');
 update public.app_settings set value = 'test' where key = 'payments_mode';
 select zz_eq('the fake-card mode is reported as test', public.azal_payments_mode()->>'mode', 'test');
 
@@ -225,3 +229,36 @@ set role service_role;
 select zz_eq('a webhook is refused when payments are off',
   zz_try($$select public.azal_stripe_mark_paid('$$ || ((:'m1_r'::jsonb)->>'order_id') || $$','cs_test_m1','evt_off',1785,'cad')$$), 'payments_not_in_stripe_test_mode');
 reset role;
+
+\echo ===== 0022's one-way latch: Stripe TEST mode is test, and obeys the latch
+select zz_eq('Stripe test sessions and events did not latch the database', (select locked::text from public.azal_payments_lock where id), 'false');
+update public.app_settings set value = 'stripe_test' where key = 'payments_mode';
+select zz_eq('stripe_test does not latch either', (select locked::text from public.azal_payments_lock where id), 'false');
+update public.app_settings set value = 'test' where key = 'payments_mode';
+select zz_eq('after Stripe test payments, fake cards still work on staging', public.azal_payments_mode()->>'mode', 'test');
+select zz_eq('and the fake-card guard agrees', public.azal_test_payments_allowed()::text, 'true');
+update public.app_settings set value = 'stripe_test' where key = 'payments_mode';
+set role anon;
+select zz_eq('a client cannot ask the Stripe guard directly', zz_try('select public.azal_stripe_test_allowed()'), '42501');
+reset role;
+begin;
+set local azal.environment = 'production';
+select zz_eq('on a database tagged production, Stripe test mode is refused', public.azal_stripe_test_allowed()::text, 'false');
+select zz_eq('and the page is told off', public.azal_payments_mode()->>'mode', 'off');
+set local role service_role;
+select zz_eq('and a test webhook cannot mark an order paid there',
+  zz_try($$select public.azal_stripe_mark_paid('$$ || ((:'m1_r'::jsonb)->>'order_id') || $$','cs_test_m1','evt_prod_tag',1785,'cad')$$), 'payments_not_in_stripe_test_mode');
+rollback;
+begin;
+insert into public.payment_events (order_id, provider, provider_event_id, event_type, amount_cents)
+  values (((:'m1_r'::jsonb)->>'order_id')::uuid, 'stripe', 'evt_live_zz', 'checkout.session.completed', 1785);
+select zz_eq('a real provider''s event still latches', (select locked::text from public.azal_payments_lock where id), 'true');
+select zz_eq('and then Stripe test mode is refused', public.azal_stripe_test_allowed()::text, 'false');
+select zz_eq('and the page is told off', public.azal_payments_mode()->>'mode', 'off');
+rollback;
+begin;
+update public.app_settings set value = 'live' where key = 'payments_mode';
+select zz_eq('payments_mode live still latches', (select locked::text from public.azal_payments_lock where id), 'true');
+rollback;
+select zz_eq('nothing above left the staging latch set', (select locked::text from public.azal_payments_lock where id), 'false');
+update public.app_settings set value = 'off' where key = 'payments_mode';

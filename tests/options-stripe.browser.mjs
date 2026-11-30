@@ -1,4 +1,4 @@
-// 0022 in a real browser with a FAKE Supabase and a FAKE Stripe page (no network, no keys):
+// 0023 in a real browser with a FAKE Supabase and a FAKE Stripe page (no network, no keys):
 // choose options on a dish, see them and their price in the cart, pay on "Stripe" in stripe_test mode,
 // come back, and see the order confirmed only once the database says it is paid.
 // Also: one-tap Add still adds the menu version, the sheet is keyboard-safe, and the fake-card mode

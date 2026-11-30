@@ -1,4 +1,4 @@
-// 0022 dish options: the cart key, the choice rules (the same as place_order v5), the order body, and
+// 0023 dish options: the cart key, the choice rules (the same as place_order v5), the order body, and
 // the menu.json options against their seed. Run: node --test tests/dish-options.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -125,7 +125,7 @@ test("the client never sends an amount to the payment function", async () => {
     fetch: async (u) => u.endsWith("/rpc/place_order") ? { ok: true, json: async () => ({ order_id: "11111111-2222-4333-8444-555555555555" }) } : { ok: true, json: async () => ({ url: "https://evil.example/pay" }) } });
   await evil.place({ cart: new Map([[chicken.id, 1]]), choice: "asap", nowMs: Date.now() });
   await assert.rejects(evil.stripeSession({}), (e) => e.code === "stripe_unavailable");
-  // A server without 0022 runs the fake-card flow.
+  // A server without 0023 runs the fake-card flow.
   const old = C.createCheckout({ config: { url: "https://db.example.invalid", anonKey: "anon" }, getToken: async () => null, fetch: async () => ({ ok: false, status: 404, json: async () => ({}) }) });
   assert.equal(await old.paymentsMode(), "test");
 });

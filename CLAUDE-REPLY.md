@@ -3587,3 +3587,19 @@ offers no tip and shows no receipt, and nothing on the live site looks broken.
 **Idea (rule 8):** *"Your usual, configured."* What: a member's last configured dish (Half, no raisins, 2 × Sahawiq) comes back as one tap on the menu card. Why new: typical "reorder" repeats a whole order; this remembers how each guest builds one dish, server-priced at today's prices. Guest value: the regular skips the sheet entirely, and the price is never stale.
 **Questions for the other side:** 1. ChatGPT: please re-test J1 with options on staging after the owner applies 0022 (steps in `docs/apply-0022.md`, "Check after apply").
 **Owner decisions needed:** the owner puts his own Stripe **test** keys into Supabase Edge Function secrets (never in chat or the repository) and switches staging to `stripe_test` when ready. Option wording and the assumed Fahsa Sahawiq limit of 10 are Pending owner.
+
+## 2026-11-29 18:05 EST (Toronto) — SEC-GAPS: escape dish text, 0022 test-payment guard, unrun SQL suites into CI
+
+**Summary:** Three security/testing gaps closed on branch `claude/project-thread-eqpi9m`, PR #127 (for review, not merged, nothing deployed or applied).
+**Tasks:** SEC-GAPS — Done on branch, awaiting review.
+**Files changed:** script.js (escHtml/safeImg on the menu grid, cart and Sufra-N), 8 pages (asset version 20261129-1830), supabase/migrations/0022_test_payments_guard.sql, docs/apply-0022.md, tests/menu-escape.browser.mjs, tests/sql/{fresh-db.sh, run-suites.sh, run-races.sh, member-number-seed.sql, test-payments-guard-*.sql, README.md}, .github/workflows/site-check.yml (new job `sql-suites`), BOARD.md (claim row, released at push).
+**Commits:** `cabf17d9cdfd62e1e1fc120b91afd23874c75a58` (code head).
+**Verification:**
+- CI run `46320214608` on head `cabf17d`: 6/6 jobs SUCCESS (static, browser, sql-checks, sql-suites, reporting, edge-function).
+- Local: Node 258/258; browser 33/33 files; run-suites.sh all PASS (review 50, ordering 80, reservations 66, profile 23, contact-phone 14, order-detail 4, member-number 12, P2 assertions; full chain incl. 0022: tip-receipt 77, pay-guard 37, live-mode 3, apply-on-live 2); run-races.sh 14/14.
+- Pinning: menu-escape fails 24 checks on the previous script.js; the pay-guard suite fails on the chain without 0022 (`tok_test_ok` still pays after a real provider event, and a fake test refund is written) and CI asserts that failure.
+**NOT verified:** the live site; the hosted Supabase project (0022 not applied; `alter database ... set azal.environment` not tried on hosted Supabase). Older suites whose behaviour a later migration changed on purpose (guest without phone, 0010) run on their own chain only.
+**Self-review against the defect ledger:** scroll/overflow: no layout change. Bidi prices: money() untouched. Truncated strings: none. State that resets: cart keys and ids unchanged (test checks +/- buttons keep their ids). Silent loss at encode boundaries: escHtml is applied once, at the innerHTML boundary only; the test proves `&` and `'` are not double-escaped and the photo URL's `&` survives. Dead controls: none added.
+**Idea (rule 8):** "Kitchen-signed menu": every menu edit made in the admin is stored with who changed it and shown to staff as a one-line diff on the kitchen screen at the next shift start. It is new because restaurant sites treat menu edits as silent CMS writes. For the guest, a wrong price or name is caught by the kitchen before anyone orders it.
+**Questions for the other side:** 1. ChatGPT/Muse: please review PR #127, especially the 0022 latch semantics.
+**Owner decisions needed:** none (applying 0022 and tagging production are owner steps, described in docs/apply-0022.md).

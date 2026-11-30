@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Every SQL behaviour suite that the older CI steps never ran, each on its own fresh PostgreSQL 16 database
+# with the migration chain its header documents (Claude, 2026-11-29). CI runs this; so can anyone locally.
+#
+# Two kinds of run:
+#   * the suite on the chain it was written for, so each migration's own promises keep holding;
+#   * the suites that still describe today's behaviour, again on the FULL chain (0002..0023), so a later
+#     migration cannot quietly break an earlier promise. Older suites that pin behaviour a later migration
+#     deliberately changed (for example "a guest needs no phone", changed by 0010) run on their own chain only.
+#
+# Usage: PGHOST=127.0.0.1 PGUSER=postgres bash tests/sql/run-suites.sh
+# Never point this at a real database: it drops and recreates the databases it names.
+set -Eeuo pipefail
+here="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$here"
+fails=0
+log="$(mktemp)"; trap 'rm -f "$log"' EXIT
+PRE22=(0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021)
+
+# suite <label> <behaviour file> <chain...>
+suite() {
+  local label="$1" file="$2"; shift 2
+  local db="azal_suite_$(echo "$label" | tr -c 'a-z0-9' '_')"
+  bash tests/sql/fresh-db.sh "$db" "$@" >"$log" 2>&1 || { cat "$log"; echo "FAIL  $label: could not build the chain"; fails=$((fails+1)); return; }
+  if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh "$file" >"$log" 2>&1; then
+    echo "PASS  $label: $(grep -c '^ *PASS  ' "$log") checks ($file)"
+  else
+    grep -E 'FAIL  |ERROR' "$log" | head -20; echo "FAIL  $label ($file)"; fails=$((fails+1))
+  fi
+  dropdb --if-exists "$db"
+}
+
+echo "===== each suite on the chain it was written for"
+suite review        tests/sql/review-behaviour.sql         0002
+suite ordering      tests/sql/ordering-behaviour.sql       0002 0003 0004
+suite reservations  tests/sql/reservations-behaviour.sql   0002 0003 0004 0005 0005
+suite profile       tests/sql/profile-behaviour.sql        0002 0003 0008 0008
+suite contact-phone tests/sql/contact-phone-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0010
+suite order-detail  tests/sql/order-detail-rls.sql         0002 0003 0004 0006
+suite member-number tests/sql/member-number-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 tests/sql/member-number-seed.sql 0013 0013
+
+echo "===== P2 staging assertions (supabase/tests, self-rolling-back)"
+db=azal_suite_p2
+bash tests/sql/fresh-db.sh "$db" 0002 >/dev/null 2>&1
+if psql -d "$db" -X -q -v ON_ERROR_STOP=1 -f supabase/tests/p2_fix_assertions.sql >"$log" 2>&1; then echo "PASS  p2 assertions"; else cat "$log"; echo "FAIL  p2 assertions"; fails=$((fails+1)); fi
+dropdb --if-exists "$db"
+
+echo "===== the full chain, 0022 and 0023 included"
+suite full-reservations  tests/sql/reservations-behaviour.sql          full
+suite full-profile       tests/sql/profile-behaviour.sql               full
+suite full-contact-phone tests/sql/contact-phone-behaviour.sql         full
+suite full-order-detail  tests/sql/order-detail-rls.sql                full
+suite full-tip-receipt   tests/sql/tip-receipt-behaviour.sql           full
+suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
+suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
+suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
+
+echo "===== pinning: without 0022 the guard suite must FAIL (a fake token pays a real order)"
+db=azal_suite_pin22
+bash tests/sql/fresh-db.sh "$db" "${PRE22[@]}" >/dev/null 2>&1
+pin="$(mktemp --suffix=.sql)"; sed '/^\\ir /d' tests/sql/test-payments-guard-behaviour.sql >"$pin"
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh "$pin" >"$log" 2>&1; then
+  echo "FAIL  the guard suite passed WITHOUT 0022, so it does not pin the fix"; fails=$((fails+1))
+elif grep -q 'FAIL  latched: tok_test_ok is refused although mode is test  (got ok' "$log"; then
+  echo "PASS  without 0022, tok_test_ok still pays after a real provider arrived (the hole 0022 closes)"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the guard suite failed without 0022, but not for the expected reason"; fails=$((fails+1))
+fi
+rm -f "$pin"; dropdb --if-exists "$db"
+
+if (( fails > 0 )); then echo "ERROR: $fails suite(s) failed" >&2; exit 1; fi
+echo "PASS: every SQL behaviour suite"

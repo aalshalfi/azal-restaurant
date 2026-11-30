@@ -1,4 +1,4 @@
--- 0022_options_and_stripe_test.sql — dish options and extras priced on the server, and Stripe Checkout
+-- 0023_options_and_stripe_test.sql — dish options and extras priced on the server, and Stripe Checkout
 -- in TEST MODE for pickup orders (Claude, 2026-11-29).
 --
 -- 1. Options. The schema has carried option groups, options, per-branch option prices and
@@ -26,24 +26,105 @@
 --    recorded once (payment_events is unique on provider + event id), so a retried webhook is a no-op.
 --    Live mode stays forbidden until the owner authorises it on his own account (owner-readiness C).
 --
--- Idempotent: safe to apply twice. Requires 0021 (place_order v4, tip, azal_receipt).
+-- 3. Living with 0022's one-way production latch (PR #127, applied first). 0022 latches the database
+--    for good when payments_mode becomes anything but off/test, or when any provider other than azal-test
+--    writes a payment event. Stripe TEST mode is neither: its sessions are cs_test_ only, its events are
+--    accepted only with livemode=false, and no real money moves. Left alone, switching staging to
+--    'stripe_test' would latch staging permanently and turn its fake-card tests off for good. So 0023
+--    teaches the latch that 'stripe_test' is test, and in return Stripe test mode obeys the latch:
+--    azal_stripe_test_allowed() refuses on a latched database, on one tagged azal.environment=production,
+--    and once a real provider has written a payment event, exactly like 0022's rule for tok_test_ok.
+--    A future live Stripe provider (any other provider name, or payments_mode 'live') still latches.
+--
+-- Order (owner, 2026-11-29): 0022_test_payments_guard first, then this file. Staging first; production
+-- only on the owner's explicit word, as a separate step.
+--
+-- Idempotent: safe to apply twice. Requires 0021 (place_order v4, tip, azal_receipt) and 0022's guard.
 
 begin;
 
 -- ---------- preflight ----------
-do $azal_0022_preflight$
+do $azal_0023_preflight$
 begin
   if to_regprocedure('public.place_order(text, jsonb, timestamptz, text, text, text, text, integer, text, integer, integer)') is null then
-    raise exception '0022 needs 0021 applied first: place_order v4 (with the tip) is missing';
+    raise exception '0023 needs 0021 applied first: place_order v4 (with the tip) is missing';
   end if;
   if to_regprocedure('public.azal_receipt(uuid, text)') is null then
-    raise exception '0022 needs 0021 applied first: azal_receipt() is missing';
+    raise exception '0023 needs 0021 applied first: azal_receipt() is missing';
   end if;
   if to_regclass('public.menu_item_option_groups') is null or to_regclass('public.order_item_options') is null then
-    raise exception '0022 needs the 0001 baseline option tables';
+    raise exception '0023 needs the 0001 baseline option tables';
+  end if;
+  if to_regprocedure('public.azal_test_payments_allowed()') is null or to_regclass('public.azal_payments_lock') is null then
+    raise exception '0023 needs 0022_test_payments_guard applied first (the production latch)';
   end if;
 end
-$azal_0022_preflight$;
+$azal_0023_preflight$;
+
+-- ---------- 0022's latch: Stripe test mode is test, and obeys the latch ----------
+-- Real money means any provider other than the two test ones.
+create index if not exists payment_events_live_provider_idx on public.payment_events (id)
+  where provider not in ('azal-test', 'stripe_test');
+
+create or replace function public.azal_test_payments_allowed()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $azal_allowed$
+  select coalesce((select value from public.app_settings where key = 'payments_mode'), 'off') = 'test'
+     and not coalesce((select locked from public.azal_payments_lock where id), true)   -- a missing row counts as locked
+     and coalesce(pg_catalog.current_setting('azal.environment', true), '') <> 'production'
+     and not exists (select 1 from public.payment_events where provider not in ('azal-test', 'stripe_test'));
+$azal_allowed$;
+
+-- The same four conditions, for Stripe's hosted test page.
+create or replace function public.azal_stripe_test_allowed()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $azal_stripe_allowed$
+  select coalesce((select value from public.app_settings where key = 'payments_mode'), 'off') = 'stripe_test'
+     and not coalesce((select locked from public.azal_payments_lock where id), true)
+     and coalesce(pg_catalog.current_setting('azal.environment', true), '') <> 'production'
+     and not exists (select 1 from public.payment_events where provider not in ('azal-test', 'stripe_test'));
+$azal_stripe_allowed$;
+
+create or replace function public.azal_latch_on_real_provider()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $azal_latch_provider$
+begin
+  if new.provider not in ('azal-test', 'stripe_test') then
+    perform public.azal_latch_production('real_provider_event:' || new.provider);
+  end if;
+  return new;
+end;
+$azal_latch_provider$;
+
+create or replace function public.azal_latch_on_live_mode()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $azal_latch_mode$
+begin
+  if new.key = 'payments_mode' and new.value not in ('off', 'test', 'stripe_test') then
+    perform public.azal_latch_production('payments_mode:' || new.value);
+  end if;
+  return new;
+end;
+$azal_latch_mode$;
+
+revoke all on function public.azal_test_payments_allowed() from public, anon, authenticated;
+revoke all on function public.azal_stripe_test_allowed() from public, anon, authenticated;
+revoke all on function public.azal_latch_on_real_provider() from public, anon, authenticated;
+revoke all on function public.azal_latch_on_live_mode() from public, anon, authenticated;
 
 -- ---------- option tables: a third language and a per-option quantity ----------
 alter table public.menu_item_option_groups add column if not exists name_ar text not null default '';
@@ -84,8 +165,10 @@ returns jsonb
 language sql stable security definer set search_path = ''
 as $azal_payments_mode$
   select pg_catalog.jsonb_build_object('mode',
-    case coalesce((select value from public.app_settings where key = 'payments_mode'), 'off')
-      when 'test' then 'test' when 'stripe_test' then 'stripe_test' else 'off' end)
+    -- What the guest will actually get: a mode the latch refuses is shown as off.
+    case when public.azal_test_payments_allowed() then 'test'
+         when public.azal_stripe_test_allowed() then 'stripe_test'
+         else 'off' end)
 $azal_payments_mode$;
 revoke all on function public.azal_payments_mode() from public;
 grant execute on function public.azal_payments_mode() to anon, authenticated;
@@ -428,7 +511,7 @@ declare
   v_o public.orders;
   v_b public.branches;
 begin
-  if coalesce((select value from public.app_settings where key = 'payments_mode'), 'off') <> 'stripe_test' then
+  if not public.azal_stripe_test_allowed() then
     raise exception 'payments_not_in_stripe_test_mode';
   end if;
   if p_order is null then raise exception 'order_not_found'; end if;
@@ -461,7 +544,7 @@ language plpgsql security definer set search_path = ''
 as $azal_stripe_session_record$
 declare v_o public.orders;
 begin
-  if coalesce((select value from public.app_settings where key = 'payments_mode'), 'off') <> 'stripe_test' then
+  if not public.azal_stripe_test_allowed() then
     raise exception 'payments_not_in_stripe_test_mode';
   end if;
   select * into v_o from public.orders where id = p_order;
@@ -498,7 +581,7 @@ declare
   v_s public.payment_sessions;
   v_outcome text;
 begin
-  if coalesce((select value from public.app_settings where key = 'payments_mode'), 'off') <> 'stripe_test' then
+  if not public.azal_stripe_test_allowed() then
     raise exception 'payments_not_in_stripe_test_mode';
   end if;
   if p_event_id is null or p_event_id !~ '^evt_[A-Za-z0-9_]{1,200}$' then raise exception 'invalid_event'; end if;

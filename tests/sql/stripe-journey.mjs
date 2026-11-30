@@ -1,4 +1,4 @@
-// The whole pickup journey against a REAL PostgreSQL 16 database (0001..0022 + the owner's menu and
+// The whole pickup journey against a REAL PostgreSQL 16 database (0001..0023 + the owner's menu and
 // options seeds), driven by the SHIPPED code: checkout.js builds and places the order, the stripe-checkout
 // Edge Function logic creates the session, a Stripe-signed webhook marks it paid, the kitchen hands it
 // over, and the guest's points claim appears. Stripe itself is faked (no network, no keys); every
