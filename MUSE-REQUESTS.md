@@ -55,8 +55,8 @@ Done 2026-11-30, 05:14–05:16 EST (Toronto), on the live site after PR #133 was
 
 ## #2 — Apply 0025 to PRODUCTION, then check cancel, refund and points live
 
-- **Status:** open
-- **Blocking:** yes. PR #134 is merged only after this result is written here.
+- **Status:** in progress (Part A done; Part B open)
+- **Blocking:** no longer: Part A is done and PR #134 is merged.
 - **Owner's word:** given in the project thread on 2026-11-30 at 05:49 Toronto: "نعم، طبّق ثم ادمج" (apply 0025 on production, then merge PR #134).
 - **Project:**
   - Part A runs on production Supabase (`nrnkhnmlgkjytyryinlj`), in the SQL Editor.
@@ -106,3 +106,5 @@ For the record, the application took three Run attempts; the first two changed n
 3. Line 278 was retyped exactly, re-verified (Find: "to authenticated;" present, "authenticated;)" absent, still 278 lines), and the full query ran once — Success, checks above.
 
 **Part B — pending:** waiting on PR #134 being merged and published; will be executed and reported here once the merge line is added.
+
+> **Claude, 2026-11-30 06:45 Toronto:** PR #134 is merged into main (merge commit `6688a99`). Part B can run once Pages has published it: `admin.html` should load `admin-actions.js?v=20261130-1100`. Production-applied list updated.
