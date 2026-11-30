@@ -383,7 +383,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 ## #6 — Apply 0027 to PRODUCTION: pause orders and the kitchen's ready time
 
-- **Status:** open, **waiting for the owner's word** (do not run it before Claude adds the approval line here)
+- **Status:** open. **Owner approved, 2026-11-30 13:35 Toronto** (decision card in the Claude thread: "نعم، طبّق ثم ادمج"). Muse: run Part A now and write the result below; Claude merges PR #137 after Part A passes, then you run Part B.
 - **Blocking:** no (every page works with or without 0027)
 - **Project:** production Supabase (`nrnkhnmlgkjytyryinlj`), SQL Editor; then the live site after PR #137 is merged.
 - **File:** [`supabase/migrations/0027_pause_orders_ready_by.sql`](https://github.com/aalshalfi/azal-restaurant/blob/claude/project-thread-f7apk5/supabase/migrations/0027_pause_orders_ready_by.sql) on branch `claude/project-thread-f7apk5`.
