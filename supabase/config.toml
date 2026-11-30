@@ -1,8 +1,11 @@
 [functions.admin-team-access]
 verify_jwt = true
 
+# Guests call it with the site's publishable key (sb_publishable_…), which is not a JWT, so the gateway's
+# verify_jwt check would refuse every guest. The guard is inside: an allowed Origin, and azal_stripe_begin runs
+# AS THE CALLER, so the database decides whether this person may pay this order and for how much.
 [functions.stripe-checkout]
-verify_jwt = true
+verify_jwt = false
 
 # Stripe sends no Supabase token; the Stripe-Signature header is verified inside the function instead.
 [functions.stripe-webhook]

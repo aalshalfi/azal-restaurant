@@ -60,7 +60,8 @@ subtotal differs from what the guest was shown.
      `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `AZAL_SITE_ORIGINS` (the site's origin, for example
      `https://aalshalfi.github.io`, comma-separated if more than one).
    - Deploy: `supabase functions deploy stripe-checkout` and `supabase functions deploy stripe-webhook`
-     (`supabase/config.toml` sets `verify_jwt = false` for the webhook only; its guard is the Stripe signature).
+     (`supabase/config.toml` sets `verify_jwt = false` for both: the webhook's guard is the Stripe signature; the checkout's
+     guard is the allowed Origin plus `azal_stripe_begin` running as the caller, since guests carry the non-JWT publishable key).
    The function refuses any key that is not `sk_test_`/`rk_test_`, any live session and any live event.
 5. Check staging is not latched: `select locked, reason from public.azal_payments_lock;` returns `false`.
    Never switch production to Stripe test mode. Then switch staging:

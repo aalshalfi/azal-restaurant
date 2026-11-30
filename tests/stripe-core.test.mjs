@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   isTestSecretKey, allowedOrigins, safeReturnPath, formEncode, sessionParams,
-  createCheckoutHandler, createWebhookHandler, stripeSignature, verifyStripeSignature,
+  createCheckoutHandler, createWebhookHandler, stripeSignature, verifyStripeSignature, callerJwt,
 } from "../supabase/functions/_shared/stripe-core.mjs";
 
 const ORDER = "11111111-2222-4333-8444-555555555555";
@@ -34,7 +34,7 @@ function fakeWorld({ begin, stripe, record, mark } = {}) {
   return { fetch, calls };
 }
 const post = (body, headers = {}) => new Request("https://fn.example.invalid/stripe-checkout", {
-  method: "POST", headers: { origin: "https://aalshalfi.github.io", authorization: "Bearer guest-anon", "content-type": "application/json", ...headers },
+  method: "POST", headers: { origin: "https://aalshalfi.github.io", authorization: "Bearer caller.jwt.token", "content-type": "application/json", ...headers },
   body: JSON.stringify(body),
 });
 
@@ -77,7 +77,7 @@ test("checkout: the caller's own token asks the database, then one idempotent se
   assert.deepEqual(await res.json(), { url: "https://checkout.stripe.com/c/pay/cs_test_a1B2c3", session_id: "cs_test_a1B2c3" });
   assert.equal(res.headers.get("access-control-allow-origin"), "https://aalshalfi.github.io");
   const [begin, stripe, record] = w.calls;
-  assert.equal(begin.headers.Authorization, "Bearer guest-anon", "azal_stripe_begin runs as the caller, not as the service role");
+  assert.equal(begin.headers.Authorization, "Bearer caller.jwt.token", "azal_stripe_begin runs as the caller, not as the service role");
   assert.deepEqual(JSON.parse(begin.body), { p_order: ORDER, p_guest_email: "amal@example.invalid" });
   assert.equal(stripe.headers.Authorization, "Bearer " + env.STRIPE_SECRET_KEY);
   assert.equal(stripe.headers["Idempotency-Key"], `azal-checkout-${ORDER}-4972`);
@@ -178,4 +178,11 @@ test("a database refusal is a visible 400; a database outage is a 500 so Stripe 
   assert.equal(r.status, 400); assert.equal((await r.json()).error, "amount_mismatch");
   r = await createWebhookHandler({ env, fetch: mk(503, "upstream timeout").fetch, now: () => NOW, log: quiet })(await signed(event()));
   assert.equal(r.status, 500);
+});
+
+test("a guest's publishable key is not forwarded as a token; a member's JWT is", async () => {
+  assert.equal(callerJwt("Bearer sb_publishable_6_VggE_-6rXdkjZg7Q3lnw"), "");
+  assert.equal(callerJwt("Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1In0.c2ln"), "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1In0.c2ln");
+  assert.equal(callerJwt(null), "");
+  assert.equal(callerJwt("Bearer a.b.c d"), "");
 });
