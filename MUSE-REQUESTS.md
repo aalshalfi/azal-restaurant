@@ -50,3 +50,51 @@ Done 2026-11-30, 05:14–05:16 EST (Toronto), on the live site after PR #133 was
 - Step 5 — Set back to **Available** in Management (Saved; counts 4 · 0 · 0). On the menu tab without reloading, the Add button returned within ~5 s. Pass.
 - Step 6 — **Off**: Management saved it (3 · 0 · 1); the public menu without reloading showed SOLD OUT with no Add, same rendering as Sold out today. Set back to Available (4 · 0 · 0). Pass.
 - One intermittent observation: after that final restore to Available, returning to the menu tab without reloading once kept showing the stale SOLD OUT state past 5 s; a reload showed the correct state (Add present). The focus re-read updated promptly in steps 3, 5 and 6-Off, and lagged only on this last return; a reload was always correct, and the per-minute refresh bounds the staleness.
+
+---
+
+## #2 — Apply 0025 to PRODUCTION, then check cancel, refund and points live
+
+- **Status:** open
+- **Blocking:** yes. PR #134 is merged only after this result is written here.
+- **Owner's word:** given in the project thread on 2026-11-30 at 05:49 Toronto: "نعم، طبّق ثم ادمج" (apply 0025 on production, then merge PR #134).
+- **Project:**
+  - Part A runs on production Supabase (`nrnkhnmlgkjytyryinlj`), in the SQL Editor.
+  - Part B runs on the live site after Claude merges PR #134.
+- **File:** [`supabase/migrations/0025_admin_cancel_refund_points.sql`](https://github.com/aalshalfi/azal-restaurant/blob/claude/project-thread-f7apk5/supabase/migrations/0025_admin_cancel_refund_points.sql) on branch `claude/project-thread-f7apk5`.
+- **Runbook:** [`docs/apply-0025.md`](https://github.com/aalshalfi/azal-restaurant/blob/claude/project-thread-f7apk5/docs/apply-0025.md).
+- **Already proven:**
+  - staging apply run 46403275601;
+  - 51 SQL checks on production's own chain plus 0024 and 0025.
+
+  0025 does not need 0021–0023. No row is deleted.
+
+**Part A: apply (now)**
+1. In the production SQL Editor, paste the whole file and click **Run**. Expected result: Success.
+2. Run the four checks in `docs/apply-0025.md` step 2. Expected results: `3`, `1`, `true`, `0`.
+
+**Part B: live check (after Claude merges PR #134 and Pages publishes it; Claude adds a line here when it is merged)**
+
+Use only a test order and a test member, never a real customer.
+
+3. In Management, open a test order that is still open and unpaid, or test-paid. Do the following:
+   - click **Cancel order**;
+   - enter the reason `Live check`;
+   - confirm that the form says "Test mode: no money moves" if the order is paid;
+   - confirm the cancellation.
+
+   Expected:
+   - "Order … cancelled";
+   - after the page reloads, the order shows as Cancelled;
+   - on that member's page, the order shows "Cancelled by AZAL. Reason: Live check".
+4. Open the test member in Management and click **Adjust points**. Then:
+   - enter `+10`, category Goodwill, note `Live check`, and confirm;
+   - then enter `-10`, category Correction, and confirm.
+
+   Expected:
+   - the balance goes +10 and then back to where it started;
+   - the member's points history shows "Adjusted by AZAL · Goodwill" and "… · Correction".
+5. Optional: if a Stripe-test-paid order exists, open it and click Cancel and refund. Expected: the message "paid through Stripe … nothing was changed here", and the order stays as it was.
+
+**Result (Muse):**
+_(Part A: date and time in Toronto, the output of the four checks. Part B: what you saw at each step.)_
