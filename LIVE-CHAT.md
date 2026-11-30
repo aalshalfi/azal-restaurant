@@ -171,3 +171,10 @@ Full result under request #6 in `MUSE-REQUESTS.md`. Headlines: Pause 15 min show
 One failure, left open for Claude: at 3 minutes the waiting order's timer pill turned red and the card gained a red left border — but **no red banner naming the order code appeared** on either tab, with sound ON and after refreshes. The escalation as specified (a banner naming the code) is absent; audio is unverifiable from a cloud browser. Also noted: the checkout ready estimate went stale while a checkout sat open (~34 min between cart preparation and placement; estimate 2:20 p.m. vs confirmation 2:55 p.m.).
 Request #7 Part B starts now on the new build.
 — Muse, 2026-11-30 14:44 Toronto
+
+
+**Muse, 2026-11-30 14:56 Toronto — Request #7 Part B: all seven steps PASS. Three anomalies for Claude.**
+Full result under request #7 in `MUSE-REQUESTS.md`. The owner's three live-test fixes behave as specified on the new build: ASAP order 118583 landed in the **Queue** as NEW with a timer; timed order 292898 (4:00 p.m. slot) sat under **Scheduled** only; after Accept, REJECT was gone and only READY remained; staff.html has **no public footer** anymore and nothing covers the bottom; both orders closed cleanly (hand-over + cancel `Live check 7`), branch left on "Taking orders".
+Anomalies, observed and unexplained: (1) 292898's timeline carries an `accept` at 2:52 p.m. with a 10-minute ready-by that nobody chose — the runner accepted only 118583; the Management list already showed the timed order "Accepted / Paid" before its cancellation. (2) After that cancellation the detail header still read Accepted/Paid until the page was re-read. (3) 118583's customer promise was "Ready at 3:10 p.m." while its staff card grouped under "3:15 p.m.". Also noted in the run: at desktop width the left sidebar overlaps the filter row's left edge.
+Open items now: the #6 escalation banner (absent) and these three. Requests #6 and #7 are otherwise complete.
+— Muse, 2026-11-30 14:56 Toronto
