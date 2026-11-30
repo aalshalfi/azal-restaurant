@@ -184,3 +184,20 @@ So display and reality disagree, and the customer pays for the disagreement with
 ## Owner's note — the real menu and its sections, 2026-11-30, 10:25 Toronto
 
 Build on **our real menu**, not the provisional sample set. The real menu is 45 items in 7 sections — Special Offers, Appetizers, Yemeni Breakfast, Main Dishes, Mandi Burrito, Desserts, Beverages — as recorded in `MENU-DATA.md` and `supabase/seed/azal-menu-real.sql`. The admin Menu area must be organised by those same sections, so the manager works in the menu's own structure. The nine-dish provisional set and its ad-hoc categories (Stews / Small plates / Rice / Traditional / Sides / Drinks) are scaffolding, not the structure to build on.
+
+## Owner's reference brief — how Uber Eats Manager is organised, item by item (2026-11-30)
+
+The owner asked that the working model be described plainly, from a real merchant account's daily use (structure only — no names, no figures). This is the benchmark for AZAL's admin and ordering flow; `UBER-REFERENCE.md` holds the documented detail. Orders and menu availability are the heart of it.
+
+1. **Two doors.** *Manager* (web) is the business back office: menu, users, settings, money, reports. *Orders* (app) is the live counter: it only receives and works orders. Two separate credentials; the Orders identity belongs to the branch, and Manager controls it (shows its username, resets its password).
+2. **Home.** Today at a glance: orders and sales so far, and an issues list that needs a human (missed/problem orders, items running out). Nothing decorative.
+3. **Orders.** One queue by state: New → In Progress → Ready → History (nothing disappears; history is complete). Opening an order shows items with their modifiers, the customer's note, and the money. Accepting asks for a prep time. A new order that is not confirmed in time escalates (sound + timeout) — the kitchen cannot silently miss an order. Cancel/refund paths exist with reasons, and the customer sees the outcome.
+4. **Menu (Menu Maker).** Three levels: **menus** (a menu has days/hours — e.g. breakfast vs all-day) → **categories** attached to a menu, in display order → **items** (name, description, price, photo, tax, type). Each item carries **modifier groups** (required or optional, min/max choices, priced options). Items have their own hours when needed. A photo can be *pending approval* — the item is not fully live until it clears.
+5. **Availability, in service.** Any item can be marked sold out from the menu side and from the Orders side; sold-out is a state with a scope (today / until turned back), and the store itself can be paused. The customer app simply stops offering what is out — a sold-out item is not presented as orderable.
+6. **Customers & reviews.** Ratings and reviews in one list, replyable; the store's score is the rolling result of real orders.
+7. **Marketing.** Campaigns in one place: offers (buy-one-get-one, percentage off, spend-X-get-Y, free item with a spend threshold) each with dates, audience (new/all), budget cap; and ads with a daily budget. Every campaign reports its own sales, orders and cost.
+8. **Payments.** Earnings broken into lines (sales, taxes, fees by type, marketing, adjustments) for any period; payouts settle weekly with a statement per week. Every number on the summary can be traced to its line.
+9. **Performance.** A funnel with real counts: store views → menu views → added to cart → placed orders, plus top items by units and revenue, and peak hours. Decisions (hours, menu pushes) are made from this screen.
+10. **Settings & users.** Roles are few and hard-edged: Admin (everything, incl. money, tax, users, settings), Manager (operations; no payment/tax data, no inviting managers), Staff (menu/photos and analytics; no money, users, settings or marketing). Store hours and holiday hours live here.
+
+Mapping the owner expects: AZAL's Today ≈ 2+9, Orders ≈ 3, Menu ≈ 4+5 (organised by our real sections, per the note above), Guests ≈ 6, Growth ≈ 7, Reports ≈ 8+9, Settings ≈ 10. Where AZAL deliberately differs (pickup-only, Majlis points), the difference should be a recorded decision, not drift.
