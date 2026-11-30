@@ -67,7 +67,7 @@
       },
       async list() {
         // T-02: contact_phone (0010) so the kitchen can call; one fallback for a server without 0010 (400, unknown column).
-        const q = (extra) => "select=id,order_code,user_id,pickup_slot,scheduled_for,customer_note,fulfilment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
+        const q = (extra) => "select=id,order_code,user_id,pickup_slot,scheduled_for,customer_note,fulfilment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot,order_item_options(quantity,option_name_en_snapshot,option_name_fr_snapshot))" +
           "&branch_slug=eq." + encodeURIComponent(branch) + "&payment_status=eq.paid&fulfilment_status=not.in.(handed_over,cancelled)&order=pickup_slot.asc.nullslast,placed_at.asc,id.asc";
         try { return await fetchAllPages(q(",contact_phone"), "queue_limit_reached"); }
         catch (e) { if (e.status !== 400) throw e; return fetchAllPages(q("").replace("order_code,", ""), "queue_limit_reached"); }
@@ -104,6 +104,13 @@
   const locOf = () => ({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" })[lang()];
   const L = (k, v) => { let s = S[lang()][k] || S.en[k] || k; for (const x in v || {}) s = s.replace("{" + x + "}", v[x]); return s; };
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // 0023: what the kitchen must make — the size, the extras and what to leave off — under each dish.
+  // Rows describe ONE dish of the line, so "Extra Sahawiq ×2" on a line of 3 means two with each.
+  const optionsLine = (i) => {
+    const ops = Array.isArray(i.order_item_options) ? i.order_item_options : [];
+    if (!ops.length) return "";
+    return '<small class="staff-options">' + ops.map(o => esc(lang() === "fr" ? o.option_name_fr_snapshot || o.option_name_en_snapshot : o.option_name_en_snapshot) + (Number(o.quantity) > 1 ? " ×" + esc(o.quantity) : "")).join(" · ") + '</small>';
+  };
   const tf = (d, o) => new Intl.DateTimeFormat(locOf(), Object.assign({ hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" }, o)).format(d);
   // Same bidi rule as script.js (F-WALK-3): in Arabic every price is a left-to-right isolate.
   const money = (c) => { const s = new Intl.NumberFormat(locOf(), { style: "currency", currency: "CAD" }).format(c / 100); return lang() === "ar" ? "\u2066" + s.replace(/\u200f/g, "") + "\u2069" : s; };
@@ -154,7 +161,7 @@
       '<a href="#history" data-staff-view="history"' + (activeView === "history" ? ' aria-current="page"' : "") + '>' + esc(L("history")) + '</a></nav>';
     const ticket = (r) => {
       const action = NEXT[r.fulfilment_status];
-      const items = (r.order_items || []).map(i => '<li><strong>' + esc(i.quantity) + '×</strong> ' + esc(lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot) + '</li>').join("");
+      const items = (r.order_items || []).map(i => '<li><strong>' + esc(i.quantity) + '×</strong> ' + esc(lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot) + optionsLine(i) + '</li>').join("");
       return '<article class="staff-order is-' + esc(r.fulfilment_status) + '"><header><span class="staff-code">' + esc(code(r)) + '</span><span class="staff-who">' + esc(r.user_id ? L("member") : L("guest")) + '</span>' +
         (r.contact_phone ? '<a class="staff-phone" dir="ltr" href="tel:' + esc(r.contact_phone) + '" aria-label="' + esc(L("call")) + ' ' + esc(r.contact_phone) + '">' + esc(r.contact_phone) + '</a>' : "") +
         '<span class="staff-status">' + esc(L("s_" + r.fulfilment_status)) + '</span></header><ul class="staff-items">' + items + '</ul>' +
@@ -186,7 +193,7 @@
     const summary = today;
     const summaryText = summary ? ["AZAL · " + (summary.local_date || ""), L("netCollectedSales") + ": " + money(summary.net_collected_cents), L("ordersCount") + ": " + summary.order_count, L("placedCount") + ": " + summary.placed_count, L("acceptedCount") + ": " + summary.accepted_count, L("preparingCount") + ": " + summary.preparing_count, L("readyCount") + ": " + summary.ready_count, L("collectedCount") + ": " + summary.collected_count, L("cancelledCount") + ": " + summary.cancelled_count].join("\n") : "";
     const historyCards = historyRows.map(r => {
-      const items = (r.order_items || []).map(i => '<li><strong>' + esc(i.quantity) + '×</strong> ' + esc(lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot) + '</li>').join("");
+      const items = (r.order_items || []).map(i => '<li><strong>' + esc(i.quantity) + '×</strong> ' + esc(lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot) + optionsLine(i) + '</li>').join("");
       return '<article class="staff-history-order"><header><span class="staff-code">' + esc(code(r)) + '</span><span class="staff-status">' + esc(L("s_" + r.fulfilment_status)) + '</span><time>' + esc(tf(new Date(r.placed_at))) + '</time></header><ul class="staff-items">' + items + '</ul></article>';
     }).join("");
     const historyScreen = '<section class="staff-shell-screen staff-history-screen" id="staffScreen-history"' + (activeView === "history" ? "" : " hidden") + '><section class="staff-summary-panel"><h2>' + esc(L("summary")) + '</h2>' +

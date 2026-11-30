@@ -522,7 +522,18 @@ const cart = loadCart();
 function persistCart(){try{localStorage.setItem("azal-demo-cart-v1",JSON.stringify([...cart.entries()]))}catch{}}
 const $ = id => document.getElementById(id);
 function announce(msg){const s=document.getElementById("cartStatus");if(!s)return;s.textContent="";if(typeof setTimeout==="function")setTimeout(()=>{s.textContent=msg},50);else s.textContent=msg;}
-const dishName=id=>localizedProduct(products.find(p=>p.id===String(id))).name;
+// 0023 options: a cart key is the dish id, or "<dish id>~<options>" for a dish with chosen options
+// (dish-options.js). Every lookup goes through cartItemId so a configured dish is never mistaken for an unknown one.
+const OPT=window.AZALOptions||null;
+const cartItemId=k=>OPT?OPT.itemId(k):String(k);
+const productOf=k=>products.find(p=>p.id===cartItemId(k));
+const lineSel=k=>OPT?OPT.effectiveSel(productOf(k),k):new Map();
+const lineUnitCents=k=>{const p=productOf(k);return p?(OPT?OPT.unitCents(p,lineSel(k)):p.priceCents):0};
+// What place_order receives: a plain id for a dish with options stands for its menu version, so it is
+// sent with that version's choices spelled out (the server never guesses a size).
+function cartForOrder(){return new Map([...cart.entries()].map(([k,q])=>{const p=productOf(k);if(!OPT||!p||!OPT.hasOptions(p)||OPT.parseKey(k).sel.size)return [k,q];return [OPT.keyOf(p.id,OPT.defaults(p)),q]}))}
+const inCart=id=>[...cart.keys()].some(k=>cartItemId(k)===String(id));
+const dishName=id=>localizedProduct(productOf(id)).name;
 // F-WALK-3 (lead walk 22:05): in Arabic the bidi algorithm scrambled "24.99 CA$" into "$CA 24.99" in the sticky bar and
 // cart lines. Every price is now its own left-to-right isolate (LRI ... PDI), with Intl's leading RLM removed.
 const money = n => {const s=new Intl.NumberFormat(locale(),{style:"currency",currency:"CAD"}).format(n);return language==="ar"?"\u2066"+s.replace(/\u200f/g,"")+"\u2069":s};
@@ -551,15 +562,16 @@ function renderProducts(category="All",query=""){
  productGrid.innerHTML=shown.length?shown.map(p=>{const v=localizedProduct(p);const out=p.available===false;
   // Sold Out is shown, not hidden: a guest who saw the dish yesterday can see it is sold out today
   // rather than wondering whether it is gone. The button goes away; the dish does not.
-  return `<article class="product-card${out?" is-sold-out":""}" data-slug="${escHtml(p.slug)}"><div class="product-image"><img src="${escHtml(safeImg(p.image))}" alt="${escHtml(v.name)}" width="900" height="675" loading="lazy" decoding="async"></div>${out?`<span class="product-tag product-tag-out">${t("soldOut")}</span>`:v.tag?`<span class="product-tag">${escHtml(v.tag)}</span>`:""}<div class="product-info"><span class="product-category">${escHtml(v.type)}</span><h3>${escHtml(v.name)}</h3>${v.say?`<p class="say-it"><span class="say-label">${t("sayIt")}</span> <span class="say-sound">${escHtml(v.say)}</span></p>`:""}<p>${escHtml(v.description)}</p>${v.story?`<p class="dish-story">${escHtml(v.story)}</p>`:""}<div class="product-bottom"><span class="product-price">${money(p.price)}</span>${out?`<span class="sold-out-note">${t("soldOut")}</span>`:`<button class="add-button" data-add="${escHtml(p.id)}">${cart.has(p.id)?t("added"):t("add")}</button>`}</div></div></article>`}).join(""):`<p class="no-products">${t("noResults")}</p>`;
+  return `<article class="product-card${out?" is-sold-out":""}" data-slug="${escHtml(p.slug)}"><div class="product-image"><img src="${escHtml(safeImg(p.image))}" alt="${escHtml(v.name)}" width="900" height="675" loading="lazy" decoding="async"></div>${out?`<span class="product-tag product-tag-out">${t("soldOut")}</span>`:v.tag?`<span class="product-tag">${escHtml(v.tag)}</span>`:""}<div class="product-info"><span class="product-category">${escHtml(v.type)}</span><h3>${escHtml(v.name)}</h3>${v.say?`<p class="say-it"><span class="say-label">${t("sayIt")}</span> <span class="say-sound">${escHtml(v.say)}</span></p>`:""}<p>${escHtml(v.description)}</p>${v.story?`<p class="dish-story">${escHtml(v.story)}</p>`:""}<div class="product-bottom"><span class="product-price">${money(p.price)}</span>${out?`<span class="sold-out-note">${t("soldOut")}</span>`:`<span class="product-actions">${OPT&&OPT.hasOptions(p)&&OPT.label?`<button class="options-button" type="button" data-options="${escHtml(p.id)}">${escHtml(OPT.label("customize"))}</button>`:""}<button class="add-button" data-add="${escHtml(p.id)}">${inCart(p.id)?t("added"):t("add")}</button></span>`}</div></div></article>`}).join(""):`<p class="no-products">${t("noResults")}</p>`;
 }
 // F-CHK-2 (owner 21:58): Ontario HST 13% as its own line. Same arithmetic as the server's place_order (0004):
 // cents, tax = (subtotal x 1300 + 5000) / 10000 rounded half-up, total = subtotal + tax. Sample prices are tax-exclusive.
 const HST_BPS=1300;
 // F-OWN-4: a Majlis points reward (cents, chosen in the live checkout) comes off before HST, as the server (0006) does.
-function cartTotals(entries,discount=0){const sub=entries.reduce((s,[id,qty])=>{const p=products.find(x=>x.id===String(id));return p?s+p.priceCents*qty:s},0);const disc=Math.max(0,Math.min(Number(discount)||0,sub));const tax=Math.floor(((sub-disc)*HST_BPS+5000)/10000);return {sub,disc,tax,grand:sub-disc+tax}}
+function cartTotals(entries,discount=0){const sub=entries.reduce((s,[id,qty])=>{const p=productOf(id);return p?s+lineUnitCents(id)*qty:s},0);const disc=Math.max(0,Math.min(Number(discount)||0,sub));const tax=Math.floor(((sub-disc)*HST_BPS+5000)/10000);return {sub,disc,tax,grand:sub-disc+tax}}
 const negMoney=v=>{const s=money(v);return s.startsWith("\u2066")?"\u2066\u2212"+s.slice(1):"\u2212"+s};
 function renderCart(){
+ normalizeCart();
  const entries=[...cart.entries()], count=entries.reduce((sum,[,qty])=>sum+qty,0);
  const tt=cartTotals(entries), total=tt.sub/100;
  // One set of numbers everywhere (ChatGPT #58 CX-1): with a reward chosen, the drawer's HST and total match the sheet.
@@ -575,10 +587,10 @@ function renderCart(){
  if(stickyCartTotal)stickyCartTotal.textContent=money(total);
  // Ordering needs database ids the server can price. If the menu did not load, or a dish in the
  // cart has just sold out, the cart is kept and the checkout is refused with a reason.
- const blocked=!orderingPossible()||entries.some(([id])=>{const p=products.find(x=>x.id===String(id));return !p||p.available===false});
+ const blocked=!orderingPossible()||entries.some(([id])=>{const p=productOf(id);return !p||p.available===false});
  if(checkoutButton){checkoutButton.disabled=count===0||blocked;checkoutButton.title=blocked&&count?t(orderingPossible()?"soldOutInCart":"menuUnavailable"):""}
 
- if(cartItems)cartItems.innerHTML=entries.length?entries.map(([id,qty])=>{const p=products.find(x=>x.id===String(id));if(!p)return "";const v=localizedProduct(p);return `<div class="cart-row"><div><strong>${escHtml(v.name)}</strong><small>${money(p.price)} ${t("each")} · ${money(p.price*qty)}</small></div><div class="quantity-controls"><button data-change="${escHtml(id)}" data-delta="-1" aria-label="${t("removeOne")}">−</button><span>${qty}</span><button data-change="${escHtml(id)}" data-delta="1" aria-label="${t("addOne")}">+</button></div></div>`}).join(""):`<p class="empty-cart">${t("emptyCart")}</p>`;
+ if(cartItems)cartItems.innerHTML=entries.length?entries.map(([id,qty])=>{const p=productOf(id);if(!p)return "";const v=localizedProduct(p);const unit=lineUnitCents(id)/100;const opts=OPT?OPT.describe(p,lineSel(id),language,new Intl.NumberFormat(locale())):"";return `<div class="cart-row"><div><strong>${escHtml(v.name)}</strong>${opts?`<small class="cart-options">${escHtml(opts)}</small>`:""}<small>${money(unit)} ${t("each")} · ${money(unit*qty)}</small></div><div class="quantity-controls"><button data-change="${escHtml(id)}" data-delta="-1" aria-label="${t("removeOne")}">−</button><span>${qty}</span><button data-change="${escHtml(id)}" data-delta="1" aria-label="${t("addOne")}">+</button></div></div>`}).join(""):`<p class="empty-cart">${t("emptyCart")}</p>`;
  persistCart();
 }
 function openCart(){if(!cartDrawer||!backdrop)return;
@@ -594,7 +606,10 @@ const AZAL_MENU=window.AZAL_MENU||null;
 const orderingPossible=()=>Boolean(AZAL_MENU&&AZAL_MENU.orderable);
 // Drop cart rows the menu no longer carries: a dish the owner retired, or a cart saved back when the
 // storefront numbered its own dishes. The guest keeps everything that is still on the menu.
-function pruneCart(){let dropped=0;for(const id of [...cart.keys()])if(!products.some(p=>p.id===String(id))){cart.delete(id);dropped++}if(dropped)persistCart();return dropped}
+function pruneCart(){let dropped=0;for(const id of [...cart.keys()])if(!productOf(id)){cart.delete(id);dropped++}if(dropped)persistCart();normalizeCart();return dropped}
+// A line for a dish with options is kept in line with the dish: a plain add from elsewhere (a shared tray,
+// Sufra for N) takes the dish's first required choices, which the cart line then shows. Nothing is hidden.
+function normalizeCart(){if(!OPT||!products.length)return;for(const [k,q] of [...cart.entries()]){const p=productOf(k);if(!p)continue;const nk=OPT.normalizeKey(p,k);if(nk===k)continue;cart.delete(k);if(nk)cart.set(nk,Math.min(50,(cart.get(nk)||0)+q))}}
 // Applying the menu is a synchronous seam, so the tests can hand the page a menu without a network.
 function applyMenu(items){
  products=Array.isArray(items)?items:[];
@@ -619,7 +634,7 @@ async function loadMenu(){
 }
 if(!primeMenuSync()){renderProducts();renderCart();loadMenu()}
 
-productGrid?.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const id=String(b.dataset.add);const item=products.find(x=>x.id===id);if(!item||item.available===false)return;cart.set(id,(cart.get(id)||0)+1);renderCart();announce(t("cartLive").replace("{dish}",dishName(id)));const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",search?.value||"");});
+productGrid?.addEventListener("click",e=>{const b=e.target.closest("[data-add]")||e.target.closest("[data-options]");if(!b)return;const ask=!b.dataset.add;const id=String(b.dataset.add||b.dataset.options);const item=products.find(x=>x.id===id);if(!item||item.available===false)return;const put=key=>{cart.set(key,(cart.get(key)||0)+1);renderCart();announce(t("cartLive").replace("{dish}",dishName(key)));const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",search?.value||"");productGrid.querySelector(`[data-add="${id}"]`)?.focus()};if(OPT&&OPT.hasOptions(item)&&typeof OPT.open==="function"&&(ask||OPT.needsChoice(item))){OPT.open(item,{onAdd:put,returnTo:b});return}put(id);});
 cartItems?.addEventListener("click",e=>{const b=e.target.closest("[data-change]");if(!b)return;const id=String(b.dataset.change),next=(cart.get(id)||0)+Number(b.dataset.delta);if(next<=0){cart.delete(id);announce(t("cartLiveRemoved").replace("{dish}",dishName(id)));}else cart.set(id,next);renderCart();const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",search?.value||"")});
 tabs?.addEventListener("click",e=>{const b=e.target.closest("button[data-category]");if(!b)return;tabs.querySelectorAll("button").forEach(x=>{const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});sufraCompass?.querySelectorAll("button[data-sufra-category]").forEach(x=>{const active=x.dataset.sufraCategory===b.dataset.category;x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});activeGuide=["Traditional","Rice","Sides"].includes(b.dataset.category)?b.dataset.category:null;if(sufraStatus)sufraStatus.textContent=["Traditional","Rice","Sides"].includes(b.dataset.category)?t("sufraStatus"+b.dataset.category):t("sufraStatusInitial");renderProducts(b.dataset.category,search?.value||"")});
 search?.addEventListener("input",e=>{if(activeGuide&&e.target.value.trim()){activeGuide=null;sufraCompass?.querySelectorAll("button[data-sufra-category]").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});tabs?.querySelectorAll("button[data-category]").forEach(x=>{const active=x.dataset.category==="All";x.classList.toggle("active",active);x.setAttribute("aria-pressed",String(active))});if(sufraStatus)sufraStatus.textContent=t("sufraStatusInitial")}const active=tabs?.querySelector("button.active");renderProducts(active?.dataset.category||"All",e.target.value)});
@@ -720,7 +735,7 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="pickupMore"){p
 /* "Eat it the Yemeni way" serving-ritual PREVIEW (Claude). Rules = docs/serving-ritual.md; DRAFT until the kitchen confirms. Inert. */
 function ritualKeys(ids){
  // Slugs again: the ritual describes kinds of dish, so it must not depend on menu numbering.
- const slugs=new Set(ids.map(id=>{const p=products.find(x=>x.id===String(id));return p?p.slug:""}));
+ const slugs=new Set(ids.map(id=>{const p=products.find(x=>x.id===String(id).split("~")[0]);return p?p.slug:""}));
  const has=slug=>slugs.has(slug),out=[];
  const stew=has("yemeni-fahsa")||has("yemeni-saltah"),platter=has("lamb-mandi")||has("chicken-mandi")||has("lamb-haneeth"),bread=has("sahawiq-fresh-bread"),chai=has("adeni-chai"),juice=has("fresh-mango-juice");
  if(!stew&&!platter&&!bread)return [];

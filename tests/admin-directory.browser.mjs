@@ -53,6 +53,9 @@ async function open({role="admin",lang="en",width=390}={}){
 }
 for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  const {page,requests}=await open({lang,width});
+ // Wait for the directory and order rows themselves, not a fixed delay (CI run 46322203152 read the text
+ // before the directory page RPC had rendered). A real failure still shows: the checks below read what is there.
+ await page.waitForFunction(()=>{const t=document.querySelector("#adminRoot")?.textContent||"";return t.includes("amal@example.invalid")&&t.includes("402913")},null,{timeout:5000}).catch(()=>{});
  const text=await page.textContent("#adminRoot");
  const directory=lang==="en"?"Customer directory":lang==="fr"?"Répertoire des clients":"دليل العملاء";
  const orders=lang==="en"?"All orders":lang==="fr"?"Toutes les commandes":"جميع الطلبات";

@@ -1150,3 +1150,39 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .product-card.is-sold-out .product-image img{filter:grayscale(1)}
 .product-tag-out{background:var(--clay);color:var(--ivory)}
 .sold-out-note{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--clay)}
+
+/* 0023 dish options and extras (dish-options.js). A bottom sheet on a phone, a centred card on a wide
+   screen. The choices scroll inside the sheet; the title and the Add button stay in view, so the sheet
+   is never a scroll trap and the price is always visible. */
+.dish-options-backdrop{position:fixed;inset:0;z-index:40;background:rgba(20,10,4,.6);display:flex;align-items:flex-end;justify-content:center}
+.dish-options{width:100%;max-width:520px;max-height:calc(100dvh - 24px);background:var(--ivory);display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(20,10,4,.25)}
+@media(min-width:801px){.dish-options-backdrop{align-items:center;padding:24px}.dish-options{max-height:calc(100dvh - 48px)}}
+.dish-options-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 22px 12px;border-bottom:1px solid #dfcfbb}
+.dish-options-title{font-size:28px;line-height:1.15;margin:0;overflow-wrap:anywhere}
+.dish-options-close{background:none;border:0;font-size:30px;line-height:1;color:var(--brown);min-width:44px;min-height:44px}
+.dish-options-groups{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 22px 12px;flex:1 1 auto}
+.dish-options-group{border:0;margin:14px 0 0;padding:0}
+.dish-options-group legend{font-weight:700;font-size:14px;padding:0}
+.dish-options-rule{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.dish-options-choice{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;border-bottom:1px solid #eadccb;font-size:14px;cursor:pointer}
+.dish-options-choice input{width:20px;height:20px;margin:0;accent-color:var(--clay);flex:0 0 auto}
+.dish-options-choice input:disabled+.dish-options-name{color:#a8988a}
+.dish-options-name{flex:1;overflow-wrap:anywhere}
+.dish-options-price{font-weight:700;white-space:nowrap}
+.dish-options-qty{cursor:default}
+.dish-options-steps{display:inline-flex;align-items:center;gap:8px}
+.dish-options-step{width:36px;height:36px;border:1px solid #cbb79f;background:transparent;color:var(--brown);font-size:18px}
+.dish-options-step:disabled{opacity:.35;cursor:not-allowed}
+.dish-options-count{min-width:1.5em;text-align:center;font-weight:700}
+.dish-options-foot{padding:12px 22px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #dfcfbb;background:var(--ivory)}
+.dish-options-error{color:var(--clay);font-size:13px;margin:0 0 8px;min-height:0}
+.dish-options-error:empty{display:none}
+.dish-options-add{width:100%}
+.dish-options-close:focus-visible,.dish-options-step:focus-visible,.dish-options-choice input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cart-row small.cart-options{color:var(--brown);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.co-rc-options{color:var(--muted);font-size:12px}
+.staff-options{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.product-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.options-button{border:0;background:transparent;color:var(--clay);padding:10px 4px;font-size:12px;letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px}
+.options-button:hover{color:var(--brown)}
+.options-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}

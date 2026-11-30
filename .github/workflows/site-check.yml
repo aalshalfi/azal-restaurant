@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: for f in script.js auth.js supabase-config.js reservation-config.js admin.js admin-team.js admin-shell.js role-door.js staff.js; do if [ -f "$f" ]; then node --check "$f"; fi; done
+        run: for f in script.js auth.js supabase-config.js reservation-config.js admin.js admin-team.js admin-shell.js role-door.js staff.js dish-options.js checkout.js supabase/functions/_shared/stripe-core.mjs; do if [ -f "$f" ]; then node --check "$f"; fi; done
       - name: Runtime smoke test (language switch, menu, cart)
         run: node --test tests/*.test.mjs
       - name: Check all page markup and bilingual menu/account hooks
@@ -130,6 +130,10 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v5
+      - name: Set up Node (the journey test drives the shipped client and Edge Function code)
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
@@ -366,6 +370,51 @@ jobs:
             exit 1
           fi
           echo "PASS: the \$20,000 order overflows without 0021 and is priced correctly with it"
+          # 0023: options priced on the server + Stripe test mode, on the owner's whole chain: 0022's test-payment
+          # guard first (owner's order), then 0023 applied TWICE (idempotency), then the behaviour file.
+          createdb -h 127.0.0.1 -U postgres azal_options
+          OP='postgresql://postgres:postgres@127.0.0.1:5432/azal_options'
+          psql "$OP" -X -v ON_ERROR_STOP=1 -f tests/sql/supabase-stub.sql
+          psql "$OP" -X -v ON_ERROR_STOP=1 -f docs/schema-reference/0001_azal_staging_baseline.sql
+          for migration in 0002_p2_fixes.sql 0003_membership_provisioning.sql 0004_ordering_functions.sql 0005_reservations.sql 0006_points_redeem.sql 0007_points_increments.sql 0008_profile_contact.sql 0009_order_notifications.sql 0010_order_contact_phone.sql 0012_kitchen_reject.sql 0013_member_number.sql 0014_admin_customer_directory.sql; do
+            psql "$OP" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          psql "$OP" -X -v ON_ERROR_STOP=1 -c "insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000a0','info@azalrestaurant.com',now()) on conflict (id) do nothing"
+          psql "$OP" -X -v ON_ERROR_STOP=1 -c "insert into public.user_roles(user_id,role) values ('00000000-0000-0000-0000-0000000000a0','admin') on conflict do nothing"
+          for migration in 0015_admin_team_access.sql 0016_t14_service_role_grants.sql 0017_reporting_aggregation.sql 0019_order_code.sql 0018_claim_links_orders.sql 0020_menu_trilingual.sql 0021_tip_and_hst.sql 0022_test_payments_guard.sql 0023_options_and_stripe_test.sql 0023_options_and_stripe_test.sql; do
+            psql "$OP" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          DATABASE_URL="$OP" bash tests/sql/run-one.sh tests/sql/options-stripe-behaviour.sql
+          # The whole journey on the same chain with the owner's real menu and option seeds (each seed
+          # applied twice): shipped checkout.js -> place_order -> stripe-checkout -> signed webhook ->
+          # kitchen hand-over -> points claim. Stripe is faked; nothing leaves the runner.
+          createdb -h 127.0.0.1 -U postgres -T azal_options azal_journey
+          JR='postgresql://postgres:postgres@127.0.0.1:5432/azal_journey'
+          for seed in azal-menu-real.sql azal-menu-options.sql azal-menu-options.sql; do
+            psql "$JR" -X -v ON_ERROR_STOP=1 -f "supabase/seed/$seed"
+          done
+          DATABASE_URL="$JR" node tests/sql/stripe-journey.mjs
+          # The pinning half: on the chain WITHOUT 0023 (0022's guard included), place_order v4 silently prices a
+          # Half chicken as a Quarter. If this stops reproducing, the 0023 fix is no longer pinned.
+          createdb -h 127.0.0.1 -U postgres azal_pre22
+          P22='postgresql://postgres:postgres@127.0.0.1:5432/azal_pre22'
+          psql "$P22" -X -v ON_ERROR_STOP=1 -f tests/sql/supabase-stub.sql
+          psql "$P22" -X -v ON_ERROR_STOP=1 -f docs/schema-reference/0001_azal_staging_baseline.sql
+          for migration in 0002_p2_fixes.sql 0003_membership_provisioning.sql 0004_ordering_functions.sql 0005_reservations.sql 0006_points_redeem.sql 0007_points_increments.sql 0008_profile_contact.sql 0009_order_notifications.sql 0010_order_contact_phone.sql 0012_kitchen_reject.sql 0013_member_number.sql 0014_admin_customer_directory.sql; do
+            psql "$P22" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          psql "$P22" -X -v ON_ERROR_STOP=1 -c "insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-0000000000a0','info@azalrestaurant.com',now()) on conflict (id) do nothing"
+          psql "$P22" -X -v ON_ERROR_STOP=1 -c "insert into public.user_roles(user_id,role) values ('00000000-0000-0000-0000-0000000000a0','admin') on conflict do nothing"
+          for migration in 0015_admin_team_access.sql 0016_t14_service_role_grants.sql 0017_reporting_aggregation.sql 0019_order_code.sql 0018_claim_links_orders.sql 0020_menu_trilingual.sql 0021_tip_and_hst.sql 0022_test_payments_guard.sql; do
+            psql "$P22" -X -v ON_ERROR_STOP=1 -f "supabase/migrations/$migration"
+          done
+          psql "$P22" -X -q -t -v ON_ERROR_STOP=1 -f tests/sql/options-ignored-pre0023.sql > /tmp/pre22.log 2>&1
+          if ! grep -q "pre0023_half_charged_as 1555" /tmp/pre22.log; then
+            echo "ERROR: without 0023 a Half chicken is no longer silently priced as a Quarter, so 0023 is no longer pinned" >&2
+            cat /tmp/pre22.log >&2
+            exit 1
+          fi
+          echo "PASS: without 0023 the options are ignored (\$15.55); with 0023 they are priced (behaviour file)"
 
   # The behaviour suites and two-session races that no step above ran (ordering, reservations, profile,
   # contact phone, order detail RLS, member number, the C-REV review, P2 assertions), plus the 0022
@@ -448,3 +497,5 @@ jobs:
           deno-version: v2.x
       - name: Type-check T-14 Admin Edge Function
         run: deno check supabase/functions/admin-team-access/index.ts
+      - name: Type-check the Stripe test-mode Edge Functions (0023)
+        run: deno check supabase/functions/stripe-checkout/index.ts supabase/functions/stripe-webhook/index.ts

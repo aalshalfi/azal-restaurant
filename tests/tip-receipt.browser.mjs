@@ -109,7 +109,9 @@ async function payWith(page, bps, waitFor = "#coReceipt") {
   const order = sent.find((x) => x.u.endsWith("/rpc/place_order"));
   ok(order.b.p_tip_bps === 1800, "the chosen rate is sent as p_tip_bps: " + JSON.stringify(order.b.p_tip_bps));
   ok(!("p_tip_cents" in order.b), "no tip amount is sent: the server computes it");
-  const payload = JSON.stringify(order.b);
+  // The idempotency key is a random UUID and can contain "1008" by chance (CI run 46329107434), so the
+  // amount check reads every field except it.
+  const payload = JSON.stringify({ ...order.b, p_idempotency_key: undefined });
   ok(!/"p_(subtotal|tax|total)/.test(payload) && !payload.includes("1008"), "no price, tax, tip amount or total is sent with the order");
   await browser.close();
 }
