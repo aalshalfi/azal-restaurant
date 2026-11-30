@@ -100,6 +100,11 @@
         try { return await call("/rest/v1/rpc/azal_kitchen_settle_removals", { method: "POST", body: { p_branch_slug: branch } }); }
         catch (e) { if (e.status === 404 || e.status === 400) return 0; throw e; }
       },
+      // 0030 (owner, 2026-11-30 16:12): an order past the ready time the kitchen promised moves to Ready by itself.
+      async settleReady() {
+        try { return await call("/rest/v1/rpc/azal_kitchen_settle_ready", { method: "POST", body: { p_branch_slug: branch } }); }
+        catch (e) { if (e.status === 404 || e.status === 400) return 0; throw e; }
+      },
       // 0027: the ready time promised on accept.
       async setReadyBy(orderId, minutes) {
         return call("/rest/v1/rpc/azal_kitchen_set_ready_by", { method: "POST", body: { p_order: orderId, p_minutes: minutes } });
@@ -354,6 +359,8 @@
       if (!branchOptions.length) { branchOptions = await st.branches(); if (stale()) return; if (!branchOptions.length) { state = "not_staff"; return paint(); } st.setBranch(branchOptions[0]); }
       if (state !== "ready") { const ok = await st.isStaff(); if (stale()) return; if (!ok) { state = "not_staff"; return paint(); } }
       try { await st.settleRemovals(); } catch {}
+      if (stale()) return;
+      try { await st.settleReady(); } catch {}
       if (stale()) return;
       const r = await st.list(); if (stale()) return;
       try { pausedUntil = await st.pauseState(); pausedReason = pausedUntil ? st.lastReason || "" : ""; } catch { pausedUntil = null; }

@@ -13,7 +13,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); 
 const b = nullConfig(await chromium.launch()); const port = srv.address().port;
 const ago = (m) => new Date(Date.now() - m * 60000).toISOString(), ahead = (m) => new Date(Date.now() + m * 60000).toISOString();
 
-async function open({ old = false, width = 390, lang = "en", empty = false, partial = false } = {}) {
+async function open({ old = false, width = 390, lang = "en", empty = false, partial = false, autoReady = false } = {}) {
   const page = await b.newPage({ viewport: { width, height: 900 } });
   const orders = [
     { id: "a1", order_code: "111111", pickup_slot: null, user_id: null, customer_note: null, fulfilment_status: "placed", placed_at: ago(4), total_cents: 2824, order_items: [{ quantity: 1, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi" }] },
@@ -37,6 +37,8 @@ async function open({ old = false, width = 390, lang = "en", empty = false, part
     if (u.includes("azal_staff_can_access")) return r.fulfill({ json: true });
     if (u.includes("azal_branch_pause_orders")) { const bd = r.request().postDataJSON(); calls.push(["pause", bd]); if (old) return r.fulfill({ status: 404, json: { message: "not found" } }); paused = bd.p_minutes ? ahead(bd.p_minutes) : null; reason = paused ? bd.p_reason : null; return r.fulfill({ json: { orders_paused_until: paused, orders_paused_reason: reason } }); }
     if (u.includes("azal_kitchen_set_ready_by")) { const bd = r.request().postDataJSON(); calls.push(["ready_by", bd]); return old ? r.fulfill({ status: 404, json: {} }) : r.fulfill({ json: { order_id: bd.p_order, ready_by: ahead(bd.p_minutes) } }); }
+    // 0030: the server moves an order past its promised ready time to Ready (autoReady); otherwise it moves nothing.
+    if (u.includes("azal_kitchen_settle_ready")) { calls.push(["settle_ready", r.request().postDataJSON()]); if (old) return r.fulfill({ status: 404, json: {} }); let n = 0; if (autoReady) for (const o of orders) if (["accepted","preparing"].includes(o.fulfilment_status) && o.ready_by && Date.parse(o.ready_by) <= Date.now()) { o.fulfilment_status = "ready"; n++; } return r.fulfill({ json: n }); }
     if (u.includes("azal_kitchen_settle_removals")) { calls.push(["settle", r.request().postDataJSON()]); return r.fulfill({ json: 0 }); }
     if (u.includes("azal_kitchen_propose_removal")) { const bd = r.request().postDataJSON(); calls.push(["propose", bd]); const o = orders.find((x) => x.id === bd.p_order); Object.assign(o, { removal_state: "pending", removal_deadline: ahead(10), removal_refund_cents: 510 }); o.order_items.forEach((i) => { if (bd.p_item_ids.includes(i.id)) i.missing_at = new Date().toISOString(); }); return r.fulfill({ json: { order_id: o.id, refund_cents: 510 } }); }
     if (u.includes("/rest/v1/branches")) return old ? r.fulfill({ status: 400, json: { message: "column does not exist" } }) : r.fulfill({ json: [{ orders_paused_until: paused, orders_paused_reason: reason }] });
@@ -168,6 +170,19 @@ for (const lang of ["fr", "ar"]) {
 
 { const { page } = await open({ width: 320, lang: "ar" });
   ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "320px Arabic: no horizontal overflow");
+  await page.close(); }
+
+// 0030 (owner, 2026-11-30 16:12): an order past the time the kitchen promised turns Ready by itself.
+{ const { page, calls } = await open({ width: 1200, autoReady: true });
+  ok(calls.some((c) => c[0] === "settle_ready" && c[1].p_branch_slug === "ottawa"), "each load asks the server to move orders past their ready time to Ready");
+  const sr = calls.findIndex((c) => c[0] === "settle_ready");
+  ok(sr > calls.findIndex((c) => c[0] === "settle") && sr >= 0, "the ready settle runs after the removal settle, before the list is read");
+  ok(await page.locator('.staff-col[data-col="ready"] .staff-order', { hasText: "444444" }).count() === 1, "the order whose ready time passed is in the Ready column, with no tap");
+  ok(await page.locator('.staff-col[data-col="cooking"] .staff-order', { hasText: "333333" }).count() === 1, "an order whose ready time has not come stays in Cooking");
+  ok(await card(page, "444444").locator("button", { hasText: /hand over/i }).count() === 1, "Hand over stays a tap for the kitchen");
+  await page.close(); }
+{ const { page, calls } = await open({ old: true });
+  ok(calls.some((c) => c[0] === "settle_ready") && await page.locator(".staff-order").count() > 0, "a server without 0030 (404) still shows the queue");
   await page.close(); }
 
 await b.close(); srv.close();
