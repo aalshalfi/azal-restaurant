@@ -5,6 +5,8 @@ name: Staging migrations
 #   plan       (default) list what would be applied; changes nothing
 #   apply      apply the pending migrations of that branch to staging
 #   bootstrap  once, on a NEW EMPTY staging project: build production's recorded schema and the menu seed
+#   seed-options  load the dish options seed (supabase/seed/azal-menu-options.sql; safe to repeat), then verify
+#   verify     read-only: migration history, the 0022 latch, the payment mode, menu and option counts
 # Production is never reachable from here: the only credential is STAGING_DB_URL, a secret of the GitHub
 # environment "staging", and every run refuses a URL that names the production project. See docs/staging.md.
 
@@ -12,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "plan = list only (safe); apply = apply pending migrations; bootstrap = first run on an empty project"
+        description: "plan = list only (safe); apply = apply pending migrations; bootstrap = first run on an empty project; seed-options = load the options seed; verify = read-only checks"
         type: choice
-        options: [plan, apply, bootstrap]
+        options: [plan, apply, bootstrap, seed-options, verify]
         default: plan
 
 permissions:
@@ -41,7 +43,7 @@ jobs:
           fi
           bash tools/staging/assert-not-production.sh "$STAGING_DB_URL"
       - name: Install PostgreSQL client
-        if: ${{ inputs.action == 'bootstrap' }}
+        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
@@ -60,3 +62,9 @@ jobs:
         run: |
           supabase db push --include-all --remote="$STAGING_DB_URL" --yes
           supabase migration list --remote="$STAGING_DB_URL"
+      - name: Load the dish options seed (idempotent; dishes the menu does not carry are skipped)
+        if: ${{ inputs.action == 'seed-options' }}
+        run: psql "$STAGING_DB_URL" -X -q -v ON_ERROR_STOP=1 -f supabase/seed/azal-menu-options.sql
+      - name: Verify (read-only)
+        if: ${{ inputs.action == 'seed-options' || inputs.action == 'verify' }}
+        run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/verify.sql

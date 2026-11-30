@@ -94,7 +94,8 @@ owner decides otherwise.
 | `supabase/production-applied.txt` | the record of what production has, in order |
 | `tools/staging/assert-not-production.sh` | the production guard |
 | `tools/staging/bootstrap.sh` | one-time build of an empty staging database |
-| `.github/workflows/staging-migrations.yml` | manual plan / apply / bootstrap, staging only |
+| `.github/workflows/staging-migrations.yml` | manual plan / apply / bootstrap / seed-options / verify, staging only |
+| `tools/staging/verify.sql` | read-only staging check: history, the 0022 latch, payment mode, menu and option counts |
 | `tests/environments.test.mjs` | host → project selection, manifest, workflow shape |
 | `tests/sql/rehearse-staging-flow.sh` | CI rehearsal of the whole flow on disposable PostgreSQL |
 
