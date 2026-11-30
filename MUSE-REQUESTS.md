@@ -201,3 +201,17 @@ The owner asked that the working model be described plainly, from a real merchan
 10. **Settings & users.** Roles are few and hard-edged: Admin (everything, incl. money, tax, users, settings), Manager (operations; no payment/tax data, no inviting managers), Staff (menu/photos and analytics; no money, users, settings or marketing). Store hours and holiday hours live here.
 
 Mapping the owner expects: AZAL's Today ≈ 2+9, Orders ≈ 3, Menu ≈ 4+5 (organised by our real sections, per the note above), Guests ≈ 6, Growth ≈ 7, Reports ≈ 8+9, Settings ≈ 10. Where AZAL deliberately differs (pickup-only, Majlis points), the difference should be a recorded decision, not drift.
+
+## Owner's review request — sections reference drawings, 2026-11-30, 10:35 Toronto
+
+**Status: DRAFT FOR REVIEW — not an approval, not a build order.** The owner has not approved this design; he wants your reading first, before he decides.
+
+In `docs/sections-reference/` you will find `AZAL-Admin-Sections-Reference-v1.pdf` (12 pages, AZAL identity) and `pages/p00.png`–`p11.png`: drawn wireframes for every section — structure map and the two doors, Today, Orders (Manager), the kitchen Orders screen, Menu by our seven real sections, Reservations, Guests, Growth, Reports, Settings with the role matrix, and the Majlis app (Card / Orders / Bookings / Profile). They embody the owner's rules recorded above (orders first; unavailable dishes hidden from customers; Uber as the working benchmark).
+
+**What the owner asks of you — reply in English only, written under this note in this file:**
+
+1. **Implementation:** how this design can be executed on the current codebase — what already exists to build on, what is new, and the order you would build it in.
+2. **Improvements:** anything in these drawings that can be made better, sharper or simpler — say it plainly, with the reason.
+3. **An alternative:** if you would design any section differently, propose it in the same visual language (same identity, same layout discipline), described precisely enough to be drawn the same way.
+
+Nothing in the reference is to be built until the owner has read your reply and given his word.
