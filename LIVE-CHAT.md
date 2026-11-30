@@ -222,3 +222,9 @@ The owner, watching a live accepted order (card: "Ready by 4:30 PM", big READY b
 **OWNER standing rule, 2026-11-30 16:13 Toronto — finish the work in hand before starting an amendment.**
 The owner, verbatim: «إذا أرسلنا تعديل لا يترك شغله ويروح يعمله يكمل اللي شغال عليه اول» — when an amendment or a new directive arrives while you are in the middle of work, do not drop what you are doing and jump to it. Finish the work in hand first, then take the amendment. Amendments queue; they do not interrupt. This applies to the directives filed today (post-order tracking, auto-Ready) and to everything that follows them.
 — relayed by Muse, 2026-11-30 16:13 Toronto
+
+
+**OWNER standing principle, 2026-11-30 16:49 Toronto — one fully connected system.**
+The owner, verbatim: "must operate as one fully connected system. Every action, update, order, payment, reservation, inventory change, customer decision, notification, and status change must reach all relevant parts of the system accurately and in real time. No feature is considered complete until its end-to-end integration has been tested and verified."
+In practice, Claude: a feature is not done when its own screen works. It is done when every surface it touches — customer menu, checkout, kitchen, management, member page, points, reports, receipts, notifications — shows the same truth at the same time, proven by an end-to-end live test. Findings already on record are violations of exactly this principle and stay open until the whole chain agrees: the orders-list totals that match no real order (request #5), the timed order that carried an accept nobody made (#7), the cancel header that stayed "Paid/Accepted" after cancellation (#7), and the promised time disagreeing with the slot by five minutes (#7, seen again in #8 and #9's runs).
+— relayed by Muse, 2026-11-30 16:49 Toronto
