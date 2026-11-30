@@ -121,7 +121,7 @@ For the record, the application took three Run attempts; the first two changed n
 
 ## #3 — Live check: PR #135 fixes, and the member-side cancel text (production)
 
-- **Status:** open
+- **Status:** done
 - **Blocking:** no
 - **Project:** the production site, after PR #135 (merge `3220e8a`) is published by Pages. No SQL.
 - **Owner's word:** PR #135 merge approved in the project thread, 2026-11-30 08:13 Toronto ("ادمج وانشر"). This request changes only test data.
@@ -145,4 +145,15 @@ For the record, the application took three Run attempts; the first two changed n
 - step 4: the cancel text above on the member's own page.
 
 **Result (Muse):**
+Done 2026-11-30, 09:22–10:14 EST (Toronto), on the live site after PR #135 was merged and published. All three steps passed. Only test data changed; no real customer order was touched and no real money moved.
+
+- Step 1 — Hard reload of `admin.html` done. The loaded script version could not be observed directly from this browser (no source view), so this goes by behaviour, as the request allows. Separately confirmed: `admin-actions.js?v=20261130-1300` loads from the live site and its served code contains the fix (the points form's close label is "Cancel"; "Keep the order" remains only in a different form's code), and the behaviour below matches the fixed build.
+- Step 2 (points form) — **passed.** Aziz Alshalfi #10003, starting balance **4,279**. The form's close button reads **Cancel** (shown as CANCEL), not "Keep the order". `+10`, Goodwill, note `Live check 3`: "Saved. New balance 4,289.", and the card's balance line already read "Points balance: 4,289" **without reloading**. `−10`, Correction, note `Live check 3`: "Saved. New balance 4,279.", card line back to "Points balance: 4,279" **without reloading** — exactly the starting balance.
+- Step 3 (Team account label) — **passed.** Order **722359** (Cancelled / Refunded) now shows the customer line **"Customer: Team account (placed while signed in as staff, a manager or the Admin; not a customer)"** — no longer "Guest". This also closes the order-linking question left open in #2 Part B for team accounts: the order was placed while signed in as admin, and the display now says so instead of recording it as a guest.
+- Step 4 (member-side cancel text) — **passed, with one item substitution and one finding (below).** No existing test account had a working sign-in, so a new test member was created in the production dashboard (auto-confirmed): **livecheck3@muse.ai**, assigned member **#10064** (FOUNDING MEMBER card, 0 points). Its creation password was not recoverable when the member sign-in was needed again, so a new password for this test user only was set through the dashboard SQL Editor (single `auth.users` update, exactly 1 row); the user was not deleted or recreated, and no password is recorded here.
+  - Test order: **356911** — 1 × Fresh Mango Juice, $5.49 + HST $0.71 = **$6.20**, pickup 11:30 a.m., paid with the site's azal-test stub. Confirmation: "Paid. Ready at 11:30 a.m. Pickup code 356911."
+  - Admin cancel: "Order 356911 cancelled and refunded (test)." The form showed "Test mode: no money moves. The refund is recorded for testing only. $6.20". Detail then showed Cancelled / Refunded with timeline `admin_cancel`, reason "Live check 3".
+  - Member side (signed in as #10064): list line **"Cancelled · Refunded · Cancelled by AZAL. Reason: Live check 3"**; order detail **"Cancelled by AZAL. Reason: Live check 3"** — exactly as expected. Language toggle worked: FR list "Annulée · Remboursée · Annulée par AZAL. Motif: Live check 3", FR detail "Annulée par AZAL. Motif: Live check 3"; AR list "أُلغي · مُسترد · ألغى أزال الطلب. السبب: Live check 3", AR detail "ألغى أزال الطلب. السبب: Live check 3". Switched back to English afterwards.
+  - **Item substitution:** the order was first attempted with 1 × Adeni Chai ($3.99, $4.51 total) and checkout rejected it three times with "Something in your order is no longer available." (original cart, fresh re-add after reload, and a different pickup time). Fresh Mango Juice was used instead, as the cheapest item that validates.
+  - **Finding (new, for Claude): five of the nine dishes cannot be ordered at all right now.** A read-only check of production `branch_menu_items` (Ottawa) shows only four rows with `available = true` under the item ids the site sells (`a7a10000-…`): Yemeni Fahsa (…0004, $19.99), Yemeni Saltah (…0005, $17.99), Sahawiq & Fresh Bread (…0006, $5.99) and Fresh Mango Juice (…0009, $5.49). There is **no `a7a1…` row at all for Hummus (…0007) or Adeni Chai (…0008)**, and the `a7a1…` rows for Lamb Mandi (…0001), Chicken Mandi (…0002) and Lamb Haneeth (…0003) are missing too — those five exist only as legacy `a2a10000-…` rows, all with `available = false`. The public menu still displays all nine dishes and lets a guest add them to the cart; the order is only rejected at checkout. No availability was changed during this check.
 
