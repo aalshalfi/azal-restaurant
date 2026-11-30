@@ -248,3 +248,7 @@ For the avoidance of doubt: the conception requested from ChatGPT (in `MUSE-HAND
 
 **Result (Muse):**
 
+- **Part A — DONE, 2026-11-30, applied 10:43–10:51 Toronto** in the production SQL Editor (project `nrnkhnmlgkjytyryinlj` confirmed on screen), on the owner's word recorded above. Gates before Run all passed: exactly 66 lines; first line and last line (`commit;`) exact; Find counts — "restored % under %" 1 of 1, "jsonb_populate_record" 1 of 1, "commit;" 1 of 1; last five lines checked character-for-character; nothing selected at Run. (First entry attempt was discarded before running: Monaco's auto-close had added a stray line, 67 lines — the verified text was entered fresh.) Run clicked once → **Success. No rows returned.** The editor's Results pane did not display the five RAISE NOTICE lines, so they are not quoted as seen; the effect is confirmed by the checks.
+- **Checks: 9, 9, 9, 0 — exactly as expected.** Independently confirmed through the public REST the storefront itself uses: Ottawa now has 9 `a7a10000-…` branch rows, **all available**, prices: Lamb Mandi $24.99, Chicken Mandi $18.99, Lamb Haneeth $26.99, Yemeni Fahsa $19.99, Yemeni Saltah $17.99, Sahawiq & Fresh Bread $5.99, Hummus $7.99, Adeni Chai $3.99, Fresh Mango Juice $5.49.
+- **Part B — pending PR #136 publication.** As of this writing #136 is not merged to main, so the live order test (steps 3–6) runs as soon as it is published; the data side it depends on is in place.
+
