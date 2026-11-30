@@ -103,5 +103,11 @@ test("the staging workflow is manual, staging-only, guarded and dry-run by defau
   assert.match(wf, /environment: staging/);
   assert.match(wf, /assert-not-production\.sh/);
   assert.match(wf, /default: plan/, "a run with no choice only plans");
+  // Each workflow_dispatch input states its keys once (GitHub refuses a duplicate "default" at dispatch time).
+  const inputs = wf.split(/\n      (?=[a-z_]+:\n)/).slice(1).map((b) => b.split("\npermissions:")[0]);
+  for (const b of inputs) for (const k of ["description", "type", "default", "options"]) {
+    assert.ok((b.match(new RegExp("^        " + k + ":", "gm")) || []).length <= 1, `input "${b.split(":")[0]}" states ${k} once`);
+  }
+  assert.match(wf, /action:\n(?:        .*\n)*?        default: plan\n/, "the action input itself defaults to plan");
   assert.doesNotMatch(wf, /PRODUCTION_DB_URL|SUPABASE_ACCESS_TOKEN|nrnkhnmlgkjytyryinlj/, "no production credential");
 });

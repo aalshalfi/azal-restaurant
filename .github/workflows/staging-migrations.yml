@@ -19,11 +19,11 @@ on:
         description: "plan = list only (safe); apply = apply pending migrations; bootstrap = first run on an empty project; seed-options = load the options seed; verify = read-only checks"
         type: choice
         options: [plan, apply, bootstrap, seed-options, verify, stripe-e2e]
+        default: plan
       site_origin:
         description: "stripe-e2e only: a site origin listed in the function's AZAL_SITE_ORIGINS secret"
         type: string
         default: "https://aalshalfi.github.io"
-        default: plan
 
 permissions:
   contents: read
