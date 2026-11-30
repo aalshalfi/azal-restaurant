@@ -117,8 +117,8 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
 for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  const {page,requests}=await open({role:"manager",lang,width});
  const managerDestinations=await page.locator("#adminRoot .admin-shell-link").allTextContents();
- const expectedManagerDestinations=lang==="fr"?["Commandes","Rapports"]:lang==="ar"?["الطلبات","التقارير"]:["Orders","Reports"];
- check(managerDestinations.length===2&&expectedManagerDestinations.every(x=>managerDestinations.includes(x)),lang+" "+width+": Manager sees only authorized Orders and Reports destinations");
+ const expectedManagerDestinations=lang==="fr"?["Commandes","Menu","Rapports"]:lang==="ar"?["الطلبات","المنيو","التقارير"]:["Orders","Menu","Reports"];
+ check(managerDestinations.length===3&&expectedManagerDestinations.every(x=>managerDestinations.includes(x)),lang+" "+width+": Manager sees only authorized Orders, Menu (own branch, 0024) and Reports destinations");
  await page.locator('.admin-shell-nav a[href="#reports"]').click();
  await page.waitForSelector(".admin-report-form select");
  check(await page.locator(".admin-report-form select option").count()===2&&await page.locator(".admin-report-form select option").first().textContent()===(lang==="fr"?"Toutes les succursales attribuées":lang==="ar"?"كل الفروع المعيّنة":"All assigned branches")&&await page.locator(".admin-report-form select option").nth(1).textContent()==="ottawa",lang+" "+width+": Manager can choose all assigned branches or the authorized Ottawa branch");

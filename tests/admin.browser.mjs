@@ -66,8 +66,8 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   ok(/New, paid ?1/.test(t) && /Collected ?1/.test(t) && /Unpaid \(never reach the kitchen\) ?1/.test(t) && /Collected sales today: \$22\.59/.test(t) && /Active Majlis members: 42/.test(t), "overview: today's counts, collected sales, member count from the server");
   ok(/Ottawa: 3 orders today, 1 collected/.test(t), "per-branch line");
   const destinations = await p.locator("#adminRoot .admin-shell-link").allTextContents();
-  ok(["Home","Orders","Customers","Reports","More"].every(x => destinations.includes(x)), "T-27 Admin shell exposes exactly the five adjudicated destinations");
-  ok(!/Menu|Availability/.test(destinations.join(" ")), "no dead Menu or Availability destination before T-21/T-29");
+  ok(JSON.stringify(destinations) === JSON.stringify(["Home","Orders","Menu","Customers","Reports","More"]), "Admin shell: the five T-27 destinations plus Menu (T-21, phase 1b), in order");
+  ok(!/Availability/.test(destinations.join(" ")), "no separate dead Availability destination (availability lives in Menu)");
   const attentionDebug = await p.locator('#adminScreen-orders [data-order-card="1"]').evaluateAll(cards=>cards.map(c=>({status:c.dataset.status,payment:c.dataset.paymentStatus,code:c.dataset.orderCode})));
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));
   console.log("T27 attention diagnostic", attentionDebug, "links", await p.locator("#adminScreen-home .admin-needs-attention .admin-more-link").count());

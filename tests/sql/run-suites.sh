@@ -4,7 +4,7 @@
 #
 # Two kinds of run:
 #   * the suite on the chain it was written for, so each migration's own promises keep holding;
-#   * the suites that still describe today's behaviour, again on the FULL chain (0002..0023), so a later
+#   * the suites that still describe today's behaviour, again on the FULL chain (0002..0024), so a later
 #     migration cannot quietly break an earlier promise. Older suites that pin behaviour a later migration
 #     deliberately changed (for example "a guest needs no phone", changed by 0010) run on their own chain only.
 #
@@ -45,12 +45,13 @@ bash tests/sql/fresh-db.sh "$db" 0002 >/dev/null 2>&1
 if psql -d "$db" -X -q -v ON_ERROR_STOP=1 -f supabase/tests/p2_fix_assertions.sql >"$log" 2>&1; then echo "PASS  p2 assertions"; else cat "$log"; echo "FAIL  p2 assertions"; fails=$((fails+1)); fi
 dropdb --if-exists "$db"
 
-echo "===== the full chain, 0022 and 0023 included"
+echo "===== the full chain, 0022, 0023 and 0024 included"
 suite full-reservations  tests/sql/reservations-behaviour.sql          full
 suite full-profile       tests/sql/profile-behaviour.sql               full
 suite full-contact-phone tests/sql/contact-phone-behaviour.sql         full
 suite full-order-detail  tests/sql/order-detail-rls.sql                full
 suite full-tip-receipt   tests/sql/tip-receipt-behaviour.sql           full
+suite full-menu-manager  tests/sql/menu-manager-behaviour.sql          full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
