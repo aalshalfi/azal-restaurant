@@ -126,11 +126,16 @@ try {
   if (country) { try { await country.selectOption("CA"); } catch { /* keep the default */ } }
   await fill(["#billingPostalCode", "input[name=billingPostalCode]"], "K1A 0B1");
   await page.screenshot({ path: shots + "/1-filled.png", fullPage: true });
-  await page.locator("button[type=submit], .SubmitButton").first().click();
+  const pay = await inAnyFrame(["[data-testid='hosted-payment-submit-button']", "button.SubmitButton", "button[type=submit]"]);
+  if (!pay) throw new Error("no visible Pay button");
+  const state = async () => { let t = ""; try { t = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 600); } catch { /* none */ } return t; };
+  try { await pay.click({ timeout: 20000 }); }
+  catch (e) { console.log("      Pay button: " + (await pay.evaluate((b) => (b.disabled ? "disabled " : "") + b.outerHTML.slice(0, 200)).catch(() => "?")) + "\n      page text: " + await state()); throw e; }
   await page.waitForURL((u) => String(u).startsWith(ORIGIN), { timeout: 90000 });
   returned = /azal_pay=success/.test(page.url());
 } catch (e) {
-  console.log("      Stripe page step: " + e.message.split("\n")[0]);
+  console.log("      Stripe page step: " + e.message.split("\n").slice(0, 8).join(" | "));
+  try { console.log("      page text at failure: " + (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 600)); } catch { /* no page */ }
   try { await page.screenshot({ path: shots + "/2-failed.png", fullPage: true }); } catch { /* no page */ }
 }
 await browser.close();
