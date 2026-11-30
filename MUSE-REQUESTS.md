@@ -166,3 +166,17 @@ After hitting the checkout rejection himself this morning, the owner rules:
 1. **An unavailable dish disappears from the customer's menu entirely.** It is not shown with a "Sold out" badge or label — "this is not clothing". If a dish is not available, the customer simply does not see it. (This supersedes the badge display verified in request #1: hiding applies to unavailable dishes generally, including "Sold out today"; the kitchen/management side keeps its controls and states as they are.)
 2. **Uber (Eats) is the benchmark he set for this experience** — he notes it does not seem to have been followed.
 3. **On the rebuild study:** it looks beautiful, but its execution is not precise. He wants the execution tightened to match it.
+
+## The problem, explained — owner's note, 2026-11-30, 10:21 Toronto
+
+**The orders system is the most important thing in this product.** Everything else — points, admin screens, the study — is secondary to a customer being able to complete an order. This morning the owner himself could not.
+
+What he lived, step by step: the menu showed him every dish with an Add button; he built a cart (~$64.60); at checkout, with the test card entered, the site answered only "Something in your order is no longer available." and refused the order. No dish named, no path forward.
+
+The verified mechanics (request #3's finding, plus a read of `menu-source.js`):
+
+- The site sells nine dishes. In production `branch_menu_items` (Ottawa), only four have a live row with `available = true` under the ids the site sells (`a7a10000-…`): Fahsa, Saltah, Sahawiq & Fresh Bread, Fresh Mango Juice.
+- The other five — Lamb Mandi, Chicken Mandi, Lamb Haneeth, Hummus, Adeni Chai — have **no `a7a1…` branch row at all**; they exist only as legacy `a2a10000-…` rows, all `available = false`.
+- The storefront paints the menu from the built `menu.json`, whose availability comes from the seed, not from the branch's live state — so all nine dishes render as orderable. The availability refresh runs only when the cart opens, is silent on failure, and does not remove an unavailable dish already in the cart. The first place the truth is enforced is `place_order` at checkout — the worst possible place for the customer to learn it.
+
+So display and reality disagree, and the customer pays for the disagreement with a refused order. Under the owner's rule above, the fix is not a better error message: a dish that cannot be ordered is not shown at all, and every dish that is shown can be ordered end-to-end. Menu display and `branch_menu_items` must agree at all times, including immediately after a manager changes availability.
