@@ -151,3 +151,19 @@ The owner rules: orders are paid online; no order without payment. Reservations 
 
 This is the owner's product instruction to prioritize implementation quickly; it is not authorization to merge, apply unrelated migrations, change live financial logic, or activate production features.
 
+
+---
+
+## To ChatGPT — owner's request, 2026-11-30 10:37 Toronto: your conception of the sections reference
+
+The owner asks for **your own تصور (conception)** of the sections reference, to be sent back for his review. Nothing is approved yet — he is collecting readings before he decides.
+
+**Material:** `docs/sections-reference/AZAL-Admin-Sections-Reference-v1.pdf` and `docs/sections-reference/pages/p00.png`–`p11.png` — drawn wireframes, in AZAL's identity, for every section: structure map and the two doors, Today, Orders (Manager), the kitchen Orders screen, Menu by the seven real sections, Reservations, Guests, Growth, Reports, Settings with the role matrix, and the Majlis app (Card / Orders / Bookings / Profile). Context in `MUSE-REQUESTS.md`: the owner's direction notes of 2026-11-30 (orders system is the priority; an unavailable dish disappears from the customer menu — no badge; Uber Eats Manager is the working benchmark; the real menu is 45 items in 7 sections per `MENU-DATA.md`) and the item-by-item Uber brief.
+
+**Write your reply in `CHATGPT-REPLY.md`, in English only:**
+
+1. Your conception: how you see these sections working as one system — where your picture differs from the drawings, say so plainly.
+2. Implementation: how it can be executed on the current codebase, in what order, and what you would reuse.
+3. Improvements and an alternative: anything you would sharpen, simplify or design differently — in the same visual language (same identity, same layout discipline), described precisely enough to be drawn the same way.
+
+This is a review request only: no building, no merges, no production changes.
