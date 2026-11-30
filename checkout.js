@@ -706,7 +706,10 @@
       }
     } finally { if (!redirecting) { busy = false; paint(); } }
   });
+  let trackStop = null;
   function showPaid(o, guest, phone) {
+    if (trackStop) { trackStop(); trackStop = null; }
+    document.body.classList.remove("co-tracking"); const oldTrack = $("coTrack"); if (oldTrack) oldTrack.remove();
     if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: o.order_code != null ? String(o.order_code) : "" }) + (guest ? " " + L("paidGuest", { email: guest.email }) : "");
     // The persisted code in large type, so the guest can just show the phone at the counter.
     if (msg && o.order_code != null) { const big = document.createElement("span"); big.className = "co-code"; big.textContent = String(o.order_code); msg.append(big); }
@@ -716,6 +719,15 @@
     root.AZAL_REDEEM_CENTS = 0; redeem = 0; tipBps = 0;
     // The receipt is fetched after the payment, so it states the paid order, tip and HST number.
     showReceipt(o.order_id, guest && guest.email);
+    // 0031 (owner, 2026-11-30): the confirmation IS the tracking view. Once the server answers, the view takes the
+    // place of the paid line, the code and the receipt (it carries all three, live); the join button stays.
+    // A server without 0031 answers 404 and the confirmation above stays exactly as it was.
+    if (msg && o.order_id && typeof root.AZALTrackMount === "function") {
+      const t = document.createElement("div"); t.id = "coTrack"; t.className = "co-track"; msg.before(t);
+      trackStop = root.AZALTrackMount(t, o.order_id, guest ? guest.email : null, { member: !guest,
+        onReady: () => { document.body.classList.add("co-tracking"); for (const n of Array.from(msg.childNodes)) if (n.nodeType === 3) n.textContent = ""; },
+        fallback: () => { t.remove(); } });
+    }
     try { const c = typeof cart !== "undefined" ? cart : null; c.clear(); if (typeof renderCart === "function") renderCart(); } catch {}
     co.reset(); unlock(); box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true;
   }

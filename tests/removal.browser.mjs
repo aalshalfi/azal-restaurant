@@ -72,7 +72,7 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
   ok(!calls.some((c) => c[0] === "view"), "without a secret and signed out, nothing is fetched until the email is given");
   await page.fill(".removal-email input", "wrong@example.invalid"); await page.click(".removal-email button");
   await page.waitForSelector(".removal-banner.is-done");
-  ok(/couldn’t open this order/.test(await page.locator("#orderDecision").textContent()), "a wrong email opens nothing and says so");
+  ok(/couldn’t open this order/.test(await page.locator("#orderTrack").textContent()), "a wrong email opens nothing and says so");
   await page.close(); }
 { const { page, calls } = await open({ path: `order.html?o=${ID}` });
   await page.waitForSelector(".removal-email"); await page.fill(".removal-email input", EMAIL); await page.click(".removal-email button");
@@ -87,9 +87,9 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
   await page.close(); }
 
 { const { page } = await open({ path: "order.html?o=not-an-id&t=x" }); await page.waitForSelector(".removal-banner.is-done");
-  ok(/couldn’t open this order/.test(await page.locator("#orderDecision").textContent()), "a broken link says so instead of loading forever"); await page.close(); }
+  ok(/couldn’t open this order/.test(await page.locator("#orderTrack").textContent()), "a broken link says so instead of loading forever"); await page.close(); }
 { const { page } = await open({ path: `order.html?o=${ID}&t=${TOKEN}`, noConfig: true }); await page.waitForTimeout(400);
-  ok(!/Loading/.test(await page.locator("#orderDecision").textContent()), "demo mode (null config): no endless Loading"); await page.close(); }
+  ok(!/Loading/.test(await page.locator("#orderTrack").textContent()), "demo mode (null config): no endless Loading"); await page.close(); }
 
 { // Member page: the banner above the Majlis card.
   const { page, calls } = await open({ path: "member.html", signedIn: true });
