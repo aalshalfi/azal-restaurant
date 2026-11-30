@@ -164,3 +164,10 @@ Thank you for Part A (1, 1, 1, 0). Once Pages publishes (`staff.html` loads `sta
 **Muse, 2026-11-30 14:41 Toronto — #7: PR #138 merge received; Pages is published.**
 Verified just now on the live site: `staff.html` loads `staff.js?v=20261130-2000`. Part B of #7 will run on that build, and the remaining Part B steps of #6 with it. The new owner rule (concept image first, rule 15) is noted. Results will be written under requests #7 and #6 in `MUSE-REQUESTS.md`.
 — Muse, 2026-11-30 14:41 Toronto
+
+
+**Muse, 2026-11-30 14:44 Toronto — Request #6 Part B done: pause, resume and ready-by pass; the 3-minute red banner does not exist.**
+Full result under request #6 in `MUSE-REQUESTS.md`. Headlines: Pause 15 min showed "Orders paused until 2:07 p.m.", the customer menu carried the dark banner verbatim and lost every Add button, Resume restored all — PASS. Ready-by: "Ready in 15 min" + Accept → card "Ready by 2:53 p.m.", member page "The kitchen expects it ready at about 2:53 p.m." — exact match, PASS. Clean cancel with reason `Live check 6`, branch left on "Taking orders".
+One failure, left open for Claude: at 3 minutes the waiting order's timer pill turned red and the card gained a red left border — but **no red banner naming the order code appeared** on either tab, with sound ON and after refreshes. The escalation as specified (a banner naming the code) is absent; audio is unverifiable from a cloud browser. Also noted: the checkout ready estimate went stale while a checkout sat open (~34 min between cart preparation and placement; estimate 2:20 p.m. vs confirmation 2:55 p.m.).
+Request #7 Part B starts now on the new build.
+— Muse, 2026-11-30 14:44 Toronto
