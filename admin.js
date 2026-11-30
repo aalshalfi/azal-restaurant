@@ -85,13 +85,14 @@
       async overview() {
         const s = await getSession();
         const since = torontoMidnight(now());
-        const [orders, members] = await Promise.all([
+        // The kitchen line on Today: is any branch paused (0027)? Asked in the same round trip as the counts, so the
+        // overview is not later than before; a server without the column, or any error, gives no line.
+        const [orders, members, branches] = await Promise.all([
           call("/rest/v1/orders?select=id,order_code,branch_slug,fulfilment_status,payment_status,total_cents,placed_at&placed_at=gte." + encodeURIComponent(since) + "&order=placed_at.desc&limit=1000", s.access_token),
-          call("/rest/v1/memberships?select=user_id&status=eq.active&limit=1", s.access_token, { count: true })
+          call("/rest/v1/memberships?select=user_id&status=eq.active&limit=1", s.access_token, { count: true }),
+          call("/rest/v1/branches?select=slug,orders_paused_until", s.access_token).catch(() => null)
         ]);
-        // The kitchen line on Today: is any branch paused (0027)? A server without the column, or any error: no line.
-        let kitchen = null;
-        try { const b = await call("/rest/v1/branches?select=slug,orders_paused_until", s.access_token); kitchen = (b || []).filter((x) => x.orders_paused_until && Date.parse(x.orders_paused_until) > now()).map((x) => ({ slug: x.slug, until: x.orders_paused_until })); } catch {}
+        const kitchen = Array.isArray(branches) ? branches.filter((x) => x.orders_paused_until && Date.parse(x.orders_paused_until) > now()).map((x) => ({ slug: x.slug, until: x.orders_paused_until })) : null;
         return Object.assign(summarise(orders), { members, since, kitchen, truncated: (orders || []).length >= 1000 });
       },
       // A1: the server filters and pages the directory; only one bounded page and its balances cross the wire.
