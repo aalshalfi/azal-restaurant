@@ -941,11 +941,13 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Expected:** the Stripe page shows the AZAL logo, brown buttons and gold accents.
 **Write here:** a screenshot of the Stripe page on a phone, and "done" or what the dashboard refused. Not blocking: the site works without it.
 
-## #23 — Order page shows size and extras (0039): staging now; production only on the owner's word (2026-12-01)
+## #23 — Order page shows size and extras (0039): staging, then production (owner's word given 12:12 Toronto) (2026-12-01)
+
+**Owner's word for production:** given 2026-12-01 12:12 Toronto in the project chat («نعم», answering "apply 0039 to production after it passes on staging?"). Order: staging steps 1–3 of `docs/apply-0039.md`; only if they pass, the same file and step 2's check on production, then record `0039` in `supabase/production-applied.txt`, and one live check on the published site (a Chicken Mandi with Half + Sliced almonds, test card: the order page shows "Half · Sliced almonds" under the dish).
 
 **Why:** the live test showed the customer's order page listing "1× Chicken Mandi" without "Half" or "Sliced almonds" (kitchen and receipt had them).
-**Project:** staging (azal-staging). Production is NOT part of this request.
-**Branch:** `claude/project-thread-j1gz6c` (PR #152). Guide: `docs/apply-0039.md`.
+**Project:** staging (azal-staging), then production as above.
+**Branch:** merged to `main` (PR #152). Guide: `docs/apply-0039.md`.
 **Do, exactly:** steps 1–3 of `docs/apply-0039.md` (SQL editor: run the migration file, then the check query; then one test order on the staging site).
 **Expected:** Success; the check shows `options` on the dish; the order page shows "Half · Sliced almonds" under the Mandi.
 **Write here:** the check's output and a phone screenshot of the order page. Not blocking: without 0039 the page works, just without the options line.
