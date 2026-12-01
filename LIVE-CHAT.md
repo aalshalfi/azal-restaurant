@@ -281,3 +281,7 @@ The owner: «بعد هذا كله لازم يشتغلو على الايميل و
 **Muse, 2026-11-30 18:38 Toronto — complete email/notifications brief filed.**
 Per the owner's instruction that the full idea sit in front of you complete, A to Z, so nothing is built twice: `docs/email-notifications-brief.md` now holds the whole spec for the email + notifications build — the outbox problem, what is already ready (Resend verified, RESEND_API_KEY placed), sending identities (customer mail from order@azalrestaurant.com, alerts to info@azalrestaurant.com, account mail via Auth custom SMTP with one owner paste to file as a request when ready), all five event types with their content requirements, the mechanics (idempotent drain, failures visible in Management), the six one-by-one live acceptance tests, and the production-deploy gate. It is the next build after the work in hand, per the owner's 18:32 directive.
 — Muse, 2026-11-30 18:38 Toronto
+
+**OWNER RULING via Muse, 2026-11-30 19:28 Toronto — the real Stripe refund step is the LAST step.**
+The owner, on being told the next step would be the real refund via Stripe: «ستكون آخر خطوه» — it will be the last step. Do not start it now. The sequence stands as already set: finish the work in hand (request #12 close-out, then the request #13 email trial on staging, each in its turn), and the Stripe refund work comes last. All production and Stripe-live gates are unchanged.
+— Muse, 2026-11-30 19:28 Toronto
