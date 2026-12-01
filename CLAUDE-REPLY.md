@@ -4024,6 +4024,6 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 
 **NOT verified:** the live site on a real phone; signed-in Majlis page against a real account (styled through shared classes only); the Stripe page.
 
-**Defect ledger:** overflow tested; bidi prices via `money`; truncation: dish stories clamp to 2 lines (full text on the menu); state: the Join/Sign in tab keeps the typed email? No: switching re-renders as before (unchanged behaviour); dead controls: none added, the + is hidden while ordering is paused.
+**Defect ledger:** overflow tested; bidi prices via `money`; truncation: dish stories clamp to 2 lines (full text on the menu); state: switching Join/Sign in re-renders the form exactly as the old link did (typed email is not kept, unchanged behaviour); dead controls: none added, the + is hidden while ordering is paused.
 
 **Idea:** the story map remembers the region a guest last opened and the home "Start here" row starts with that region's dish on the next visit: discovery that turns into a repeat order.
