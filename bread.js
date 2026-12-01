@@ -9,7 +9,7 @@
   // Slugs, not storefront numbers: the menu lives in the database and a card carries its slug, so
   // this keeps working when dishes are reordered, and still finds a card whose Add button is gone
   // because the dish is sold out.
-  const BREAD_DISHES = ["yemeni-fahsa", "yemeni-saltah", "sahawiq-fresh-bread"];
+  const BREAD_DISHES = ["fahsa", "salta"];
   const api = { BREAD_DISHES };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 

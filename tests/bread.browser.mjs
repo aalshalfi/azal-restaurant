@@ -7,14 +7,14 @@ const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponen
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const _np = b.newPage; b.newPage = async (o) => { const p = await _np(o); await p.route(/\.supabase\.co\//, (r) => r.abort()); return p; }; const base = `http://localhost:${srv.address().port}`;
 { const p = await b.newPage({ viewport: { width: 390, height: 900 } }); await p.goto(base + "/menu.html"); await p.waitForSelector(".bread-toggle");
-  ok(await p.locator(".bread-toggle").count() === 3, "three bread dishes get 'How to eat it' (fahsa, saltah, sahawiq)");
-  const fahsa = p.locator('.product-card[data-slug="yemeni-fahsa"]');
+  ok(await p.locator(".bread-toggle").count() === 2, "the two bread dishes get 'How to eat it' (fahsa, salta)");
+  const fahsa = p.locator('.product-card[data-slug="fahsa"]');
   await fahsa.locator(".bread-toggle").click();
   ok(await fahsa.locator(".bread-steps").isVisible() && await fahsa.locator(".bread-toggle").getAttribute("aria-expanded") === "true" && /Tear a piece of bread/.test(await fahsa.textContent()), "opens tear / scoop / eat, aria-expanded true");
   ok(await p.locator('.product-card[data-slug="lamb-mandi"] .bread-how').count() === 0, "mandi gets nothing (its story is not about bread)");
   await p.waitForTimeout(1000); await fahsa.screenshot({ path: process.env.SHOT || "/tmp/bread.png" });
-  await p.click('[data-category="Rice"]').catch(() => {}); await p.click('[data-category="All"]').catch(() => {}); await p.waitForTimeout(150);
-  ok(await p.locator(".bread-toggle").count() === 3, "survives the menu re-render (filter)");
+  await p.click('[data-category="mains"]').catch(() => {}); await p.fill("#menuSearch", "a"); await p.fill("#menuSearch", ""); await p.waitForTimeout(150);
+  ok(await p.locator(".bread-toggle").count() === 2, "survives the menu re-render (search)");
   ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "390px: no overflow"); await p.close(); }
 { const p = await b.newPage({ viewport: { width: 320, height: 900 } }); await p.addInitScript(() => localStorage.setItem("azal-language", "ar")); await p.goto(base + "/menu.html"); await p.waitForSelector(".bread-toggle");
   await p.locator(".bread-toggle").first().click(); const t = await p.textContent(".bread-steps:not([hidden])");

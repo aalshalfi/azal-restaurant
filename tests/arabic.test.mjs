@@ -24,10 +24,11 @@ test("Arabic covers every English key, keeps every {placeholder}, and is actuall
   }
 });
 
-test("all 9 dishes have Arabic name, description, story; no invented facts beyond EN (same tag presence)", () => {
-  assert.ok(menu.items.length >= 9, `menu.json holds ${menu.items.length} dishes`);
+test("all 45 dishes have Arabic name and description, and a story wherever English has one; no invented facts beyond EN", () => {
+  assert.equal(menu.items.length, 45, `menu.json holds ${menu.items.length} dishes`);
   for (const p of menu.items) {
-    assert.ok(p.name.ar && p.description.ar && p.story.ar, "dish " + p.slug);
+    assert.ok(p.name.ar && p.description.ar, "dish " + p.slug);
+    assert.equal(Boolean(p.story.ar), Boolean(p.story.en), "dish " + p.slug + ": a story appears in Arabic exactly where English has one");
     assert.match(p.name.ar, /[؀-ۿ]/);
     assert.equal(Boolean(p.badge.ar), Boolean(p.badge.en), "dish " + p.slug + ": a badge appears only where English has one");
   }

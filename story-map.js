@@ -13,9 +13,9 @@
   // and did nothing, so a tap on a dot now simply selects its tab (pointer convenience; keyboard and screen readers use tabs).
   const REGIONS = [
     { id: "hadramaut", short: "Hadramaut", ar: "حضرموت", shortAr: "حضرموت", at: [48.6, 15.9], products: ["lamb-mandi", "chicken-mandi"], en: "Hadramaut", fr: "Hadramaout" },
-    { id: "sanaa", short: "Sana’a", ar: "جبال صنعاء", shortAr: "صنعاء", at: [44.2, 15.35], products: ["yemeni-saltah", "yemeni-fahsa"], en: "Sana’a highlands", fr: "Hauts plateaux de Sanaa" },
+    { id: "sanaa", short: "Sana’a", ar: "جبال صنعاء", shortAr: "صنعاء", at: [44.2, 15.35], products: ["salta", "fahsa"], en: "Sana’a highlands", fr: "Hauts plateaux de Sanaa" },
     { id: "aden", short: "Aden", ar: "عدن", shortAr: "عدن", at: [45.03, 12.8], products: ["adeni-chai"], en: "Aden", fr: "Aden" },
-    { id: "tihama", short: "Tihama", ar: "تهامة، سهل البحر الأحمر", shortAr: "تهامة", at: [43.1, 14.6], products: ["fresh-mango-juice"], en: "Tihama, Red Sea plain", fr: "Tihama, plaine de la mer Rouge" }
+    { id: "tihama", short: "Tihama", ar: "تهامة، سهل البحر الأحمر", shortAr: "تهامة", at: [43.1, 14.6], products: ["mango-juice"], en: "Tihama, Red Sea plain", fr: "Tihama, plaine de la mer Rouge" }
   ];
   const api = { OUTLINE, REGIONS, project };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }

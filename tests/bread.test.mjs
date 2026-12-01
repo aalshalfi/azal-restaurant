@@ -8,7 +8,7 @@ const script = readFileSync(new URL("../script.js", import.meta.url), "utf8");
 const menu = JSON.parse(readFileSync(new URL("../menu.json", import.meta.url), "utf8"));
 
 test("bread steps appear only on dishes our own menu says are eaten with bread", () => {
-  assert.deepEqual(B.BREAD_DISHES, ["yemeni-fahsa", "yemeni-saltah", "sahawiq-fresh-bread"]);
+  assert.deepEqual(B.BREAD_DISHES, ["fahsa", "salta"]);
   for (const id of B.BREAD_DISHES) {
     // The menu lives in the database now, so a claim about a dish is checked against menu.json,
     // which tools/build-menu.mjs generates from the seed the database is loaded from.

@@ -18,8 +18,11 @@
 -- not used. Three dishes have no photograph yet even in the owner's set: Tuna Salta,
 -- Shrimp Mandi Burrito, Areeka. Fill image_url from the management screen when they land.
 --
--- Editorial fields (story, pronunciation, badge) are empty: that copy is written in the
--- T-31 phase, not invented here.
+-- Editorial fields: badge is empty everywhere. Story and pronunciation are carried over
+-- (2026-12-01) for the eight dishes that already had them published on the site under the
+-- provisional seed: lamb-mandi, chicken-mandi, haneeth-lamb, salta, fahsa, hummus, adeni-chai,
+-- mango-juice (pronunciation on all but mango-juice). The text is the same, word for word;
+-- nothing new is written here. The other dishes stay empty until that copy is written.
 --
 -- Option groups: the current schema has no option-group tables (they arrive with the admin
 -- menu manager, T-21) and place_order carries item + quantity only. The complete option
@@ -254,8 +257,8 @@ insert into public.menu_items (id, category_id, slug, name_en, name_fr, name_ar,
 values ('a7a10000-0000-4000-8000-000000000007', (select id from public.menu_categories where slug = 'appetizers'), 'hummus',
   'Hummus', 'Houmous', 'حمّص',
   'Creamy hummus made from chickpeas blended with tahini, fresh lemon juice, and garlic.', 'Houmous crémeux de pois chiches mixés avec tahini, jus de citron frais et ail.', 'حمّص كريمي من الحمّص المهروس مع الطحينة وعصير الليمون الطازج والثوم.',
-  '', '', '',
-  '', '', '', '', '', '', '', true)
+  'HOOM-moos', 'HOU-mous', '',
+  'A dish many cuisines share, here a gentle starter to the table beside the Yemeni plates.', 'Un plat que se partagent bien des cuisines ; ici, une entrée douce aux côtés des plats yéménites.', 'طبق تعرفه مطابخ كثيرة، وهو هنا مقبّلة خفيفة إلى جانب الأطباق اليمنية.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -540,8 +543,8 @@ insert into public.menu_items (id, category_id, slug, name_en, name_fr, name_ar,
 values ('a7a10000-0000-4000-8000-000000000002', (select id from public.menu_categories where slug = 'mains'), 'chicken-mandi',
   'Chicken Mandi', 'Mandi au poulet', 'مندي دجاج',
   'Tender chicken seasoned with traditional Yemeni spices, served over fragrant Mandi rice topped with onions, almonds, and raisins. Served with Yemeni hot sauce (Sahawiq).', 'Poulet tendre assaisonné aux épices yéménites traditionnelles, servi sur un riz Mandi parfumé garni d’oignons, d’amandes et de raisins secs. Servi avec la sauce piquante yéménite (Sahawiq).', 'دجاج طري متبّل بالبهارات اليمنية التقليدية، يُقدَّم على أرز مندي معطّر تعلوه شرائح البصل واللوز والزبيب. يُقدَّم مع السحاوق اليمني.',
-  '', '', '',
-  '', '', '', '', '', '', '', true)
+  'MAN-dee', 'MANN-di', '',
+  'The same slow, smoky mandi method, lighter with chicken and a favourite for sharing.', 'La même cuisson lente et fumée du mandi, plus légère avec le poulet, idéale à partager.', 'المندي نفسه بطبخه البطيء ونكهة دخانه، أخفّ مع الدجاج ويحلو تقاسمه.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -562,8 +565,8 @@ insert into public.menu_items (id, category_id, slug, name_en, name_fr, name_ar,
 values ('a7a10000-0000-4000-8000-000000000001', (select id from public.menu_categories where slug = 'mains'), 'lamb-mandi',
   'Lamb Mandi', 'Mandi d’agneau', 'مندي لحم',
   'Tender lamb seasoned with traditional Yemeni spices, served over fragrant Mandi rice topped with onions, almonds, and raisins. Served with Yemeni hot sauce (Sahawiq).', 'Agneau tendre assaisonné aux épices yéménites traditionnelles, servi sur un riz Mandi parfumé garni d’oignons, d’amandes et de raisins secs. Servi avec la sauce piquante yéménite (Sahawiq).', 'لحم طري متبّل بالبهارات اليمنية التقليدية، يُقدَّم على أرز مندي معطّر تعلوه شرائح البصل واللوز والزبيب. يُقدَّم مع السحاوق اليمني.',
-  '', '', '',
-  '', '', '', '', '', '', '', true)
+  'MAN-dee', 'MANN-di', '',
+  'Born in Hadramaut: lamb and rice cooked together, the meat''s juices falling into the fragrant rice below.', 'Née dans l’Hadramaout : l’agneau et le riz cuisent ensemble, les sucs de la viande parfumant le riz en dessous.', 'أصله من حضرموت: يُطهى اللحم والأرز معًا، فتتساقط عصارة اللحم على الأرز المعطّر تحته.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -584,8 +587,8 @@ insert into public.menu_items (id, category_id, slug, name_en, name_fr, name_ar,
 values ('a7a10000-0000-4000-8000-000000000121', (select id from public.menu_categories where slug = 'mains'), 'haneeth-lamb',
   'Haneeth Lamb', 'Haneeth d’agneau', 'حنيذ لحم',
   'Slow-roasted, tender lamb served with aromatic basmati rice, topped with onions, almonds, and raisins. Served with Yemeni hot sauce (Sahawiq).', 'Agneau tendre rôti lentement, servi avec un riz basmati aromatique, garni d’oignons, d’amandes et de raisins secs. Servi avec la sauce piquante yéménite (Sahawiq).', 'لحم طري مشوي على مهل، يُقدَّم مع أرز بسمتي عطري تعلوه شرائح البصل واللوز والزبيب. يُقدَّم مع السحاوق اليمني.',
-  '', '', '',
-  '', '', '', '', '', '', '', true)
+  'ha-NEETH', 'ha-NIZ', '',
+  'Lamb roasted slowly in a sealed oven until it falls off the bone, seasoned simply so the meat speaks.', 'Agneau rôti lentement en four fermé jusqu’à ce qu’il se détache de l’os, assaisonné simplement pour laisser parler la viande.', 'لحم يُشوى ببطء في فرن مغلق حتى ينفصل عن العظم، بتتبيلة بسيطة تترك للحم طعمه.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -650,8 +653,8 @@ insert into public.menu_items (id, category_id, slug, name_en, name_fr, name_ar,
 values ('a7a10000-0000-4000-8000-000000000124', (select id from public.menu_categories where slug = 'mains'), 'fahsa',
   'Fahsa', 'Fahsa', 'فحسة',
   'A traditional Yemeni dish of tender meat cooked with garlic, tomatoes, cumin, and aromatic spices. Served hot with pita bread.', 'Un plat yéménite traditionnel de viande tendre cuisinée avec ail, tomates, cumin et épices aromatiques. Servi bouillant avec pain pita.', 'طبق يمني تقليدي من لحم طري يُطهى مع الثوم والطماطم والكمون والبهارات العطرية. يُقدَّم ساخناً يفور مع خبز بيتا.',
-  '', '', '',
-  '', '', '', '', '', '', '', true)
+  'FAH-sah', 'FAH-sa', '',
+  'A shredded-meat stew served sizzling in a stone pot, eaten by scooping it up with warm bread.', 'Un ragoût de viande effilochée servi bouillant dans une marmite en pierre, à saisir avec du pain chaud.', 'مرق لحم مفتّت يُقدَّم وهو يفور في مقلى حجري، ويُغرف بالخبز الساخن.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -672,8 +675,8 @@ insert into public.menu_items (id, category_id, slug, name_en, name_fr, name_ar,
 values ('a7a10000-0000-4000-8000-000000000125', (select id from public.menu_categories where slug = 'mains'), 'salta',
   'Salta', 'Salta', 'سلتة',
   'A classic Yemeni stew made with broth, fenugreek, potatoes, zucchini, and bell peppers, served sizzling in a traditional clay pot with pita bread.', 'Un ragoût yéménite classique au bouillon, fenugrec, pommes de terre, courgettes et poivrons, servi bouillant dans un pot en terre traditionnel avec pain pita.', 'مرق يمني كلاسيكي بالمرق والحلبة والبطاطس والكوسا والفلفل الرومي، يُقدَّم وهو يفور في مقلى فخاري تقليدي مع خبز بيتا.',
-  '', '', '',
-  '', '', '', '', '', '', '', true)
+  'SAL-tah', 'SAL-ta', '',
+  'Often called Yemen’s national dish: a bubbling stew topped with whipped fenugreek, the table’s centrepiece.', 'Souvent appelé le plat national du Yémen : un ragoût mijoté couronné d’une mousse de fenugrec, au centre de la table.', 'كثيراً ما تُسمّى طبق اليمن الوطني: مرق يفور تعلوه الحلبة المخفوقة، وهي قلب السفرة.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -959,7 +962,7 @@ values ('a7a10000-0000-4000-8000-000000000138', (select id from public.menu_cate
   'Mango Juice', 'Jus de mangue', 'عصير مانجو',
   'Sweet, refreshing mango juice prepared Yemeni style.', 'Jus de mangue doux et rafraîchissant, préparé à la yéménite.', 'عصير مانجو حلو ومنعش يُحضَّر على الطريقة اليمنية.',
   '', '', '',
-  '', '', '', '', '', '', '', true)
+  'Mangoes ripen along Yemen’s Red Sea plain, the Tihama, and are pressed into a cool, sweet drink.', 'Les mangues mûrissent sur la plaine côtière de la mer Rouge, la Tihama, et deviennent une boisson fraîche et douce.', 'ينضج المانجو في سهل تهامة على البحر الأحمر، ويُعصر شراباً بارداً حلو المذاق.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -1046,8 +1049,8 @@ insert into public.menu_items (id, category_id, slug, name_en, name_fr, name_ar,
 values ('a7a10000-0000-4000-8000-000000000008', (select id from public.menu_categories where slug = 'beverages'), 'adeni-chai',
   'Adeni Chai', 'Thé adéni', 'شاي عدني',
   'Traditional Adeni tea brewed with black tea, milk, and aromatic Yemeni spices. Contains milk.', 'Thé adéni traditionnel infusé de thé noir, de lait et d’épices yéménites aromatiques. Contient du lait.', 'شاي عدني تقليدي يُطبخ من الشاي الأسود والحليب والبهارات اليمنية العطرية. يحتوي على الحليب.',
-  '', '', '',
-  '', '', '', '', '', '', '', true)
+  'AH-deh-nee chai', 'A-dé-ni tchaï', '',
+  'Aden’s tea: strong black tea with milk and warm spices, the way the port city starts and ends a meal.', 'Le thé d’Aden : un thé noir corsé au lait et aux épices douces, comme on commence et finit un repas dans la ville portuaire.', 'شاي عدن: شاي أسود ثقيل بالحليب والبهارات الدافئة، يُشرب في عدن قبل الأكل وبعده.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -1083,6 +1086,14 @@ update public.branch_menu_items set available = false
  where menu_item_id in (select id from public.menu_items
    where slug in ('lamb-haneeth', 'yemeni-fahsa', 'yemeni-saltah', 'sahawiq-fresh-bread', 'fresh-mango-juice'))
     or menu_item_id::text like 'a2a10000-0000-4000-8000-%';
+
+-- Withdraw the scaffolding categories of the provisional and sample menus once they hold no active dish
+-- (2026-12-01; on staging this was done by hand on 2026-11-30). Nothing is deleted, and a category that
+-- still holds an active dish is left alone.
+update public.menu_categories c set active = false
+ where c.slug in ('rice', 'traditional', 'sides', 'drinks', 'stews', 'small-plates')
+   and c.active
+   and not exists (select 1 from public.menu_items mi where mi.category_id = c.id and mi.active);
 
 commit;
 

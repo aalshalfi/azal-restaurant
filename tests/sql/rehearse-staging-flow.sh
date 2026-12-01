@@ -43,6 +43,20 @@ echo "PASS: staging is up to date after the push"
 # 4. The result behaves: tip/receipt (0021, a candidate) and the menu seed.
 DATABASE_URL="$DB" bash tests/sql/run-one.sh tests/sql/tip-receipt-behaviour.sql
 
+# 4b. The real menu goes onto production's state plus the candidates (MUSE-REQUESTS #19): both seeds apply,
+#     twice (they are re-runnable), and leave exactly the restaurant's menu active: 45 dishes in 7 sections,
+#     every dish priced at Ottawa, the provisional and sample categories withdrawn, the options in place.
+for pass in 1 2; do
+  psql "$DB" -X -q -v ON_ERROR_STOP=1 -f supabase/seed/azal-menu-real.sql >/dev/null
+  psql "$DB" -X -q -v ON_ERROR_STOP=1 -f supabase/seed/azal-menu-options.sql >/dev/null
+done
+menu="$(psql "$DB" -X -Atc "select (select count(*) from public.menu_items where active)
+  || ',' || (select count(*) from public.menu_categories where active)
+  || ',' || (select count(*) from public.branch_menu_items b join public.menu_items mi on mi.id = b.menu_item_id where mi.active and b.branch_slug = 'ottawa' and b.available)
+  || ',' || (select count(*) from public.menu_item_option_groups g join public.menu_items mi on mi.id = g.menu_item_id where mi.active)")"
+[[ "$menu" == "45,7,45,41" ]] || { echo "FAIL: real menu on production's chain gave [$menu] (active dishes, active sections, priced at Ottawa, option groups), expected [45,7,45,41]" >&2; exit 1; }
+echo "PASS: real menu on production's chain: 45 dishes, 7 sections, all priced at Ottawa, 41 option groups"
+
 # 5. Bootstrap never runs twice on one target.
 expect_exit 4 "bootstrap refuses a non-empty database" env STAGING_DB_URL="$DB" bash tools/staging/bootstrap.sh --stub
 dropdb -h 127.0.0.1 -U postgres azal_staging_flow

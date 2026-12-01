@@ -13,9 +13,9 @@ test("every region claim comes from the menu's own story lines (no new facts)", 
   const story = (slug) => { const d = menu.items.find((x) => x.slug === slug); assert.ok(d, slug); return d.story.en; };
   assert.match(story("lamb-mandi"), /Hadramaut/);
   assert.match(script, /stone-pot stews in the highlands around Sana’a/);
-  assert.match(story("yemeni-saltah"), /national dish/);
+  assert.match(story("salta"), /national dish/);
   assert.match(story("adeni-chai"), /Aden/);
-  assert.match(story("fresh-mango-juice"), /Tihama/);
+  assert.match(story("mango-juice"), /Tihama/);
   assert.deepEqual(M.REGIONS.map((r) => r.id), ["hadramaut", "sanaa", "aden", "tihama"]);
 });
 
