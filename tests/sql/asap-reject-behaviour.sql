@@ -36,7 +36,9 @@ grant execute on function public.zz_paid(text,timestamptz) to anon, authenticate
 select zz_as(''); set role anon;
 select set_config('zz.asap', public.zz_paid('az-key-asap-000001', null)::text, false) \g /dev/null
 select set_config('zz.later', public.zz_paid('az-key-later-00001',
-  to_timestamp(ceil(extract(epoch from now() + interval '90 minutes') / 900) * 900))::text, false) \g /dev/null
+  -- kept out of the branch's 00:15-00:51 Toronto closed gap (the run failed 'closed' when started near 23:00)
+  (select case when (t at time zone 'America/Toronto')::time < time '01:00' then t + interval '1 hour' else t end
+     from (select to_timestamp(ceil(extract(epoch from now() + interval '90 minutes') / 900) * 900) t) s))::text, false) \g /dev/null
 reset role;
 select zz_eq('an ASAP order is flagged asap', (select asap::text from public.orders where id = current_setting('zz.asap')::uuid), 'true');
 select zz_eq('a chosen-time order is not', (select asap::text from public.orders where id = current_setting('zz.later')::uuid), 'false');

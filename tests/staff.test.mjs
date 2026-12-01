@@ -188,3 +188,12 @@ test("T-06 x header sign-out: signing out drops an open rejection draft (no reas
   const body = src.slice(src.indexOf("async function signOut()"), src.indexOf("async function signOut()") + 400);
   assert.match(body, /rejectId = null; rejectReason = ""/);
 });
+
+test("0036: a refused early Ready/Hand over surfaces as before_slot with its own message in EN, FR and AR", async () => {
+  const e = T.createStaff({ config: CFG, getToken: async () => "T", fetch: async () => ({ ok: false, status: 400, json: async () => ({ message: "before_slot" }) }) });
+  await assert.rejects(e.act("o", "ready"), { code: "before_slot" });
+  const mig = readFileSync(new URL("../supabase/migrations/0036_scheduled_slot_guard.sql", import.meta.url), "utf8");
+  assert.match(mig, /raise exception 'before_slot'/, "the screen's message key must match the code the server raises");
+  const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
+  assert.equal((src.match(/e_before_slot:"/g) || []).length, 3, "one message per language, never the generic 'That did not work'");
+});

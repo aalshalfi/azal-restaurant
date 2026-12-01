@@ -671,3 +671,15 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 3. Run the three live checks (step 5) with the 4242 test card and paste the `refund_requests` query below.
 
 **Result (Muse):**
+
+## #16 — Scheduled orders keep to their slot in the kitchen (0036): staging now, production on the owner's word
+
+- **Status:** open. Staging needs no one's word. Production waits for the owner's own word.
+- **Runbook:** `docs/apply-0036.md`.
+- **Branch:** `claude/project-thread-8uh20w` (new PR). Independent of #15 (0035); either can go first.
+- **What was fixed (your 810040 report):** (1) Accept on a scheduled order now promises its slot, not now + prep minutes, so auto-Ready fires at the slot; (2) Cooking, Ready and Hand over are refused by the server until 30 minutes before the slot (`before_slot`). Accept, Reject and Cancel still work early. ASAP orders are unchanged.
+
+1. Apply 0036 on staging (step 1). Expected: 2, 30, 0.
+2. Run live checks A–D (step 2) and paste the two queries from C.
+
+**Result (Muse):**
