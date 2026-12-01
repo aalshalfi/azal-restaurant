@@ -18,7 +18,8 @@
     claimVoid: "A guest’s unclaimed points for this order are voided.",
     noCancel: "Handed over: cancellation is no longer possible.", closed: "Cancelled: nothing more to do.",
     refunded: "Refunded.", doneCancel: "Order {code} cancelled{paid}.", paidSuffix: " and refunded (test)",
-    doneRefund: "Order {code} refunded (test).", duplicate: " (already done: nothing changed)",
+    doneRefund: "Order {code} refunded (test).", stripeSuffix: "; the refund is on its way through Stripe (test)",
+    doneRefundStripe: "Order {code}: the refund is on its way through Stripe (test). It shows as Refunded once Stripe confirms.", duplicate: " (already done: nothing changed)",
     adjust: "Adjust points", amount: "Points (use − to remove)", category: "Shown to the member as",
     note: "Internal note (not shown to the member)", confirmAdjust: "Confirm adjustment",
     preview: "Balance {from} → {to}", belowZero: "The balance cannot go below 0.",
@@ -29,6 +30,7 @@
     e_handed_over: "This order was handed over. Use Refund instead.", e_already_cancelled: "This order is already cancelled.",
     e_already_refunded: "This order is already refunded.", e_not_paid: "This order was not paid, so there is nothing to refund.",
     e_cancel_instead: "This order is not handed over yet. Cancel it instead; that refunds it too.",
+    e_refund_in_progress: "A refund for this order is already on its way through Stripe. Nothing was changed.",
     e_refund_requires_provider: "This order was paid through Stripe. Refund it in Stripe; nothing was changed here.",
     e_payments_not_in_test_mode: "Test refunds are switched off on this database. Nothing was changed.",
     e_points_insufficient: "That would take the balance below 0.", e_invalid_delta: "Enter a whole number of points, not 0 (at most 100,000).",
@@ -114,7 +116,9 @@
         go.disabled = true; keep.disabled = true; say(msg, "…");
         try {
           const r = mode === "refund" ? await api.refund(id, reason.value, key) : await api.cancel(id, reason.value, key);
-          const text = mode === "refund" ? L("doneRefund", { code }) : L("doneCancel", { code, paid: r && r.payment_status === "refunded" ? L("paidSuffix") : "" });
+          const viaStripe = r && Number(r.refund_pending_cents) > 0;
+          const text = mode === "refund" ? L(viaStripe ? "doneRefundStripe" : "doneRefund", { code })
+            : L("doneCancel", { code, paid: viaStripe ? L("stripeSuffix") : r && r.payment_status === "refunded" ? L("paidSuffix") : "" });
           say(msg, text + (r && r.duplicate ? L("duplicate") : ""));
           f.remove(); open.remove(); after();
         } catch (err) { go.disabled = false; keep.disabled = false; say(msg, errorText(err), true); }

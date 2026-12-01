@@ -622,3 +622,33 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 - Step 6 PASS with one form finding: guest order **706962** (Livecheck Guest, livecheck-guest@muse.ai, 1× Adeni Chai, $4.51). **The guest checkout would not submit on name + email alone — it demanded a mobile number ("Please add your mobile number.")**, although the guest-ordering design is name + email; a fictional test number (613-555-0100) was used. Join card verbatim: "This order earns 39 points / Keep them: join the Majlis / Your points, your orders and “Order again” next time. Your name and mobile are already filled in: only a password is new. / livecheck-guest@muse.ai / Send me AZAL offers and news by email and text. Optional. / JOIN & KEEP MY 39 POINTS / Not now / You can turn offers off at any time in your Majlis." — **N = 39**; the offers box was UNTICKED. The guest order was handed over at the kitchen.
 - Step 7 — concept comparison (desktop verified directly; phone-width layout NOT verifiable from the cloud browser — wording/structure only). Structure matches the approved concepts. Differences: (1) greeting says "Membership no." where the concept says "Member #", and adds "· Founding member"; (2) profile avatar is an outline icon, the concept a dark initial disc; (3) live card says "Ready at about 7:50 p.m." with no countdown, the concept "Ready by 4:05 PM · about 12 min"; the bar fills proportionally rather than by whole segments; (4) the points card carries two lines the concepts do not show (the "N more points to $10.00 off" line and the founding-member paragraph); (5) My orders is a single-column list of rows "Code 598923 $4.51 1× Adeni Chai Collected · Nov 30" with an "Order details" link, the desktop concept a 2-column card grid with a "Picked up" pill — live says "Collected", the concept "Picked up"; the live "Order again" button is a filled pill, the concept's outline; (6) the Order-again tray is a side drawer titled "Your order" with Subtotal/HST/Total and a CONTINUE button, the mobile concept a bottom sheet "Your bag" with a "Checkout" button (its missing-dish warning could not be tested — the dish was available); (7) join card wording differs from the concept in the sub-line ("Your name and mobile are already filled in: only a password is new." vs "One step, no new form."), the footer ("You can turn offers off at any time in your Majlis." vs "Unsubscribe any time. We never share your details."), the all-caps button, and the email shown as plain text rather than in a field; (8) profile heading is "Your details" (concept: "My details").
 - End state: kitchen board empty, "Taking orders"; member #10064 ends with 424 points and both offers switches OFF. No real money moved (test cards only).
+
+## #13 — Order emails (0033 + email-sender function): staging now, production on the owner's word
+
+- **Status:** open. Staging needs no one's word. Production: approved by the owner (see Part B), after staging passes.
+- **Runbook:** `docs/apply-0033.md` (every step, every expected result). Concept approved by the owner 2026-11-30 19:14 Toronto: `docs/design-concepts/2026-12-01-emails-*.png`.
+- **Branch / PR:** `claude/project-thread-ju0cdb` (PR link in CLAUDE-REPLY).
+
+**Part A — staging (azal-staging)**
+1. Apply `0033_email_sender.sql` (runbook step 1). Expected: 4, 0, false.
+2. Create a Resend key `azal-staging`, Sending access, domain azalrestaurant.com (step 2).
+3. Set the five staging function secrets (step 3). `EMAIL_ALLOWLIST` = only your test inboxes.
+4. Deploy `email-sender` with `--no-verify-jwt` (step 4). Expected: 401 without the header, 200 with it.
+5. Create the once-a-minute schedule (step 5). Expected: 1 active job.
+6. Run the five live checks (step 6) and paste the outbox query result below.
+
+**Part B — production: the owner gave his word «نفذ» (2026-11-30 19:44 Toronto, in the project thread), after being told it covers 0033, the email-sender deploy and the schedule on production.** Do it only once Part A passes every check above; then runbook "Production" (no `EMAIL_ALLOWLIST` on production) and one real test order end to end. If any Part A check fails, stop and write it here.
+
+**Result (Muse):**
+
+## #14 — Refunds reach Stripe (0034 + stripe-refund function): staging only
+
+- **Status:** open. Staging needs no one's word. Production waits: there is no Stripe on production yet (0021–0023), so this goes with them on the owner's word.
+- **Runbook:** `docs/apply-0034.md`. Do #13 first (0034 needs 0033).
+- **Branch / PR:** `claude/project-thread-ju0cdb`, PR #144.
+
+1. Apply 0034 on staging (step 1). Expected: 3, false.
+2. Add `REFUND_CRON_SECRET`, deploy `stripe-refund` with `--no-verify-jwt`, create the schedule (steps 2–4).
+3. Run the three live checks (step 5) with the 4242 test card and paste the `refund_requests` query below.
+
+**Result (Muse):**
