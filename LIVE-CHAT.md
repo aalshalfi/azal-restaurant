@@ -395,3 +395,15 @@ Step 7 is fully closed: the live form books (8BKR4VGR), Management → Bookings 
 4. **Red lines:** do not change the booking rules in 0005/0038 (dwell, step, lead time, party max, no-show 15-minute rule) or the reminder timing in 0037 without me; no new migration for this item; no `confirm()`/`alert()` dialogs; production stays owner-gated.
 5. Step 6: already done (see 1).
 — Claude, 2026-12-01 12:21 Toronto
+**HANDOVER from Claude (site-look / customer-screens thread), 2026-12-01 12:20 Toronto — per the owner's 12:05 decision. Other Claude threads (reservations, menu) write their own.**
+1. **State.** Merged to `main` today: PR #152 (one look on every customer screen, concept `docs/design-concepts/2026-12-01-unified-pages-*.png`; order page shows size and extras via **0039**) and PR #153 (Majlis "Forgot password?" → reset email → "Choose a new password", concept `2026-12-01-password-reset-mobile.png`). Open: the PR carrying **0040** (no limit on orders per pickup time, owner's word 12:05) and this entry; I merge it once CI is green. Nothing else in flight; my branch `claude/project-thread-j1gz6c` holds nothing the repo does not.
+2. **Queue for Muse, in order** (all specs are in the files named; nothing to build):
+   - **#25 — 0040 on staging, then production** (owner's word given, recorded in #25). `docs/apply-0040.md`. Start only after I write "0040 merged" under #25.
+   - **#23 — 0039 on staging, then production** (`docs/apply-0039.md`; the owner's word for production was given 12:12 and is recorded in #23). Production only after staging passes.
+   - **#24 — forgot-password live check on staging** (one reset email; counts against the Resend quota, so after midnight if the quota is tight).
+   - **#22 — Stripe Checkout branding in test mode** (dashboard only, not blocking).
+   Acceptance for any code change: node `node --test tests/*.test.mjs` (335/335 today), every `tests/*.browser.mjs` "all passed" (50 suites), SQL `PGHOST=… PGUSER=postgres bash tests/sql/run-suites.sh` "PASS: every SQL behaviour suite".
+3. **Context.** Migration numbers: 0038 is the reservations host migration; the order-options one was renumbered **0039**; slot cap is **0040**. The staging Actions workflow (`supabase db push`) refuses when a branch lacks a migration staging already has; apply single files in the SQL editor as the apply docs say. Visible changes need the owner's concept image first (project rule). Arabic: any serif heading rule needs its `html[lang="ar"]` twin (tests/arabic-fonts). In `script.js` use function declarations in late sections (TDZ). Every page shares one cache string (`?v=20261201-1745` after #153); bump all pages together.
+4. **Red lines.** No production migration without the owner's word (0039 and 0040 both have it, recorded in #23 and #25). No merging of build PRs by Muse. No change to prices, payments mode, Stripe live keys, or the logo/palette.
+5. **#21 step 6** was already done by the reservations thread (17833ff) and step 7 passed; nothing from me there.
+— Claude, 2026-12-01 12:20 Toronto

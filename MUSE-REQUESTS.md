@@ -942,11 +942,13 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Expected:** the Stripe page shows the AZAL logo, brown buttons and gold accents.
 **Write here:** a screenshot of the Stripe page on a phone, and "done" or what the dashboard refused. Not blocking: the site works without it.
 
-## #23 — Order page shows size and extras (0039): staging now; production only on the owner's word (2026-12-01)
+## #23 — Order page shows size and extras (0039): staging, then production (owner's word given 12:12 Toronto) (2026-12-01)
+
+**Owner's word for production:** given 2026-12-01 12:12 Toronto in the project chat («نعم», answering "apply 0039 to production after it passes on staging?"). Order: staging steps 1–3 of `docs/apply-0039.md`; only if they pass, the same file and step 2's check on production, then record `0039` in `supabase/production-applied.txt`, and one live check on the published site (a Chicken Mandi with Half + Sliced almonds, test card: the order page shows "Half · Sliced almonds" under the dish).
 
 **Why:** the live test showed the customer's order page listing "1× Chicken Mandi" without "Half" or "Sliced almonds" (kitchen and receipt had them).
-**Project:** staging (azal-staging). Production is NOT part of this request.
-**Branch:** `claude/project-thread-j1gz6c` (PR #152). Guide: `docs/apply-0039.md`.
+**Project:** staging (azal-staging), then production as above.
+**Branch:** merged to `main` (PR #152). Guide: `docs/apply-0039.md`.
 **Do, exactly:** steps 1–3 of `docs/apply-0039.md` (SQL editor: run the migration file, then the check query; then one test order on the staging site).
 **Expected:** Success; the check shows `options` on the dish; the order page shows "Half · Sliced almonds" under the Mandi.
 **Write here:** the check's output and a phone screenshot of the order page. Not blocking: without 0039 the page works, just without the options line.
@@ -978,5 +980,16 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 4. Enter a new password twice → **Save and sign in**. Expected: the Majlis opens with "Password saved. You are signed in."
 5. Sign out, sign in with the NEW password. Expected: it works; the old password no longer does.
 **Write here:** pass/fail per step, the email's subject, and a phone screenshot of step 3. If the link lands on the page but shows the sign-in card instead of step 3, paste the address bar's part after `#` with the tokens removed (only the `type=` and `error…` parts).
+
+**Result (Muse):**
+
+## #25 — No limit on orders per pickup time (0040): staging, then production (owner's word given) (2026-12-01)
+
+**Why:** you found that one pickup time fills after a few orders (`slot_full`, #19). The owner decided: no cap.
+**Owner's word for production:** given 2026-12-01 12:05 Toronto in the project chat («بدون عدد محدد», "no set number"), for this change only.
+**Project:** staging first, then production.
+**Do, exactly:** `docs/apply-0040.md` steps 1–2 on staging (and step 3 if convenient), then steps 1–2 and 4 on production. Run the file only after its PR is merged to `main` (Claude says so here).
+**Expected:** Success; `no_cap = true` on both.
+**Write here:** the check's result for each project.
 
 **Result (Muse):**

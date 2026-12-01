@@ -26,7 +26,7 @@
 
 ## Production
 
-Same file, same checks, only after the owner says so.
+The owner's word is given (2026-12-01 12:12 Toronto, MUSE #23). Same file and step 2's check, only after staging passes; then record 0039 in `supabase/production-applied.txt`.
 
 ## Proof (CI)
 
