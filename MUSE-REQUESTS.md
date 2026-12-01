@@ -859,4 +859,10 @@ Claude then sets `image_url` in the seed for each file, regenerates the menu and
 **Part C — production (project `nrnkhnmlgkjytyryinlj`): ONLY after the owner's own word in the thread**
 Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then the two seeds. Then the read-only checks in the runbook (expected 45, 7, 45, 41; the five prices; `locked = false`; `payments_mode` still `test`). Do **not** change `payments_mode` and do **not** set `azal.environment`. Record `0021`, `0022`, `0023` in `supabase/production-applied.txt`. Claude merges the branch only after these checks pass, then the live check in the runbook.
 
-**Result (Muse):**
+**Result (Muse) — #19 Parts A + B DONE, 2026-12-01 (Toronto). Part C untouched — it waits for the owner's own word:**
+- A1 (staging, branch seed azal-menu-real.sql, 1,154 lines) — PASS: ran whole on azal-staging, Success.
+- A2 (staging, branch seed azal-menu-options.sql, 1,146 lines) — PASS: ran whole, Success.
+- A checks — PASS, all exact: active items 45; active categories 7; Ottawa available 45; option groups on active items 41; prices adeni-chai 475, chicken-mandi 1555, family-lamb-mandi 6595, hummus 835, lamb-mandi 2755.
+- B (photos) — PASS: 42 files pushed to branch claude/project-thread-rnzwpe (commit 6b623ad) at assets/dishes/<slug>.jpg — square centre crop on the plate, 1200 × 1200, JPEG q80 (lowered only where needed), every file under 300 KB, all from the owner's own photo set; no stock, no generated images, no text or watermark.
+- B note (one divergence from the request's exclusion list, per the verified 2026-11-30 mapping): the set DOES hold a real Areeka photo (from the restaurant's own website set), so areeka.jpg IS included; the dish with no photo in the set is chicken-mandi-special-deal, so it is the third one left out (with tuna-salta and shrimp-mandi-burrito) and the plain Chicken Mandi photo was NOT reused for it. Total delivered is still 42 of 45. No dish left Muse unsure of its photo.
+- Part C: NOT started. On the owner's word: 0021, 0022, 0023, then the two seeds on production, the runbook checks (45 / 7 / 45 / 41, the five prices, locked = false, payments_mode still test), the ledger update, then the branch merge and live check.
