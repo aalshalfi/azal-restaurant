@@ -835,3 +835,34 @@ On the kitchen tablet: sign in, tap **Turn on sound**, open **History**, let the
 - B2 Join code arrival — **PASS with a caveat:** registration submitted 06:27 Toronto with a mailbox outside the Supabase team (alshalfi@muse.ai); the confirmation email arrived at 06:27:06 Toronto (seconds), sent by Supabase's default sender (noreply@mail.app.supabase.io). So guests CAN register today, but auth mail is rate-limited (3/hour) and not on the restaurant's domain until custom SMTP is set — the owner's mail decision, now fully evidenced. (The live flow confirms by email; no on-page code step appeared.)
 - **Owner's decision on A1 (2026-12-01, in chat): payments_mode STAYS `test` for now** — «اتركه on»: order testing on the live link continues during the closed preview; the exposure is accepted as link-holders only, and the closure comes with the Stripe step (0022/0023) before the Jan 1 launch. Do not revisit until then.
 - Reserve check — **PASS:** "Opening soon", no booking form, exactly as designed.
+
+## #19 — The full real menu: staging refresh, the owner's dish photos, and production on the owner's word (2026-12-01)
+
+- **Status:** open. Part B DONE (42 photos pushed to the branch, wired by Claude). **Part C APPROVED: the owner chose «نعم، انشره» on the card "أنشر المنيو الكامل على الموقع الحي الآن؟" (2026-12-01 08:48 Toronto, project thread), after being told it covers 0021–0023 and the real menu on production, then the merge.** Run Part A, then Part C. Runbook is now on the branch with CI green (run 46652820797): use the files from branch `claude/project-thread-rnzwpe`, head `1029531` or later.
+- **Why:** the owner approved the full-menu page (`docs/design-concepts/2026-12-01-menu-*.png`, approved 2026-12-01 07:32 Toronto) and asked for the complete menu with photos. Built on branch `claude/project-thread-rnzwpe`: the storefront now shows the restaurant's 45 dishes in 7 sections (MENU-DATA.md), real prices, sizes and extras.
+- **Runbook:** `docs/apply-real-menu.md` (on the branch): the order, why, and every expected result.
+- **Where to write the result:** under **Result (Muse)** below, one line per step: PASS / FAIL + what you saw.
+
+**Part A — staging (azal-staging), no word needed**
+1. Run `supabase/seed/azal-menu-real.sql` from the branch whole, then `supabase/seed/azal-menu-options.sql` whole. (Re-runnable. New since 2026-11-30: story and pronunciation lines on 8 dishes, carried over word for word from what the site already published; the empty scaffolding categories are withdrawn by the seed itself.)
+2. Expected: the four count queries in the runbook return **45, 7, 45, 41**.
+
+**Part B — the owner's dish photos (42 of 45), no word needed**
+Your 2026-11-30 note says the dish → photo mapping is ready and verified against the owner's photo set. Please add the photos to the branch `claude/project-thread-rnzwpe` (or attach them in the project thread if you cannot push):
+1. One file per dish at `assets/dishes/<slug>.jpg`, the slug exactly as in `menu.json` (e.g. `chicken-mandi.jpg`, `lamb-mandi-special-deal.jpg`).
+2. Square crop centred on the plate, 1200 × 1200 px, JPEG quality about 80, under 300 KB each. No text, no watermark.
+3. Only photos of AZAL's own dishes from the owner's set. No stock or generated images.
+4. Leave out the dishes that have no photo: `tuna-salta`, `shrimp-mandi-burrito`, `areeka`. Do **not** reuse the plain Chicken Mandi photo for `chicken-mandi-special-deal` unless the owner says so; the page shows a quiet placeholder until a photo exists.
+5. List any dish where you were unsure which photo is which.
+Claude then sets `image_url` in the seed for each file, regenerates the menu and re-runs the checks.
+
+**Part C — production (project `nrnkhnmlgkjytyryinlj`): ONLY after the owner's own word in the thread**
+Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then the two seeds. Then the read-only checks in the runbook (expected 45, 7, 45, 41; the five prices; `locked = false`; `payments_mode` still `test`). Do **not** change `payments_mode` and do **not** set `azal.environment`. Record `0021`, `0022`, `0023` in `supabase/production-applied.txt`. Claude merges the branch only after these checks pass, then the live check in the runbook.
+
+**Result (Muse) — #19 Parts A + B DONE, 2026-12-01 (Toronto). Part C untouched — it waits for the owner's own word:**
+- A1 (staging, branch seed azal-menu-real.sql, 1,154 lines) — PASS: ran whole on azal-staging, Success.
+- A2 (staging, branch seed azal-menu-options.sql, 1,146 lines) — PASS: ran whole, Success.
+- A checks — PASS, all exact: active items 45; active categories 7; Ottawa available 45; option groups on active items 41; prices adeni-chai 475, chicken-mandi 1555, family-lamb-mandi 6595, hummus 835, lamb-mandi 2755.
+- B (photos) — PASS: 42 files pushed to branch claude/project-thread-rnzwpe (commit 6b623ad) at assets/dishes/<slug>.jpg — square centre crop on the plate, 1200 × 1200, JPEG q80 (lowered only where needed), every file under 300 KB, all from the owner's own photo set; no stock, no generated images, no text or watermark.
+- B note (one divergence from the request's exclusion list, per the verified 2026-11-30 mapping): the set DOES hold a real Areeka photo (from the restaurant's own website set), so areeka.jpg IS included; the dish with no photo in the set is chicken-mandi-special-deal, so it is the third one left out (with tuna-salta and shrimp-mandi-burrito) and the plain Chicken Mandi photo was NOT reused for it. Total delivered is still 42 of 45. No dish left Muse unsure of its photo.
+- Part C: NOT started. On the owner's word: 0021, 0022, 0023, then the two seeds on production, the runbook checks (45 / 7 / 45 / 41, the five prices, locked = false, payments_mode still test), the ledger update, then the branch merge and live check.

@@ -120,11 +120,11 @@
 
   /* ---------- the sheet ---------- */
   const S = {
-    en: { add: "Add to order · {price}", required: "Required · choose 1", chooseOne: "Choose 1 (optional)", upTo: "Choose up to {n}", upToRequired: "Required · choose {min} to {n}",
+    en: { qtyLess: "One fewer", qtyMore: "One more", qty: "Quantity", add: "Add to order · {price}", required: "Required · choose 1", chooseOne: "Choose 1 (optional)", upTo: "Choose up to {n}", upToRequired: "Required · choose {min} to {n}",
       none: "None", close: "Close", customize: "Choose options", needOne: "Please choose one: {group}.", tooMany: "That is more than this choice allows.", more: "One more {name}", less: "One less {name}" },
-    fr: { add: "Ajouter à la commande · {price}", required: "Obligatoire · choisissez-en 1", chooseOne: "Choisissez-en 1 (facultatif)", upTo: "Jusqu’à {n} choix", upToRequired: "Obligatoire · de {min} à {n} choix",
+    fr: { qtyLess: "Un de moins", qtyMore: "Un de plus", qty: "Quantité", add: "Ajouter à la commande · {price}", required: "Obligatoire · choisissez-en 1", chooseOne: "Choisissez-en 1 (facultatif)", upTo: "Jusqu’à {n} choix", upToRequired: "Obligatoire · de {min} à {n} choix",
       none: "Aucun", close: "Fermer", customize: "Choisir les options", needOne: "Veuillez faire un choix : {group}.", tooMany: "C’est plus que ce choix ne permet.", more: "Un {name} de plus", less: "Un {name} de moins" },
-    ar: { add: "أضف إلى الطلب · {price}", required: "مطلوب · اختر واحداً", chooseOne: "اختر واحداً (اختياري)", upTo: "اختر حتى {n}", upToRequired: "مطلوب · اختر من {min} إلى {n}",
+    ar: { qtyLess: "واحد أقل", qtyMore: "واحد أكثر", qty: "الكمية", add: "أضف إلى الطلب · {price}", required: "مطلوب · اختر واحداً", chooseOne: "اختر واحداً (اختياري)", upTo: "اختر حتى {n}", upToRequired: "مطلوب · اختر من {min} إلى {n}",
       none: "بدون", close: "إغلاق", customize: "اختر الإضافات", needOne: "اختر من فضلك: {group}.", tooMany: "هذا أكثر مما يسمح به هذا الاختيار.", more: "زيادة {name}", less: "إنقاص {name}" },
   };
   const lang = () => { const l = document.documentElement.lang; return l === "fr" || l === "ar" ? l : "en"; };
@@ -160,12 +160,21 @@
     const { wrap, product: p, sel } = open, l = lang(), nf = new Intl.NumberFormat(loc());
     const body = wrap.querySelector(".dish-options-groups"); body.replaceChildren();
     wrap.querySelector(".dish-options-title").textContent = (p.i18n && p.i18n[l] && p.i18n[l].name) || p.name;
+    // SITE LOOK 2026-12: the dish's photo (or a calm placeholder until the owner's photos land) and its description.
+    const media = wrap.querySelector(".dish-options-media"), imgSrc = /^https:\/\//i.test(String(p.image || "")) || /^[\w./-]+$/.test(String(p.image || "")) ? String(p.image || "") : "";
+    if (media) { media.replaceChildren(); if (imgSrc) { const im = el("img"); im.alt = ""; im.addEventListener("error", () => im.replaceWith(el("span", "photo-slot"))); im.src = imgSrc; media.append(im); } else media.append(el("span", "photo-slot")); }
+    const descEl = wrap.querySelector(".dish-options-desc"); if (descEl) descEl.textContent = (p.i18n && p.i18n[l] && p.i18n[l].description) || p.description || "";
+    const qn = wrap.querySelector(".dish-options-qtyn"); if (qn) qn.textContent = nf.format(open.qty);
+    const qm = wrap.querySelector("[data-qty='-1']"); if (qm) { qm.disabled = open.qty <= 1; qm.setAttribute("aria-label", L("qtyLess")); }
+    const qp = wrap.querySelector("[data-qty='1']"); if (qp) { qp.disabled = open.qty >= 20; qp.setAttribute("aria-label", L("qtyMore")); }
+    const qg = wrap.querySelector(".dish-options-qtybox"); if (qg) qg.setAttribute("aria-label", L("qty"));
     wrap.querySelector(".dish-options-close").setAttribute("aria-label", L("close"));
     groupsOf(p).forEach((g, gi) => {
       const fs = el("fieldset", "dish-options-group"); fs.dataset.group = g.id;
       const lg = el("legend", null, pick(g.name, l)); fs.append(lg);
       const chosen = g.choices.reduce((s, c) => s + (sel.get(c.id) || 0), 0);
       const single = g.max === 1;
+      if (single && minOf(g) && g.choices.length <= 4) fs.classList.add("is-segments"); // SITE LOOK 2026-12: a required size reads as segments
       const rule = single ? (minOf(g) ? L("required") : L("chooseOne")) : minOf(g) ? L("upToRequired", { min: nf.format(minOf(g)), n: nf.format(g.max) }) : L("upTo", { n: nf.format(g.max) });
       fs.append(el("p", "dish-options-rule", rule));
       const name = "dopt-" + gi;
@@ -210,7 +219,7 @@
       body.append(fs);
     });
     const v = validate(p, sel), btn = wrap.querySelector(".dish-options-add");
-    btn.textContent = L("add", { price: money(unitCents(p, sel)) });
+    btn.textContent = L("add", { price: money(unitCents(p, sel) * open.qty) });
     btn.disabled = false; // always pressable: a missing choice is explained, not silently blocked
     wrap.querySelector(".dish-options-error").textContent = "";
     btn.dataset.valid = String(v.ok);
@@ -228,13 +237,23 @@
     const head = el("div", "dish-options-head");
     const h = el("h2", "dish-options-title"); h.id = "dishOptionsTitle";
     const x = el("button", "dish-options-close", "×"); x.type = "button";
-    head.append(h, x);
+    head.append(h);
     const groups = el("div", "dish-options-groups");
+    const media = el("div", "dish-options-media"); media.setAttribute("aria-hidden", "true");
+    const desc = el("p", "dish-options-desc");
+    const scroll = el("div", "dish-options-scroll"); scroll.append(media, head, desc, groups);
+    const qbox = el("div", "dish-options-qtybox"); qbox.setAttribute("role", "group");
+    const qMinus = el("button", "dish-options-step", "−"); qMinus.type = "button"; qMinus.dataset.qty = "-1";
+    const qPlus = el("button", "dish-options-step", "+"); qPlus.type = "button"; qPlus.dataset.qty = "1";
+    const qN = el("span", "dish-options-qtyn", "1"); qN.setAttribute("aria-live", "polite");
+    qbox.append(qMinus, qN, qPlus);
     const err = el("p", "dish-options-error"); err.setAttribute("role", "alert");
     const add = el("button", "button button-gold dish-options-add"); add.type = "button"; add.id = "dishOptionsAdd";
-    const foot = el("div", "dish-options-foot"); foot.append(err, add);
-    sheet.append(head, groups, foot); wrap.append(sheet);
-    open = { wrap, product, sel: new Map(sel || defaults(product)), onAdd, returnTo: returnTo || document.activeElement };
+    const footRow = el("div", "dish-options-footrow"); footRow.append(qbox, add);
+    const foot = el("div", "dish-options-foot"); foot.append(err, footRow);
+    sheet.append(x, scroll, foot); wrap.append(sheet);
+    open = { wrap, product, sel: new Map(sel || defaults(product)), onAdd, returnTo: returnTo || document.activeElement, qty: 1 };
+    for (const qb of [qMinus, qPlus]) qb.addEventListener("click", () => { if (!open) return; open.qty = Math.max(1, Math.min(20, open.qty + Number(qb.dataset.qty))); paint(); qb.disabled ? add.focus() : qb.focus(); });
     x.addEventListener("click", close);
     wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
     add.addEventListener("click", () => {
@@ -246,9 +265,9 @@
         const fs = g && wrap.querySelector(`fieldset[data-group="${g.id}"] input, fieldset[data-group="${g.id}"] button`); if (fs) fs.focus();
         return;
       }
-      const key = canonicalKey(open.product, open.sel), cb = open.onAdd;
+      const key = canonicalKey(open.product, open.sel), cb = open.onAdd, n = open.qty;
       close();
-      if (typeof cb === "function") cb(key);
+      if (typeof cb === "function") for (let i = 0; i < n; i++) cb(key);
     });
     document.body.append(wrap);
     document.body.classList.add("locked");

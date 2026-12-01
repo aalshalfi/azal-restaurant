@@ -48,8 +48,9 @@ for (const w of [320, 390]) for (const pg of ["index", "menu", "member", "reserv
 { // direction arrows point the reading way: the hero button (the menu's mood-guide arrows left with the guide, 2026-12-01)
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.addInitScript(() => localStorage.setItem("azal-language", "ar"));
-  await p.goto(`${base}/index.html`); const h = await p.evaluate(() => getComputedStyle(document.querySelector(".hero .dir-arrow")).transform);
-  ok(/^matrix\(-1/.test(h), "ar: the ↗ arrow is mirrored to point the reading way"); await p.close();
+  // Site look 2026-12: the hero buttons carry no arrow; the home "Full menu" chevron points the reading way instead.
+  await p.goto(`${base}/index.html`); const h = await p.evaluate(() => document.querySelector(".hero .dir-arrow") ? "arrow" : getComputedStyle(document.querySelector(".picks-more"), "::after").content);
+  ok(h === '" ‹"', "ar: the home chevron points the reading way"); await p.close();
 }
 { // the full menu reads right to left: section bar starts at the right, the + sits on the photo's left corner
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });

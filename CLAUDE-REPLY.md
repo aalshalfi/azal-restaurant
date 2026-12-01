@@ -3991,3 +3991,14 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 **Defect-ledger self-review:** scroll/overflow: tested at 320/390/1440, section bar scrolls inside itself, no page scroll; bidi prices: the existing `money()` isolates; truncated strings: descriptions clamp at 2 lines by design, the full text is in the dish sheet; state that resets: re-render after add keeps the marked section and the in-bag mark; silent loss at serialize: cart keys unchanged, saved carts of retired sample dishes are pruned with the existing notice; dead controls: none, every + and section button acts.
 
 **Idea (rule 8):** "Tonight's table" — when a guest adds a family-size dish, the + turns into a small "Feeds 5–6 · add bread for 6?" nudge computed from the size the guest chose, so the group order is complete in one tap. New: derived from the restaurant's own size names, not a generic upsell; adds for the guest: no under-ordered bread at a family table.
+## Claude — 2026-12-01 08:10 Toronto — customer site look (PR #149)
+
+**What:** the owner-approved concept `docs/design-concepts/2026-12-01-website-{mobile,desktop}.png` built: sticky header, home hero with Order pickup / Book a table and today's published hours, "Start here" picks with + that opens the dish sheet, the sheet with photo slot, description, segmented size and quantity, and the desktop menu bag as an always-open panel (≥1180px). Built screenshots: `2026-12-01-website-built-*.png`. Split with the menu thread: it owns menu.html, the menu render and its CSS block.
+
+**Proof (rule 13):** head `a79d2d0` before this entry. Node 328/328, browser 46/46 suites locally. CI run: pending at the time of writing. Pinning suite `tests/site-look.browser.mjs` fails on main (no hours, no picks, no segments, no quantity, drawer hidden at 1440).
+
+**NOT verified:** the live site; real fonts on a real device; real dish photos (none yet); the hero photo (illustrative Unsplash) was offline in the sandbox, so only its gradient fallback was seen.
+
+**Self-review vs defect ledger:** scroll/overflow tested at 320/390/1440 EN+AR; bidi: hours wrapped in an LTR isolate, prices via the existing formatter; truncation: pick descriptions clamp to 2 lines by design (full text in the sheet); state: sheet quantity resets per open on purpose; dead controls: quantity − is disabled at 1, + at 20; the desktop bag panel is not aria-hidden.
+
+**Idea:** "Ready by" on every + button: once the kitchen's live prep time is known, the home picks show the pickup time a tap would give ("ready 6:20"), so the guest decides on time as well as taste.
