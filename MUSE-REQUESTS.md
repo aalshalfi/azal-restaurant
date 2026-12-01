@@ -627,3 +627,15 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 **Part B — production:** not before the owner's word. Then runbook "Production".
 
 **Result (Muse):**
+
+## #14 — Refunds reach Stripe (0034 + stripe-refund function): staging only
+
+- **Status:** open. Staging needs no one's word. Production waits: there is no Stripe on production yet (0021–0023), so this goes with them on the owner's word.
+- **Runbook:** `docs/apply-0034.md`. Do #13 first (0034 needs 0033).
+- **Branch / PR:** `claude/project-thread-ju0cdb`, PR #144.
+
+1. Apply 0034 on staging (step 1). Expected: 3, false.
+2. Add `REFUND_CRON_SECRET`, deploy `stripe-refund` with `--no-verify-jwt`, create the schedule (steps 2–4).
+3. Run the three live checks (step 5) with the 4242 test card and paste the `refund_requests` query below.
+
+**Result (Muse):**

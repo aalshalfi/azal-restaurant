@@ -3754,6 +3754,22 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
 
+## Claude — 2026-11-30 20:05 Toronto — refunds reach Stripe (0034 + stripe-refund), same PR #144
+
+**Trigger:** the plan's step 6 (coordinator: wire admin refunds to real Stripe refunds after the emails).
+
+**Found:** Management could not cancel or refund a Stripe-paid order at all (`refund_requires_provider` stopped the whole action), and 0029's missing-item refunds on Stripe orders were only written as `refund_due`. Production has no Stripe yet (0021–0023 not applied), so this is staging-only until those go together.
+
+**Built:** `0034_stripe_refunds.sql` (`refund_requests`, one per order and kind, capped at what was paid; a `refund_due` event on a Stripe test order becomes a request; `azal_admin_refund_effects` settles points now and requests the money; the order stays paid until Stripe confirms; `azal_refund_claim`/`azal_refund_result`, service role only; a confirmed full refund turns the order refunded and releases the 0033 email). `functions/stripe-refund` (test key only, Idempotency-Key per request, pending refunds re-checked by id). Admin wording: cancel/refund say the refund is on its way through Stripe; new `refund_in_progress` message. Runbook `docs/apply-0034.md`; MUSE-REQUESTS #14. Asset version bumped to `20261201-1945`.
+
+**Pinning:** `stripe-refunds-behaviour.sql` 30 checks (full chain + 0034 twice); pin: without 0034 the suite fails on `refund_requires_provider`. `cancel-refund-points` (51) still passes on both chains: a Stripe payment with no recorded payment_intent is still refused.
+
+**Ran:** node 323/323; every SQL suite PASS locally; `admin-actions.browser.mjs` all passed.
+
+**NOT verified:** a real Stripe test refund (no key here), the schedule, production (no Stripe there).
+
+**Defect ledger self-review:** silent loss (a Stripe order without payment_intent is refused, not cancelled into a refund that never happens; failures keep their Stripe code); state that resets (pending refunds come back by lease); dead controls (a second refund press is refused with a clear message, not a silent no-op).
+
 ## Claude — 2026-11-30 19:45 Toronto — order emails: 0033 outbox + email-sender (Resend), concept approved
 
 **Trigger:** owner, 2026-11-30 19:06 «انتقل الخطوة التالية» after admin/kitchen/tracking/account; the brief `docs/email-notifications-brief.md`. Plan (Claude Doc «خطة البريد والاسترداد — أزال»). Email concept approved by the owner 19:14 («اعتمد حاليا»): `docs/design-concepts/2026-12-01-emails-{mobile-1,mobile-2,desktop}.png`. The templates module IS the concept's source, so build = concept.

@@ -14,7 +14,7 @@ test("request key: 32 lowercase hex characters, different for each form", () => 
 });
 
 test("every server error code has plain English wording, and refunds are labelled test mode", () => {
-  for (const code of ["reason_required", "handed_over", "already_cancelled", "already_refunded", "not_paid", "cancel_instead", "refund_requires_provider", "points_insufficient", "invalid_delta", "not_allowed", "request_key_reused"])
+  for (const code of ["reason_required", "handed_over", "already_cancelled", "already_refunded", "not_paid", "cancel_instead", "refund_requires_provider", "refund_in_progress", "points_insufficient", "invalid_delta", "not_allowed", "request_key_reused"])
     assert.ok(A.T["e_" + code], code);
   assert.match(A.T.testMode, /no money moves/);
 });
