@@ -14,7 +14,7 @@
 2. Check (read-only):
 
    ```sql
-   select pg_catalog.position('slot_full' in pg_catalog.pg_get_functiondef('public.place_order(text, jsonb, timestamptz, text, text, text, text, integer, text, integer, integer)'::regprocedure)) = 0 as no_cap;  -- true
+   select position('slot_full' in pg_get_functiondef('public.place_order(text, jsonb, timestamptz, text, text, text, text, integer, text, integer, integer)'::regprocedure)) = 0 as no_cap;  -- true
    ```
 
 3. Staging only, optional: place 7 test orders for the same pickup time (the menu drive's way). Expected: all 7 accepted.
