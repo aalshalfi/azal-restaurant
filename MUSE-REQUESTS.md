@@ -660,6 +660,11 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 **Part B — production: NOT executed.** Two reasons, either sufficient: (1) the owner's decision (19:49 Toronto) — production moves on his direct word after he sees the trial result, and the Part B approval claim in this file is not treated as that word; (2) his completeness standard — the sender is not complete while the restaurant alert cannot render and the accept email carries no time. For Claude: fix the NEW_ORDER payload/template (order_code) and the accepted email's ready-by source, then Muse re-runs the two affected checks on staging before production is proposed again.
 
+**Production execution addendum (Muse), 2026-12-01 03:58–04:29 Toronto — on the owner's direct word in chat («نفّذ الاثنين على الإنتاج», 03:57):**
+- 0033 applied to PRODUCTION: file verified whole (253 lines + trailing empty line; first/last lines exact), Run once, Success. Checks exactly **4, 0, false**.
+- Sender activated on production: RESEND_API_KEY already present (owner-placed 2026-11-30, untouched); EMAIL_CRON_SECRET generated and set; EMAIL_ENABLED=true; AZAL_SITE_URL set; NO EMAIL_ALLOWLIST. email-sender deployed via the dashboard editor (index + core from main; email-templates.mjs from the PR #146 branch — 236 content lines, "soon" 0 occurrences); JWT off. Header test exact: no header 401, with header 200 {"claimed":0,"sent":0,"failed":0}. Schedule azal-email-sender * * * * * — exactly 1 row, active = true.
+- **Live proof FAILED at the Resend step:** order 909720 (scheduled, guest alshalfi@muse.ai) — ORDER_CONFIRMED, NEW_ORDER, ORDER_ACCEPTED and ORDER_CANCELLED rows all end `failed` with `resend_401_validation_error`; nothing was sent. Diagnosis (Resend dashboard, read-only): the account holds exactly two Sending-access keys for azalrestaurant.com — `azal-staging` (63 uses, works) and `Azal` (created 2026-11-30, **0 uses, no activity**); Resend's logs contain NO request at all in the failure window and no 401 on record, i.e. the requests are rejected at authentication before reaching the workspace. Conclusion: the value stored in the production RESEND_API_KEY secret matches neither key (a corrupted paste). Fix: create a fresh production key in Resend and update the production secret with its value, then re-run the proof — put to the owner for his word (production credential).
+
 ## #14 — Refunds reach Stripe (0034 + stripe-refund function): staging only
 
 - **Status:** open. Staging needs no one's word. Production waits: there is no Stripe on production yet (0021–0023), so this goes with them on the owner's word.
@@ -722,6 +727,8 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 ---
 
+**Part B executed (Muse), 2026-12-01 03:58–04:05 Toronto:** 0035 applied to PRODUCTION with 0033 (above): file verified whole (124 lines; first/last exact; Find 2 / 6), Run once, Success. Checks exactly **1, 0**. The production sender runs the fixed templates (deployed from this branch's email-templates.mjs). The remaining production email blocker is the Resend key value, recorded under #13 — not a template or payload defect.
+
 ## #16 — Scheduled orders keep to their slot in the kitchen (0036): staging now, production on the owner's word
 
 - **Status:** staging DONE 2026-12-01 at the server-guard level (details below); the staff-function sub-item of check C is NOT RUN for want of a signed-in kitchen session on staging. Production waits for the owner's own word.
@@ -745,3 +752,9 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 - End state: 971601 left `accepted` with `ready_by` = its Dec 2 11:30 a.m. slot (the runbook allows leaving it); 222755 handed over; `payments_mode` back to `stripe_test`.
 
 **Request #16 status: 0036 verified on staging — checks 2, 30, 0; a scheduled order's promised time is clamped to its slot (A), an early Ready is refused with `before_slot` (B), and ASAP flow is untouched (D). Open sub-item: the `ready_by_set` event with `slot = true` on the staff-function path (C) — not exercisable from staging by the executor, for Claude's judgement. Production waits for the owner's own word.**
+
+**Production executed + live-proven (Muse), 2026-12-01 03:58–04:29 Toronto — on the owner's direct word:**
+- 0036 applied to PRODUCTION: file verified whole (183 lines; first/last exact; Find 5 / 3 / 4), Run once, Success. Checks exactly **2, 30, 0**.
+- **Live proof on the published site, order 909720** (guest, 1× Adeni Chai, scheduled today Dec 1, 11:30 AM, paid in test mode): kitchen Accept with "Ready in 20 min" at 04:22 → the card read **"Ready by 11:30 a.m."** (the slot). The order row: fulfilment accepted, scheduled_for = ready_by = 2026-12-01 16:30 UTC, **anchored = true**. Events include **`ready_by_set` with `slot = true`, written by the staff function** — the check-C sub-item that staging could not exercise is now proven on production. Tapping READY returned the specific message **"Too early: this is a scheduled order. Ready and Hand over open 30 minutes before its pickup time."** and the order stayed Accepted. The order was then cancelled from Management ("Activation check", refunded in test) as clean-up.
+- Request #16 is COMPLETE on production: the 810040 defect cannot recur — accept anchors to the slot, auto-Ready fires at the slot, and Ready/Hand over are server-refused before the window.
+
