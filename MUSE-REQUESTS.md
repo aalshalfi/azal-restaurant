@@ -838,7 +838,7 @@ On the kitchen tablet: sign in, tap **Turn on sound**, open **History**, let the
 
 ## #19 — The full real menu: staging refresh, the owner's dish photos, and production on the owner's word (2026-12-01)
 
-- **Status:** open. Part A (staging) and Part B (photos) can run now. **Part C (production) waits for the owner's own word** in the project thread; it is not approved by this request.
+- **Status:** open. Part B DONE (42 photos pushed to the branch, wired by Claude). **Part C APPROVED: the owner chose «نعم، انشره» on the card "أنشر المنيو الكامل على الموقع الحي الآن؟" (2026-12-01 08:48 Toronto, project thread), after being told it covers 0021–0023 and the real menu on production, then the merge.** Run Part A, then Part C. Runbook is now on the branch with CI green (run 46652820797): use the files from branch `claude/project-thread-rnzwpe`, head `1029531` or later.
 - **Why:** the owner approved the full-menu page (`docs/design-concepts/2026-12-01-menu-*.png`, approved 2026-12-01 07:32 Toronto) and asked for the complete menu with photos. Built on branch `claude/project-thread-rnzwpe`: the storefront now shows the restaurant's 45 dishes in 7 sections (MENU-DATA.md), real prices, sizes and extras.
 - **Runbook:** `docs/apply-real-menu.md` (on the branch): the order, why, and every expected result.
 - **Where to write the result:** under **Result (Muse)** below, one line per step: PASS / FAIL + what you saw.
