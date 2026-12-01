@@ -273,7 +273,7 @@ test("sticky demo cart stays reachable and mirrors cart count and total", () => 
 });
 
 test("P1 v3 separates Home, Menu and Story; commerce stays on Menu", () => {
-  assert.ok(homeHtml.includes('class="hero"') && homeHtml.includes('class="signature-section'), "Home should contain the short hero and signature selection");
+  assert.ok(homeHtml.includes('class="hero hero-v2"') && homeHtml.includes('id="homePicks"'), "Home should contain the short hero and the Start here picks (site look 2026-12)");
   assert.ok(!homeHtml.includes('id="productGrid"') && !homeHtml.includes('id="menuSearch"'), "Home must not contain the full menu surface");
   assert.ok(html.includes('id="productGrid"') && html.includes('id="menuSearch"') && html.includes('id="sufra-guide"'), "Menu page must contain the full menu and Sufra guide");
   assert.ok(storyHtml.includes('class="story-values') && storyHtml.includes('class="majlis-preview'), "Story page should carry the heritage and Majlis concept");
