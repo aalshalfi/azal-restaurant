@@ -74,6 +74,8 @@ suite prod-auto-ready   tests/sql/auto-ready-behaviour.sql  0002 0003 0004 0006 
 suite full-auto-ready   tests/sql/auto-ready-behaviour.sql  full
 suite prod-tracking     tests/sql/order-tracking-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0031
 suite full-tracking     tests/sql/order-tracking-behaviour.sql  full
+suite prod-email-sender   tests/sql/email-sender-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0033
+suite full-email-sender   tests/sql/email-sender-behaviour.sql  full
 suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0032
 suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
@@ -162,6 +164,18 @@ elif grep -q 'FAIL  ticking the box after the order turns both on  (got function
   echo "PASS  without 0032, consent cannot be recorded and a past order cannot be ordered again"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the offers suite failed without 0032, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0033 the email suite must FAIL (nothing reaches the customer)"
+db=azal_suite_pin33
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/email-sender-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the email suite passed WITHOUT 0033, so it does not pin the feature"; fails=$((fails+1))
+elif grep -q 'FAIL  confirmation queued for the guest' "$log" && grep -q 'FAIL  the restaurant alert is queued too' "$log"; then
+  echo "PASS  without 0033, no customer email is written and the restaurant alert stays blocked"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the email suite failed without 0033, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 

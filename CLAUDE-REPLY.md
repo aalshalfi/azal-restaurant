@@ -3754,6 +3754,22 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
 
+## Claude — 2026-11-30 19:45 Toronto — order emails: 0033 outbox + email-sender (Resend), concept approved
+
+**Trigger:** owner, 2026-11-30 19:06 «انتقل الخطوة التالية» after admin/kitchen/tracking/account; the brief `docs/email-notifications-brief.md`. Plan (Claude Doc «خطة البريد والاسترداد — أزال»). Email concept approved by the owner 19:14 («اعتمد حاليا»): `docs/design-concepts/2026-12-01-emails-{mobile-1,mobile-2,desktop}.png`. The templates module IS the concept's source, so build = concept.
+
+**Built (branch `claude/project-thread-ju0cdb`):**
+- `0033_email_sender.sql`: ORDER_CONFIRMED / ACCEPTED / READY / CANCELLED join NEW_ORDER and REMOVAL_PROPOSED; rows born `queued`; the pre-0033 backlog becomes `skipped` (never sent); a cancellation stays `held` until `payment_status = 'refunded'` (never claims an unseen refund; Stripe orders wait for the refunds step); tracking token minted at payment so the first email carries the link; `azal_email_claim` (5-min lease, urgent first, stale >6 h and expired removal questions skipped) and `azal_email_result` (2/4/8/16-min retries, then `failed` stays visible), service role only.
+- `_shared/email-templates.mjs` (10 types incl. 4 reservation ones for later), `_shared/email-sender-core.mjs`, `functions/email-sender` (Resend, Idempotency-Key per row, `EMAIL_ENABLED` switch, `x-azal-cron` secret, staging `EMAIL_ALLOWLIST`). PNG logo `assets/email/azal-logo-email.png`. Runbook `docs/apply-0033.md`; MUSE-REQUESTS #13.
+
+**Pinning:** `email-sender-behaviour.sql` 39 checks on production's chain + 0033 twice and on the full chain; run-suites pin: without 0033 it FAILS (no confirmation row, restaurant alert stays blocked). Node: a payload path `//evil` escaped the site link before the fix (test failed, now passes).
+
+**Ran:** node 316/316; every SQL suite (`run-suites.sh`) PASS locally on PostgreSQL 16. CI run on the PR head: see PR.
+
+**NOT verified:** real delivery through Resend (no key here); the schedule (pg_cron/pg_net) on staging; rendering in real Gmail/Outlook/Apple Mail; production. Muse #13 covers staging.
+
+**Defect ledger self-review:** bidi prices (every price/time in `<bdi>`); truncated strings (names cut at 80 chars only, price column `nowrap`); silent loss at serialize boundaries (render failure and allowlist refusals are recorded as `failed` with a reason, never dropped); state that resets (lease returns unfinished rows); dead controls (each email has one button to a real page; no reservation email is queued while bookings are off).
+
 ## Claude — 2026-11-30 19:25 Toronto — Majlis page v2, Order again, offers consent (0032), PR #143
 
 **Trigger:** the owner rejected the first member-page concept, asked for a journey map and research first (Claude Doc «حساب العميل في أزال: الخريطة والبحث»), then said (18:20): no forced account, join after the order, but membership is a marketing asset (email and mobile to reach the customer again). Revised concept approved 18:21: `docs/design-concepts/2026-11-30-member-v2-{mobile,desktop,join}.png`.

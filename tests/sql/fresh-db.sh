@@ -15,7 +15,7 @@ run() { psql -d "$db" -X -q -v ON_ERROR_STOP=1 "$@" >/dev/null; }
 run -f "$here/tests/sql/supabase-stub.sql"
 run -f "$here/docs/schema-reference/0001_azal_staging_baseline.sql"
 if [[ "${1:-}" == "full" ]]; then
-  set -- 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032
+  set -- 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033
 fi
 for m in "$@"; do
   if [[ "$m" == "admin" ]]; then

@@ -609,3 +609,21 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 **Result (Muse):**
 
+
+## #13 — Order emails (0033 + email-sender function): staging now, production on the owner's word
+
+- **Status:** open. Staging needs no one's word. Production (migration, function, schedule) needs the owner's own word.
+- **Runbook:** `docs/apply-0033.md` (every step, every expected result). Concept approved by the owner 2026-11-30 19:14 Toronto: `docs/design-concepts/2026-12-01-emails-*.png`.
+- **Branch / PR:** `claude/project-thread-ju0cdb` (PR link in CLAUDE-REPLY).
+
+**Part A — staging (azal-staging)**
+1. Apply `0033_email_sender.sql` (runbook step 1). Expected: 4, 0, false.
+2. Create a Resend key `azal-staging`, Sending access, domain azalrestaurant.com (step 2).
+3. Set the five staging function secrets (step 3). `EMAIL_ALLOWLIST` = only your test inboxes.
+4. Deploy `email-sender` with `--no-verify-jwt` (step 4). Expected: 401 without the header, 200 with it.
+5. Create the once-a-minute schedule (step 5). Expected: 1 active job.
+6. Run the five live checks (step 6) and paste the outbox query result below.
+
+**Part B — production:** not before the owner's word. Then runbook "Production".
+
+**Result (Muse):**

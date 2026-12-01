@@ -69,8 +69,8 @@ select zz_eq('refund = Chai with tax: 7177 - (5900 + 767) = 510', (select remova
 select zz_eq('the customer has about 10 minutes', (select (removal_deadline between now() + interval '9 minutes' and now() + interval '11 minutes')::text from public.orders where id = current_setting('zz.a')::uuid), 'true');
 select zz_eq('only the Chai is marked missing, so the kitchen card can name it', (select string_agg(item_name_en_snapshot, ',') from public.order_items where order_id = current_setting('zz.a')::uuid and missing_at is not null), 'Adeni Chai');
 select zz_eq('nothing is taken out yet', (select count(*)::text from public.order_items where order_id = current_setting('zz.a')::uuid and removed_at is not null), '0');
-select zz_eq('the email is queued (blocked until a sender exists) with a link holding a secret',
-  (select (status = 'blocked' and to_email = 'pa@example.invalid' and length(public.zz_token(order_id)) = 64)::text from public.order_outbox where order_id = current_setting('zz.a')::uuid and event_type = 'REMOVAL_PROPOSED'), 'true');
+select zz_eq('the email is queued (blocked until a sender exists, queued once 0033 adds one) with a link holding a secret',
+  (select (status = case when to_regprocedure('public.azal_email_claim(integer)') is null then 'blocked' else 'queued' end and to_email = 'pa@example.invalid' and length(public.zz_token(order_id)) = 64)::text from public.order_outbox where order_id = current_setting('zz.a')::uuid and event_type = 'REMOVAL_PROPOSED'), 'true');
 select zz_eq('the secret itself is not stored on the order', (select (removal_token_hash <> public.zz_token(id))::text from public.orders where id = current_setting('zz.a')::uuid), 'true');
 select zz_as('00000000-0000-0000-0000-0000000000d1'); set role authenticated;
 select zz_eq('a second proposal is refused', zz_try(format($q$select public.azal_kitchen_propose_removal(%L, array[%L]::uuid[])$q$, current_setting('zz.a'), public.zz_item(current_setting('zz.a')::uuid,'pa-hummus'))), 'already_proposed');
