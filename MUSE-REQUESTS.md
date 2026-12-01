@@ -798,7 +798,7 @@ select key, value from public.app_settings where key = 'payments_mode';
 select current_setting('azal.environment', true) as env_tag,
        to_regclass('public.azal_payments_lock') as latch_table;   -- null = 0022 not applied (expected)
 select provider, count(*) from public.payment_events
- where created_at > now() - interval '14 days' group by provider;
+ where received_at > now() - interval '14 days' group by provider;
 select count(*) as paid_orders_14d from public.orders
  where payment_status = 'paid' and placed_at > now() - interval '14 days';
 ```
