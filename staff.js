@@ -199,6 +199,15 @@
     const el = document.getElementById("staffRefresh");
     if (el && lastAt && state === "ready" && !pausedUntil) el.textContent = L("live") + " · " + updatedAgo();
   }
+  // With sound on, ask the device to keep the screen awake (Screen Wake Lock), so a kitchen tablet does not sleep
+  // through a new order. Not every browser has it; without it nothing changes. The browser drops the lock when the
+  // tab is hidden, so it is asked for again on return (visibilitychange below).
+  let wakeLock = null;
+  async function keepAwake() {
+    if (!soundOn || wakeLock || document.hidden || !root.navigator || !root.navigator.wakeLock) return;
+    try { wakeLock = await root.navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } catch { wakeLock = null; }
+  }
+  function releaseAwake() { const w = wakeLock; wakeLock = null; if (w) { try { w.release(); } catch {} } }
   function alarmTick() {
     if (!soundOn || state !== "ready") return;
     const w = waitingNew(); if (!w.length) return;
@@ -355,14 +364,16 @@
       '</section></section>';
     box.innerHTML = '<div class="staff-shell-head">' + head + '</div>' + nav + '<div class="staff-shell-content">' + queue + scheduled + historyScreen + '</div>';
   }
-  async function load() {
+  async function load(quiet) {
     if (!st.enabled) { state = "inert"; return paint(); }
     if (signingOut) return;
     // ChatGPT #67 review: every await is followed by a generation check, so a load still in flight when Sign out is
     // pressed (a 20 s refresh or a manual one) can never repaint the queue afterwards.
     const my = ++gen;
     const stale = () => my !== gen || signingOut;
-    if (activeView === "history") { historyLoading = true; historyError = ""; paint(); }
+    // quiet: a background refresh while History is open refreshes the queue (and its alarm) but not the history list.
+    const withHistory = activeView === "history" && !quiet;
+    if (withHistory) { historyLoading = true; historyError = ""; paint(); }
     try { const s = auth && (await auth.session()); if (stale()) return; email = (s && s.user && s.user.email) || ""; if (!s) { state = "signed_out"; rows = []; return paint(); } } catch {}
     try {
       if (!branchOptions.length) { branchOptions = await st.branches(); if (stale()) return; if (!branchOptions.length) { state = "not_staff"; return paint(); } st.setBranch(branchOptions[0]); }
@@ -375,7 +386,7 @@
       try { pausedUntil = await st.pauseState(); pausedReason = pausedUntil ? st.lastReason || "" : ""; } catch { pausedUntil = null; }
       if (stale()) return;
       let summary = today, past = historyRows, historyFailed = false, historyFailureCode = "";
-      if (activeView === "history") {
+      if (withHistory) {
         const [summaryResult, historyResult] = await Promise.allSettled([st.todaySummary(), st.history()]);
         if (stale()) return;
         summary = summaryResult.status === "fulfilled" ? summaryResult.value : null;
@@ -441,7 +452,7 @@
     if (b.id === "staffSound") {
       soundOn = !soundOn;
       if (soundOn && !audioCtx) { try { const AC = root.AudioContext || root.webkitAudioContext; audioCtx = AC ? new AC() : null; } catch { audioCtx = null; } }
-      if (soundOn) beep(false);
+      if (soundOn) { beep(false); keepAwake(); } else releaseAwake();
       return paint();
     }
     if (b.classList.contains("staff-partial-link") && !busyId) { partialId = b.dataset.id; partialPick.clear(); rejectId = null; flash = ""; return paint(); }
@@ -502,7 +513,13 @@
   if (["queue","history","scheduled"].includes(location.hash.slice(1))) activeView = location.hash.slice(1);
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   load();
-  if (st.enabled) timer = setInterval(() => { if (!busyId && !rejectId && state === "ready" && activeView === "queue" && !document.hidden) load(); }, 20000);
+  // Audit 2026-12-01: a new order must reach the kitchen whichever screen is open (Queue, Scheduled or History) and
+  // while the tablet's screen is dimmed or the tab is behind another one. The refresh used to stop in both cases, so
+  // the alarm kept ringing for stale rows only and a new order stayed unseen until someone came back to the Queue.
+  const refreshDue = () => !busyId && !rejectId && state === "ready";
+  if (st.enabled) timer = setInterval(() => { if (refreshDue()) load(true); }, 20000);
+  // Back in front: refresh at once instead of waiting for the next 20 s tick, and keep the screen awake again.
+  if (st.enabled) document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (refreshDue()) load(true); keepAwake(); } });
   // Timers move every 30 s; the alarm checks every second (it decides itself how often to sound).
   if (st.enabled) { setInterval(() => { if (!busyId && !rejectId && state === "ready" && activeView === "queue") paint(); }, 30000); setInterval(alarmTick, 1000); setInterval(agoTick, 1000); }
   root.AZAL_STAFF_TEST = { alarmTick, get soundOn() { return soundOn; }, beepCount: () => beeps };
