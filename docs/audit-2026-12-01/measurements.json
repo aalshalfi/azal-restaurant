@@ -1,0 +1,10194 @@
+[
+ {
+  "page": "index.html",
+  "viewport": "320x568",
+  "inner": [
+   320,
+   568
+  ],
+  "docScrollW": 320,
+  "hOverflow": false,
+  "pageH": 2647,
+  "header": {
+   "w": 320,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 320,
+   "h": 272,
+   "top": 2358
+  },
+  "main": {
+   "w": 320,
+   "h": 2294,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "46px",
+   "rect": {
+    "w": 276,
+    "h": 191,
+    "top": 157
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 320,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 320,
+     "h": 568,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 133,
+     "h": 53,
+     "top": 483
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 198,
+     "h": 130,
+     "top": 697
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 696
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 696
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 696
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "360x800",
+  "inner": [
+   360,
+   800
+  ],
+  "docScrollW": 360,
+  "hOverflow": false,
+  "pageH": 2479,
+  "header": {
+   "w": 360,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 360,
+   "h": 226,
+   "top": 2237
+  },
+  "main": {
+   "w": 360,
+   "h": 2173,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "46px",
+   "rect": {
+    "w": 316,
+    "h": 191,
+    "top": 139
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 360,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 360,
+     "h": 800,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 153,
+     "h": 53,
+     "top": 465
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 198,
+     "h": 130,
+     "top": 678
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 677
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 677
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 677
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "375x812",
+  "inner": [
+   375,
+   812
+  ],
+  "docScrollW": 375,
+  "hOverflow": false,
+  "pageH": 2430,
+  "header": {
+   "w": 375,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 375,
+   "h": 226,
+   "top": 2188
+  },
+  "main": {
+   "w": 375,
+   "h": 2124,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "46px",
+   "rect": {
+    "w": 331,
+    "h": 191,
+    "top": 139
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 375,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 375,
+     "h": 812,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 161,
+     "h": 53,
+     "top": 465
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 198,
+     "h": 130,
+     "top": 660
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "390x844",
+  "inner": [
+   390,
+   844
+  ],
+  "docScrollW": 390,
+  "hOverflow": false,
+  "pageH": 2396,
+  "header": {
+   "w": 390,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 390,
+   "h": 226,
+   "top": 2153
+  },
+  "main": {
+   "w": 390,
+   "h": 2089,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "46px",
+   "rect": {
+    "w": 346,
+    "h": 191,
+    "top": 139
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 390,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 390,
+     "h": 844,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 168,
+     "h": 53,
+     "top": 465
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 198,
+     "h": 130,
+     "top": 660
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "393x852",
+  "inner": [
+   393,
+   852
+  ],
+  "docScrollW": 393,
+  "hOverflow": false,
+  "pageH": 2396,
+  "header": {
+   "w": 393,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 393,
+   "h": 226,
+   "top": 2153
+  },
+  "main": {
+   "w": 393,
+   "h": 2089,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "46px",
+   "rect": {
+    "w": 349,
+    "h": 191,
+    "top": 139
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 393,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 393,
+     "h": 852,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 170,
+     "h": 53,
+     "top": 465
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 198,
+     "h": 130,
+     "top": 660
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 659
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "414x896",
+  "inner": [
+   414,
+   896
+  ],
+  "docScrollW": 414,
+  "hOverflow": false,
+  "pageH": 2298,
+  "header": {
+   "w": 414,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 414,
+   "h": 226,
+   "top": 2056
+  },
+  "main": {
+   "w": 414,
+   "h": 1992,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "46px",
+   "rect": {
+    "w": 370,
+    "h": 143,
+    "top": 139
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 414,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 414,
+     "h": 896,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 180,
+     "h": 53,
+     "top": 417
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 198,
+     "h": 130,
+     "top": 612
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 611
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 611
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 611
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "430x932",
+  "inner": [
+   430,
+   932
+  ],
+  "docScrollW": 430,
+  "hOverflow": false,
+  "pageH": 2250,
+  "header": {
+   "w": 430,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 430,
+   "h": 226,
+   "top": 2008
+  },
+  "main": {
+   "w": 430,
+   "h": 1944,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "46px",
+   "rect": {
+    "w": 386,
+    "h": 96,
+    "top": 139
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 430,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 430,
+     "h": 932,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 188,
+     "h": 53,
+     "top": 369
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 198,
+     "h": 130,
+     "top": 564
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 563
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 563
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 563
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "768x1024",
+  "inner": [
+   768,
+   1024
+  ],
+  "docScrollW": 768,
+  "hOverflow": false,
+  "pageH": 2072,
+  "header": {
+   "w": 768,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 768,
+   "h": 185,
+   "top": 1870
+  },
+  "main": {
+   "w": 768,
+   "h": 1806,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "46px",
+   "rect": {
+    "w": 724,
+    "h": 96,
+    "top": 139
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 768,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1024,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 357,
+     "h": 53,
+     "top": 347
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 198,
+     "h": 130,
+     "top": 542
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 541
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 541
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 200,
+     "h": 130,
+     "top": 541
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "820x1180",
+  "inner": [
+   820,
+   1180
+  ],
+  "docScrollW": 820,
+  "hOverflow": false,
+  "pageH": 2822,
+  "header": {
+   "w": 820,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 820,
+   "h": 193,
+   "top": 2613
+  },
+  "main": {
+   "w": 820,
+   "h": 2529,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "47.56px",
+   "rect": {
+    "w": 346,
+    "h": 198,
+    "top": 195
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 820,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1180,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 168,
+     "h": 53,
+     "top": 537
+    }
+   },
+   {
+    "text": "Book a table",
+    "rect": {
+     "w": 168,
+     "h": 55,
+     "top": 536
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 361,
+     "h": 170,
+     "top": 800
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 363,
+     "h": 170,
+     "top": 799
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 363,
+     "h": 170,
+     "top": 1162
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 363,
+     "h": 170,
+     "top": 1162
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "1024x768",
+  "inner": [
+   1024,
+   768
+  ],
+  "docScrollW": 1024,
+  "hOverflow": false,
+  "pageH": 2471,
+  "header": {
+   "w": 1024,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1024,
+   "h": 129,
+   "top": 2324
+  },
+  "main": {
+   "w": 1024,
+   "h": 2240,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "59.392px",
+   "rect": {
+    "w": 432,
+    "h": 247,
+    "top": 195
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1024,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 768,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 205,
+     "h": 53,
+     "top": 586
+    }
+   },
+   {
+    "text": "Book a table",
+    "rect": {
+     "w": 205,
+     "h": 55,
+     "top": 585
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 262,
+     "h": 170,
+     "top": 856
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 203,
+     "h": 170,
+     "top": 855
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 203,
+     "h": 170,
+     "top": 855
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 203,
+     "h": 170,
+     "top": 855
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "1280x720",
+  "inner": [
+   1280,
+   720
+  ],
+  "docScrollW": 1280,
+  "hOverflow": false,
+  "pageH": 2518,
+  "header": {
+   "w": 1280,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1280,
+   "h": 129,
+   "top": 2371
+  },
+  "main": {
+   "w": 1280,
+   "h": 2287,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "74.24px",
+   "rect": {
+    "w": 540,
+    "h": 309,
+    "top": 195
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1280,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 720,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 205,
+     "h": 53,
+     "top": 648
+    }
+   },
+   {
+    "text": "Book a table",
+    "rect": {
+     "w": 205,
+     "h": 55,
+     "top": 647
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 332,
+     "h": 170,
+     "top": 923
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 257,
+     "h": 170,
+     "top": 922
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 257,
+     "h": 170,
+     "top": 922
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 257,
+     "h": 170,
+     "top": 922
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "1366x768",
+  "inner": [
+   1366,
+   768
+  ],
+  "docScrollW": 1366,
+  "hOverflow": false,
+  "pageH": 2462,
+  "header": {
+   "w": 1366,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1366,
+   "h": 129,
+   "top": 2315
+  },
+  "main": {
+   "w": 1366,
+   "h": 2231,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "76px",
+   "rect": {
+    "w": 577,
+    "h": 237,
+    "top": 195
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1366,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 768,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 205,
+     "h": 53,
+     "top": 576
+    }
+   },
+   {
+    "text": "Book a table",
+    "rect": {
+     "w": 205,
+     "h": 55,
+     "top": 575
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 356,
+     "h": 170,
+     "top": 852
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 275,
+     "h": 170,
+     "top": 851
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 275,
+     "h": 170,
+     "top": 851
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 275,
+     "h": 170,
+     "top": 851
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "1440x900",
+  "inner": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "hOverflow": false,
+  "pageH": 2391,
+  "header": {
+   "w": 1440,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1440,
+   "h": 129,
+   "top": 2244
+  },
+  "main": {
+   "w": 1440,
+   "h": 2160,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "76px",
+   "rect": {
+    "w": 610,
+    "h": 158,
+    "top": 195
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1440,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 900,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 205,
+     "h": 53,
+     "top": 497
+    }
+   },
+   {
+    "text": "Book a table",
+    "rect": {
+     "w": 205,
+     "h": 55,
+     "top": 496
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 377,
+     "h": 170,
+     "top": 772
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 291,
+     "h": 170,
+     "top": 771
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 291,
+     "h": 170,
+     "top": 771
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 291,
+     "h": 170,
+     "top": 771
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "index.html",
+  "viewport": "1920x1080",
+  "inner": [
+   1920,
+   1080
+  ],
+  "docScrollW": 1920,
+  "hOverflow": false,
+  "pageH": 2356,
+  "header": {
+   "w": 1920,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1920,
+   "h": 129,
+   "top": 2210
+  },
+  "main": {
+   "w": 1920,
+   "h": 2126,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "76px",
+   "rect": {
+    "w": 855,
+    "h": 158,
+    "top": 195
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1920,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1080,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Order pickup",
+    "rect": {
+     "w": 205,
+     "h": 53,
+     "top": 497
+    }
+   },
+   {
+    "text": "Book a table",
+    "rect": {
+     "w": 205,
+     "h": 55,
+     "top": 496
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 522,
+     "h": 170,
+     "top": 772
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 403,
+     "h": 170,
+     "top": 771
+    }
+   },
+   {
+    "src": "fahsa.jpg",
+    "rect": {
+     "w": 403,
+     "h": 170,
+     "top": 771
+    }
+   },
+   {
+    "src": "masoub.jpg",
+    "rect": {
+     "w": 403,
+     "h": 170,
+     "top": 771
+    }
+   }
+  ],
+  "title": "AZAL · Yemeni kitchen"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "320x568",
+  "inner": [
+   320,
+   568
+  ],
+  "docScrollW": 320,
+  "hOverflow": false,
+  "pageH": 8280,
+  "header": {
+   "w": 320,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 320,
+   "h": 272,
+   "top": 7991
+  },
+  "main": {
+   "w": 320,
+   "h": 7927,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "50px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 88
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 320,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 320,
+     "h": 49,
+     "top": 334
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 320,
+     "h": 568,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 334
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 234,
+     "h": 150,
+     "top": 534
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 936
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1090
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1244
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "360x800",
+  "inner": [
+   360,
+   800
+  ],
+  "docScrollW": 360,
+  "hOverflow": false,
+  "pageH": 8074,
+  "header": {
+   "w": 360,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 360,
+   "h": 226,
+   "top": 7831
+  },
+  "main": {
+   "w": 360,
+   "h": 7767,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "50px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 88
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 360,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 360,
+     "h": 49,
+     "top": 312
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 360,
+     "h": 800,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 312
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 267,
+     "h": 150,
+     "top": 512
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 889
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1043
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1197
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "375x812",
+  "inner": [
+   375,
+   812
+  ],
+  "docScrollW": 375,
+  "hOverflow": false,
+  "pageH": 8052,
+  "header": {
+   "w": 375,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 375,
+   "h": 226,
+   "top": 7809
+  },
+  "main": {
+   "w": 375,
+   "h": 7745,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "50px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 88
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 375,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 375,
+     "h": 49,
+     "top": 312
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 375,
+     "h": 812,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 312
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 279,
+     "h": 150,
+     "top": 512
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 889
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1043
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1197
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "390x844",
+  "inner": [
+   390,
+   844
+  ],
+  "docScrollW": 390,
+  "hOverflow": false,
+  "pageH": 8029,
+  "header": {
+   "w": 390,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 390,
+   "h": 226,
+   "top": 7786
+  },
+  "main": {
+   "w": 390,
+   "h": 7722,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "50px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 88
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 390,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 390,
+     "h": 49,
+     "top": 312
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 390,
+     "h": 844,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 312
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 292,
+     "h": 150,
+     "top": 512
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 889
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1043
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1197
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "393x852",
+  "inner": [
+   393,
+   852
+  ],
+  "docScrollW": 393,
+  "hOverflow": false,
+  "pageH": 8029,
+  "header": {
+   "w": 393,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 393,
+   "h": 226,
+   "top": 7786
+  },
+  "main": {
+   "w": 393,
+   "h": 7722,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "50px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 88
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 393,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 393,
+     "h": 49,
+     "top": 312
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 393,
+     "h": 852,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 312
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 294,
+     "h": 150,
+     "top": 512
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 889
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1043
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1197
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "414x896",
+  "inner": [
+   414,
+   896
+  ],
+  "docScrollW": 414,
+  "hOverflow": false,
+  "pageH": 8029,
+  "header": {
+   "w": 414,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 414,
+   "h": 226,
+   "top": 7786
+  },
+  "main": {
+   "w": 414,
+   "h": 7722,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "50px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 88
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 414,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 414,
+     "h": 49,
+     "top": 312
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 414,
+     "h": 896,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 312
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 311,
+     "h": 150,
+     "top": 512
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 889
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1043
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1197
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "430x932",
+  "inner": [
+   430,
+   932
+  ],
+  "docScrollW": 430,
+  "hOverflow": false,
+  "pageH": 8010,
+  "header": {
+   "w": 430,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 430,
+   "h": 226,
+   "top": 7767
+  },
+  "main": {
+   "w": 430,
+   "h": 7703,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "50px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 88
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 430,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 430,
+     "h": 49,
+     "top": 312
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 430,
+     "h": 932,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 312
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 324,
+     "h": 150,
+     "top": 512
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 889
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1043
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 120,
+     "top": 1197
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "768x1024",
+  "inner": [
+   768,
+   1024
+  ],
+  "docScrollW": 768,
+  "hOverflow": false,
+  "pageH": 6943,
+  "header": {
+   "w": 768,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 768,
+   "h": 185,
+   "top": 6741
+  },
+  "main": {
+   "w": 768,
+   "h": 6677,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "50.688px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 88
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 768,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 768,
+     "h": 49,
+     "top": 321
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1024,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 321
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 602,
+     "h": 150,
+     "top": 498
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 96,
+     "top": 854
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 96,
+     "top": 983
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 96,
+     "top": 1116
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "820x1180",
+  "inner": [
+   820,
+   1180
+  ],
+  "docScrollW": 820,
+  "hOverflow": false,
+  "pageH": 6966,
+  "header": {
+   "w": 820,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 820,
+   "h": 193,
+   "top": 6756
+  },
+  "main": {
+   "w": 820,
+   "h": 6672,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "54.12px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 820,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 820,
+     "h": 49,
+     "top": 343
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1180,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 89,
+     "h": 48,
+     "top": 343
+    }
+   },
+   {
+    "text": "Appetizers12",
+    "rect": {
+     "w": 66,
+     "h": 48,
+     "top": 343
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 644,
+     "h": 150,
+     "top": 521
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 96,
+     "h": 96,
+     "top": 877
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 96,
+     "h": 96,
+     "top": 1006
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 96,
+     "h": 96,
+     "top": 1139
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "1024x768",
+  "inner": [
+   1024,
+   768
+  ],
+  "docScrollW": 1024,
+  "hOverflow": false,
+  "pageH": 5158,
+  "header": {
+   "w": 1024,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1024,
+   "h": 129,
+   "top": 5011
+  },
+  "main": {
+   "w": 1024,
+   "h": 4927,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "67.584px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 108
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1024,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 220,
+     "h": 344,
+     "top": 108
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 768,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 120
+    }
+   },
+   {
+    "text": "Appetizers12",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 166
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 143,
+     "h": 190,
+     "top": 487
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 770
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 770
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 935
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "1280x720",
+  "inner": [
+   1280,
+   720
+  ],
+  "docScrollW": 1280,
+  "hOverflow": false,
+  "pageH": 5367,
+  "header": {
+   "w": 1280,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 940,
+   "h": 209,
+   "top": 5140
+  },
+  "main": {
+   "w": 940,
+   "h": 5056,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "340px"
+  ],
+  "h1": {
+   "size": "84.48px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 108
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1280,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 220,
+     "h": 344,
+     "top": 108
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 340,
+     "h": 636,
+     "top": 84
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 120
+    }
+   },
+   {
+    "text": "Appetizers12",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 166
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 125,
+     "h": 190,
+     "top": 487
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 770
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 770
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 935
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "1366x768",
+  "inner": [
+   1366,
+   768
+  ],
+  "docScrollW": 1366,
+  "hOverflow": false,
+  "pageH": 5183,
+  "header": {
+   "w": 1366,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1026,
+   "h": 154,
+   "top": 5011
+  },
+  "main": {
+   "w": 1026,
+   "h": 4927,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "340px"
+  ],
+  "h1": {
+   "size": "88px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 108
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1366,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 220,
+     "h": 344,
+     "top": 108
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 340,
+     "h": 684,
+     "top": 84
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 120
+    }
+   },
+   {
+    "text": "Appetizers12",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 166
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 144,
+     "h": 190,
+     "top": 487
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 770
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 770
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 935
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "1440x900",
+  "inner": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "hOverflow": false,
+  "pageH": 5158,
+  "header": {
+   "w": 1440,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1100,
+   "h": 129,
+   "top": 5011
+  },
+  "main": {
+   "w": 1100,
+   "h": 4927,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "340px"
+  ],
+  "h1": {
+   "size": "88px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 108
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1440,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 220,
+     "h": 344,
+     "top": 108
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 340,
+     "h": 816,
+     "top": 84
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 120
+    }
+   },
+   {
+    "text": "Appetizers12",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 166
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 160,
+     "h": 190,
+     "top": 487
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 770
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 770
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 935
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "menu.html",
+  "viewport": "1920x1080",
+  "inner": [
+   1920,
+   1080
+  ],
+  "docScrollW": 1920,
+  "hOverflow": false,
+  "pageH": 5233,
+  "header": {
+   "w": 1920,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1580,
+   "h": 129,
+   "top": 5087
+  },
+  "main": {
+   "w": 1580,
+   "h": 5003,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "340px"
+  ],
+  "h1": {
+   "size": "88px",
+   "rect": {
+    "w": 1,
+    "h": 1,
+    "top": 108
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1920,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "category-tabs menu-rail",
+    "tag": "NAV",
+    "rect": {
+     "w": 220,
+     "h": 344,
+     "top": 108
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 340,
+     "h": 996,
+     "top": 84
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Special Offers1",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 120
+    }
+   },
+   {
+    "text": "Appetizers12",
+    "rect": {
+     "w": 220,
+     "h": 44,
+     "top": 166
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi-special-deal.jpg",
+    "rect": {
+     "w": 266,
+     "h": 266,
+     "top": 487
+    }
+   },
+   {
+    "src": "maraq.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 845
+    }
+   },
+   {
+    "src": "oat-soup.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 845
+    }
+   },
+   {
+    "src": "tabeekh.jpg",
+    "rect": {
+     "w": 132,
+     "h": 132,
+     "top": 1010
+    }
+   }
+  ],
+  "title": "Menu · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "320x568",
+  "inner": [
+   320,
+   568
+  ],
+  "docScrollW": 320,
+  "hOverflow": false,
+  "pageH": 1806,
+  "header": {
+   "w": 320,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 320,
+   "h": 272,
+   "top": 1517
+  },
+  "main": {
+   "w": 320,
+   "h": 1453,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 284,
+    "h": 72,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 320,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 320,
+     "h": 568,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 436
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 652
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 780
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1195
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1541
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "360x800",
+  "inner": [
+   360,
+   800
+  ],
+  "docScrollW": 360,
+  "hOverflow": false,
+  "pageH": 1690,
+  "header": {
+   "w": 360,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 360,
+   "h": 226,
+   "top": 1447
+  },
+  "main": {
+   "w": 360,
+   "h": 1383,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 324,
+    "h": 72,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 360,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 360,
+     "h": 800,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 457
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 650
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 764
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1149
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1471
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "375x812",
+  "inner": [
+   375,
+   812
+  ],
+  "docScrollW": 375,
+  "hOverflow": false,
+  "pageH": 1654,
+  "header": {
+   "w": 375,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 375,
+   "h": 226,
+   "top": 1411
+  },
+  "main": {
+   "w": 375,
+   "h": 1347,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 339,
+    "h": 72,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 375,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 375,
+     "h": 812,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 465
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 658
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 772
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1135
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1435
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "390x844",
+  "inner": [
+   390,
+   844
+  ],
+  "docScrollW": 390,
+  "hOverflow": false,
+  "pageH": 1662,
+  "header": {
+   "w": 390,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 390,
+   "h": 226,
+   "top": 1419
+  },
+  "main": {
+   "w": 390,
+   "h": 1355,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 354,
+    "h": 72,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 390,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 390,
+     "h": 844,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 473
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 666
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 780
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1144
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1443
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "393x852",
+  "inner": [
+   393,
+   852
+  ],
+  "docScrollW": 393,
+  "hOverflow": false,
+  "pageH": 1664,
+  "header": {
+   "w": 393,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 393,
+   "h": 226,
+   "top": 1421
+  },
+  "main": {
+   "w": 393,
+   "h": 1357,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 357,
+    "h": 72,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 393,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 393,
+     "h": 852,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 475
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 668
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 782
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1145
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1445
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "414x896",
+  "inner": [
+   414,
+   896
+  ],
+  "docScrollW": 414,
+  "hOverflow": false,
+  "pageH": 1658,
+  "header": {
+   "w": 414,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 414,
+   "h": 226,
+   "top": 1415
+  },
+  "main": {
+   "w": 414,
+   "h": 1351,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 378,
+    "h": 72,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 414,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 414,
+     "h": 896,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 485
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 678
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 792
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1140
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1439
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "430x932",
+  "inner": [
+   430,
+   932
+  ],
+  "docScrollW": 430,
+  "hOverflow": false,
+  "pageH": 1666,
+  "header": {
+   "w": 430,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 430,
+   "h": 226,
+   "top": 1423
+  },
+  "main": {
+   "w": 430,
+   "h": 1359,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 394,
+    "h": 72,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 430,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 430,
+     "h": 932,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 493
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 686
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 800
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1147
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1447
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "768x1024",
+  "inner": [
+   768,
+   1024
+  ],
+  "docScrollW": 768,
+  "hOverflow": false,
+  "pageH": 1665,
+  "header": {
+   "w": 768,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 768,
+   "h": 185,
+   "top": 1463
+  },
+  "main": {
+   "w": 768,
+   "h": 1399,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "35.328px",
+   "rect": {
+    "w": 732,
+    "h": 37,
+    "top": 113
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 768,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1024,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 605
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 752
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 857
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1183
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1487
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "820x1180",
+  "inner": [
+   820,
+   1180
+  ],
+  "docScrollW": 820,
+  "hOverflow": false,
+  "pageH": 1722,
+  "header": {
+   "w": 820,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 820,
+   "h": 193,
+   "top": 1513
+  },
+  "main": {
+   "w": 820,
+   "h": 1429,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "37.72px",
+   "rect": {
+    "w": 746,
+    "h": 40,
+    "top": 151
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 820,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1180,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 673
+    }
+   },
+   {
+    "text": "Sana’a highlands",
+    "rect": {
+     "w": 123,
+     "h": 40,
+     "top": 673
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 811
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 907
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 1233
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 1537
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "1024x768",
+  "inner": [
+   1024,
+   768
+  ],
+  "docScrollW": 1024,
+  "hOverflow": false,
+  "pageH": 1111,
+  "header": {
+   "w": 1024,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1024,
+   "h": 129,
+   "top": 964
+  },
+  "main": {
+   "w": 1024,
+   "h": 880,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "47.104px",
+   "rect": {
+    "w": 850,
+    "h": 50,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1024,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 768,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 573
+    }
+   },
+   {
+    "text": "Sana’a highlands",
+    "rect": {
+     "w": 123,
+     "h": 40,
+     "top": 573
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 403
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 518
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 672
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 988
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "1280x720",
+  "inner": [
+   1280,
+   720
+  ],
+  "docScrollW": 1280,
+  "hOverflow": false,
+  "pageH": 1173,
+  "header": {
+   "w": 1280,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1280,
+   "h": 129,
+   "top": 1026
+  },
+  "main": {
+   "w": 1280,
+   "h": 942,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 850,
+    "h": 59,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1280,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 720,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 654
+    }
+   },
+   {
+    "text": "Sana’a highlands",
+    "rect": {
+     "w": 123,
+     "h": 40,
+     "top": 654
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 452
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 568
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 729
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 1050
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "1366x768",
+  "inner": [
+   1366,
+   768
+  ],
+  "docScrollW": 1366,
+  "hOverflow": false,
+  "pageH": 1195,
+  "header": {
+   "w": 1366,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1366,
+   "h": 129,
+   "top": 1049
+  },
+  "main": {
+   "w": 1366,
+   "h": 965,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 850,
+    "h": 59,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1366,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 768,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 676
+    }
+   },
+   {
+    "text": "Sana’a highlands",
+    "rect": {
+     "w": 123,
+     "h": 40,
+     "top": 676
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 452
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 568
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 751
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 1073
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "1440x900",
+  "inner": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "hOverflow": false,
+  "pageH": 1214,
+  "header": {
+   "w": 1440,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1440,
+   "h": 129,
+   "top": 1068
+  },
+  "main": {
+   "w": 1440,
+   "h": 984,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 850,
+    "h": 59,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1440,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 900,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 696
+    }
+   },
+   {
+    "text": "Sana’a highlands",
+    "rect": {
+     "w": 123,
+     "h": 40,
+     "top": 696
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 452
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 568
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 771
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 1092
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "story.html",
+  "viewport": "1920x1080",
+  "inner": [
+   1920,
+   1080
+  ],
+  "docScrollW": 1920,
+  "hOverflow": false,
+  "pageH": 1349,
+  "header": {
+   "w": 1920,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1920,
+   "h": 129,
+   "top": 1203
+  },
+  "main": {
+   "w": 1920,
+   "h": 1119,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 850,
+    "h": 59,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1920,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1080,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Hadramaut",
+    "rect": {
+     "w": 91,
+     "h": 40,
+     "top": 830
+    }
+   },
+   {
+    "text": "Sana’a highlands",
+    "rect": {
+     "w": 123,
+     "h": 40,
+     "top": 830
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "lamb-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 443
+    }
+   },
+   {
+    "src": "chicken-mandi.jpg",
+    "rect": {
+     "w": 64,
+     "h": 64,
+     "top": 541
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 905
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 1227
+    }
+   }
+  ],
+  "title": "Our story · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "320x568",
+  "inner": [
+   320,
+   568
+  ],
+  "docScrollW": 320,
+  "hOverflow": false,
+  "pageH": 1255,
+  "header": {
+   "w": 320,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 320,
+   "h": 272,
+   "top": 983
+  },
+  "main": {
+   "w": 320,
+   "h": 919,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 320,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 320,
+     "h": 81,
+     "top": 487
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 272,
+     "h": 76,
+     "top": 203
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 272,
+     "h": 76,
+     "top": 291
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1007
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "360x800",
+  "inner": [
+   360,
+   800
+  ],
+  "docScrollW": 360,
+  "hOverflow": false,
+  "pageH": 1208,
+  "header": {
+   "w": 360,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 360,
+   "h": 226,
+   "top": 983
+  },
+  "main": {
+   "w": 360,
+   "h": 919,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 360,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 360,
+     "h": 81,
+     "top": 691
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 312,
+     "h": 76,
+     "top": 203
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 312,
+     "h": 76,
+     "top": 291
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1007
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "375x812",
+  "inner": [
+   375,
+   812
+  ],
+  "docScrollW": 375,
+  "hOverflow": false,
+  "pageH": 1208,
+  "header": {
+   "w": 375,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 375,
+   "h": 226,
+   "top": 983
+  },
+  "main": {
+   "w": 375,
+   "h": 919,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 375,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 375,
+     "h": 81,
+     "top": 691
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 327,
+     "h": 76,
+     "top": 203
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 327,
+     "h": 76,
+     "top": 291
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1007
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "390x844",
+  "inner": [
+   390,
+   844
+  ],
+  "docScrollW": 390,
+  "hOverflow": false,
+  "pageH": 1208,
+  "header": {
+   "w": 390,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 390,
+   "h": 226,
+   "top": 983
+  },
+  "main": {
+   "w": 390,
+   "h": 919,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 390,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 390,
+     "h": 81,
+     "top": 691
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 342,
+     "h": 76,
+     "top": 203
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 342,
+     "h": 76,
+     "top": 291
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1007
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "393x852",
+  "inner": [
+   393,
+   852
+  ],
+  "docScrollW": 393,
+  "hOverflow": false,
+  "pageH": 1208,
+  "header": {
+   "w": 393,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 393,
+   "h": 226,
+   "top": 983
+  },
+  "main": {
+   "w": 393,
+   "h": 919,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 393,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 393,
+     "h": 81,
+     "top": 691
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 345,
+     "h": 76,
+     "top": 203
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 345,
+     "h": 76,
+     "top": 291
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1007
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "414x896",
+  "inner": [
+   414,
+   896
+  ],
+  "docScrollW": 414,
+  "hOverflow": false,
+  "pageH": 1208,
+  "header": {
+   "w": 414,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 414,
+   "h": 226,
+   "top": 983
+  },
+  "main": {
+   "w": 414,
+   "h": 919,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 414,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 414,
+     "h": 81,
+     "top": 691
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 366,
+     "h": 76,
+     "top": 203
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 366,
+     "h": 76,
+     "top": 291
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1007
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "430x932",
+  "inner": [
+   430,
+   932
+  ],
+  "docScrollW": 430,
+  "hOverflow": false,
+  "pageH": 1186,
+  "header": {
+   "w": 430,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 430,
+   "h": 226,
+   "top": 960
+  },
+  "main": {
+   "w": 430,
+   "h": 896,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 430,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 430,
+     "h": 81,
+     "top": 691
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 382,
+     "h": 76,
+     "top": 203
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 382,
+     "h": 76,
+     "top": 291
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 984
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "768x1024",
+  "inner": [
+   768,
+   1024
+  ],
+  "docScrollW": 768,
+  "hOverflow": false,
+  "pageH": 1154,
+  "header": {
+   "w": 768,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 768,
+   "h": 185,
+   "top": 969
+  },
+  "main": {
+   "w": 768,
+   "h": 905,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "35.328px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 768,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 768,
+     "h": 81,
+     "top": 700
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 720,
+     "h": 76,
+     "top": 212
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 720,
+     "h": 76,
+     "top": 300
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 993
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "820x1180",
+  "inner": [
+   820,
+   1180
+  ],
+  "docScrollW": 820,
+  "hOverflow": false,
+  "pageH": 1185,
+  "header": {
+   "w": 820,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 820,
+   "h": 193,
+   "top": 992
+  },
+  "main": {
+   "w": 820,
+   "h": 908,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "37.72px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 820,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 820,
+     "h": 81,
+     "top": 723
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 772,
+     "h": 76,
+     "top": 234
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 772,
+     "h": 76,
+     "top": 323
+    }
+   },
+   {
+    "text": "TimeChoose a time›",
+    "rect": {
+     "w": 772,
+     "h": 76,
+     "top": 411
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 1016
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "1024x768",
+  "inner": [
+   1024,
+   768
+  ],
+  "docScrollW": 1024,
+  "hOverflow": false,
+  "pageH": 959,
+  "header": {
+   "w": 1024,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1024,
+   "h": 129,
+   "top": 830
+  },
+  "main": {
+   "w": 1024,
+   "h": 746,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "47.104px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1024,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 400,
+     "h": 397,
+     "top": 245
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 412,
+     "h": 76,
+     "top": 245
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 412,
+     "h": 76,
+     "top": 333
+    }
+   },
+   {
+    "text": "TimeChoose a time›",
+    "rect": {
+     "w": 412,
+     "h": 76,
+     "top": 421
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 854
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "1280x720",
+  "inner": [
+   1280,
+   720
+  ],
+  "docScrollW": 1280,
+  "hOverflow": false,
+  "pageH": 960,
+  "header": {
+   "w": 1280,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1280,
+   "h": 129,
+   "top": 831
+  },
+  "main": {
+   "w": 1280,
+   "h": 747,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1280,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 400,
+     "h": 397,
+     "top": 246
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 627,
+     "h": 76,
+     "top": 246
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 627,
+     "h": 76,
+     "top": 334
+    }
+   },
+   {
+    "text": "TimeChoose a time›",
+    "rect": {
+     "w": 627,
+     "h": 76,
+     "top": 422
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 855
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "1366x768",
+  "inner": [
+   1366,
+   768
+  ],
+  "docScrollW": 1366,
+  "hOverflow": false,
+  "pageH": 960,
+  "header": {
+   "w": 1366,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1366,
+   "h": 129,
+   "top": 831
+  },
+  "main": {
+   "w": 1366,
+   "h": 747,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1366,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 400,
+     "h": 397,
+     "top": 246
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 699,
+     "h": 76,
+     "top": 246
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 699,
+     "h": 76,
+     "top": 334
+    }
+   },
+   {
+    "text": "TimeChoose a time›",
+    "rect": {
+     "w": 699,
+     "h": 76,
+     "top": 422
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 855
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "1440x900",
+  "inner": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "hOverflow": false,
+  "pageH": 960,
+  "header": {
+   "w": 1440,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1440,
+   "h": 129,
+   "top": 831
+  },
+  "main": {
+   "w": 1440,
+   "h": 747,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1440,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 400,
+     "h": 397,
+     "top": 246
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 732,
+     "h": 76,
+     "top": 246
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 732,
+     "h": 76,
+     "top": 334
+    }
+   },
+   {
+    "text": "TimeChoose a time›",
+    "rect": {
+     "w": 732,
+     "h": 76,
+     "top": 422
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 855
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "reserve.html",
+  "viewport": "1920x1080",
+  "inner": [
+   1920,
+   1080
+  ],
+  "docScrollW": 1920,
+  "hOverflow": false,
+  "pageH": 1080,
+  "header": {
+   "w": 1920,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1920,
+   "h": 129,
+   "top": 831
+  },
+  "main": {
+   "w": 1920,
+   "h": 747,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 0,
+    "h": 0,
+    "top": 0
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1920,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "rs-summary",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 400,
+     "h": 397,
+     "top": 246
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Guests2 people›",
+    "rect": {
+     "w": 732,
+     "h": 76,
+     "top": 246
+    }
+   },
+   {
+    "text": "DayTuesday, December 1›",
+    "rect": {
+     "w": 732,
+     "h": 76,
+     "top": 334
+    }
+   },
+   {
+    "text": "TimeChoose a time›",
+    "rect": {
+     "w": 732,
+     "h": 76,
+     "top": 422
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 855
+    }
+   }
+  ],
+  "title": "Book a table · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "320x568",
+  "inner": [
+   320,
+   568
+  ],
+  "docScrollW": 320,
+  "hOverflow": false,
+  "pageH": 1324,
+  "header": {
+   "w": 320,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 320,
+   "h": 272,
+   "top": 1035
+  },
+  "main": {
+   "w": 320,
+   "h": 971,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 284,
+    "h": 72,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 320,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 320,
+     "h": 568,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 461
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 239
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1059
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "360x800",
+  "inner": [
+   360,
+   800
+  ],
+  "docScrollW": 360,
+  "hOverflow": false,
+  "pageH": 1241,
+  "header": {
+   "w": 360,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 360,
+   "h": 226,
+   "top": 999
+  },
+  "main": {
+   "w": 360,
+   "h": 935,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 324,
+    "h": 36,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 360,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 360,
+     "h": 800,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 139,
+     "h": 44,
+     "top": 425
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 203
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1023
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "375x812",
+  "inner": [
+   375,
+   812
+  ],
+  "docScrollW": 375,
+  "hOverflow": false,
+  "pageH": 1241,
+  "header": {
+   "w": 375,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 375,
+   "h": 226,
+   "top": 999
+  },
+  "main": {
+   "w": 375,
+   "h": 935,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 339,
+    "h": 36,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 375,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 375,
+     "h": 812,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 147,
+     "h": 44,
+     "top": 425
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 203
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1023
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "390x844",
+  "inner": [
+   390,
+   844
+  ],
+  "docScrollW": 390,
+  "hOverflow": false,
+  "pageH": 1241,
+  "header": {
+   "w": 390,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 390,
+   "h": 226,
+   "top": 999
+  },
+  "main": {
+   "w": 390,
+   "h": 935,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 354,
+    "h": 36,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 390,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 390,
+     "h": 844,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 154,
+     "h": 44,
+     "top": 425
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 203
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1023
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "393x852",
+  "inner": [
+   393,
+   852
+  ],
+  "docScrollW": 393,
+  "hOverflow": false,
+  "pageH": 1219,
+  "header": {
+   "w": 393,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 393,
+   "h": 226,
+   "top": 976
+  },
+  "main": {
+   "w": 393,
+   "h": 912,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 357,
+    "h": 36,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 393,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 393,
+     "h": 852,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 156,
+     "h": 44,
+     "top": 403
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 181
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1000
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "414x896",
+  "inner": [
+   414,
+   896
+  ],
+  "docScrollW": 414,
+  "hOverflow": false,
+  "pageH": 1219,
+  "header": {
+   "w": 414,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 414,
+   "h": 226,
+   "top": 976
+  },
+  "main": {
+   "w": 414,
+   "h": 912,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 378,
+    "h": 36,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 414,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 414,
+     "h": 896,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 165,
+     "h": 44,
+     "top": 403
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 181
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1000
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "430x932",
+  "inner": [
+   430,
+   932
+  ],
+  "docScrollW": 430,
+  "hOverflow": false,
+  "pageH": 1219,
+  "header": {
+   "w": 430,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 430,
+   "h": 226,
+   "top": 976
+  },
+  "main": {
+   "w": 430,
+   "h": 912,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "34px",
+   "rect": {
+    "w": 394,
+    "h": 36,
+    "top": 108
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 430,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 430,
+     "h": 932,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 173,
+     "h": 44,
+     "top": 403
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 181
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 1000
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "768x1024",
+  "inner": [
+   768,
+   1024
+  ],
+  "docScrollW": 768,
+  "hOverflow": false,
+  "pageH": 1142,
+  "header": {
+   "w": 768,
+   "h": 64,
+   "top": 0
+  },
+  "footer": {
+   "w": 768,
+   "h": 185,
+   "top": 941
+  },
+  "main": {
+   "w": 768,
+   "h": 877,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "35.328px",
+   "rect": {
+    "w": 732,
+    "h": 37,
+    "top": 113
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 768,
+     "h": 64,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1024,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "☰",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 389
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 187
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 965
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "820x1180",
+  "inner": [
+   820,
+   1180
+  ],
+  "docScrollW": 820,
+  "hOverflow": false,
+  "pageH": 1193,
+  "header": {
+   "w": 820,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 820,
+   "h": 193,
+   "top": 983
+  },
+  "main": {
+   "w": 820,
+   "h": 899,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "37.72px",
+   "rect": {
+    "w": 746,
+    "h": 40,
+    "top": 151
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 820,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1180,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 432
+    }
+   },
+   {
+    "text": "Sign in",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 432
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 227
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 1007
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "1024x768",
+  "inner": [
+   1024,
+   768
+  ],
+  "docScrollW": 1024,
+  "hOverflow": false,
+  "pageH": 856,
+  "header": {
+   "w": 1024,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1024,
+   "h": 129,
+   "top": 710
+  },
+  "main": {
+   "w": 1024,
+   "h": 626,
+   "top": 84
+  },
+  "mainPad": [
+   "46.08px",
+   "46.08px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "47.104px",
+   "rect": {
+    "w": 364,
+    "h": 100,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1024,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 768,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   },
+   {
+    "text": "Sign in",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 287
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 734
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "1280x720",
+  "inner": [
+   1280,
+   720
+  ],
+  "docScrollW": 1280,
+  "hOverflow": false,
+  "pageH": 856,
+  "header": {
+   "w": 1280,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1280,
+   "h": 129,
+   "top": 710
+  },
+  "main": {
+   "w": 1280,
+   "h": 626,
+   "top": 84
+  },
+  "mainPad": [
+   "57.6px",
+   "57.6px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 597,
+    "h": 59,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1280,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 720,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   },
+   {
+    "text": "Sign in",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 251
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 734
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "1366x768",
+  "inner": [
+   1366,
+   768
+  ],
+  "docScrollW": 1366,
+  "hOverflow": false,
+  "pageH": 856,
+  "header": {
+   "w": 1366,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1366,
+   "h": 129,
+   "top": 710
+  },
+  "main": {
+   "w": 1366,
+   "h": 626,
+   "top": 84
+  },
+  "mainPad": [
+   "61.47px",
+   "61.47px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 675,
+    "h": 59,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1366,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 768,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   },
+   {
+    "text": "Sign in",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 251
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 734
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "1440x900",
+  "inner": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "hOverflow": false,
+  "pageH": 900,
+  "header": {
+   "w": 1440,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1440,
+   "h": 129,
+   "top": 710
+  },
+  "main": {
+   "w": 1440,
+   "h": 626,
+   "top": 84
+  },
+  "mainPad": [
+   "64px",
+   "64px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 744,
+    "h": 59,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1440,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 900,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   },
+   {
+    "text": "Sign in",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 251
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 734
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "member.html",
+  "viewport": "1920x1080",
+  "inner": [
+   1920,
+   1080
+  ],
+  "docScrollW": 1920,
+  "hOverflow": false,
+  "pageH": 1080,
+  "header": {
+   "w": 1920,
+   "h": 84,
+   "top": 0
+  },
+  "footer": {
+   "w": 1920,
+   "h": 129,
+   "top": 710
+  },
+  "main": {
+   "w": 1920,
+   "h": 626,
+   "top": 84
+  },
+  "mainPad": [
+   "64px",
+   "64px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "56px",
+   "rect": {
+    "w": 850,
+    "h": 59,
+    "top": 151
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1920,
+     "h": 84,
+     "top": 0
+    }
+   },
+   {
+    "cls": "cart-drawer",
+    "tag": "ASIDE",
+    "rect": {
+     "w": 440,
+     "h": 1080,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Your order 0",
+    "rect": {
+     "w": 119,
+     "h": 44,
+     "top": 20
+    }
+   },
+   {
+    "text": "Join Majlis",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   },
+   {
+    "text": "Sign in",
+    "rect": {
+     "w": 237,
+     "h": 44,
+     "top": 147
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   },
+   {
+    "src": "azal-symbol.svg",
+    "rect": {
+     "w": 180,
+     "h": 161,
+     "top": 251
+    }
+   },
+   {
+    "src": "azal-logo-white.svg",
+    "rect": {
+     "w": 48,
+     "h": 52,
+     "top": 734
+    }
+   }
+  ],
+  "title": "Majlis · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "320x568",
+  "inner": [
+   320,
+   568
+  ],
+  "docScrollW": 320,
+  "hOverflow": false,
+  "pageH": 568,
+  "header": {
+   "w": 320,
+   "h": 64,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 320,
+   "h": 247,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "30px",
+   "rect": {
+    "w": 284,
+    "h": 31,
+    "top": 92
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 320,
+     "h": 64,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "360x800",
+  "inner": [
+   360,
+   800
+  ],
+  "docScrollW": 360,
+  "hOverflow": false,
+  "pageH": 800,
+  "header": {
+   "w": 360,
+   "h": 64,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 360,
+   "h": 223,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "30px",
+   "rect": {
+    "w": 324,
+    "h": 31,
+    "top": 92
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 360,
+     "h": 64,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "375x812",
+  "inner": [
+   375,
+   812
+  ],
+  "docScrollW": 375,
+  "hOverflow": false,
+  "pageH": 812,
+  "header": {
+   "w": 375,
+   "h": 64,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 375,
+   "h": 223,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "30px",
+   "rect": {
+    "w": 339,
+    "h": 31,
+    "top": 92
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 375,
+     "h": 64,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "390x844",
+  "inner": [
+   390,
+   844
+  ],
+  "docScrollW": 390,
+  "hOverflow": false,
+  "pageH": 844,
+  "header": {
+   "w": 390,
+   "h": 64,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 390,
+   "h": 223,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "30px",
+   "rect": {
+    "w": 354,
+    "h": 31,
+    "top": 92
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 390,
+     "h": 64,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "393x852",
+  "inner": [
+   393,
+   852
+  ],
+  "docScrollW": 393,
+  "hOverflow": false,
+  "pageH": 852,
+  "header": {
+   "w": 393,
+   "h": 64,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 393,
+   "h": 223,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "30px",
+   "rect": {
+    "w": 357,
+    "h": 31,
+    "top": 92
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 393,
+     "h": 64,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "414x896",
+  "inner": [
+   414,
+   896
+  ],
+  "docScrollW": 414,
+  "hOverflow": false,
+  "pageH": 896,
+  "header": {
+   "w": 414,
+   "h": 64,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 414,
+   "h": 223,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "30px",
+   "rect": {
+    "w": 377,
+    "h": 31,
+    "top": 92
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 414,
+     "h": 64,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "430x932",
+  "inner": [
+   430,
+   932
+  ],
+  "docScrollW": 430,
+  "hOverflow": false,
+  "pageH": 932,
+  "header": {
+   "w": 430,
+   "h": 64,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 430,
+   "h": 223,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "30px",
+   "rect": {
+    "w": 391,
+    "h": 31,
+    "top": 92
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 430,
+     "h": 64,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "768x1024",
+  "inner": [
+   768,
+   1024
+  ],
+  "docScrollW": 768,
+  "hOverflow": false,
+  "pageH": 1024,
+  "header": {
+   "w": 768,
+   "h": 64,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 768,
+   "h": 199,
+   "top": 64
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "30.72px",
+   "rect": {
+    "w": 691,
+    "h": 31,
+    "top": 92
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 768,
+     "h": 64,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 41,
+     "h": 44,
+     "top": 10
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "820x1180",
+  "inner": [
+   820,
+   1180
+  ],
+  "docScrollW": 820,
+  "hOverflow": false,
+  "pageH": 1180,
+  "header": {
+   "w": 820,
+   "h": 84,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 820,
+   "h": 201,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "32.8px",
+   "rect": {
+    "w": 686,
+    "h": 33,
+    "top": 112
+   }
+  },
+  "bodyFont": "16px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 820,
+     "h": 84,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "1024x768",
+  "inner": [
+   1024,
+   768
+  ],
+  "docScrollW": 1024,
+  "hOverflow": false,
+  "pageH": 768,
+  "header": {
+   "w": 1024,
+   "h": 84,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 1024,
+   "h": 210,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "40.96px",
+   "rect": {
+    "w": 668,
+    "h": 42,
+    "top": 112
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1024,
+     "h": 84,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "1280x720",
+  "inner": [
+   1280,
+   720
+  ],
+  "docScrollW": 1280,
+  "hOverflow": false,
+  "pageH": 720,
+  "header": {
+   "w": 1280,
+   "h": 84,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 1280,
+   "h": 213,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "44px",
+   "rect": {
+    "w": 645,
+    "h": 45,
+    "top": 112
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1280,
+     "h": 84,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "1366x768",
+  "inner": [
+   1366,
+   768
+  ],
+  "docScrollW": 1366,
+  "hOverflow": false,
+  "pageH": 768,
+  "header": {
+   "w": 1366,
+   "h": 84,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 1366,
+   "h": 213,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "44px",
+   "rect": {
+    "w": 637,
+    "h": 45,
+    "top": 112
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1366,
+     "h": 84,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "1440x900",
+  "inner": [
+   1440,
+   900
+  ],
+  "docScrollW": 1440,
+  "hOverflow": false,
+  "pageH": 900,
+  "header": {
+   "w": 1440,
+   "h": 84,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 1440,
+   "h": 213,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "44px",
+   "rect": {
+    "w": 632,
+    "h": 45,
+    "top": 112
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1440,
+     "h": 84,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ },
+ {
+  "page": "order.html",
+  "viewport": "1920x1080",
+  "inner": [
+   1920,
+   1080
+  ],
+  "docScrollW": 1920,
+  "hOverflow": false,
+  "pageH": 1080,
+  "header": {
+   "w": 1920,
+   "h": 84,
+   "top": 0
+  },
+  "footer": null,
+  "main": {
+   "w": 1920,
+   "h": 213,
+   "top": 84
+  },
+  "mainPad": [
+   "0px",
+   "0px",
+   "0px",
+   "0px"
+  ],
+  "h1": {
+   "size": "44px",
+   "rect": {
+    "w": 632,
+    "h": 45,
+    "top": 112
+   }
+  },
+  "bodyFont": "17px",
+  "fixed": [
+   {
+    "cls": "site-header",
+    "tag": "HEADER",
+    "rect": {
+     "w": 1920,
+     "h": 84,
+     "top": 0
+    }
+   }
+  ],
+  "ctas": [
+   {
+    "text": "FR",
+    "rect": {
+     "w": 44,
+     "h": 44,
+     "top": 20
+    }
+   }
+  ],
+  "imgs": [
+   {
+    "src": "azal-logo.svg",
+    "rect": {
+     "w": 54,
+     "h": 58,
+     "top": 13
+    }
+   }
+  ],
+  "title": "Your order · AZAL"
+ }
+]
