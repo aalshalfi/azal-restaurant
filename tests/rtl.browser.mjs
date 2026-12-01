@@ -38,12 +38,12 @@ for (const w of [320, 390]) for (const pg of ["index", "menu", "member", "reserv
   const overlap = !(x.r <= k.l || k.r <= x.l || x.b <= k.t || k.b <= x.t);
   ok(!overlap && x.l < 200, "ar: checkout × is on the left and no longer covers «معاينة»"); await p.close();
 }
-{ // numbered steps: the marker gutter is on the right in Arabic (no "1انضم" fusion)
+{ // Unified pages 2026-12: the member page's numbered steps became the example points card; its emblem mirrors in Arabic
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.addInitScript(() => localStorage.setItem("azal-language", "ar"));
-  await p.goto(`${base}/member.html`);
-  const pad = await p.evaluate(() => { const s = getComputedStyle(document.querySelector(".member-steps")); return [s.paddingRight, s.paddingLeft]; });
-  ok(pad[0] === "22px" && pad[1] === "0px", "ar: member steps indent on the right (marker gutter), not the left"); await p.close();
+  await p.goto(`${base}/story.html`);
+  const m = await p.evaluate(() => { const c = document.querySelector(".majlis-card").getBoundingClientRect(), s = document.querySelector(".majlis-card-sym").getBoundingClientRect(); return [s.left - c.left, c.right - s.right]; });
+  ok(m[0] < m[1], "ar: the Majlis card emblem sits at the left edge, mirror of English"); await p.close();
 }
 { // direction arrows point the reading way: the hero button (the menu's mood-guide arrows left with the guide, 2026-12-01)
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });

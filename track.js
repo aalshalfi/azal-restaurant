@@ -91,6 +91,9 @@
   const tf = (d) => new Intl.DateTimeFormat(loc(), { hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" }).format(new Date(d));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const nm = (i) => (lang() === "fr" ? i.name_fr || i.name_en : lang() === "ar" ? i.name_ar || i.name_en : i.name_en);
+  // A dish's size and extras under its name (0039), in the page's language: "Half · Sliced almonds · Extra Sahawiq × 2".
+  const optLine = (i) => { const o = Array.isArray(i.options) ? i.options.filter((x) => x && (x.name_en || x.name_ar || x.name_fr)) : [];
+    return o.length ? '<small class="trk-opts">' + esc(o.map((x) => nm(x) + (Number(x.quantity) > 1 ? " × " + Number(x.quantity) : "")).join(" · ")) + '</small>' : ""; };
   const tr = createTrack({ config: root.AZAL_SUPABASE || {}, fetch: root.fetch && root.fetch.bind(root), getToken: async () => { try { const s = auth && (await auth.session()); return s && s.access_token; } catch { return null; } } });
   root.AZALTrack = tr;
 
@@ -143,7 +146,7 @@
       const code = data.order_code == null || st.key === "cancelled" || st.key === "unpaid" ? "" :
         '<div class="trk-card trk-code' + (big ? " is-ready" : "") + '"><small>' + esc(L(big ? "showThis" : "code")) + '</small><b dir="ltr">' + esc(data.order_code) + '</b>' +
         (big ? '<small>' + esc(L(n === 1 ? "itemsPaid" : "itemsPaidMany", { n, total: money(data.total_cents) })) + '</small>' : st.key === "done" ? "" : '<span>' + esc(L("showCode")) + '</span>') + '</div>';
-      const rows = items.map((i) => '<li' + (i.removed ? ' class="is-removed"' : "") + '><span>' + esc((Number(i.quantity) || 1) + "× " + nm(i)) + (i.removed ? ' <em>' + esc(L("removed")) + '</em>' : "") + '</span><span dir="ltr">' + esc(money(i.line_total_cents)) + '</span></li>').join("") +
+      const rows = items.map((i) => '<li' + (i.removed ? ' class="is-removed"' : "") + '><span>' + esc((Number(i.quantity) || 1) + "× " + nm(i)) + optLine(i) + (i.removed ? ' <em>' + esc(L("removed")) + '</em>' : "") + '</span><span dir="ltr">' + esc(money(i.line_total_cents)) + '</span></li>').join("") +
         (data.discount_cents ? '<li><span>' + esc(L("discount")) + '</span><span dir="ltr">−' + esc(money(data.discount_cents)) + '</span></li>' : "") +
         '<li><span>' + esc(L("tax")) + '</span><span dir="ltr">' + esc(money(data.tax_cents)) + '</span></li>' +
         (data.tip_cents ? '<li><span>' + esc(L("tip")) + '</span><span dir="ltr">' + esc(money(data.tip_cents)) + '</span></li>' : "") +

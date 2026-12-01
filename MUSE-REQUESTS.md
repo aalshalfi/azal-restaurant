@@ -926,3 +926,27 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 6. Claude sets `bookingEnabled: true` and `goLiveAuthorized: true` in `reservation-config.js` on `main` (publish = the owner's word from step 1).
 7. Live check: open `/reserve.html` on a phone, book a table for 2 with your own inbox; expect the "BOOKED" card with a code, the guest email, and the restaurant notice at info@azalrestaurant.com. Then open Admin → Bookings: the booking is listed under Upcoming. Cancel it with "Cancel this booking"; expect the cancellation email. Paste the code and outbox rows here: `select kind, status, attempts, last_error from public.reservation_outbox order by id desc limit 5;`
 - **Rollback:** `update public.reservation_settings set booking_enabled = false where branch_slug = 'ottawa';` stops new bookings at once; the site switch can go back to false.
+
+## #22 — Stripe Checkout page in AZAL colours (test mode, no code, no money) (2026-12-01)
+
+**Why:** the owner wants every screen a guest sees to share one look. The card page is hosted by Stripe; only its branding settings can change, and they live in the owner's Stripe account.
+**Project:** Stripe dashboard, **test mode** only (toggle "Test mode" on). Nothing is charged, no keys change.
+**Do, exactly:**
+1. Stripe dashboard → Settings → Business → Branding (in test mode).
+2. Icon: upload `assets/azal-symbol.svg` exported as a square PNG (512×512, transparent). Logo: `assets/email/azal-logo-email.png`.
+3. Brand colour: `#42220E`. Accent colour: `#CD8E2D`.
+4. Shape: rounded corners (if offered). Font: "Source Sans 3" is not offered; pick the closest sans (e.g. "Inter" or the default).
+5. Save. Then place one test order on the live site and open the Stripe page.
+**Expected:** the Stripe page shows the AZAL logo, brown buttons and gold accents.
+**Write here:** a screenshot of the Stripe page on a phone, and "done" or what the dashboard refused. Not blocking: the site works without it.
+
+## #23 — Order page shows size and extras (0039): staging now; production only on the owner's word (2026-12-01)
+
+**Why:** the live test showed the customer's order page listing "1× Chicken Mandi" without "Half" or "Sliced almonds" (kitchen and receipt had them).
+**Project:** staging (azal-staging). Production is NOT part of this request.
+**Branch:** `claude/project-thread-j1gz6c` (PR #152). Guide: `docs/apply-0039.md`.
+**Do, exactly:** steps 1–3 of `docs/apply-0039.md` (SQL editor: run the migration file, then the check query; then one test order on the staging site).
+**Expected:** Success; the check shows `options` on the dish; the order page shows "Half · Sliced almonds" under the Mandi.
+**Write here:** the check's output and a phone screenshot of the order page. Not blocking: without 0039 the page works, just without the options line.
+
+**Result (Muse):**

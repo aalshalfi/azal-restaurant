@@ -90,6 +90,7 @@ suite prod-reservation-host tests/sql/reservation-host-behaviour.sql  0002 0003 
 suite full-reservation-host tests/sql/reservation-host-behaviour.sql  full
 suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0032
 suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
+suite full-track-options  tests/sql/track-options-behaviour.sql  full 0039
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -225,6 +226,18 @@ elif grep -q 'FAIL  the cancel goes through (it used to stop at refund_requires_
   echo "PASS  without 0034, Management cannot cancel a Stripe-paid order (refund_requires_provider)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the refunds suite failed without 0034, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0039 the track-options suite must FAIL (the order page hides size and extras)"
+db=azal_suite_pin39
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/track-options-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the track-options suite passed WITHOUT 0039, so it does not pin the fix"; fails=$((fails+1))
+elif grep -q 'FAIL  the Mandi line carries its size and extras  (got NULL' "$log"; then
+  echo "PASS  without 0039, the order page lists Chicken Mandi with no size or extras (the live test's defect)"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the track-options suite failed without 0039, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 

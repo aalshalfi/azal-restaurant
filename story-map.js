@@ -12,10 +12,10 @@
   // The SVG stays aria-hidden: the tab list is the accessible control. F-WALK-7 (lead walk 22:05): the dots looked tappable
   // and did nothing, so a tap on a dot now simply selects its tab (pointer convenience; keyboard and screen readers use tabs).
   const REGIONS = [
-    { id: "hadramaut", short: "Hadramaut", ar: "حضرموت", shortAr: "حضرموت", at: [48.6, 15.9], products: ["lamb-mandi", "chicken-mandi"], en: "Hadramaut", fr: "Hadramaout" },
-    { id: "sanaa", short: "Sana’a", ar: "جبال صنعاء", shortAr: "صنعاء", at: [44.2, 15.35], products: ["salta", "fahsa"], en: "Sana’a highlands", fr: "Hauts plateaux de Sanaa" },
-    { id: "aden", short: "Aden", ar: "عدن", shortAr: "عدن", at: [45.03, 12.8], products: ["adeni-chai"], en: "Aden", fr: "Aden" },
-    { id: "tihama", short: "Tihama", ar: "تهامة، سهل البحر الأحمر", shortAr: "تهامة", at: [43.1, 14.6], products: ["mango-juice"], en: "Tihama, Red Sea plain", fr: "Tihama, plaine de la mer Rouge" }
+    { id: "hadramaut", short: "Hadramaut", ar: "حضرموت", shortAr: "حضرموت", at: [48.6, 15.9], products: ["lamb-mandi", "chicken-mandi"], en: "Hadramaut", fr: "Hadramaout", blurb: { en: "Rice and slow-roasted meat, cooked together.", fr: "Riz et viande rôtie lentement, cuits ensemble.", ar: "أرز ولحم مشوي على مهل، يُطهيان معاً." } },
+    { id: "sanaa", short: "Sana’a", ar: "جبال صنعاء", shortAr: "صنعاء", at: [44.2, 15.35], products: ["salta", "fahsa"], en: "Sana’a highlands", fr: "Hauts plateaux de Sanaa", blurb: { en: "Stews that come to the table in a stone pot.", fr: "Des ragoûts servis dans un pot de pierre.", ar: "مرق يصل إلى السفرة في قدر حجري." } },
+    { id: "aden", short: "Aden", ar: "عدن", shortAr: "عدن", at: [45.03, 12.8], products: ["adeni-chai"], en: "Aden", fr: "Aden", blurb: { en: "Spiced tea from the port.", fr: "Le thé épicé du port.", ar: "شاي بالبهارات من الميناء." } },
+    { id: "tihama", short: "Tihama", ar: "تهامة، سهل البحر الأحمر", shortAr: "تهامة", at: [43.1, 14.6], products: ["mango-juice"], en: "Tihama, Red Sea plain", fr: "Tihama, plaine de la mer Rouge", blurb: { en: "Fruit from the Red Sea plain.", fr: "Les fruits de la plaine de la mer Rouge.", ar: "فاكهة سهل البحر الأحمر." } }
   ];
   const api = { OUTLINE, REGIONS, project };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
@@ -29,7 +29,10 @@
     ar: { hint: "اختر منطقة من الأسفل لترى ما تضعه على السفرة.", menu: "شاهد أطباقها في القائمة", caption: "خريطة مبسّطة للتوضيح فقط." } };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
-  const product = (slug) => { try { const p = products.find((x) => x.slug === slug); return p ? (typeof localizedProduct === "function" ? localizedProduct(p) : p) : null; } catch { return null; } };
+  // Unified pages 2026-12: each region lists its dishes as the menu does (photo, name, story, price, +).
+  const product = (slug) => { try { const p = products.find((x) => x.slug === slug && x.available !== false); return p ? (typeof localizedProduct === "function" ? localizedProduct(p) : p) : null; } catch { return null; } };
+  const price = (p) => { try { const from = (p.groups || []).some((g) => (g.required || g.min > 0) && (g.choices || []).some((c) => c.deltaCents > 0)); const m = money((p.priceCents || 0) / 100); return from && typeof t === "function" ? t("pickFrom").replace("{price}", m) : m; } catch { return ""; } };
+  const addLabel = (p) => { try { return t(typeof OPT !== "undefined" && OPT && OPT.hasOptions(p) ? "pickChoose" : "pickAdd").replace("{dish}", p.name); } catch { return p.name; } };
 
   const wrap = el("div", "ymap"); wrap.id = "yemenMap";
   const svg = svgEl("svg", { viewBox: "0 0 560 300", class: "ymap-svg", "aria-hidden": "true", focusable: "false" });
@@ -62,10 +65,16 @@
     panel.setAttribute("aria-labelledby", "ymap-" + current);
     for (const [id, g] of dots) { g.classList.toggle("is-on", id === current); const r0 = REGIONS.find((x) => x.id === id); g.querySelector("text").textContent = lang() === "ar" ? r0.shortAr : r0.short; }
     const r = REGIONS.find((x) => x.id === current);
-    panel.replaceChildren(el("h3", null, r[lang()]), ...r.products.map(product).filter(Boolean).map((p) => {
-      const d = el("div", "ymap-dish"); d.append(el("strong", null, p.name), el("p", null, p.story));
+    const paused = (() => { try { return Boolean(pausedUntil()); } catch { return false; } })();
+    panel.replaceChildren(el("h3", null, r[lang()]), el("p", "ymap-blurb", r.blurb[lang()]), ...r.products.map(product).filter(Boolean).map((p) => {
+      const d = el("div", "ymap-dish");
+      const img = el("img"); img.alt = ""; img.loading = "lazy"; img.addEventListener("error", () => img.replaceWith(el("span", "photo-slot")));
+      if (p.image) img.src = p.image; const media = p.image ? img : el("span", "photo-slot");
+      const tx = el("div", "ymap-dish-text"); tx.append(el("strong", null, p.name), el("p", null, p.story || p.description), el("span", "ymap-price", price(p)));
+      d.append(media, tx);
+      if (!paused) { const b = el("button", "pick-add", "+"); b.type = "button"; b.dataset.pick = p.id; b.setAttribute("aria-label", addLabel(p)); d.append(b); }
       return d;
-    }), Object.assign(el("a", "text-link dark-link ymap-menu", S[lang()].menu), { href: "menu.html#menu" }));
+    }), Object.assign(el("a", "ymap-menu", S[lang()].menu), { href: "menu.html" }));
   }
   list.addEventListener("keydown", (e) => {
     if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;

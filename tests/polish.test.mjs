@@ -40,7 +40,8 @@ test("3: each page marks its own nav link and only that one", () => {
 test("4-5: Story no longer repeats Home's 'The idea'; the map block has its kicker", () => {
   const s = read("story.html");
   assert.ok(!/data-i18n="storyText"/.test(s));
-  assert.match(s, /<div class="section-kicker" data-i18n="storyMapKicker">/);
+  // Unified pages 2026-12: the map block's kicker names it ("Where the food comes from") and labels the section.
+  assert.match(s, /<h2 class="section-kicker" id="storyMapTitle" data-i18n="storyP1Title">/);
 });
 test("8: 404 page works from any depth and offers menu + home", () => {
   const h = read("404.html");

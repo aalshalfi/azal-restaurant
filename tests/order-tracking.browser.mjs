@@ -129,5 +129,18 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
   ok(await noOverflow(page), "320px Arabic: no horizontal overflow");
   await ctx.close(); }
 
+{ // 12. Size and extras under each dish (0039), in the page's language; a dish without choices shows none.
+  const mandi = { name_en: "Chicken Mandi", name_fr: "Mandi au poulet", name_ar: "مندي دجاج", quantity: 1, line_total_cents: 2585, missing: false, removed: false,
+    options: [{ name_en: "Half", name_fr: "Moitié", name_ar: "نصف", quantity: 1 }, { name_en: "Sliced almonds", name_fr: "Amandes", name_ar: "لوز", quantity: 1 }, { name_en: "Extra Sahawiq", name_fr: "Sahawiq", name_ar: "سحاوق", quantity: 2 }] };
+  const chai = { name_en: "Adeni Chai", name_fr: "Thé adéni", name_ar: "شاي عدني", quantity: 1, line_total_cents: 399, missing: false, removed: false, options: [] };
+  for (const [lang, want] of [["en", "Half · Sliced almonds · Extra Sahawiq × 2"], ["ar", "نصف · لوز · سحاوق × 2"]]) {
+    const { page, ctx } = await open({ lang, width: 320, set: { items: [mandi, chai] } });
+    await page.waitForSelector(".trk-toggle"); await page.click(".trk-toggle");
+    const o = await page.evaluate(() => [...document.querySelectorAll(".trk-rows .trk-opts")].map((e) => e.textContent));
+    ok(o.length === 1 && o[0] === want, `${lang}: the Mandi line shows its size and extras, the Chai none (${o.join(" | ")})`);
+    ok(await noOverflow(page), `${lang} 320px: no horizontal overflow with options`);
+    await ctx.close();
+  }
+}
 await b.close(); srv.close();
 if (fails) { console.log(fails + " failing"); process.exit(1); } else console.log("all passed");

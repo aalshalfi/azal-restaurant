@@ -4028,3 +4028,23 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 **Defect-ledger self-review:** scroll/overflow: no horizontal overflow at 320/390/1440 on both screens (tested); found and fixed an Admin shell overflow at 320 that already affected Orders. Bidi prices: deposit row only, same formatter as before. Truncated strings: guest names ellipsize with the full name in `title`. State that resets: the close-day message survives the reload (`load(keep)`, tested). Silent loss: the done card shows the code from the server reply; cancel prefills it. Dead controls: full times are disabled and labelled "full"; Close a day shows only when the user can close.
 **Owner decisions needed:** his word for production (#21). Real-world fact still open: the number of seats.
 **Idea (rule 8):** see the 10:30 entry ("Late table, kept warm"); the Seat-on-late-row control is its first half.
+
+## Claude — 2026-12-01 10:55 Toronto — unified look for every customer screen
+
+**What:** owner-approved concept `docs/design-concepts/2026-12-01-unified-pages-*.png`, applied to the full inventory: one footer on every page (5 links, hours, phone, one legal line; the old Wikimedia credit list removed because those photos are no longer used), page titles with an italic accent (Our story, Majlis, Reserve banner, 404), Our story map listing each region's dishes with photo, price and + (shared `quickAdd`), How we cook as three cards, the Majlis card, Majlis Join / Sign in as two tabs on one card (the other tab keeps id `authSwitch`), the bag (round quantity controls, brown Continue), checkout (rounded time choices, sheet on phones), status lines (loading, unavailable, paused, order not found) as one calm card. Primary buttons are brown on light surfaces, gold only on dark ones. Built screenshots: `2026-12-01-unified-built-*.png`. Stripe's hosted card page: MUSE-REQUESTS #21 (branding settings, test mode).
+
+**Proof:** node 328/328, browser 47/47 suites locally (new `tests/unified.browser.mjs`: footer on 6 pages, story map + adds to bag, tabs switch, bag/checkout/404 radii, no overflow 320/390/1440 EN+AR; fails on main). CI run: see PR.
+
+**NOT verified:** the live site on a real phone; signed-in Majlis page against a real account (styled through shared classes only); the Stripe page.
+
+**Defect ledger:** overflow tested; bidi prices via `money`; truncation: dish stories clamp to 2 lines (full text on the menu); state: switching Join/Sign in re-renders the form exactly as the old link did (typed email is not kept, unchanged behaviour); dead controls: none added, the + is hidden while ordering is paused.
+
+**Idea:** the story map remembers the region a guest last opened and the home "Start here" row starts with that region's dish on the next visit: discovery that turns into a repeat order.
+
+## 2026-12-01 11:25 Toronto — order page shows size and extras (0039, renumbered from 0038), on PR #152
+
+- **Defect:** the customer's confirmation/tracking page listed "1× Chicken Mandi" without "Half" or "Sliced almonds"; kitchen and receipt had them.
+- **Fix:** `0039_track_item_options.sql` re-creates `azal_order_track()` with per-line `options` (EN/FR/AR, quantity); `track.js` prints "Half · Sliced almonds · Extra Sahawiq × 2" under the dish. Guide `docs/apply-0038.md`, staging request MUSE #23. Production only on the owner's word.
+- **Proof:** head `b3c97ee`; node 328/328; browser 48/48 suites; SQL `track-options-behaviour.sql` 5 PASS on full chain + 0038 twice, and FAILS without 0038 (pinned in `run-suites.sh`); browser pin `order-tracking` part 12 fails without the `track.js` change. CI Site checks run 46686641485: success.
+- **NOT verified:** staging and production. The staging workflow cannot push from this branch because staging's history has 0037 (reservations branch) that this branch lacks; MUSE #23 applies 0038 in the SQL editor instead.
+- **Ledger:** overflow checked at 320 px EN/AR with options; options strings are not truncated (wrap); no prices added (no bidi change); state unchanged.
