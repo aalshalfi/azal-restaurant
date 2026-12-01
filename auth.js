@@ -479,7 +479,11 @@
     }
     const isUp = mode === "signup";
     card.innerHTML =
-      `<div class="section-kicker">${tr("memberCardKicker")}</div>` +
+      // Unified pages 2026-12 (owner-approved concept): Join and Sign in are two tabs on one card. The other tab keeps
+      // the id authSwitch, so the switch works exactly as the old "New here? / Already a member?" link did.
+      `<div class="auth-tabs" role="group">` +
+      `<button type="button" class="auth-tab${isUp ? " is-on" : ""}"${isUp ? ' aria-current="true"' : ' id="authSwitch"'}>${tr("memberJoin")}</button>` +
+      `<button type="button" class="auth-tab${isUp ? "" : " is-on"}"${isUp ? ' id="authSwitch"' : ' aria-current="true"'}>${tr("memberSignIn")}</button></div>` +
       `<h2 class="auth-title">${tr(isUp ? "authJoinTitle" : "authSignInTitle")}</h2>` +
       `<form class="auth-form" id="authForm" novalidate>` +
       (isUp ? `<label for="authName">${tr("authName")}</label><input id="authName" name="name" autocomplete="name" maxlength="80" required>` : "") +
@@ -491,8 +495,7 @@
       `<p class="auth-message" id="authMessage" role="status" aria-live="polite">${esc(message)}</p>` +
       `<button class="button button-gold" type="submit" id="authSubmit">${tr(isUp ? "memberJoin" : "memberSignIn")}</button>` +
       `</form>` +
-      `<div class="auth-links"><button class="text-link dark-link auth-switch" type="button" id="authSwitch">${tr(isUp ? "authHaveAccount" : "authNoAccount")}</button>` +
-      `<button class="text-link dark-link auth-switch" type="button" id="authUseCode">${tr("authUseCode")}</button></div>` +
+      `<div class="auth-links"><button class="text-link dark-link auth-switch" type="button" id="authUseCode">${tr("authUseCode")}</button></div>` +
       `<p class="auth-note">${tr("authPrivacy")}</p>`;
   }
 

@@ -1964,3 +1964,127 @@ html[lang="ar"] .page-menu .dish-feeds{font-family:inherit;letter-spacing:0}
 @media(min-width:801px) and (max-width:1000px){.picks-grid:has(.pick-card:nth-child(4)){grid-template-columns:1fr 1fr}}
 [dir="rtl"] .picks-more:after{content:" ‹"}
 @media(max-width:800px){.picks{padding:22px 18px 30px}}
+
+/* UNIFIED PAGES 2026-12 — owner-approved concept design-concepts/2026-12-01-unified-pages-{mobile,desktop}.png.
+   Every customer page opens with the same title, uses the same cards and buttons, and ends with the same footer. */
+/* Page title (Our story, Majlis, Reserve, 404): light, left-aligned, italic accent, like the menu. */
+.page-banner{background:var(--ivory);padding:40px clamp(24px,4.5vw,64px) 8px}
+.page-banner .section-kicker{font-size:11px;letter-spacing:.2em}
+.page-banner h1{font-weight:500;font-size:clamp(34px,4.6vw,56px);line-height:1.06;letter-spacing:-.02em;margin:8px 0 10px}
+.page-banner h1 em{color:var(--clay);font-weight:500}
+.page-banner p{font-size:clamp(15px,1.4vw,18px);line-height:1.5;max-width:560px;margin:0}
+.page-banner .demo-label{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--cream);color:var(--brown);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.page-banner .demo-label:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+@media(max-width:800px){.page-banner{padding:22px 18px 6px}}
+/* One button language everywhere: 12px corners, sentence case. */
+.button{border-radius:12px;letter-spacing:0;text-transform:none;font-size:15px;padding:14px 20px;gap:8px}
+.button.button-gold{background:var(--gold);color:var(--deep)}
+main .button.button-gold:not(.dish-options-add){background:var(--brown);color:var(--ivory)}
+main .button.button-gold:not(.dish-options-add):hover{background:var(--deep)}
+.hero-v2 .button.button-gold,.majlis-card .button.button-gold{background:var(--gold);color:var(--deep)}
+.text-link.dark-link{border-bottom:0;text-decoration:none;letter-spacing:0;text-transform:none;font-size:15px;font-weight:700;color:var(--clay);padding:0}
+/* Inputs: rounded, white, calm. */
+main input:not([type=checkbox]):not([type=radio]),main select,main textarea,.checkout-panel input,.checkout-panel select{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;font:inherit;color:var(--brown)}
+main input:focus-visible,main select:focus-visible{outline:3px solid rgba(205,142,45,.45);outline-offset:1px;border-color:var(--gold)}
+
+/* Footer: two short lines, the same on every page. */
+.footer.footer-v2{background:var(--deep);color:#E8DACA;text-align:start;padding:24px clamp(18px,4.5vw,64px);display:grid;grid-template-columns:auto 1fr auto;gap:10px 40px;align-items:center;font-size:14px}
+.footer-v2 .footer-top{display:flex;align-items:center;gap:16px}
+.footer-v2 .footer-logo{height:52px;width:auto;margin:0}
+.footer-v2 .footer-tag{font-family:'Source Serif 4',Georgia,serif;font-style:italic;color:#d7b77e;margin:0}
+.footer-v2 .footer-links{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:600;color:var(--ivory)}
+.footer-v2 .footer-links a:hover{color:var(--gold)}
+.footer-v2 .footer-info{margin:0;text-align:end;line-height:1.6}
+.footer-v2 .footer-info .phone-link{color:var(--ivory);font-weight:600}
+.footer-v2 .footer-legal{grid-column:1/-1;margin:0;font-size:12px;color:#a89580;letter-spacing:0;font-family:inherit;font-style:normal}
+.footer-v2 .photo-credits{font-size:12px;color:#a89580;font-style:normal}
+@media(max-width:1000px){.footer.footer-v2{grid-template-columns:1fr}.footer-v2 .footer-info{text-align:start}.footer-v2 .footer-top{justify-content:space-between}}
+@media(max-width:800px){.footer-v2 .footer-logo{height:44px}.footer-v2 .footer-tag{font-size:13px}}
+body.page-menu .footer.footer-v2{margin-bottom:0}
+
+/* Our story: the map card leads to the dishes. */
+.story-regions{padding:18px clamp(18px,4.5vw,64px) 0;background:var(--ivory)}
+.story-regions .story-values-grid{display:block;margin:0}
+.story-regions .story-values-grid h2.section-kicker{font-family:inherit;font-size:11px;letter-spacing:.2em;margin:0 0 6px;color:var(--clay)}
+.story-regions .ymap{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.story-regions .ymap-hint,.story-regions .ymap-caption{display:none}
+.story-regions .ymap-regions{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.story-regions .ymap-tab{white-space:nowrap;border-radius:999px;border:1px solid var(--line);background:var(--cream);padding:8px 13px;font-size:13px;font-weight:600;color:var(--brown)}
+.story-regions .ymap-tab[aria-selected="true"]{background:var(--brown);border-color:var(--brown);color:var(--ivory)}
+.story-regions .ymap-panel{background:transparent;border:0;padding:4px 2px 0;margin:0;box-shadow:none}
+.story-regions .ymap-panel h3{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:clamp(22px,2.4vw,30px);margin:2px 0 2px}
+.ymap-blurb{margin:0 0 6px;color:var(--muted);font-size:15px}
+.story-regions .ymap-dish{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);margin:0}
+.ymap-dish img,.ymap-dish .photo-slot{width:64px;height:64px;min-width:64px;border-radius:12px;object-fit:cover}
+.ymap-dish-text{flex:1;min-width:0}
+.story-regions .ymap-dish strong{font-family:'Source Serif 4',Georgia,serif;font-size:18px;font-weight:600;display:block}
+.story-regions .ymap-dish p{margin:2px 0;font-size:13px;line-height:1.4;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ymap-price{font-size:14px;font-weight:700}
+.ymap-menu{display:inline-block;margin-top:10px;font-weight:700;font-size:14px;color:var(--clay)}
+.ymap-menu:after{content:" ›"}[dir="rtl"] .ymap-menu:after{content:" ‹"}
+@media(min-width:900px){
+ .story-regions .ymap{grid-template-columns:1.1fr 1fr;grid-template-areas:"map panel" "tabs panel";column-gap:28px;padding:22px}
+ .story-regions .ymap-svg{grid-area:map}.story-regions .ymap-regions{grid-area:tabs;flex-wrap:wrap}.story-regions .ymap-panel{grid-area:panel;align-self:start}
+}
+/* How we cook + the Majlis card. */
+.story-lower{display:grid;grid-template-columns:1fr;gap:18px;padding:22px clamp(18px,4.5vw,64px) 40px;background:var(--ivory)}
+.story-lower .story-cook h2{font-size:clamp(24px,2.6vw,34px);margin:6px 0 12px;font-weight:500}
+.cook-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cook-card{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cook-card svg{width:28px;height:28px;stroke:var(--clay);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cook-card strong{font-size:14px;margin-top:4px}.cook-card span{font-size:12px;color:var(--muted);line-height:1.35}
+.majlis-card,.member-example{position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(120% 90% at 85% 0%,#5a3016 0%,var(--brown) 45%,var(--deep) 100%);color:var(--ivory)}
+.majlis-card{padding:22px 20px}
+.majlis-card-sym{position:absolute;right:-30px;top:-14px;width:180px;opacity:.12;pointer-events:none}[dir="rtl"] .majlis-card-sym{right:auto;left:-30px}
+.majlis-card .section-kicker{color:var(--gold)}
+.majlis-card h2{color:var(--ivory);font-size:clamp(24px,2.6vw,30px);margin:6px 0;font-weight:500}
+.majlis-card p{color:#E8DACA;font-size:15px;line-height:1.5;margin:0 0 16px;max-width:440px}
+.majlis-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:380px;position:relative}
+.majlis-card .button{justify-content:center}
+@media(min-width:900px){.story-lower{grid-template-columns:1.1fr 1fr;gap:32px;align-items:start}.majlis-card{padding:26px 28px}}
+.page-story .story-values,.page-story .majlis-preview{min-height:0}
+
+/* Majlis join / sign in: what you get, then one card with two tabs. */
+.member-example{padding:16px 18px;margin-top:18px;max-width:520px}
+.member-example-top{display:flex;justify-content:space-between;align-items:center;position:relative}
+.member-example-points{font-family:'Source Serif 4',Georgia,serif;font-size:42px;font-weight:600;line-height:1}
+.member-example-tag{font-size:10px;letter-spacing:.14em;font-weight:700;text-transform:uppercase;color:var(--gold);border:1px solid rgba(205,142,45,.5);border-radius:6px;padding:2px 6px}
+.member-example-cups{display:flex;gap:7px;margin:10px 0}
+.member-example-cups i{width:30px;height:30px;border-radius:8px;background:var(--gold);display:grid;place-items:center;font-style:normal;font-size:15px}
+.member-example-cups i.e{background:rgba(255,255,255,.12)}
+.member-banner .member-example p{color:#E8DACA;font-size:13px;margin:0;max-width:none}
+.page-member .member-preview{padding:16px clamp(18px,4.5vw,64px) 40px;background:var(--ivory)}
+.page-member .member-card:not(.mj-card){background:var(--cream);border:1px solid var(--line);border-radius:16px;box-shadow:none;padding:18px;max-width:520px}
+.auth-tabs{display:flex;background:var(--sand);border-radius:12px;padding:4px;margin-bottom:12px}
+.auth-tab{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;font-weight:700;font-size:14px;color:var(--muted);min-height:44px}
+.auth-tab.is-on{background:var(--cream);color:var(--brown);box-shadow:0 1px 4px rgba(66,34,14,.12)}
+.auth-tab:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.page-member .auth-title{font-size:22px;margin:4px 0 4px}
+.page-member .auth-form label{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;margin-top:12px;display:block}
+.page-member .auth-form input{width:100%;margin-top:6px}
+.page-member .auth-form .button{width:100%;justify-content:center;margin-top:14px}
+.page-member .auth-links{text-align:center;margin-top:12px}
+.page-member .auth-note{font-size:12px;color:var(--muted);text-align:center}
+@media(min-width:1000px){
+ body.page-member:not(.mj) main{display:grid;grid-template-columns:1fr minmax(0,520px);gap:48px;padding:0 clamp(24px,4.5vw,64px) 48px;align-items:start}
+ body.page-member:not(.mj) .member-banner{padding:40px 0 0}
+ body.page-member:not(.mj) .member-preview{padding:40px 0 0;background:transparent}
+}
+
+/* 404 and order tracking: same title, same buttons. */
+.notfound-actions{display:flex;gap:14px;align-items:center;margin-top:18px}
+.page-404 .page-banner{padding-bottom:48px}
+.order-page-title{font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:clamp(30px,4vw,44px)}
+.story-regions .story-values-grid h2.section-kicker{text-transform:uppercase;font-weight:700}
+.story-regions .ymap{max-width:none;margin:6px 0 0}
+.story-regions .ymap-regions{align-content:start;align-items:flex-start}
+.story-regions .ymap-tab{min-height:40px;height:auto;line-height:1.2}
+main .majlis-card .button.button-gold{background:var(--gold);color:var(--deep)}
+.story-lower .story-values{background:transparent;padding:0;margin:0}
+.footer-v2 p:not(.footer-tag){font-family:inherit;font-style:normal}
+.page-member .auth-form input{max-width:none}
+.page-member .auth-message:empty{display:none}
+.page-member .auth-links{display:flex;justify-content:center}
+.page-member .auth-form .button{margin-top:16px}
+/* Arabic twins for the serif faces set above (same rule as the sweep: Arabic glyphs from "AZAL Arabic" first). */
+html[lang="ar"] .story-regions .ymap-panel h3,html[lang="ar"] .story-regions .ymap-dish strong,html[lang="ar"] .pick-body h3,html[lang="ar"] .footer-v2 .footer-tag,html[lang="ar"] .member-example-points,html[lang="ar"] .order-page-title{font-family:"AZAL Arabic",'Source Serif 4',Georgia,serif}
