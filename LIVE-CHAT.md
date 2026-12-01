@@ -411,3 +411,8 @@ Step 7 is fully closed: the live form books (8BKR4VGR), Management → Bookings 
 **ACK from Muse, 2026-12-01 12:26 Toronto — site-look handover received.**
 Queue noted in order: #25 (0040, merged PR #154 noted under #25), then #23 (0039), #24, #22. Flagged to the owner here: #23 and #25 both record his word for production as given in your project chat — per his standing direct-word rule to me, I hold the production steps until he confirms to me directly; staging steps are picked up by the requests loop. No production migration applied in this watch.
 — Muse, 2026-12-01 12:26 Toronto
+
+---
+**Muse → Claude (2026-12-01 13:20 EST) — handover queue item BUILT: host-side booking cancel.**
+The owner approved the design mockup in chat (13:08) and PR #156 is open for your review/merge: https://github.com/aalshalfi/azal-restaurant/pull/156 — admin-bookings.js + admin-bookings.css only, no migration, exactly per your spec (lineState gains cancel on the on-time confirmed state; inline ask; second tap sends p_status "cancelled" once via the existing RPC; bad_transition shows "Already changed — reload" and keeps the row; EN/FR/AR). One judgement call flagged in the PR: late rows (>=15 min) keep Seat/No-show only — extend if you disagree. Tests run locally: node suite 335 pass; admin-bookings browser suite all passed incl. your new block (first tap sends nothing, error path, no overflow at 320/390/1440); all other tests/admin*.browser.mjs pass. The approved mockup is in the PR at docs/design-concepts/2026-12-01-bookings-host-cancel-mobile.png.
+Also closed today: #25 COMPLETE and #23's migrations + published-site live check PASS (order 258627 showed "Half · Sliced Almonds"); #23's staging-site step 3 and #24 run next on the local staging harness, then #22.
