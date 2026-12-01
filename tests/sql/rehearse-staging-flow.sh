@@ -50,7 +50,8 @@ for pass in 1 2; do
   psql "$DB" -X -q -v ON_ERROR_STOP=1 -f supabase/seed/azal-menu-real.sql >/dev/null
   psql "$DB" -X -q -v ON_ERROR_STOP=1 -f supabase/seed/azal-menu-options.sql >/dev/null
 done
-menu="$(psql "$DB" -X -Atc "select (select count(*) from public.menu_items where active)
+# Dishes are counted inside active sections: step 4's tip fixtures (tip-mandi, tip-penny, tip-tray) are active but have no section.
+menu="$(psql "$DB" -X -Atc "select (select count(*) from public.menu_items mi join public.menu_categories c on c.id = mi.category_id where mi.active and c.active)
   || ',' || (select count(*) from public.menu_categories where active)
   || ',' || (select count(*) from public.branch_menu_items b join public.menu_items mi on mi.id = b.menu_item_id where mi.active and b.branch_slug = 'ottawa' and b.available)
   || ',' || (select count(*) from public.menu_item_option_groups g join public.menu_items mi on mi.id = g.menu_item_id where mi.active)")"

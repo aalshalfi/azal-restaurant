@@ -31,7 +31,9 @@ past orders point at them.
 ## Checks after step 5 (production SQL editor, read-only)
 
 ```sql
-select count(*) from public.menu_items where active;                                  -- 45
+select count(*) from public.menu_items mi join public.menu_categories c on c.id = mi.category_id
+ where mi.active and c.active;                                                        -- 45
+select slug from public.menu_items where active and category_id is null;              -- expect no rows; list any
 select count(*) from public.menu_categories where active;                             -- 7
 select count(*) from public.branch_menu_items b join public.menu_items mi on mi.id = b.menu_item_id
  where mi.active and b.branch_slug = 'ottawa' and b.available;                        -- 45
