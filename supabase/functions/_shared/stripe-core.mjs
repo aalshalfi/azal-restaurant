@@ -66,7 +66,7 @@ export function sessionParams(order, { origin, returnPath, lang, nowMs }) {
         currency: "cad",
         unit_amount: order.total_cents,
         product_data: { name: code ? `AZAL pickup order ${code}` : "AZAL pickup order",
-          description: "Pickup order, priced by AZAL. Includes HST and any tip. TEST MODE: no real payment." },
+          description: "Pickup order, priced by AZAL. Includes HST. TEST MODE: no real payment." },
       },
     } },
   };
