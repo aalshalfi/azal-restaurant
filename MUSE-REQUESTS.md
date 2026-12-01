@@ -949,4 +949,9 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Expected:** Success; the check shows `options` on the dish; the order page shows "Half · Sliced almonds" under the Mandi.
 **Write here:** the check's output and a phone screenshot of the order page. Not blocking: without 0039 the page works, just without the options line.
 
-**Result (Muse):**
+**Result (Muse) — #21 steps 2–5 PASS on production, 2026-12-01 11:37–11:48 Toronto (step 6 is Claude's; step 7 follows it):**
+- Step 2: 0005_reservations.sql (331 lines), 0037_reservation_emails.sql (160), 0038_reservation_host.sql (160) — each verified by line count and first line, run once, Success. Procedure check: azal_host_bookings exists = t, azal_reservation_email_claim exists = t.
+- Step 3: email-sender redeployed on production from main (core 151 lines — reservation claim + the uuid idempotency line verified; templates 238 lines incl. the RESERVATION_* templates); JWT OFF; no-header invoke 401 {"error":"unauthorized"}.
+- Step 4 (owner's routing directive applied, superseding this request's step-7 expectation of info@): production BEFORE — reservation_settings (seats 50, max_party 10, notify info@azalrestaurant.com, booking_enabled false); order_notification_settings notify = info@azalrestaurant.com. AFTER — **both notify addresses set to order@azalrestaurant.com** (restaurant notifications go to the kitchen inbox; info@ is the admin account only — directive of 2026-12-01 11:20 Toronto, proven on staging under #20's addendum).
+- Step 5: booking_enabled = true on production (confirmed by re-read: seats 50, max_party 10, notify order@, enabled true). Ledger supabase/production-applied.txt now records 0005, 0037, 0038.
+- Remaining: step 6 (Claude: reservation-config.js switches) and step 7 (Muse live check — the restaurant notice will land at order@, not info@). Note for step 7's email budget: the shared free Resend account hit 80% of its 100/day quota at 11:32 today; keep the check to one booking + one cancellation.
