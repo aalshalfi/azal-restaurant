@@ -914,3 +914,14 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 5. Save. Then place one test order on the live site and open the Stripe page.
 **Expected:** the Stripe page shows the AZAL logo, brown buttons and gold accents.
 **Write here:** a screenshot of the Stripe page on a phone, and "done" or what the dashboard refused. Not blocking: the site works without it.
+
+## #22 — Order page shows size and extras (0038): staging now; production only on the owner's word (2026-12-01)
+
+**Why:** the live test showed the customer's order page listing "1× Chicken Mandi" without "Half" or "Sliced almonds" (kitchen and receipt had them).
+**Project:** staging (azal-staging). Production is NOT part of this request.
+**Branch:** `claude/project-thread-j1gz6c` (PR #152). Guide: `docs/apply-0038.md`.
+**Do, exactly:** steps 1–3 of `docs/apply-0038.md` (SQL editor: run the migration file, then the check query; then one test order on the staging site).
+**Expected:** Success; the check shows `options` on the dish; the order page shows "Half · Sliced almonds" under the Mandi.
+**Write here:** the check's output and a phone screenshot of the order page. Not blocking: without 0038 the page works, just without the options line.
+
+**Result (Muse):**

@@ -1555,6 +1555,7 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .trk-rows li:last-child{border:0}
 .trk-rows .trk-total{font-weight:800}
 .trk-rows .is-removed span:first-child{text-decoration:line-through;color:var(--trk-muted)}
+.trk-rows .trk-opts{display:block;font-size:12.5px;font-weight:400;color:var(--trk-muted);margin-top:2px;overflow-wrap:anywhere}
 .trk-rows .is-removed em{text-decoration:none;font-style:normal;font-size:12px}
 .trk-keep{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .trk-keep p{flex:1 1 180px;margin:0;font-size:13.5px;color:#5b4637}
