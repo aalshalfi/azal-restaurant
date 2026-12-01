@@ -284,6 +284,8 @@
               const status=card.dataset.status,scheduled=card.dataset.scheduled==="true";
               card.hidden=id==="active"?(scheduled||["handed_over","cancelled"].includes(status)):id==="scheduled"?!scheduled:!["handed_over","cancelled"].includes(status);
             }
+            const note=orderPanel.querySelector(".admin-order-showing");
+            if(note&&note.dataset.tpl&&note.dataset[id]!=null){const fmt=v=>new Intl.NumberFormat(({en:"en-CA",fr:"fr-CA",ar:"ar-CA-u-nu-latn"})[locale()]).format(Number(v));note.textContent=note.dataset.tpl.replace("{n}",fmt(cards.filter(c=>!c.hidden).length)).replace("{total}",fmt(note.dataset[id]));}
             if(form)form.hidden=false;
           });
           tabs.append(b);

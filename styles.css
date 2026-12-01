@@ -1119,8 +1119,8 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .staff-summary-grid dd{margin:3px 0 0;font-size:23px;font-weight:750;overflow-wrap:anywhere}
 .staff-summary-copy{width:100%;min-height:150px;box-sizing:border-box;padding:10px;border:1px solid #d8c8b8;background:#fff;color:var(--brown);font:inherit;white-space:pre-wrap}
 @media(min-width:801px){
- #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:start}
- #staffRoot .staff-shell-nav{grid-column:1;grid-row:2;min-height:220px}
+ #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:max-content minmax(0,1fr);gap:18px;align-items:start}
+ #staffRoot .staff-shell-nav{grid-column:1;grid-row:2;min-height:220px;min-width:96px}
  #staffRoot .staff-shell-content{grid-column:2;grid-row:2}
 }
 @media(max-width:800px){
