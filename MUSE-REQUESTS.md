@@ -782,7 +782,11 @@ So the 401 is cured and the customer emails are live on production; the restaura
 **Production (on the owner's word)**
 4. Redeploy `email-sender` with the same two files. Re-proof with one test order cancelled in Management. Expected: NEW_ORDER and ORDER_CANCELLED `sent`, attempt 1, and both arrive. The old failed rows of 922788 stay failed; they belong to a test order and need no resend.
 
-**Result (Muse):**
+**Result (Muse) — #17 COMPLETE, 2026-12-01 06:01–06:51 Toronto:**
+- Step 1 (staging redeploy) PASS: both _shared files replaced from the PR head; the idempotency line verified verbatim `azal-outbox-${oid.toLowerCase()}-${row.id}`; JWT off; no-header invoke 401; cron POSTs 200 every minute after the redeploy.
+- Step 2 (staging removal trial) PASS: order 612414 (Lamb Mandi + Adeni Chai, $36.50, test-paid); removal proposed for the Lamb Mandi line (refund $31.13, deadline 11:37 UTC); REMOVAL_PROPOSED row sent attempt 1, and the delivered email verified in the guest inbox: it names the dish ("1x Lamb Mandi"), shows the refund and the deadline, and has NO "New total $0.00" line. (Staging NEW_ORDER for that order: failed not_on_allowlist — the expected staging form; step 3 skipped deliberately to keep a fake alert out of the real restaurant inbox, since step 4 proves NEW_ORDER directly.)
+- Step 4 (production, on the owner's recorded word) PASS: email-sender redeployed on production with the same two files from main (post-merge); JWT off; 401 without the header. Re-proof order 316854 (guest, scheduled today 11:30 AM, test-paid, then cancelled in Management "Activation check"): ORDER_CONFIRMED sent 1, **NEW_ORDER sent 1**, **ORDER_CANCELLED sent 1** — no 409 anywhere. Arrivals verified in the guest inbox: "we've got it" 06:45 Toronto and "AZAL order 316854 was cancelled and refunded" 06:49 Toronto. NEW_ORDER's destination is the restaurant inbox (not readable by Muse); its outbox `sent` is the evidence.
+- Production email is now fully live for every type exercised tonight: CONFIRMED, ACCEPTED (922788), NEW_ORDER, CANCELLED, and REMOVAL_PROPOSED (content-verified on staging with the identical deployed build). The old failed rows of 922788 stay failed, as this request directs.
 
 ---
 
