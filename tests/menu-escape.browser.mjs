@@ -25,6 +25,7 @@ const poison = (p) => p.evaluate(({ TAG, ATTR }) => {
     d.story = all(TAG + "story" + ATTR);
     d.badge = all(TAG + "badge" + ATTR);
     d.say = all(TAG + "say" + ATTR);
+    d.image = "assets/dishes/test-" + i + ".jpg"; // the real menu has no photos yet; give each dish one to escape
   });
   doc.items[0].slug = "x" + ATTR;
   doc.items[1].image = "javascript:window.__xss=1";
@@ -37,11 +38,10 @@ for (const lang of ["en", "fr", "ar"]) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.addInitScript((l) => localStorage.setItem("azal-language", l), lang);
   await p.goto(base + "/menu.html"); await p.waitForSelector(".product-card");
-  const goodSrc = await p.locator(".product-card img").nth(2).getAttribute("src");
+  const goodSrc = "assets/dishes/test-2.jpg";
   await poison(p);
-  // Put every dish in the tray and open it, then build a spread for 4: all three renderers have now run.
+  // Put every dish in the tray and open it: the menu and the cart renderers have now run (the spread card left the page, 2026-12-01).
   await p.evaluate(() => { for (const i of window.AZAL_MENU.items) if (i.available !== false) cart.set(i.id, 1); renderCart(); document.getElementById("cartOpen").click(); });
-  await p.evaluate(() => { document.getElementById("sufraN").open = true; document.querySelector('[data-sfn-size="4"]').click(); });
   await p.waitForTimeout(300); // give any injected onerror the chance to fire
   ok(await p.evaluate(() => window.__xss === undefined), `${lang}: no injected script ran`);
   ok(await p.locator("[data-xss]").count() === 0, `${lang}: no injected element or attribute reached the DOM`);
@@ -49,10 +49,10 @@ for (const lang of ["en", "fr", "ar"]) {
   ok(cards === await p.evaluate(() => window.AZAL_MENU.items.length), `${lang}: every dish still renders (${cards} cards)`);
   ok((await p.locator(".product-card h3").first().textContent()).startsWith("<img src=x"), `${lang}: the menu shows the name's characters literally`);
   ok((await p.locator("#cartItems .cart-row strong").first().textContent()).startsWith("<img src=x"), `${lang}: so does the cart`);
-  ok((await p.locator("#sfnList .sfn-name").first().textContent()).startsWith("<img src=x"), `${lang}: so does the Sufra spread`);
   ok(await p.locator(".product-card").first().getAttribute("data-slug") === "x" + ATTR, `${lang}: a slug that tries to break out of its attribute stays inside it`);
-  ok(await p.locator(".product-card img").nth(1).getAttribute("src") === "", `${lang}: a javascript: photo URL is dropped`);
-  ok(await p.locator(".product-card img").nth(2).getAttribute("src") === goodSrc && goodSrc, `${lang}: an ordinary photo path is kept (${goodSrc})`);
+  const card = (i) => p.locator("#productGrid .product-card").nth(i);
+  ok(await card(1).locator("img").count() === 0 && await card(1).locator(".dish-photo-soon").count() === 1, `${lang}: a javascript: photo URL is dropped (the dish shows the placeholder)`);
+  ok(await card(2).locator("img").getAttribute("src") === goodSrc, `${lang}: an ordinary photo path is kept (${goodSrc})`);
   ok(await p.evaluate(() => cart.size) > 0 && await p.locator("#cartItems [data-change]").count() > 0, `${lang}: the cart's +/- buttons still carry their dish ids`);
   await p.close();
 }
@@ -60,7 +60,7 @@ for (const lang of ["en", "fr", "ar"]) {
 { // An ordinary menu is unchanged: an apostrophe and an ampersand read as themselves, once.
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.goto(base + "/menu.html"); await p.waitForSelector(".product-card");
-  await p.evaluate(() => { const d = window.AZAL_MENU_DOC.items[0]; d.name = { en: "Tom & Jerry's mandi", fr: "x", ar: "x" }; window.AZAL_MENU.prime(window.AZAL_MENU_DOC); applyMenu(window.AZAL_MENU.items); });
+  await p.evaluate(() => { const d = window.AZAL_MENU_DOC.items[0]; d.name = { en: "Tom & Jerry's mandi", fr: "x", ar: "x" }; d.image = "assets/dishes/test.jpg"; window.AZAL_MENU.prime(window.AZAL_MENU_DOC); applyMenu(window.AZAL_MENU.items); });
   ok(await p.locator(".product-card h3").first().textContent() === "Tom & Jerry's mandi", "plain punctuation is not double-escaped");
   ok(await p.locator(".product-card img").first().getAttribute("alt") === "Tom & Jerry's mandi", "and the photo's alt text reads the same");
   await p.close(); }

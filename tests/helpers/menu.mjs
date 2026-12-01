@@ -24,13 +24,13 @@ export const cartJson = (pairs) => JSON.stringify(cartOf(pairs));
 // The dishes these suites reach for, by name rather than by position.
 export const MANDI = "lamb-mandi";
 export const CHICKEN = "chicken-mandi";
-export const HANEETH = "lamb-haneeth";
-export const FAHSA = "yemeni-fahsa";
-export const SALTAH = "yemeni-saltah";
-export const BREAD = "sahawiq-fresh-bread";
+export const HANEETH = "haneeth-lamb";
+export const FAHSA = "fahsa";
+export const SALTAH = "salta";
+export const BREAD = "yemeni-rashoosh-bread";
 export const HUMMUS = "hummus";
 export const CHAI = "adeni-chai";
-export const JUICE = "fresh-mango-juice";
+export const JUICE = "mango-juice";
 
 // Compare a cart read out of the page with the dishes a test means, order-independently. Cart keys
 // are uuids now, so the old numeric sort these suites used would have produced NaN comparisons.

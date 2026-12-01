@@ -20,7 +20,7 @@ const port = srv.address().port;
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 
 // The fake server prices like 0021 does: HST on the food, then the tip on the food, added after the tax.
-const SUB = 5597, RATE = 1300;                        // 2 x Lamb Mandi + 1 bread, Ontario 13%
+const SUB = 5985, RATE = 1300;                        // 2 x Lamb Mandi (27.55) + 1 Rashoosh bread (4.75), Ontario 13%
 const taxOf = (food) => Math.trunc((food * RATE + 5000) / 10000);
 const tipOf = (food, bps) => (bps > 0 ? Math.trunc((food * bps + 5000) / 10000) : 0);
 
@@ -102,7 +102,7 @@ async function payWith(page, bps, waitFor = "#coReceipt") {
   for (const [bps, cents] of Object.entries(want)) {
     const txt = (await page.locator(`label[for="coTip${bps}"]`).textContent()).trim();
     const money = "$" + (cents / 100).toFixed(2);
-    ok(txt.includes(money), `${Number(bps) / 100}% of $55.97 is shown as ${money}: ${txt}`);
+    ok(txt.includes(money), `${Number(bps) / 100}% of $59.85 is shown as ${money}: ${txt}`);
   }
   ok((await page.locator("#coTipNoTax").textContent()).toLowerCase().includes("no hst"), "the section says no HST is charged on the tip");
   await browser.close();
@@ -120,7 +120,7 @@ async function payWith(page, bps, waitFor = "#coReceipt") {
   // The idempotency key is a random UUID and can contain "1008" by chance (CI run 46329107434), so the
   // amount check reads every field except it.
   const payload = JSON.stringify({ ...order.b, p_idempotency_key: undefined });
-  ok(!/"p_(subtotal|tax|total)/.test(payload) && !payload.includes("1008"), "no price, tax, tip amount or total is sent with the order");
+  ok(!/"p_(subtotal|tax|total)/.test(payload) && !payload.includes(String(tipOf(SUB, 1800))), "no price, tax, tip amount or total is sent with the order");
   await browser.close();
 }
 { // the receipt
@@ -130,11 +130,11 @@ async function payWith(page, bps, waitFor = "#coReceipt") {
   ok(rc.includes("123456789RT0001"), "the receipt prints the HST registration number");
   ok(/HST No\./.test(rc), "and labels it as the HST number");
   ok(rc.includes("1234 Bank Street") && rc.includes("K1S 3Y3"), "the receipt states the establishment");
-  ok(rc.includes("$55.97"), "subtotal on the receipt");
-  ok(rc.includes("$7.28"), "HST on the receipt");
-  ok(rc.includes("$8.40"), "the tip on the receipt");
-  ok(rc.includes("$71.65"), "the total on the receipt is subtotal + HST + tip");
-  ok(/HST 13% on \$55\.97/.test(rc), "the receipt states what was taxed: the food, not the tip");
+  ok(rc.includes("$59.85"), "subtotal on the receipt");
+  ok(rc.includes("$7.78"), "HST on the receipt");
+  ok(rc.includes("$8.98"), "the tip on the receipt");
+  ok(rc.includes("$76.61"), "the total on the receipt is subtotal + HST + tip");
+  ok(/HST 13% on \$59\.85/.test(rc), "the receipt states what was taxed: the food, not the tip");
   ok(/No HST is charged on the tip/i.test(rc), "the receipt says plainly that the tip was not taxed");
   ok(rc.includes("482913") && /Paid/.test(rc), "the receipt carries the pickup code and the payment state");
   ok(rc.includes("Lamb Mandi") && rc.includes("× 2"), "the receipt lists what was ordered");
@@ -145,7 +145,7 @@ async function payWith(page, bps, waitFor = "#coReceipt") {
   await payWith(page, 0);
   const rc = await page.locator("#coReceipt").textContent();
   ok(!/Tip/i.test(rc), "with no tip the receipt has no tip line at all");
-  ok(rc.includes("$63.25"), "the total is subtotal + HST only");
+  ok(rc.includes("$67.63"), "the total is subtotal + HST only");
   await browser.close();
 }
 { // an HST number the owner has not supplied yet is said to be pending, never invented

@@ -34,13 +34,13 @@ for (const lang of ["en", "ar"]) for (const vp of [{ width: 390, height: 664 }, 
   const sc = await p.evaluate(() => { const el = document.querySelector(".checkout-panel"); return el.scrollHeight <= el.clientHeight + 1; });
   ok(sc && await inView(p, "#placeDemoOrder"), "desktop 1280x900: sheet fits, button in view"); await p.close();
 }
-{ // F-CHK-2: HST 13% as its own line, drawer and sheet, EN/FR/AR; 2×24.99 + 5.99 + 2×3.99 = 63.95 -> HST 8.31 (8.3135 half-up) -> 72.26
-  for (const [lang, hst, re] of [["en", "HST (13%)", /72\.26/], ["fr", "TVH (13 %)", /72,26/], ["ar", "ضريبة المبيعات (13%)", /72\.26/]]) {
+{ // F-CHK-2: HST 13% as its own line, drawer and sheet, EN/FR/AR; real menu: 2×27.55 + 4.75 + 2×4.75 = 69.35 -> HST 9.02 (9.0155 half-up) -> 78.37
+  for (const [lang, hst, re] of [["en", "HST (13%)", /78\.37/], ["fr", "TVH (13 %)", /78,37/], ["ar", "ضريبة المبيعات (13%)", /78\.37/]]) {
     const p = await openSheet(lang, { width: 390, height: 844 });
     const sheet = await p.textContent("#checkoutTotals");
-    ok(sheet.includes(hst) && /63[.,]95/.test(sheet) && /8[.,]31/.test(sheet) && re.test(sheet), `${lang}: sheet shows subtotal 63.95, ${hst} 8.31, total 72.26`);
+    ok(sheet.includes(hst) && /69[.,]35/.test(sheet) && /9[.,]02/.test(sheet) && re.test(sheet), `${lang}: sheet shows subtotal 69.35, ${hst} 9.02, total 78.37`);
     await p.click("#modalClose"); await p.evaluate(() => document.getElementById("cartOpen").click());
-    ok(/8[.,]31/.test(await p.textContent("#cartTax")) && re.test(await p.textContent("#cartGrand")), `${lang}: drawer shows the same HST and total`);
+    ok(/9[.,]02/.test(await p.textContent("#cartTax")) && re.test(await p.textContent("#cartGrand")), `${lang}: drawer shows the same HST and total`);
     await p.close();
   }
 }

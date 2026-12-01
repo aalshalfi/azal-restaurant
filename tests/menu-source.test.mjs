@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 
 const root = new URL("..", import.meta.url).pathname;
 const menu = JSON.parse(readFileSync(root + "menu.json", "utf8"));
-const seed = readFileSync(root + "supabase/seed/azal-menu-provisional.sql", "utf8");
+const seed = readFileSync(root + "supabase/seed/azal-menu-real.sql", "utf8");
 const script = readFileSync(root + "script.js", "utf8");
 const checkout = readFileSync(root + "checkout.js", "utf8");
 

@@ -146,10 +146,11 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 
 // ---- tests ------------------------------------------------------------------
 
-test("script loads and renders the sample menu", () => {
+test("script loads and renders the full menu in its seven sections", () => {
   boot();
-  const cards = (byId.get("productGrid").innerHTML.match(/class="product-card"/g) || []).length;
-  assert.equal(cards, 9, "expected 9 sample dish cards");
+  const grid = byId.get("productGrid").innerHTML;
+  assert.equal((grid.match(/class="product-card"/g) || []).length, 45, "expected the 45 dishes of the real menu");
+  assert.equal((grid.match(/<section class="menu-group/g) || []).length, 7, "expected 7 sections");
 });
 
 test("EN → FR → AR (V1) switch runs without throwing, translates the page and sets RTL for Arabic", () => {
@@ -204,29 +205,20 @@ test("cart contents survive a language switch", () => {
   assert.equal(evalIn(`cart.get("${menuApi.items[0].id}")`), 1);
 });
 
-test("search clears an active Sufra guide instead of stranding the guest (C10)", () => {
-  const { evalIn } = boot();
-  const compass = byId.get("sufraCompass");
+test("search spans every section and clearing it brings the whole menu back", () => {
+  boot();
   const search = byId.get("menuSearch");
   const grid = byId.get("productGrid");
-  const sidesBtn = all.find((el) => el.dataset.sufraCategory === "Sides");
-  assert.ok(sidesBtn, "Sides guide button is missing from index.html");
-
-  // One tap on "Start with sides" filters to the 2 sides.
-  fire(compass, "click", {
-    target: { closest: (sel) => (sel === "button[data-sufra-category]" ? sidesBtn : null) },
-  });
-  assert.equal(evalIn("activeGuide"), "Sides");
-  assert.equal((grid.innerHTML.match(/class="product-card"/g) || []).length, 2);
-
-  // Typing a search must release the guide and search the whole menu.
+  search.value = "burrito";
+  fire(search, "input", { target: search });
+  assert.equal((grid.innerHTML.match(/class="product-card"/g) || []).length, 3, "the three burritos");
+  assert.equal((grid.innerHTML.match(/<section class="menu-group/g) || []).length, 1, "only the section that has a match");
   search.value = "mandi";
   fire(search, "input", { target: search });
-  assert.equal(evalIn("activeGuide"), null);
-  assert.equal(sidesBtn.classList.contains("active"), false);
-  const cards = (grid.innerHTML.match(/class="product-card"/g) || []).length;
-  assert.equal(cards, 2, "searching 'mandi' should find the two mandi dishes, not an empty menu");
-  assert.ok(grid.innerHTML.includes("Lamb Mandi") && grid.innerHTML.includes("Chicken Mandi"));
+  assert.ok(grid.innerHTML.includes("Lamb Mandi") && grid.innerHTML.includes("Chicken Mandi Burrito"), "matches across sections");
+  search.value = "";
+  fire(search, "input", { target: search });
+  assert.equal((grid.innerHTML.match(/class="product-card"/g) || []).length, 45);
 });
 
 test("every translation key used by menu.html exists in English and French", () => {
@@ -261,12 +253,13 @@ test("sticky demo cart stays reachable and mirrors cart count and total", () => 
   assert.ok(html.indexOf('id="cartOpen"') > html.indexOf("</nav>"), "header cart must remain outside the mobile hamburger menu");
   assert.equal(sticky.hidden, true, "empty cart should start hidden");
 
+  const hummus = menuApi.items.find((p) => p.slug === "hummus");
   fire(grid, "click", {
-    target: { closest: (sel) => (sel === "[data-add]" ? { dataset: { add: menuApi.items[0].id } } : null) },
+    target: { closest: (sel) => (sel === "[data-add]" ? { dataset: { add: hummus.id } } : null) },
   });
-  assert.equal(sticky.hidden, false, "sticky cart should appear after adding a sample item");
+  assert.equal(sticky.hidden, false, "sticky cart should appear after adding a dish");
   assert.equal(byId.get("stickyCartCount").textContent, "1");
-  assert.equal(byId.get("stickyCartTotal").textContent, "$24.99");
+  assert.equal(byId.get("stickyCartTotal").textContent, "$8.35");
 
   fire(sticky, "click");
   assert.ok(byId.get("cartDrawer").classList.contains("open"), "sticky cart should open the demo drawer");
@@ -275,7 +268,7 @@ test("sticky demo cart stays reachable and mirrors cart count and total", () => 
 test("P1 v3 separates Home, Menu and Story; commerce stays on Menu", () => {
   assert.ok(homeHtml.includes('class="hero hero-v2"') && homeHtml.includes('id="homePicks"'), "Home should contain the short hero and the Start here picks (site look 2026-12)");
   assert.ok(!homeHtml.includes('id="productGrid"') && !homeHtml.includes('id="menuSearch"'), "Home must not contain the full menu surface");
-  assert.ok(html.includes('id="productGrid"') && html.includes('id="menuSearch"') && html.includes('id="sufra-guide"'), "Menu page must contain the full menu and Sufra guide");
+  assert.ok(html.includes('id="productGrid"') && html.includes('id="menuSearch"') && html.includes('id="categoryTabs"'), "Menu page must contain the full menu and its section bar");
   assert.ok(storyHtml.includes('class="story-values') && storyHtml.includes('class="majlis-preview'), "Story page should carry the heritage and Majlis concept");
   assert.ok(html.includes('class="sticky-cart"'), "sticky cart belongs on the Menu page");
   assert.ok(!homeHtml.includes('class="sticky-cart"') && !storyHtml.includes('class="sticky-cart"') && !memberHtml.includes('class="sticky-cart"'), "sticky cart must only appear on Menu");

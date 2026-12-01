@@ -19,7 +19,7 @@ async function open({ lang = "en", signedIn = true, balance = 12000, has0006 = t
   await p.route("https://fake.supabase.co/**", async (r) => {
     const u = r.request().url(); let body = null; try { body = r.request().postDataJSON(); } catch {} sent.push({ u, body });
     if (u.endsWith("/rpc/redeem_options")) return has0006 ? r.fulfill({ json: { balance, ...RULE } }) : r.fulfill({ status: 404, json: { message: "Could not find the function" } });
-    if (u.endsWith("/rpc/place_order")) { const d = body.p_redeem_points ? body.p_redeem_points / 10 : 0; const tax = Math.floor((5597 - d) * 0.13 + 0.5); return r.fulfill({ json: { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 5597, discount_cents: d, tax_cents: tax, total_cents: 5597 - d + tax, status: "placed", payment_status: "unpaid" } }); }
+    if (u.endsWith("/rpc/place_order")) { const d = body.p_redeem_points ? body.p_redeem_points / 10 : 0; const tax = Math.floor((5985 - d) * 0.13 + 0.5); return r.fulfill({ json: { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 5597, discount_cents: d, tax_cents: tax, total_cents: 5597 - d + tax, status: "placed", payment_status: "unpaid" } }); }
     if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: body.p_order, outcome: "paid", total_cents: 5760 } });
     return r.fulfill({ status: 404, json: {} });
   });
@@ -31,14 +31,14 @@ async function open({ lang = "en", signedIn = true, balance = 12000, has0006 = t
 }
 const totals = (p) => p.evaluate(() => [...document.querySelectorAll("#checkoutTotals .total-line")].map((l) => l.textContent.replace(/\s+/g, " ").trim()));
 
-{ // 12,000 pts on a $55.97 order: one $10 reward usable, next goal $20
+{ // 12,000 pts on a $59.85 order: one $10 reward usable, next goal $20
   const { p, sent } = await open();
   ok(await p.locator("#coPoints").isVisible() && /12,000 points/.test(await p.textContent("#coPtsBalance")), "member sees the Majlis points box with balance 12,000");
   ok(await p.locator("input[name=coPts]").count() === 2 && await p.locator("#coPts0").isChecked(), "two real choices (none, 10,000); 'Don't use points' is the default");
   ok((await totals(p)).length === 3, "no points line until a reward is chosen");
   await p.check("#coPts10000"); await p.waitForTimeout(100);
   const t = await totals(p);
-  ok(t.length === 4 && /^Majlis points ?−\$10\.00$/.test(t[1]) && /^HST \(13%\) ?\$5\.98$/.test(t[2]) && /^Total ?\$51\.95$/.test(t[3]) && /^Subtotal ?\$55\.97$/.test(t[0]), "10,000 pts: Subtotal $55.97 · Majlis points −$10.00 · HST $5.98 · Total $51.95 (same arithmetic as the server)");
+  ok(t.length === 4 && /^Majlis points ?−\$10\.00$/.test(t[1]) && /^HST \(13%\) ?\$6\.48$/.test(t[2]) && /^Total ?\$56\.33$/.test(t[3]) && /^Subtotal ?\$59\.85$/.test(t[0]), "10,000 pts: Subtotal $59.85 · Majlis points −$10.00 · HST $6.48 · Total $56.33 (same arithmetic as the server)");
   await p.fill("#coCard", "4242 4242 4242 4242"); await p.click("#placeOrder"); await p.waitForTimeout(300);
   const po = sent.find((s) => s.u.endsWith("/rpc/place_order"));
   ok(po && po.body.p_redeem_points === 10000 && !("p_guest_email" in po.body), "place_order is sent p_redeem_points 10000 (prices and the discount are still the server's)");
@@ -98,12 +98,12 @@ const totals = (p) => p.evaluate(() => [...document.querySelectorAll("#checkoutT
   await p.check("#coPts10000"); await p.waitForTimeout(100);
   await p.evaluate(() => document.querySelector("#checkoutModal .modal-close")?.click()); await p.waitForTimeout(150);
   const drawer = await p.evaluate(() => [document.getElementById("cartTax")?.textContent, document.getElementById("cartGrand")?.textContent]);
-  ok(drawer[0] === "$5.98" && drawer[1] === "$51.95", "after closing the sheet the drawer shows the same HST $5.98 and total $51.95");
+  ok(drawer[0] === "$6.48" && drawer[1] === "$56.33", "after closing the sheet the drawer shows the same HST $6.48 and total $56.33");
   await p.evaluate(() => document.getElementById("checkoutButton").click()); await p.waitForTimeout(250);
   const t = await totals(p);
-  ok(await p.locator("#coPts10000").isChecked() && /−\$10\.00/.test(t[1]) && /\$51\.95/.test(t[3]), "reopened: the reward is still chosen and the sheet still totals $51.95");
+  ok(await p.locator("#coPts10000").isChecked() && /−\$10\.00/.test(t[1]) && /\$56\.33/.test(t[3]), "reopened: the reward is still chosen and the sheet still totals $56.33");
   await p.check("#coPts0"); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => document.getElementById("cartGrand")?.textContent) === "$63.25" && (await totals(p)).length === 3, "back to no points: drawer and sheet both return to $63.25");
+  ok(await p.evaluate(() => document.getElementById("cartGrand")?.textContent) === "$67.63" && (await totals(p)).length === 3, "back to no points: drawer and sheet both return to $67.63");
   await p.close();
 }
 { // CX-2: plenty of points but an order smaller than the smallest reward: a plain line, never a blank box

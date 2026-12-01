@@ -18,22 +18,22 @@ const keys = (() => {
 })();
 
 test("doc example: Sufra for 4 -> stew, platter, chai (bread skipped)", () => {
-  assert.deepEqual(keys(["lamb-mandi", "chicken-mandi", "yemeni-saltah", "sahawiq-fresh-bread", "hummus", "adeni-chai"]), ["ritualStew", "ritualPlatter", "ritualChai"]);
+  assert.deepEqual(keys(["lamb-mandi", "chicken-mandi", "salta", "sahawiq", "hummus", "adeni-chai"]), ["ritualStew", "ritualPlatter", "ritualChai"]);
 });
 test("platter + bread + chai -> platter, bread, chai", () => {
-  assert.deepEqual(keys(["lamb-mandi", "sahawiq-fresh-bread", "adeni-chai"]), ["ritualPlatter", "ritualBread", "ritualChai"]);
+  assert.deepEqual(keys(["lamb-mandi", "sahawiq", "adeni-chai"]), ["ritualPlatter", "ritualBread", "ritualChai"]);
 });
 test("no drink -> closing line; juice without chai -> juice line", () => {
-  assert.deepEqual(keys(["lamb-haneeth"]), ["ritualPlatter", "ritualClose"]);
-  assert.deepEqual(keys(["yemeni-fahsa", "fresh-mango-juice"]), ["ritualStew", "ritualJuice"]);
+  assert.deepEqual(keys(["haneeth-lamb"]), ["ritualPlatter", "ritualClose"]);
+  assert.deepEqual(keys(["fahsa", "mango-juice"]), ["ritualStew", "ritualJuice"]);
 });
 test("a single small item gets no guide (rule 5)", () => {
   assert.deepEqual(keys(["hummus"]), []);
   assert.deepEqual(keys(["adeni-chai"]), []);
-  assert.deepEqual(keys(["hummus", "fresh-mango-juice"]), []);
+  assert.deepEqual(keys(["hummus", "mango-juice"]), []);
 });
 test("never more than 3 lines", () => {
-  for (const slugs of [["lamb-mandi", "chicken-mandi", "lamb-haneeth", "yemeni-fahsa", "yemeni-saltah", "sahawiq-fresh-bread", "hummus", "adeni-chai", "fresh-mango-juice"], ["lamb-mandi", "sahawiq-fresh-bread", "fresh-mango-juice"], ["yemeni-saltah", "sahawiq-fresh-bread", "adeni-chai"]]) assert.ok(keys(slugs).length <= 3);
+  for (const slugs of [["lamb-mandi", "chicken-mandi", "haneeth-lamb", "fahsa", "salta", "sahawiq", "hummus", "adeni-chai", "mango-juice"], ["lamb-mandi", "sahawiq", "mango-juice"], ["salta", "sahawiq", "adeni-chai"]]) assert.ok(keys(slugs).length <= 3);
 });
 test("shown as a draft, cleared with the preview message, no network/storage", () => {
   assert.match(js, /ritualDraft:"Draft serving guide, to be confirmed by our kitchen\."/);

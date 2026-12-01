@@ -13,8 +13,10 @@ async function page(lang, cart) { const p = await b.newPage({ viewport: { width:
   const s = await p.evaluate(() => [document.getElementById("stickyCartTotal").textContent, document.querySelector(".product-price").textContent, document.getElementById("cartTotal").textContent]);
   ok(s.every((x) => x.startsWith("⁦") && x.endsWith("⁩") && !x.includes("‏") && /\d+\.\d\d CA\$/.test(x)), "F-WALK-3: every Arabic price is a left-to-right isolate reading '49.98 CA$'");
   await p.close(); }
-{ const p = await page("en"); await p.click("#sufra-guide > summary"); await p.click('#sufraCompass button[data-sufra-category="Rice"]');
-  ok(await p.evaluate(() => !document.getElementById("sufra-guide").open) && /Mandi/.test(await p.textContent("#productGrid")), "F-WALK-5: picking a mood closes the picker and shows the dishes");
+{ // F-WALK-5 successor (2026-12-01): the mood picker left with the full menu; the section bar takes the guest straight to the dishes.
+  const p = await page("en"); await p.click('#categoryTabs button[data-category="mains"]'); await p.waitForTimeout(1200);
+  const top = await p.evaluate(() => document.getElementById("sec-mains").getBoundingClientRect().top);
+  ok(top >= 0 && top < 300 && /Chicken Mandi/.test(await p.textContent("#sec-mains")), `F-WALK-5: picking Main Dishes brings its dishes into view (section top ${Math.round(top)}px)`);
   await p.close(); }
 for (const [lang, cart, re] of [["fr", cartOf([[MANDI, 1]]), /1 article\./], ["fr", cartOf([[MANDI, 2]]), /2 articles\./], ["en", cartOf([[MANDI, 1]]), /1 item\./], ["ar", cartOf([[MANDI, 1]]), /صنف واحد/], ["ar", cartOf([[MANDI, 2]]), /صنفان/], ["ar", cartOf([[MANDI, 3]]), /3 أصناف/], ["ar", cartOf([[MANDI, 11]]), /11 صنفاً/]]) {
   const p = await page(lang, cart); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton"); await p.click("#placeDemoOrder");

@@ -17,14 +17,17 @@ const page = async (w, lang = "en") => { const p = await b.newPage({ viewport: {
   p.errs = errs; return p; };
 const cartQty = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("azal-demo-cart-v1") || "[]").reduce((s, x) => s + x[1], 0));
 
-{ const p = await page(390); await p.goto(`${base}/index.html`); await p.waitForTimeout(300);
+{ const p = await page(390); await p.route(/\/assets\/dishes\/lamb-mandi\.jpg/, (r) => r.abort()); // one dish photo fails: the fallback must hold
+  await p.goto(`${base}/index.html`); await p.waitForTimeout(300);
   const h = await p.evaluate(() => ({ btns: [...document.querySelectorAll(".hero-v2 .hero-actions a.button")].map((a) => a.getAttribute("href")), hours: document.getElementById("heroHours"), picks: document.querySelectorAll("#homePicks .pick-card").length, broken: [...document.querySelectorAll("#homePicks img")].filter((i) => i.complete && i.naturalWidth === 0).length, slots: document.querySelectorAll("#homePicks .photo-slot").length }));
   ok(h.btns.join() === "menu.html,reserve.html", "hero: Order pickup → menu, Book a table → reserve");
   ok(await p.evaluate(() => { const e = document.getElementById("heroHours"); return !e.hidden && /Hours today · ⁦\d/.test(e.textContent); }), "hero: today's hours shown, as one left-to-right run");
   ok(h.picks >= 2 && h.picks <= 4, `Start here: ${h.picks} picks from the menu`);
-  ok(h.broken === 0 && h.slots === h.picks, "a photo that fails to load becomes the plate placeholder (no broken-image icon)");
+  ok(h.broken === 0 && h.slots >= 1 && await p.locator("#homePicks img").count() + h.slots === h.picks, `a photo that fails to load becomes the plate placeholder (no broken-image icon); the others show the restaurant's photo (${h.slots} placeholder of ${h.picks})`);
   // A dish with options opens the sheet; quantity 2 adds two.
-  await p.click("#homePicks .pick-add"); await p.waitForSelector(".dish-options");
+  // Lamb Mandi: its size is the required single choice.
+  const mandiId = JSON.parse(readFileSync(join(root, "menu.json"), "utf8")).items.find((x) => x.slug === "lamb-mandi").id;
+  await p.click(`#homePicks .pick-add[data-pick="${mandiId}"]`); await p.waitForSelector(".dish-options");
   const s = await p.evaluate(() => ({ media: !!document.querySelector(".dish-options-media .photo-slot, .dish-options-media img"), desc: document.querySelector(".dish-options-desc").textContent.length > 10, seg: !!document.querySelector(".dish-options-group.is-segments"), add: document.getElementById("dishOptionsAdd").textContent }));
   ok(s.media && s.desc, "sheet: photo slot and description above the choices");
   ok(s.seg, "sheet: a required single choice reads as segments");

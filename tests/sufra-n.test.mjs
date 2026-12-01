@@ -27,8 +27,8 @@ for (const n of [2, 4, 6, 8]) {
     }
     assert.equal(qty(idOf("lamb-mandi")) + qty(idOf("chicken-mandi")), Math.ceil(n / 2), "one rice platter per two guests");
     assert.equal(qty(idOf("adeni-chai")), n, "one chai per guest");
-    assert.ok(qty(idOf("yemeni-saltah")) >= 1, "at least one stew");
-    assert.equal(qty(idOf("sahawiq-fresh-bread")), Math.ceil(n / 2), "bread and sahawiq per two guests");
+    assert.ok(qty(idOf("salta")) >= 1, "at least one stew");
+    assert.equal(qty(idOf("yemeni-rashoosh-bread")), Math.ceil(n / 2), "bread and sahawiq per two guests");
     assert.ok(lines.length >= 5 && lines.length <= 7, "a full spread, not the whole menu");
   });
 }
@@ -38,16 +38,13 @@ test("SFN clamps nonsense input", () => {
   assert.ok(sufraSpread(999).find((l) => l.id === idOf("adeni-chai")).qty <= 12);
 });
 
-test("SFN card is collapsed by default, accessible, above the dish list", () => {
-  assert.match(menu, /<details class="sufra-n" id="sufraN">/);
-  assert.ok(!/<details class="sufra-n"[^>]*\bopen\b/.test(menu), "card must start collapsed (calm Menu page)");
-  assert.ok(menu.indexOf('id="sufraN"') < menu.indexOf('id="productGrid"'));
-  for (const n of [2, 4, 6, 8]) assert.match(menu, new RegExp(`data-sfn-size="${n}" aria-pressed="false"`));
-  assert.match(menu, /role="group" aria-labelledby="sfnGroupLabel"/);
+test("SFN card is not on the menu page of the approved full-menu concept (2026-12-01)", () => {
+  // The spread suggestion stays computable (above) but has no card on the page: the owner-approved concept
+  // is search, section bar and dishes. Bringing it back is a visible change and needs its own concept first.
+  assert.ok(!menu.includes('id="sufraN"'));
 });
 
 test("SFN shows the illustrative note and never sends or charges", () => {
-  assert.match(menu, /data-i18n="sfnNote"/);
   const block = src.slice(src.indexOf("function sufraSpread"));
   assert.ok(!/fetch\(|XMLHttpRequest|supabase/i.test(block), "prototype must not call any network");
 });

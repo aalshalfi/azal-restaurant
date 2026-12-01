@@ -1,87 +1,114 @@
 {
- "generated": "tools/build-menu.mjs from supabase/seed/azal-menu-provisional.sql — do not edit by hand",
+ "generated": "tools/build-menu.mjs from supabase/seed/azal-menu-real.sql — do not edit by hand",
  "branch": "ottawa",
  "currency": "CAD",
- "provisionalPrices": true,
+ "provisionalPrices": false,
  "categories": [
   {
-   "slug": "rice",
+   "slug": "special-offers",
    "name": {
-    "en": "Rice",
-    "fr": "Riz et viandes",
-    "ar": "أرز ولحم"
+    "en": "Special Offers",
+    "fr": "Offres spéciales",
+    "ar": "عروض خاصة"
    },
    "sortOrder": 10
   },
   {
-   "slug": "traditional",
+   "slug": "appetizers",
    "name": {
-    "en": "Traditional",
-    "fr": "Traditionnel",
-    "ar": "أطباق تقليدية"
+    "en": "Appetizers",
+    "fr": "Entrées",
+    "ar": "مقبّلات"
    },
    "sortOrder": 20
   },
   {
-   "slug": "sides",
+   "slug": "breakfast",
    "name": {
-    "en": "Sides",
-    "fr": "Accompagnements",
-    "ar": "مقبّلات"
+    "en": "Yemeni Breakfast",
+    "fr": "Petit-déjeuner yéménite",
+    "ar": "فطور يمني"
    },
    "sortOrder": 30
   },
   {
-   "slug": "drinks",
+   "slug": "mains",
    "name": {
-    "en": "Drinks",
+    "en": "Main Dishes",
+    "fr": "Plats principaux",
+    "ar": "أطباق رئيسية"
+   },
+   "sortOrder": 40
+  },
+  {
+   "slug": "burritos",
+   "name": {
+    "en": "Mandi Burrito",
+    "fr": "Burritos mandi",
+    "ar": "بوريتو المندي"
+   },
+   "sortOrder": 50
+  },
+  {
+   "slug": "desserts",
+   "name": {
+    "en": "Desserts",
+    "fr": "Desserts",
+    "ar": "حلويات"
+   },
+   "sortOrder": 60
+  },
+  {
+   "slug": "beverages",
+   "name": {
+    "en": "Beverages",
     "fr": "Boissons",
     "ar": "مشروبات"
    },
-   "sortOrder": 40
+   "sortOrder": 70
   }
  ],
  "items": [
   {
-   "id": "a7a10000-0000-4000-8000-000000000001",
-   "slug": "lamb-mandi",
-   "category": "rice",
-   "priceCents": 2499,
+   "id": "a7a10000-0000-4000-8000-000000000101",
+   "slug": "lamb-mandi-special-deal",
+   "category": "special-offers",
+   "priceCents": 1495,
    "available": true,
    "sortOrder": 10,
-   "image": "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80",
+   "image": "assets/dishes/lamb-mandi-special-deal.jpg",
    "name": {
-    "en": "Lamb Mandi",
-    "fr": "Mandi d’agneau",
-    "ar": "مندي لحم"
+    "en": "Lamb Mandi Special Deal",
+    "fr": "Offre spéciale Mandi d’agneau",
+    "ar": "عرض المندي الخاص باللحم"
    },
    "description": {
-    "en": "Lamb and rice cooked together until the meat is tender and the rice holds its flavour.",
-    "fr": "Agneau et riz cuits ensemble jusqu’à ce que la viande soit fondante et le riz bien parfumé.",
-    "ar": "يُطهى اللحم والأرز معًا حتى يطرى اللحم ويتشرّب الأرز نكهته."
+    "en": "150g of tender, aromatic Mandi lamb served with fragrant Mandi rice, fresh salad, and Yemeni vegetable stew (Tabeekh).",
+    "fr": "150 g d’agneau Mandi tendre et parfumé, servi avec du riz Mandi parfumé, une salade fraîche et le ragoût de légumes yéménite (Tabeekh).",
+    "ar": "150 غراماً من لحم المندي الطري المعطّر، يُقدَّم مع أرز مندي معطّر وسلطة طازجة وطبيخ خضار يمني."
    },
    "story": {
-    "en": "Born in Hadramaut: lamb and rice cooked together, the meat's juices falling into the fragrant rice below.",
-    "fr": "Née dans l’Hadramaout : l’agneau et le riz cuisent ensemble, les sucs de la viande parfumant le riz en dessous.",
-    "ar": "أصله من حضرموت: يُطهى اللحم والأرز معًا، فتتساقط عصارة اللحم على الأرز المعطّر تحته."
+    "en": "",
+    "fr": "",
+    "ar": ""
    },
    "badge": {
-    "en": "Signature",
-    "fr": "Spécialité",
-    "ar": "مميّز"
+    "en": "",
+    "fr": "",
+    "ar": ""
    },
    "say": {
-    "en": "MAN-dee",
-    "fr": "MANN-di",
+    "en": "",
+    "fr": "",
     "ar": ""
    },
    "options": [
     {
-     "id": "a7a20000-0000-4000-8000-000000000017",
+     "id": "a7a20000-0000-4000-8000-000000000001",
      "name": {
-      "en": "Size",
-      "fr": "Taille",
-      "ar": "الحجم"
+      "en": "Drink",
+      "fr": "Boisson",
+      "ar": "المشروب"
      },
      "required": true,
      "min": 1,
@@ -89,31 +116,97 @@
      "sortOrder": 10,
      "choices": [
       {
-       "id": "a7a30000-0000-4000-8000-000000000051",
+       "id": "a7a30000-0000-4000-8000-000000000001",
        "name": {
-        "en": "Single",
-        "fr": "Simple",
-        "ar": "فردي"
+        "en": "Pepsi",
+        "fr": "Pepsi",
+        "ar": "Pepsi"
        },
        "maxQty": 1,
        "deltaCents": 0,
        "sortOrder": 10
       },
       {
-       "id": "a7a30000-0000-4000-8000-000000000052",
+       "id": "a7a30000-0000-4000-8000-000000000002",
        "name": {
-        "en": "Double",
-        "fr": "Double",
-        "ar": "مزدوج"
+        "en": "Pepsi Zero",
+        "fr": "Pepsi Zero",
+        "ar": "Pepsi Zero"
        },
        "maxQty": 1,
-       "deltaCents": 840,
+       "deltaCents": 0,
        "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000003",
+       "name": {
+        "en": "Coke",
+        "fr": "Coke",
+        "ar": "Coke"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000004",
+       "name": {
+        "en": "Coke Diet",
+        "fr": "Coke Diet",
+        "ar": "Coke Diet"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 40
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000005",
+       "name": {
+        "en": "7up",
+        "fr": "7up",
+        "ar": "7up"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 50
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000006",
+       "name": {
+        "en": "Crush Orange",
+        "fr": "Crush Orange",
+        "ar": "Crush Orange"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 60
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000007",
+       "name": {
+        "en": "Canada Dry",
+        "fr": "Canada Dry",
+        "ar": "Canada Dry"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 70
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000008",
+       "name": {
+        "en": "Fanta Orange",
+        "fr": "Fanta Orange",
+        "ar": "Fanta Orange"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 80
       }
      ]
     },
     {
-     "id": "a7a20000-0000-4000-8000-000000000018",
+     "id": "a7a20000-0000-4000-8000-000000000002",
      "name": {
       "en": "Extra toppings",
       "fr": "Garnitures supplémentaires",
@@ -125,7 +218,7 @@
      "sortOrder": 20,
      "choices": [
       {
-       "id": "a7a30000-0000-4000-8000-000000000053",
+       "id": "a7a30000-0000-4000-8000-000000000009",
        "name": {
         "en": "Fried Onions",
         "fr": "Oignons frits",
@@ -136,7 +229,7 @@
        "sortOrder": 10
       },
       {
-       "id": "a7a30000-0000-4000-8000-000000000054",
+       "id": "a7a30000-0000-4000-8000-000000000010",
        "name": {
         "en": "Sliced Almonds",
         "fr": "Amandes effilées",
@@ -147,7 +240,7 @@
        "sortOrder": 20
       },
       {
-       "id": "a7a30000-0000-4000-8000-000000000055",
+       "id": "a7a30000-0000-4000-8000-000000000011",
        "name": {
         "en": "Raisins",
         "fr": "Raisins secs",
@@ -160,7 +253,7 @@
      ]
     },
     {
-     "id": "a7a20000-0000-4000-8000-000000000019",
+     "id": "a7a20000-0000-4000-8000-000000000003",
      "name": {
       "en": "Remove toppings",
       "fr": "Retirer des garnitures",
@@ -172,7 +265,7 @@
      "sortOrder": 30,
      "choices": [
       {
-       "id": "a7a30000-0000-4000-8000-000000000056",
+       "id": "a7a30000-0000-4000-8000-000000000012",
        "name": {
         "en": "No Almonds",
         "fr": "Sans amandes",
@@ -183,7 +276,7 @@
        "sortOrder": 10
       },
       {
-       "id": "a7a30000-0000-4000-8000-000000000057",
+       "id": "a7a30000-0000-4000-8000-000000000013",
        "name": {
         "en": "No Fried Onions",
         "fr": "Sans oignons frits",
@@ -194,7 +287,7 @@
        "sortOrder": 20
       },
       {
-       "id": "a7a30000-0000-4000-8000-000000000058",
+       "id": "a7a30000-0000-4000-8000-000000000014",
        "name": {
         "en": "No Raisins",
         "fr": "Sans raisins secs",
@@ -205,29 +298,1110 @@
        "sortOrder": 30
       }
      ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000102",
+   "slug": "chicken-mandi-special-deal",
+   "category": "special-offers",
+   "priceCents": 1495,
+   "available": true,
+   "sortOrder": 20,
+   "image": "",
+   "name": {
+    "en": "Chicken Mandi Special Deal",
+    "fr": "Offre spéciale Mandi au poulet",
+    "ar": "عرض المندي الخاص بالدجاج"
+   },
+   "description": {
+    "en": "A quarter chicken seasoned with traditional Yemeni spices, served with fragrant Mandi rice, fresh salad, and Yemeni vegetable stew (Tabeekh).",
+    "fr": "Un quart de poulet assaisonné aux épices yéménites traditionnelles, servi avec du riz Mandi parfumé, une salade fraîche et le ragoût de légumes yéménite (Tabeekh).",
+    "ar": "ربع دجاجة متبّلة بالبهارات اليمنية التقليدية، تُقدَّم مع أرز مندي معطّر وسلطة طازجة وطبيخ خضار يمني."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000004",
+     "name": {
+      "en": "Drink",
+      "fr": "Boisson",
+      "ar": "المشروب"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000015",
+       "name": {
+        "en": "Pepsi",
+        "fr": "Pepsi",
+        "ar": "Pepsi"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000016",
+       "name": {
+        "en": "Pepsi Zero",
+        "fr": "Pepsi Zero",
+        "ar": "Pepsi Zero"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000017",
+       "name": {
+        "en": "Coke",
+        "fr": "Coke",
+        "ar": "Coke"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000018",
+       "name": {
+        "en": "Coke Diet",
+        "fr": "Coke Diet",
+        "ar": "Coke Diet"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 40
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000019",
+       "name": {
+        "en": "7up",
+        "fr": "7up",
+        "ar": "7up"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 50
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000020",
+       "name": {
+        "en": "Crush Orange",
+        "fr": "Crush Orange",
+        "ar": "Crush Orange"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 60
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000021",
+       "name": {
+        "en": "Canada Dry",
+        "fr": "Canada Dry",
+        "ar": "Canada Dry"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 70
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000022",
+       "name": {
+        "en": "Fanta Orange",
+        "fr": "Fanta Orange",
+        "ar": "Fanta Orange"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 80
+      }
+     ]
     },
     {
-     "id": "a7a20000-0000-4000-8000-000000000020",
+     "id": "a7a20000-0000-4000-8000-000000000005",
      "name": {
-      "en": "Extra Sahawiq (hot sauce)",
-      "fr": "Sahawiq supplémentaire (sauce piquante)",
-      "ar": "سحاوق إضافي (صلصة حارة)"
+      "en": "Extra toppings",
+      "fr": "Garnitures supplémentaires",
+      "ar": "إضافات علوية"
      },
      "required": false,
      "min": 0,
-     "max": 10,
-     "sortOrder": 40,
+     "max": 3,
+     "sortOrder": 20,
      "choices": [
       {
-       "id": "a7a30000-0000-4000-8000-000000000059",
+       "id": "a7a30000-0000-4000-8000-000000000023",
        "name": {
-        "en": "Extra Sahawiq",
-        "fr": "Sahawiq supplémentaire",
-        "ar": "سحاوق إضافي"
+        "en": "Fried Onions",
+        "fr": "Oignons frits",
+        "ar": "بصل مقلي"
        },
-       "maxQty": 10,
+       "maxQty": 1,
        "deltaCents": 95,
        "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000024",
+       "name": {
+        "en": "Sliced Almonds",
+        "fr": "Amandes effilées",
+        "ar": "لوز شرائح"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000025",
+       "name": {
+        "en": "Raisins",
+        "fr": "Raisins secs",
+        "ar": "زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000006",
+     "name": {
+      "en": "Remove toppings",
+      "fr": "Retirer des garnitures",
+      "ar": "إزالة إضافات"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 30,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000026",
+       "name": {
+        "en": "No Almonds",
+        "fr": "Sans amandes",
+        "ar": "بدون لوز"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000027",
+       "name": {
+        "en": "No Fried Onions",
+        "fr": "Sans oignons frits",
+        "ar": "بدون بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000028",
+       "name": {
+        "en": "No Raisins",
+        "fr": "Sans raisins secs",
+        "ar": "بدون زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000103",
+   "slug": "maraq",
+   "category": "appetizers",
+   "priceCents": 475,
+   "available": true,
+   "sortOrder": 30,
+   "image": "assets/dishes/maraq.jpg",
+   "name": {
+    "en": "Maraq",
+    "fr": "Maraq (bouillon d’agneau)",
+    "ar": "مرق"
+   },
+   "description": {
+    "en": "Traditional Yemeni lamb broth, rich in savory flavor.",
+    "fr": "Bouillon d’agneau yéménite traditionnel, riche et savoureux.",
+    "ar": "مرق لحم يمني تقليدي، غني بالنكهة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000104",
+   "slug": "oat-soup",
+   "category": "appetizers",
+   "priceCents": 595,
+   "available": true,
+   "sortOrder": 40,
+   "image": "assets/dishes/oat-soup.jpg",
+   "name": {
+    "en": "Oat Soup",
+    "fr": "Soupe d’avoine",
+    "ar": "شوربة الشوفان"
+   },
+   "description": {
+    "en": "Hearty oat soup prepared with a sautéed base of onions, tomatoes, garlic, and tomato paste, seasoned with traditional Yemeni spices.",
+    "fr": "Soupe d’avoine consistante, préparée sur une base revenue d’oignons, de tomates, d’ail et de concentré de tomate, assaisonnée aux épices yéménites traditionnelles.",
+    "ar": "شوربة شوفان دسمة تُحضَّر على قاعدة مقلية من البصل والطماطم والثوم ومعجون الطماطم، متبّلة بالبهارات اليمنية التقليدية."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000105",
+   "slug": "tabeekh",
+   "category": "appetizers",
+   "priceCents": 715,
+   "available": true,
+   "sortOrder": 50,
+   "image": "assets/dishes/tabeekh.jpg",
+   "name": {
+    "en": "Tabeekh",
+    "fr": "Tabeekh (ragoût de légumes)",
+    "ar": "طبيخ"
+   },
+   "description": {
+    "en": "Traditional Yemeni vegetable stew with potatoes, carrots, zucchini, and bell peppers simmered in a savory tomato sauce with Yemeni spices.",
+    "fr": "Ragoût de légumes yéménite traditionnel : pommes de terre, carottes, courgettes et poivrons mijotés dans une sauce tomate savoureuse aux épices yéménites.",
+    "ar": "طبيخ خضار يمني تقليدي: بطاطس وجزر وكوسا وفلفل رومي تُطهى على مهل في صلصة طماطم متبّلة بالبهارات اليمنية."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000106",
+   "slug": "lentil-soup",
+   "category": "appetizers",
+   "priceCents": 715,
+   "available": true,
+   "sortOrder": 60,
+   "image": "assets/dishes/lentil-soup.jpg",
+   "name": {
+    "en": "Lentil Soup",
+    "fr": "Soupe de lentilles",
+    "ar": "شوربة العدس"
+   },
+   "description": {
+    "en": "Comforting lentil soup, slowly simmered until tender and full of flavor.",
+    "fr": "Soupe de lentilles réconfortante, mijotée lentement jusqu’à être fondante et pleine de saveur.",
+    "ar": "شوربة عدس دافئة تُطهى على مهل حتى تطرى وتمتلئ بالنكهة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000107",
+   "slug": "okra",
+   "category": "appetizers",
+   "priceCents": 715,
+   "available": true,
+   "sortOrder": 70,
+   "image": "assets/dishes/okra.jpg",
+   "name": {
+    "en": "Okra",
+    "fr": "Okra (gombo)",
+    "ar": "بامية"
+   },
+   "description": {
+    "en": "Tender okra cooked with onions, garlic, cumin, herbs, and aromatic spices.",
+    "fr": "Gombo tendre cuisiné avec oignons, ail, cumin, herbes et épices aromatiques.",
+    "ar": "بامية طرية تُطهى مع البصل والثوم والكمون والأعشاب والبهارات العطرية."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000108",
+   "slug": "mulukhiyah",
+   "category": "appetizers",
+   "priceCents": 715,
+   "available": true,
+   "sortOrder": 80,
+   "image": "assets/dishes/mulukhiyah.jpg",
+   "name": {
+    "en": "Mulukhiyah (Jute Mallow)",
+    "fr": "Mulukhiyah (corète)",
+    "ar": "ملوخية"
+   },
+   "description": {
+    "en": "Finely chopped jute mallow leaves simmered in a savory broth with garlic, onions, and traditional spices.",
+    "fr": "Feuilles de corète finement hachées, mijotées dans un bouillon savoureux avec ail, oignons et épices traditionnelles.",
+    "ar": "أوراق ملوخية مفرومة ناعماً تُطهى في مرق متبّل مع الثوم والبصل والبهارات التقليدية."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000007",
+   "slug": "hummus",
+   "category": "appetizers",
+   "priceCents": 835,
+   "available": true,
+   "sortOrder": 90,
+   "image": "assets/dishes/hummus.jpg",
+   "name": {
+    "en": "Hummus",
+    "fr": "Houmous",
+    "ar": "حمّص"
+   },
+   "description": {
+    "en": "Creamy hummus made from chickpeas blended with tahini, fresh lemon juice, and garlic.",
+    "fr": "Houmous crémeux de pois chiches mixés avec tahini, jus de citron frais et ail.",
+    "ar": "حمّص كريمي من الحمّص المهروس مع الطحينة وعصير الليمون الطازج والثوم."
+   },
+   "story": {
+    "en": "A dish many cuisines share, here a gentle starter to the table beside the Yemeni plates.",
+    "fr": "Un plat que se partagent bien des cuisines ; ici, une entrée douce aux côtés des plats yéménites.",
+    "ar": "طبق تعرفه مطابخ كثيرة، وهو هنا مقبّلة خفيفة إلى جانب الأطباق اليمنية."
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "HOOM-moos",
+    "fr": "HOU-mous",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000109",
+   "slug": "green-salad",
+   "category": "appetizers",
+   "priceCents": 1195,
+   "available": true,
+   "sortOrder": 100,
+   "image": "assets/dishes/green-salad.jpg",
+   "name": {
+    "en": "Green Salad",
+    "fr": "Salade verte",
+    "ar": "سلطة خضراء"
+   },
+   "description": {
+    "en": "Fresh and crisp lettuce, tomatoes, cucumbers, and grated carrots.",
+    "fr": "Laitue fraîche et croquante, tomates, concombres et carottes râpées.",
+    "ar": "خس طازج مقرمش وطماطم وخيار وجزر مبشور."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000110",
+   "slug": "fattoush",
+   "category": "appetizers",
+   "priceCents": 1435,
+   "available": true,
+   "sortOrder": 110,
+   "image": "assets/dishes/fattoush.jpg",
+   "name": {
+    "en": "Fattoush",
+    "fr": "Fattoush",
+    "ar": "فتوش"
+   },
+   "description": {
+    "en": "A refreshing Middle Eastern salad with lettuce, tomatoes, cucumbers, and toasted bread.",
+    "fr": "Une salade moyen-orientale rafraîchissante : laitue, tomates, concombres et pain grillé.",
+    "ar": "سلطة شرق أوسطية منعشة: خس وطماطم وخيار وخبز محمّص."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000111",
+   "slug": "cucumber-yogurt",
+   "category": "appetizers",
+   "priceCents": 715,
+   "available": true,
+   "sortOrder": 120,
+   "image": "assets/dishes/cucumber-yogurt.jpg",
+   "name": {
+    "en": "Cucumber Yogurt",
+    "fr": "Yaourt au concombre",
+    "ar": "زبادي بالخيار"
+   },
+   "description": {
+    "en": "Cool, creamy yogurt mixed with finely chopped cucumbers, garlic, lemon juice, and salt.",
+    "fr": "Yaourt frais et crémeux mêlé de concombres finement hachés, d’ail, de jus de citron et de sel.",
+    "ar": "زبادي بارد كريمي مخلوط بخيار مفروم ناعماً وثوم وعصير ليمون وملح."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000112",
+   "slug": "sahawiq",
+   "category": "appetizers",
+   "priceCents": 95,
+   "available": true,
+   "sortOrder": 130,
+   "image": "assets/dishes/sahawiq.jpg",
+   "name": {
+    "en": "Sahawiq",
+    "fr": "Sahawiq (sauce piquante)",
+    "ar": "سحاوق"
+   },
+   "description": {
+    "en": "Traditional Yemeni hot sauce with a bold, spicy flavor.",
+    "fr": "Sauce piquante yéménite traditionnelle, au goût franc et relevé.",
+    "ar": "صلصة حارة يمنية تقليدية بنكهة قوية وحارّة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000113",
+   "slug": "fries",
+   "category": "appetizers",
+   "priceCents": 835,
+   "available": true,
+   "sortOrder": 140,
+   "image": "assets/dishes/fries.jpg",
+   "name": {
+    "en": "Fries",
+    "fr": "Frites",
+    "ar": "بطاطس مقلية"
+   },
+   "description": {
+    "en": "Crispy golden French fries.",
+    "fr": "Frites dorées et croustillantes.",
+    "ar": "بطاطس مقلية ذهبية ومقرمشة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000114",
+   "slug": "yemeni-rashoosh-bread",
+   "category": "breakfast",
+   "priceCents": 475,
+   "available": true,
+   "sortOrder": 150,
+   "image": "assets/dishes/yemeni-rashoosh-bread.jpg",
+   "name": {
+    "en": "Yemeni Rashoosh Bread",
+    "fr": "Pain yéménite Rashoosh",
+    "ar": "خبز رشوش يمني"
+   },
+   "description": {
+    "en": "Traditional Yemeni bread made with flour, butter, and black seeds for a rich, savory flavor.",
+    "fr": "Pain yéménite traditionnel à la farine, au beurre et aux graines noires, au goût riche et savoureux.",
+    "ar": "خبز يمني تقليدي من الدقيق والزبدة وحبة البركة، بنكهة غنية ومالحة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000115",
+   "slug": "muqalqal-meat",
+   "category": "breakfast",
+   "priceCents": 2275,
+   "available": true,
+   "sortOrder": 160,
+   "image": "assets/dishes/muqalqal-meat.jpg",
+   "name": {
+    "en": "Muqalqal Meat",
+    "fr": "Viande Muqalqal",
+    "ar": "مقلقل لحم"
+   },
+   "description": {
+    "en": "Tender lamb cubes sautéed with onions, red and green bell peppers, and traditional Yemeni spices. Served with pita bread.",
+    "fr": "Cubes d’agneau tendres sautés avec oignons, poivrons rouges et verts et épices yéménites traditionnelles. Servi avec pain pita.",
+    "ar": "مكعبات لحم طرية تُقلّى مع البصل والفلفل الرومي الأحمر والأخضر والبهارات اليمنية التقليدية. تُقدَّم مع خبز بيتا."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000007",
+     "name": {
+      "en": "Add bread",
+      "fr": "Ajouter du pain",
+      "ar": "إضافة خبز"
+     },
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000029",
+       "name": {
+        "en": "Yemeni Bread",
+        "fr": "Pain yéménite",
+        "ar": "خبز يمني"
+       },
+       "maxQty": 1,
+       "deltaCents": 345,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000030",
+       "name": {
+        "en": "Pita Bread",
+        "fr": "Pain pita",
+        "ar": "خبز بيتا"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000116",
+   "slug": "liver",
+   "category": "breakfast",
+   "priceCents": 2275,
+   "available": true,
+   "sortOrder": 170,
+   "image": "assets/dishes/liver.jpg",
+   "name": {
+    "en": "Liver",
+    "fr": "Foie",
+    "ar": "كبدة"
+   },
+   "description": {
+    "en": "Savory liver cooked with onions, bell peppers, and aromatic spices. Served with pita bread.",
+    "fr": "Foie savoureux cuisiné avec oignons, poivrons et épices aromatiques. Servi avec pain pita.",
+    "ar": "كبدة لذيذة تُطهى مع البصل والفلفل الرومي والبهارات العطرية. تُقدَّم مع خبز بيتا."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000008",
+     "name": {
+      "en": "Add bread",
+      "fr": "Ajouter du pain",
+      "ar": "إضافة خبز"
+     },
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000031",
+       "name": {
+        "en": "Yemeni Bread",
+        "fr": "Pain yéménite",
+        "ar": "خبز يمني"
+       },
+       "maxQty": 1,
+       "deltaCents": 345,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000032",
+       "name": {
+        "en": "Pita Bread",
+        "fr": "Pain pita",
+        "ar": "خبز بيتا"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000117",
+   "slug": "yemeni-dry-white-beans",
+   "category": "breakfast",
+   "priceCents": 1675,
+   "available": true,
+   "sortOrder": 180,
+   "image": "assets/dishes/yemeni-dry-white-beans.jpg",
+   "name": {
+    "en": "Yemeni Dry White Beans",
+    "fr": "Haricots blancs secs à la yéménite",
+    "ar": "فاصوليا بيضاء ناشفة يمنية"
+   },
+   "description": {
+    "en": "Tender white beans cooked Yemeni-style with aromatic spices, prepared thick and hearty with little sauce.",
+    "fr": "Haricots blancs tendres cuisinés à la yéménite avec des épices aromatiques, préparés épais et consistants, avec peu de sauce.",
+    "ar": "فاصوليا بيضاء طرية تُطهى على الطريقة اليمنية مع بهارات عطرية، قوامها كثيف ودسم وبصلصة قليلة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000009",
+     "name": {
+      "en": "Add bread",
+      "fr": "Ajouter du pain",
+      "ar": "إضافة خبز"
+     },
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000033",
+       "name": {
+        "en": "Yemeni Bread",
+        "fr": "Pain yéménite",
+        "ar": "خبز يمني"
+       },
+       "maxQty": 1,
+       "deltaCents": 345,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000034",
+       "name": {
+        "en": "Pita Bread",
+        "fr": "Pain pita",
+        "ar": "خبز بيتا"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000118",
+   "slug": "beans-mudara",
+   "category": "breakfast",
+   "priceCents": 1675,
+   "available": true,
+   "sortOrder": 190,
+   "image": "assets/dishes/beans-mudara.jpg",
+   "name": {
+    "en": "Beans Mudara",
+    "fr": "Haricots Mudara",
+    "ar": "فاصوليا مدارة"
+   },
+   "description": {
+    "en": "Yemeni-style beans cooked with tomatoes, fresh coriander, and cumin.",
+    "fr": "Haricots à la yéménite cuisinés avec tomates, coriandre fraîche et cumin.",
+    "ar": "فاصوليا على الطريقة اليمنية تُطهى مع الطماطم والكزبرة الطازجة والكمون."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000010",
+     "name": {
+      "en": "Add bread",
+      "fr": "Ajouter du pain",
+      "ar": "إضافة خبز"
+     },
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000035",
+       "name": {
+        "en": "Yemeni Bread",
+        "fr": "Pain yéménite",
+        "ar": "خبز يمني"
+       },
+       "maxQty": 1,
+       "deltaCents": 345,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000036",
+       "name": {
+        "en": "Pita Bread",
+        "fr": "Pain pita",
+        "ar": "خبز بيتا"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000119",
+   "slug": "shakshuka",
+   "category": "breakfast",
+   "priceCents": 1675,
+   "available": true,
+   "sortOrder": 200,
+   "image": "assets/dishes/shakshuka.jpg",
+   "name": {
+    "en": "Shakshuka",
+    "fr": "Shakshuka",
+    "ar": "شكشوكة"
+   },
+   "description": {
+    "en": "Eggs cooked with tomatoes, onions, bell peppers, and a blend of savory spices.",
+    "fr": "Œufs cuisinés avec tomates, oignons, poivrons et un mélange d’épices savoureuses.",
+    "ar": "بيض يُطهى مع الطماطم والبصل والفلفل الرومي وخليط من البهارات اللذيذة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000011",
+     "name": {
+      "en": "Add bread",
+      "fr": "Ajouter du pain",
+      "ar": "إضافة خبز"
+     },
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000037",
+       "name": {
+        "en": "Yemeni Bread",
+        "fr": "Pain yéménite",
+        "ar": "خبز يمني"
+       },
+       "maxQty": 1,
+       "deltaCents": 345,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000038",
+       "name": {
+        "en": "Pita Bread",
+        "fr": "Pain pita",
+        "ar": "خبز بيتا"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000120",
+   "slug": "yemeni-foul",
+   "category": "breakfast",
+   "priceCents": 1295,
+   "available": true,
+   "sortOrder": 210,
+   "image": "assets/dishes/yemeni-foul.jpg",
+   "name": {
+    "en": "Yemeni Foul",
+    "fr": "Foul yéménite (fèves)",
+    "ar": "فول يمني"
+   },
+   "description": {
+    "en": "Traditional fava beans prepared with tomatoes, garlic, and vegetables. Served with pita bread.",
+    "fr": "Fèves traditionnelles préparées avec tomates, ail et légumes. Servi avec pain pita.",
+    "ar": "فول تقليدي يُحضَّر مع الطماطم والثوم والخضار. يُقدَّم مع خبز بيتا."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000012",
+     "name": {
+      "en": "Add bread",
+      "fr": "Ajouter du pain",
+      "ar": "إضافة خبز"
+     },
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000039",
+       "name": {
+        "en": "Yemeni Bread",
+        "fr": "Pain yéménite",
+        "ar": "خبز يمني"
+       },
+       "maxQty": 1,
+       "deltaCents": 345,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000040",
+       "name": {
+        "en": "Pita Bread",
+        "fr": "Pain pita",
+        "ar": "خبز بيتا"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
       }
      ]
     }
@@ -236,20 +1410,20 @@
   {
    "id": "a7a10000-0000-4000-8000-000000000002",
    "slug": "chicken-mandi",
-   "category": "rice",
-   "priceCents": 1899,
+   "category": "mains",
+   "priceCents": 1555,
    "available": true,
-   "sortOrder": 20,
-   "image": "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=80",
+   "sortOrder": 220,
+   "image": "assets/dishes/chicken-mandi.jpg",
    "name": {
     "en": "Chicken Mandi",
     "fr": "Mandi au poulet",
     "ar": "مندي دجاج"
    },
    "description": {
-    "en": "Spiced chicken over mandi rice, roasted until golden.",
-    "fr": "Poulet épicé sur riz mandi, rôti jusqu’à être doré.",
-    "ar": "دجاج متبّل على أرز المندي، يُشوى حتى يصبح ذهبياً."
+    "en": "Tender chicken seasoned with traditional Yemeni spices, served over fragrant Mandi rice topped with onions, almonds, and raisins. Served with Yemeni hot sauce (Sahawiq).",
+    "fr": "Poulet tendre assaisonné aux épices yéménites traditionnelles, servi sur un riz Mandi parfumé garni d’oignons, d’amandes et de raisins secs. Servi avec la sauce piquante yéménite (Sahawiq).",
+    "ar": "دجاج طري متبّل بالبهارات اليمنية التقليدية، يُقدَّم على أرز مندي معطّر تعلوه شرائح البصل واللوز والزبيب. يُقدَّم مع السحاوق اليمني."
    },
    "story": {
     "en": "The same slow, smoky mandi method, lighter with chicken and a favourite for sharing.",
@@ -257,9 +1431,9 @@
     "ar": "المندي نفسه بطبخه البطيء ونكهة دخانه، أخفّ مع الدجاج ويحلو تقاسمه."
    },
    "badge": {
-    "en": "Popular",
-    "fr": "Populaire",
-    "ar": "الأكثر طلبًا"
+    "en": "",
+    "fr": "",
+    "ar": ""
    },
    "say": {
     "en": "MAN-dee",
@@ -436,22 +1610,213 @@
    ]
   },
   {
-   "id": "a7a10000-0000-4000-8000-000000000003",
-   "slug": "lamb-haneeth",
-   "category": "rice",
-   "priceCents": 2699,
+   "id": "a7a10000-0000-4000-8000-000000000001",
+   "slug": "lamb-mandi",
+   "category": "mains",
+   "priceCents": 2755,
    "available": true,
-   "sortOrder": 30,
-   "image": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80",
+   "sortOrder": 230,
+   "image": "assets/dishes/lamb-mandi.jpg",
    "name": {
-    "en": "Lamb Haneeth",
+    "en": "Lamb Mandi",
+    "fr": "Mandi d’agneau",
+    "ar": "مندي لحم"
+   },
+   "description": {
+    "en": "Tender lamb seasoned with traditional Yemeni spices, served over fragrant Mandi rice topped with onions, almonds, and raisins. Served with Yemeni hot sauce (Sahawiq).",
+    "fr": "Agneau tendre assaisonné aux épices yéménites traditionnelles, servi sur un riz Mandi parfumé garni d’oignons, d’amandes et de raisins secs. Servi avec la sauce piquante yéménite (Sahawiq).",
+    "ar": "لحم طري متبّل بالبهارات اليمنية التقليدية، يُقدَّم على أرز مندي معطّر تعلوه شرائح البصل واللوز والزبيب. يُقدَّم مع السحاوق اليمني."
+   },
+   "story": {
+    "en": "Born in Hadramaut: lamb and rice cooked together, the meat's juices falling into the fragrant rice below.",
+    "fr": "Née dans l’Hadramaout : l’agneau et le riz cuisent ensemble, les sucs de la viande parfumant le riz en dessous.",
+    "ar": "أصله من حضرموت: يُطهى اللحم والأرز معًا، فتتساقط عصارة اللحم على الأرز المعطّر تحته."
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "MAN-dee",
+    "fr": "MANN-di",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000017",
+     "name": {
+      "en": "Size",
+      "fr": "Taille",
+      "ar": "الحجم"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000051",
+       "name": {
+        "en": "Single",
+        "fr": "Simple",
+        "ar": "فردي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000052",
+       "name": {
+        "en": "Double",
+        "fr": "Double",
+        "ar": "مزدوج"
+       },
+       "maxQty": 1,
+       "deltaCents": 840,
+       "sortOrder": 20
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000018",
+     "name": {
+      "en": "Extra toppings",
+      "fr": "Garnitures supplémentaires",
+      "ar": "إضافات علوية"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 20,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000053",
+       "name": {
+        "en": "Fried Onions",
+        "fr": "Oignons frits",
+        "ar": "بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000054",
+       "name": {
+        "en": "Sliced Almonds",
+        "fr": "Amandes effilées",
+        "ar": "لوز شرائح"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000055",
+       "name": {
+        "en": "Raisins",
+        "fr": "Raisins secs",
+        "ar": "زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000019",
+     "name": {
+      "en": "Remove toppings",
+      "fr": "Retirer des garnitures",
+      "ar": "إزالة إضافات"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 30,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000056",
+       "name": {
+        "en": "No Almonds",
+        "fr": "Sans amandes",
+        "ar": "بدون لوز"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000057",
+       "name": {
+        "en": "No Fried Onions",
+        "fr": "Sans oignons frits",
+        "ar": "بدون بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000058",
+       "name": {
+        "en": "No Raisins",
+        "fr": "Sans raisins secs",
+        "ar": "بدون زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000020",
+     "name": {
+      "en": "Extra Sahawiq (hot sauce)",
+      "fr": "Sahawiq supplémentaire (sauce piquante)",
+      "ar": "سحاوق إضافي (صلصة حارة)"
+     },
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "sortOrder": 40,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000059",
+       "name": {
+        "en": "Extra Sahawiq",
+        "fr": "Sahawiq supplémentaire",
+        "ar": "سحاوق إضافي"
+       },
+       "maxQty": 10,
+       "deltaCents": 95,
+       "sortOrder": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000121",
+   "slug": "haneeth-lamb",
+   "category": "mains",
+   "priceCents": 2755,
+   "available": true,
+   "sortOrder": 240,
+   "image": "assets/dishes/haneeth-lamb.jpg",
+   "name": {
+    "en": "Haneeth Lamb",
     "fr": "Haneeth d’agneau",
     "ar": "حنيذ لحم"
    },
    "description": {
-    "en": "Lamb slow-roasted on the bone, simply seasoned.",
-    "fr": "Agneau rôti lentement sur l’os, simplement assaisonné.",
-    "ar": "لحم ضأن يُشوى على العظم على مهل، بتتبيلة بسيطة."
+    "en": "Slow-roasted, tender lamb served with aromatic basmati rice, topped with onions, almonds, and raisins. Served with Yemeni hot sauce (Sahawiq).",
+    "fr": "Agneau tendre rôti lentement, servi avec un riz basmati aromatique, garni d’oignons, d’amandes et de raisins secs. Servi avec la sauce piquante yéménite (Sahawiq).",
+    "ar": "لحم طري مشوي على مهل، يُقدَّم مع أرز بسمتي عطري تعلوه شرائح البصل واللوز والزبيب. يُقدَّم مع السحاوق اليمني."
    },
    "story": {
     "en": "Lamb roasted slowly in a sealed oven until it falls off the bone, seasoned simply so the meat speaks.",
@@ -459,33 +1824,547 @@
     "ar": "لحم يُشوى ببطء في فرن مغلق حتى ينفصل عن العظم، بتتبيلة بسيطة تترك للحم طعمه."
    },
    "badge": {
-    "en": "Traditional",
-    "fr": "Traditionnel",
-    "ar": "تقليدي"
+    "en": "",
+    "fr": "",
+    "ar": ""
    },
    "say": {
     "en": "ha-NEETH",
     "fr": "ha-NIZ",
     "ar": ""
-   }
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000021",
+     "name": {
+      "en": "Size",
+      "fr": "Taille",
+      "ar": "الحجم"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000060",
+       "name": {
+        "en": "Single 250G",
+        "fr": "Simple 250 g",
+        "ar": "فردي 250 غرام"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000061",
+       "name": {
+        "en": "Double",
+        "fr": "Double",
+        "ar": "مزدوج"
+       },
+       "maxQty": 1,
+       "deltaCents": 840,
+       "sortOrder": 20
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000022",
+     "name": {
+      "en": "Extra toppings",
+      "fr": "Garnitures supplémentaires",
+      "ar": "إضافات علوية"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 20,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000062",
+       "name": {
+        "en": "Fried Onions",
+        "fr": "Oignons frits",
+        "ar": "بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000063",
+       "name": {
+        "en": "Sliced Almonds",
+        "fr": "Amandes effilées",
+        "ar": "لوز شرائح"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000064",
+       "name": {
+        "en": "Raisins",
+        "fr": "Raisins secs",
+        "ar": "زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000023",
+     "name": {
+      "en": "Remove toppings",
+      "fr": "Retirer des garnitures",
+      "ar": "إزالة إضافات"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 30,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000065",
+       "name": {
+        "en": "No Almonds",
+        "fr": "Sans amandes",
+        "ar": "بدون لوز"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000066",
+       "name": {
+        "en": "No Fried Onions",
+        "fr": "Sans oignons frits",
+        "ar": "بدون بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000067",
+       "name": {
+        "en": "No Raisins",
+        "fr": "Sans raisins secs",
+        "ar": "بدون زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      }
+     ]
+    }
+   ]
   },
   {
-   "id": "a7a10000-0000-4000-8000-000000000004",
-   "slug": "yemeni-fahsa",
-   "category": "traditional",
-   "priceCents": 1999,
+   "id": "a7a10000-0000-4000-8000-000000000122",
+   "slug": "family-lamb-mandi",
+   "category": "mains",
+   "priceCents": 6595,
    "available": true,
-   "sortOrder": 40,
-   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%D8%AE%D8%A8%D8%B2_%D9%85%D9%84%D9%88%D8%AD.jpg?width=900",
+   "sortOrder": 250,
+   "image": "assets/dishes/family-lamb-mandi.jpg",
    "name": {
-    "en": "Yemeni Fahsa",
-    "fr": "Fahsa yéménite",
-    "ar": "فحسة يمنية"
+    "en": "Family Lamb Mandi",
+    "fr": "Mandi d’agneau familial",
+    "ar": "مندي لحم عائلي"
    },
    "description": {
-    "en": "Shredded meat stew served bubbling, with bread for scooping.",
-    "fr": "Ragoût de viande effilochée servi bouillant, avec du pain pour saucer.",
-    "ar": "مرق لحم مفتّت يُقدَّم وهو يفور، ومعه خبز تغرف به."
+    "en": "A generous family-sized serving of tender, aromatic Mandi lamb over fragrant rice, topped with onions, almonds, and raisins. Served with Yemeni hot sauce (Sahawiq).",
+    "fr": "Une généreuse portion familiale d’agneau Mandi tendre et parfumé sur un riz parfumé, garni d’oignons, d’amandes et de raisins secs. Servi avec la sauce piquante yéménite (Sahawiq).",
+    "ar": "حصة عائلية سخية من لحم المندي الطري المعطّر على أرز معطّر، تعلوه شرائح البصل واللوز والزبيب. تُقدَّم مع السحاوق اليمني."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000024",
+     "name": {
+      "en": "Size",
+      "fr": "Taille",
+      "ar": "الحجم"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000068",
+       "name": {
+        "en": "Small 2–3",
+        "fr": "Petit 2–3",
+        "ar": "صغير 2–3"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000069",
+       "name": {
+        "en": "Large 5–6",
+        "fr": "Grand 5–6",
+        "ar": "كبير 5–6"
+       },
+       "maxQty": 1,
+       "deltaCents": 6000,
+       "sortOrder": 20
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000025",
+     "name": {
+      "en": "Extra toppings",
+      "fr": "Garnitures supplémentaires",
+      "ar": "إضافات علوية"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 20,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000070",
+       "name": {
+        "en": "Fried Onions",
+        "fr": "Oignons frits",
+        "ar": "بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000071",
+       "name": {
+        "en": "Sliced Almonds",
+        "fr": "Amandes effilées",
+        "ar": "لوز شرائح"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000072",
+       "name": {
+        "en": "Raisins",
+        "fr": "Raisins secs",
+        "ar": "زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000026",
+     "name": {
+      "en": "Remove toppings",
+      "fr": "Retirer des garnitures",
+      "ar": "إزالة إضافات"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 30,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000073",
+       "name": {
+        "en": "No Almonds",
+        "fr": "Sans amandes",
+        "ar": "بدون لوز"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000074",
+       "name": {
+        "en": "No Fried Onions",
+        "fr": "Sans oignons frits",
+        "ar": "بدون بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000075",
+       "name": {
+        "en": "No Raisins",
+        "fr": "Sans raisins secs",
+        "ar": "بدون زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000027",
+     "name": {
+      "en": "Extra Sahawiq (hot sauce)",
+      "fr": "Sahawiq supplémentaire (sauce piquante)",
+      "ar": "سحاوق إضافي (صلصة حارة)"
+     },
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "sortOrder": 40,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000076",
+       "name": {
+        "en": "Extra Sahawiq",
+        "fr": "Sahawiq supplémentaire",
+        "ar": "سحاوق إضافي"
+       },
+       "maxQty": 10,
+       "deltaCents": 95,
+       "sortOrder": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000123",
+   "slug": "family-mix-mandi",
+   "category": "mains",
+   "priceCents": 5395,
+   "available": true,
+   "sortOrder": 260,
+   "image": "assets/dishes/family-mix-mandi.jpg",
+   "name": {
+    "en": "Family Mix Mandi",
+    "fr": "Mandi mixte familial",
+    "ar": "مندي مشكّل عائلي"
+   },
+   "description": {
+    "en": "A generous family-sized platter of Mandi lamb and chicken served over fragrant rice, topped with onions, almonds, and raisins. Served with Yemeni hot sauce (Sahawiq).",
+    "fr": "Un généreux plat familial d’agneau et de poulet Mandi servi sur un riz parfumé, garni d’oignons, d’amandes et de raisins secs. Servi avec la sauce piquante yéménite (Sahawiq).",
+    "ar": "صحن عائلي سخي من لحم ودجاج المندي على أرز معطّر، تعلوه شرائح البصل واللوز والزبيب. يُقدَّم مع السحاوق اليمني."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000028",
+     "name": {
+      "en": "Size",
+      "fr": "Taille",
+      "ar": "الحجم"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000077",
+       "name": {
+        "en": "Small 2–3",
+        "fr": "Petit 2–3",
+        "ar": "صغير 2–3"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000078",
+       "name": {
+        "en": "Large 5–6",
+        "fr": "Grand 5–6",
+        "ar": "كبير 5–6"
+       },
+       "maxQty": 1,
+       "deltaCents": 5160,
+       "sortOrder": 20
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000029",
+     "name": {
+      "en": "Extra toppings",
+      "fr": "Garnitures supplémentaires",
+      "ar": "إضافات علوية"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 20,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000079",
+       "name": {
+        "en": "Fried Onions",
+        "fr": "Oignons frits",
+        "ar": "بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000080",
+       "name": {
+        "en": "Sliced Almonds",
+        "fr": "Amandes effilées",
+        "ar": "لوز شرائح"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000081",
+       "name": {
+        "en": "Raisins",
+        "fr": "Raisins secs",
+        "ar": "زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000030",
+     "name": {
+      "en": "Remove toppings",
+      "fr": "Retirer des garnitures",
+      "ar": "إزالة إضافات"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 30,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000082",
+       "name": {
+        "en": "No Almonds",
+        "fr": "Sans amandes",
+        "ar": "بدون لوز"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000083",
+       "name": {
+        "en": "No Fried Onions",
+        "fr": "Sans oignons frits",
+        "ar": "بدون بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000084",
+       "name": {
+        "en": "No Raisins",
+        "fr": "Sans raisins secs",
+        "ar": "بدون زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000031",
+     "name": {
+      "en": "Extra Sahawiq (hot sauce)",
+      "fr": "Sahawiq supplémentaire (sauce piquante)",
+      "ar": "سحاوق إضافي (صلصة حارة)"
+     },
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "sortOrder": 40,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000085",
+       "name": {
+        "en": "Extra Sahawiq",
+        "fr": "Sahawiq supplémentaire",
+        "ar": "سحاوق إضافي"
+       },
+       "maxQty": 10,
+       "deltaCents": 95,
+       "sortOrder": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000124",
+   "slug": "fahsa",
+   "category": "mains",
+   "priceCents": 2275,
+   "available": true,
+   "sortOrder": 270,
+   "image": "assets/dishes/fahsa.jpg",
+   "name": {
+    "en": "Fahsa",
+    "fr": "Fahsa",
+    "ar": "فحسة"
+   },
+   "description": {
+    "en": "A traditional Yemeni dish of tender meat cooked with garlic, tomatoes, cumin, and aromatic spices. Served hot with pita bread.",
+    "fr": "Un plat yéménite traditionnel de viande tendre cuisinée avec ail, tomates, cumin et épices aromatiques. Servi bouillant avec pain pita.",
+    "ar": "طبق يمني تقليدي من لحم طري يُطهى مع الثوم والطماطم والكمون والبهارات العطرية. يُقدَّم ساخناً يفور مع خبز بيتا."
    },
    "story": {
     "en": "A shredded-meat stew served sizzling in a stone pot, eaten by scooping it up with warm bread.",
@@ -501,25 +2380,88 @@
     "en": "FAH-sah",
     "fr": "FAH-sa",
     "ar": ""
-   }
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000032",
+     "name": {
+      "en": "Add bread",
+      "fr": "Ajouter du pain",
+      "ar": "إضافة خبز"
+     },
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000086",
+       "name": {
+        "en": "Yemeni Bread",
+        "fr": "Pain yéménite",
+        "ar": "خبز يمني"
+       },
+       "maxQty": 1,
+       "deltaCents": 345,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000087",
+       "name": {
+        "en": "Pita Bread",
+        "fr": "Pain pita",
+        "ar": "خبز بيتا"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000033",
+     "name": {
+      "en": "Extra Sahawiq (hot sauce)",
+      "fr": "Sahawiq supplémentaire (sauce piquante)",
+      "ar": "سحاوق إضافي (صلصة حارة)"
+     },
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "sortOrder": 20,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000088",
+       "name": {
+        "en": "Extra Sahawiq",
+        "fr": "Sahawiq supplémentaire",
+        "ar": "سحاوق إضافي"
+       },
+       "maxQty": 10,
+       "deltaCents": 95,
+       "sortOrder": 10
+      }
+     ]
+    }
+   ]
   },
   {
-   "id": "a7a10000-0000-4000-8000-000000000005",
-   "slug": "yemeni-saltah",
-   "category": "traditional",
-   "priceCents": 1799,
+   "id": "a7a10000-0000-4000-8000-000000000125",
+   "slug": "salta",
+   "category": "mains",
+   "priceCents": 2275,
    "available": true,
-   "sortOrder": 50,
-   "image": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=80",
+   "sortOrder": 280,
+   "image": "assets/dishes/salta.jpg",
    "name": {
-    "en": "Yemeni Saltah",
-    "fr": "Saltah yéménite",
-    "ar": "سلتة يمنية"
+    "en": "Salta",
+    "fr": "Salta",
+    "ar": "سلتة"
    },
    "description": {
-    "en": "A hot stew finished with whipped fenugreek, eaten with bread.",
-    "fr": "Un ragoût chaud nappé de fenugrec fouetté, à manger avec du pain.",
-    "ar": "مرق ساخن تعلوه الحلبة المخفوقة، يؤكل بالخبز."
+    "en": "A classic Yemeni stew made with broth, fenugreek, potatoes, zucchini, and bell peppers, served sizzling in a traditional clay pot with pita bread.",
+    "fr": "Un ragoût yéménite classique au bouillon, fenugrec, pommes de terre, courgettes et poivrons, servi bouillant dans un pot en terre traditionnel avec pain pita.",
+    "ar": "مرق يمني كلاسيكي بالمرق والحلبة والبطاطس والكوسا والفلفل الرومي، يُقدَّم وهو يفور في مقلى فخاري تقليدي مع خبز بيتا."
    },
    "story": {
     "en": "Often called Yemen’s national dish: a bubbling stew topped with whipped fenugreek, the table’s centrepiece.",
@@ -535,30 +2477,68 @@
     "en": "SAL-tah",
     "fr": "SAL-ta",
     "ar": ""
-   }
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000034",
+     "name": {
+      "en": "Add bread",
+      "fr": "Ajouter du pain",
+      "ar": "إضافة خبز"
+     },
+     "required": false,
+     "min": 0,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000089",
+       "name": {
+        "en": "Yemeni Bread",
+        "fr": "Pain yéménite",
+        "ar": "خبز يمني"
+       },
+       "maxQty": 1,
+       "deltaCents": 345,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000090",
+       "name": {
+        "en": "Pita Bread",
+        "fr": "Pain pita",
+        "ar": "خبز بيتا"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      }
+     ]
+    }
+   ]
   },
   {
-   "id": "a7a10000-0000-4000-8000-000000000006",
-   "slug": "sahawiq-fresh-bread",
-   "category": "sides",
-   "priceCents": 599,
+   "id": "a7a10000-0000-4000-8000-000000000126",
+   "slug": "mandi-rice",
+   "category": "mains",
+   "priceCents": 835,
    "available": true,
-   "sortOrder": 60,
-   "image": "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=900&q=80",
+   "sortOrder": 290,
+   "image": "assets/dishes/mandi-rice.jpg",
    "name": {
-    "en": "Sahawiq & Fresh Bread",
-    "fr": "Sahawiq et pain frais",
-    "ar": "سحاوق وخبز طازج"
+    "en": "Mandi Rice",
+    "fr": "Riz Mandi",
+    "ar": "أرز مندي"
    },
    "description": {
-    "en": "Warm bread with fresh chilli, tomato and garlic relish.",
-    "fr": "Pain chaud et sauce fraîche au piment, tomate et ail.",
-    "ar": "خبز دافئ مع صلصة طازجة من الفلفل والطماطم والثوم."
+    "en": "Fragrant Yemeni-style Mandi rice topped with onions, almonds, and raisins.",
+    "fr": "Riz Mandi parfumé à la yéménite, garni d’oignons, d’amandes et de raisins secs.",
+    "ar": "أرز مندي معطّر على الطريقة اليمنية تعلوه شرائح البصل واللوز والزبيب."
    },
    "story": {
-    "en": "A fresh chilli, tomato and garlic relish that sits beside nearly every Yemeni meal, made for tearing bread into.",
-    "fr": "Une sauce fraîche de piment, tomate et ail présente à presque tous les repas yéménites, faite pour y tremper le pain.",
-    "ar": "صلصة طازجة من الفلفل والطماطم والثوم، لا تكاد تغيب عن وجبة يمنية، ويُغمس فيها الخبز."
+    "en": "",
+    "fr": "",
+    "ar": ""
    },
    "badge": {
     "en": "",
@@ -566,33 +2546,212 @@
     "ar": ""
    },
    "say": {
-    "en": "sa-HA-wik",
-    "fr": "sa-HA-wik",
+    "en": "",
+    "fr": "",
     "ar": ""
-   }
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000035",
+     "name": {
+      "en": "Size",
+      "fr": "Taille",
+      "ar": "الحجم"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000091",
+       "name": {
+        "en": "Single",
+        "fr": "Simple",
+        "ar": "فردي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000092",
+       "name": {
+        "en": "Double",
+        "fr": "Double",
+        "ar": "مزدوج"
+       },
+       "maxQty": 1,
+       "deltaCents": 240,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000093",
+       "name": {
+        "en": "Family Small (2–3)",
+        "fr": "Familial petit (2–3)",
+        "ar": "عائلي صغير (2–3)"
+       },
+       "maxQty": 1,
+       "deltaCents": 960,
+       "sortOrder": 30
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000094",
+       "name": {
+        "en": "Family Large (4–5)",
+        "fr": "Familial grand (4–5)",
+        "ar": "عائلي كبير (4–5)"
+       },
+       "maxQty": 1,
+       "deltaCents": 2760,
+       "sortOrder": 40
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000036",
+     "name": {
+      "en": "Extra toppings",
+      "fr": "Garnitures supplémentaires",
+      "ar": "إضافات علوية"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 20,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000095",
+       "name": {
+        "en": "Fried Onions",
+        "fr": "Oignons frits",
+        "ar": "بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000096",
+       "name": {
+        "en": "Sliced Almonds",
+        "fr": "Amandes effilées",
+        "ar": "لوز شرائح"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000097",
+       "name": {
+        "en": "Raisins",
+        "fr": "Raisins secs",
+        "ar": "زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 95,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000037",
+     "name": {
+      "en": "Remove toppings",
+      "fr": "Retirer des garnitures",
+      "ar": "إزالة إضافات"
+     },
+     "required": false,
+     "min": 0,
+     "max": 3,
+     "sortOrder": 30,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000098",
+       "name": {
+        "en": "No Almonds",
+        "fr": "Sans amandes",
+        "ar": "بدون لوز"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000099",
+       "name": {
+        "en": "No Fried Onions",
+        "fr": "Sans oignons frits",
+        "ar": "بدون بصل مقلي"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000100",
+       "name": {
+        "en": "No Raisins",
+        "fr": "Sans raisins secs",
+        "ar": "بدون زبيب"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      }
+     ]
+    },
+    {
+     "id": "a7a20000-0000-4000-8000-000000000038",
+     "name": {
+      "en": "Extra Sahawiq (hot sauce)",
+      "fr": "Sahawiq supplémentaire (sauce piquante)",
+      "ar": "سحاوق إضافي (صلصة حارة)"
+     },
+     "required": false,
+     "min": 0,
+     "max": 10,
+     "sortOrder": 40,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000101",
+       "name": {
+        "en": "Extra Sahawiq",
+        "fr": "Sahawiq supplémentaire",
+        "ar": "سحاوق إضافي"
+       },
+       "maxQty": 10,
+       "deltaCents": 95,
+       "sortOrder": 10
+      }
+     ]
+    }
+   ]
   },
   {
-   "id": "a7a10000-0000-4000-8000-000000000007",
-   "slug": "hummus",
-   "category": "sides",
-   "priceCents": 799,
+   "id": "a7a10000-0000-4000-8000-000000000127",
+   "slug": "tandoori-sea-bass",
+   "category": "mains",
+   "priceCents": 3595,
    "available": true,
-   "sortOrder": 70,
-   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/HummusLebanese.jpg?width=900",
+   "sortOrder": 300,
+   "image": "assets/dishes/tandoori-sea-bass.jpg",
    "name": {
-    "en": "Hummus",
-    "fr": "Houmous",
-    "ar": "حمّص"
+    "en": "Tandoori Sea Bass",
+    "fr": "Bar au tandoor",
+    "ar": "سيباس بالتنور"
    },
    "description": {
-    "en": "Smooth chickpea purée with olive oil.",
-    "fr": "Purée de pois chiches onctueuse à l’huile d’olive.",
-    "ar": "حمّص ناعم مهروس بزيت الزيتون."
+    "en": "Sea bass cooked in a traditional tandoor oven for a smoky, flavorful finish. Served with Yemeni bread and homemade cheese hot sauce.",
+    "fr": "Bar cuit dans un four tandoor traditionnel, à la finition fumée et savoureuse. Servi avec pain yéménite et sauce piquante au fromage maison.",
+    "ar": "سمك سيباس يُطهى في فرن تنور تقليدي لنكهة مدخّنة غنية. يُقدَّم مع خبز يمني وصلصة جبن حارة منزلية."
    },
    "story": {
-    "en": "A dish many cuisines share, here a gentle starter to the table beside the Yemeni plates.",
-    "fr": "Un plat que se partagent bien des cuisines ; ici, une entrée douce aux côtés des plats yéménites.",
-    "ar": "طبق تعرفه مطابخ كثيرة، وهو هنا مقبّلة خفيفة إلى جانب الأطباق اليمنية."
+    "en": "",
+    "fr": "",
+    "ar": ""
    },
    "badge": {
     "en": "",
@@ -600,33 +2759,33 @@
     "ar": ""
    },
    "say": {
-    "en": "HOOM-moos",
-    "fr": "HOU-mous",
+    "en": "",
+    "fr": "",
     "ar": ""
    }
   },
   {
-   "id": "a7a10000-0000-4000-8000-000000000008",
-   "slug": "adeni-chai",
-   "category": "drinks",
-   "priceCents": 399,
+   "id": "a7a10000-0000-4000-8000-000000000128",
+   "slug": "tuna-salta",
+   "category": "mains",
+   "priceCents": 2275,
    "available": true,
-   "sortOrder": 80,
-   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Chai_In_Sakora.jpg?width=900",
+   "sortOrder": 310,
+   "image": "",
    "name": {
-    "en": "Adeni Chai",
-    "fr": "Thé adéni",
-    "ar": "شاي عدني"
+    "en": "Tuna Salta",
+    "fr": "Salta au thon",
+    "ar": "سلتة تونة"
    },
    "description": {
-    "en": "Black tea brewed with milk and warm spices.",
-    "fr": "Thé noir infusé au lait et aux épices douces.",
-    "ar": "شاي أسود يُطبخ مع الحليب والبهارات الدافئة."
+    "en": "Slow-cooked tuna stewed in signature Yemeni spices.",
+    "fr": "Thon mijoté lentement dans les épices yéménites signature.",
+    "ar": "تونة تُطهى على مهل في بهارات يمنية مميزة."
    },
    "story": {
-    "en": "Aden’s tea: strong black tea with milk and warm spices, the way the port city starts and ends a meal.",
-    "fr": "Le thé d’Aden : un thé noir corsé au lait et aux épices douces, comme on commence et finit un repas dans la ville portuaire.",
-    "ar": "شاي عدن: شاي أسود ثقيل بالحليب والبهارات الدافئة، يُشرب في عدن قبل الأكل وبعده."
+    "en": "",
+    "fr": "",
+    "ar": ""
    },
    "badge": {
     "en": "",
@@ -634,28 +2793,410 @@
     "ar": ""
    },
    "say": {
-    "en": "AH-deh-nee chai",
-    "fr": "A-dé-ni tchaï",
+    "en": "",
+    "fr": "",
     "ar": ""
    }
   },
   {
-   "id": "a7a10000-0000-4000-8000-000000000009",
-   "slug": "fresh-mango-juice",
-   "category": "drinks",
-   "priceCents": 549,
+   "id": "a7a10000-0000-4000-8000-000000000129",
+   "slug": "yemeni-style-shrimp",
+   "category": "mains",
+   "priceCents": 2875,
    "available": true,
-   "sortOrder": 90,
-   "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mango_juice.JPG?width=900",
+   "sortOrder": 320,
+   "image": "assets/dishes/yemeni-style-shrimp.jpg",
    "name": {
-    "en": "Fresh Mango Juice",
-    "fr": "Jus de mangue frais",
-    "ar": "عصير مانجو طازج"
+    "en": "Yemeni Style Shrimp",
+    "fr": "Crevettes à la yéménite",
+    "ar": "جمبري على الطريقة اليمنية"
    },
    "description": {
-    "en": "Ripe mango, pressed and served cold.",
-    "fr": "Mangue mûre pressée, servie bien froide.",
-    "ar": "مانجو ناضجة تُعصر وتُقدَّم باردة."
+    "en": "Rich and flavorful shrimp stew served sizzling in a clay pot, paired with Yemeni bread.",
+    "fr": "Ragoût de crevettes riche et savoureux, servi bouillant dans un pot en terre, accompagné de pain yéménite.",
+    "ar": "مرق جمبري غني ولذيذ يُقدَّم وهو يفور في مقلى فخاري، مع خبز يمني."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000130",
+   "slug": "chicken-mandi-burrito",
+   "category": "burritos",
+   "priceCents": 1435,
+   "available": true,
+   "sortOrder": 330,
+   "image": "assets/dishes/chicken-mandi-burrito.jpg",
+   "name": {
+    "en": "Chicken Mandi Burrito",
+    "fr": "Burrito Mandi au poulet",
+    "ar": "بوريتو مندي بالدجاج"
+   },
+   "description": {
+    "en": "A warm tortilla filled with chicken, Mandi rice, sweet corn, fried onions, tomatoes, and lettuce, topped with burrito sauce.",
+    "fr": "Une tortilla chaude garnie de poulet, de riz Mandi, de maïs doux, d’oignons frits, de tomates et de laitue, nappée de sauce burrito.",
+    "ar": "تورتيلا دافئة محشوة بالدجاج وأرز المندي والذرة الحلوة والبصل المقلي والطماطم والخس، تعلوها صلصة البوريتو."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000131",
+   "slug": "lamb-mandi-burrito",
+   "category": "burritos",
+   "priceCents": 1915,
+   "available": true,
+   "sortOrder": 340,
+   "image": "assets/dishes/lamb-mandi-burrito.jpg",
+   "name": {
+    "en": "Lamb Mandi Burrito",
+    "fr": "Burrito Mandi à l’agneau",
+    "ar": "بوريتو مندي باللحم"
+   },
+   "description": {
+    "en": "A warm tortilla filled with lamb, Mandi rice, sweet corn, fried onions, tomatoes, and lettuce, topped with burrito sauce.",
+    "fr": "Une tortilla chaude garnie d’agneau, de riz Mandi, de maïs doux, d’oignons frits, de tomates et de laitue, nappée de sauce burrito.",
+    "ar": "تورتيلا دافئة محشوة باللحم وأرز المندي والذرة الحلوة والبصل المقلي والطماطم والخس، تعلوها صلصة البوريتو."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000132",
+   "slug": "shrimp-mandi-burrito",
+   "category": "burritos",
+   "priceCents": 2035,
+   "available": true,
+   "sortOrder": 350,
+   "image": "",
+   "name": {
+    "en": "Shrimp Mandi Burrito",
+    "fr": "Burrito Mandi aux crevettes",
+    "ar": "بوريتو مندي بالجمبري"
+   },
+   "description": {
+    "en": "A warm tortilla filled with shrimp, Mandi rice, sweet corn, fried onions, tomatoes, and lettuce, topped with burrito sauce.",
+    "fr": "Une tortilla chaude garnie de crevettes, de riz Mandi, de maïs doux, d’oignons frits, de tomates et de laitue, nappée de sauce burrito.",
+    "ar": "تورتيلا دافئة محشوة بالجمبري وأرز المندي والذرة الحلوة والبصل المقلي والطماطم والخس، تعلوها صلصة البوريتو."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000133",
+   "slug": "masoub",
+   "category": "desserts",
+   "priceCents": 1195,
+   "available": true,
+   "sortOrder": 360,
+   "image": "assets/dishes/masoub.jpg",
+   "name": {
+    "en": "Ma'soub",
+    "fr": "Ma’soub",
+    "ar": "معصوب"
+   },
+   "description": {
+    "en": "A traditional Yemeni dessert made with ripe bananas, ground flatbread, and cream, finished with a drizzle of honey.",
+    "fr": "Un dessert yéménite traditionnel de bananes mûres, de pain plat émietté et de crème, fini d’un filet de miel.",
+    "ar": "حلوى يمنية تقليدية من الموز الناضج والخبز المفتّت والقشطة، تُختم برشّة عسل."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000039",
+     "name": {
+      "en": "Extra",
+      "fr": "Supplément",
+      "ar": "إضافة"
+     },
+     "required": false,
+     "min": 0,
+     "max": 2,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000102",
+       "name": {
+        "en": "Cream (Qishta)",
+        "fr": "Crème (Qishta)",
+        "ar": "قشطة"
+       },
+       "maxQty": 1,
+       "deltaCents": 145,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000103",
+       "name": {
+        "en": "Honey",
+        "fr": "Miel",
+        "ar": "عسل"
+       },
+       "maxQty": 1,
+       "deltaCents": 145,
+       "sortOrder": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000134",
+   "slug": "date-fatteh",
+   "category": "desserts",
+   "priceCents": 1195,
+   "available": true,
+   "sortOrder": 370,
+   "image": "assets/dishes/date-fatteh.jpg",
+   "name": {
+    "en": "Date Fatteh",
+    "fr": "Fatteh aux dattes",
+    "ar": "فتة تمر"
+   },
+   "description": {
+    "en": "A traditional Yemeni dessert combining dates and pieces of Yemeni bread with butter and vegetable oil, finished with black seeds.",
+    "fr": "Un dessert yéménite traditionnel mariant dattes et morceaux de pain yéménite au beurre et à l’huile végétale, fini aux graines noires.",
+    "ar": "حلوى يمنية تقليدية تجمع التمر وقطع الخبز اليمني مع الزبدة والزيت النباتي، تُختم بحبة البركة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000040",
+     "name": {
+      "en": "Extra",
+      "fr": "Supplément",
+      "ar": "إضافة"
+     },
+     "required": false,
+     "min": 0,
+     "max": 2,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000104",
+       "name": {
+        "en": "Cream (Qishta)",
+        "fr": "Crème (Qishta)",
+        "ar": "قشطة"
+       },
+       "maxQty": 1,
+       "deltaCents": 145,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000105",
+       "name": {
+        "en": "Honey",
+        "fr": "Miel",
+        "ar": "عسل"
+       },
+       "maxQty": 1,
+       "deltaCents": 145,
+       "sortOrder": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000135",
+   "slug": "areeka",
+   "category": "desserts",
+   "priceCents": 1795,
+   "available": true,
+   "sortOrder": 380,
+   "image": "assets/dishes/areeka.jpg",
+   "name": {
+    "en": "Areeka",
+    "fr": "Areeka",
+    "ar": "عريكة"
+   },
+   "description": {
+    "en": "Rich date bread pudding topped with smooth white cream, black seeds, toasted almonds, and sweet golden honey.",
+    "fr": "Riche pudding de pain aux dattes, nappé d’une crème blanche onctueuse, de graines noires, d’amandes grillées et de miel doré.",
+    "ar": "بودينغ خبز بالتمر غنيّ تعلوه قشطة بيضاء ناعمة وحبة البركة ولوز محمّص وعسل ذهبي."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000136",
+   "slug": "knafeh",
+   "category": "desserts",
+   "priceCents": 1795,
+   "available": true,
+   "sortOrder": 390,
+   "image": "assets/dishes/knafeh.jpg",
+   "name": {
+    "en": "Knafeh",
+    "fr": "Knafeh",
+    "ar": "كنافة"
+   },
+   "description": {
+    "en": "Crispy spun pastry soaked in fragrant sugar syrup and layered with rich, gooey cheese.",
+    "fr": "Pâte filée croustillante imbibée d’un sirop parfumé, en couches avec un fromage riche et fondant.",
+    "ar": "عجينة شعيرية مقرمشة منقوعة في قطر معطّر وطبقات من جبن غني ذائب."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000137",
+   "slug": "signature-mocktail",
+   "category": "beverages",
+   "priceCents": 1195,
+   "available": true,
+   "sortOrder": 400,
+   "image": "assets/dishes/signature-mocktail.jpg",
+   "name": {
+    "en": "Signature Mocktail",
+    "fr": "Mocktail signature",
+    "ar": "موكتيل مميز"
+   },
+   "description": {
+    "en": "A refreshing blend of mango, apple, banana, date paste, condensed milk, and almond.",
+    "fr": "Un mélange rafraîchissant de mangue, de pomme, de banane, de pâte de dattes, de lait concentré et d’amande.",
+    "ar": "مزيج منعش من المانجو والتفاح والموز ومعجون التمر والحليب المكثّف واللوز."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000138",
+   "slug": "mango-juice",
+   "category": "beverages",
+   "priceCents": 1195,
+   "available": true,
+   "sortOrder": 410,
+   "image": "assets/dishes/mango-juice.jpg",
+   "name": {
+    "en": "Mango Juice",
+    "fr": "Jus de mangue",
+    "ar": "عصير مانجو"
+   },
+   "description": {
+    "en": "Sweet, refreshing mango juice prepared Yemeni style.",
+    "fr": "Jus de mangue doux et rafraîchissant, préparé à la yéménite.",
+    "ar": "عصير مانجو حلو ومنعش يُحضَّر على الطريقة اليمنية."
    },
    "story": {
     "en": "Mangoes ripen along Yemen’s Red Sea plain, the Tihama, and are pressed into a cool, sweet drink.",
@@ -670,6 +3211,246 @@
    "say": {
     "en": "",
     "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000139",
+   "slug": "lemon-mint-juice",
+   "category": "beverages",
+   "priceCents": 1195,
+   "available": true,
+   "sortOrder": 420,
+   "image": "assets/dishes/lemon-mint-juice.jpg",
+   "name": {
+    "en": "Lemon & Mint Juice",
+    "fr": "Jus citron-menthe",
+    "ar": "عصير ليمون ونعناع"
+   },
+   "description": {
+    "en": "A refreshing blend of lemon and mint with a bright, zesty flavor.",
+    "fr": "Un mélange rafraîchissant de citron et de menthe, au goût vif et zesté.",
+    "ar": "مزيج منعش من الليمون والنعناع بنكهة زاهية وحمضية."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000140",
+   "slug": "ayran-yogurt-drink",
+   "category": "beverages",
+   "priceCents": 395,
+   "available": true,
+   "sortOrder": 430,
+   "image": "assets/dishes/ayran-yogurt-drink.jpg",
+   "name": {
+    "en": "Ayran Yogurt Drink",
+    "fr": "Ayran (boisson au yaourt)",
+    "ar": "عيران (شراب زبادي)"
+   },
+   "description": {
+    "en": "A traditional, refreshing yogurt drink served chilled.",
+    "fr": "Une boisson au yaourt traditionnelle et rafraîchissante, servie bien fraîche.",
+    "ar": "شراب زبادي تقليدي منعش يُقدَّم بارداً."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   }
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000141",
+   "slug": "soft-drinks",
+   "category": "beverages",
+   "priceCents": 295,
+   "available": true,
+   "sortOrder": 440,
+   "image": "assets/dishes/soft-drinks.jpg",
+   "name": {
+    "en": "Soft Drinks",
+    "fr": "Boissons gazeuses",
+    "ar": "مشروبات غازية"
+   },
+   "description": {
+    "en": "Choose from our selection of chilled soft drinks.",
+    "fr": "Choisissez parmi notre sélection de boissons gazeuses bien fraîches.",
+    "ar": "اختر من تشكيلتنا من المشروبات الغازية المبرّدة."
+   },
+   "story": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "options": [
+    {
+     "id": "a7a20000-0000-4000-8000-000000000041",
+     "name": {
+      "en": "Drink",
+      "fr": "Boisson",
+      "ar": "المشروب"
+     },
+     "required": true,
+     "min": 1,
+     "max": 1,
+     "sortOrder": 10,
+     "choices": [
+      {
+       "id": "a7a30000-0000-4000-8000-000000000106",
+       "name": {
+        "en": "Pepsi",
+        "fr": "Pepsi",
+        "ar": "Pepsi"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 10
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000107",
+       "name": {
+        "en": "Pepsi Zero",
+        "fr": "Pepsi Zero",
+        "ar": "Pepsi Zero"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 20
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000108",
+       "name": {
+        "en": "Coke",
+        "fr": "Coke",
+        "ar": "Coke"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 30
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000109",
+       "name": {
+        "en": "Coke Diet",
+        "fr": "Coke Diet",
+        "ar": "Coke Diet"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 40
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000110",
+       "name": {
+        "en": "7up",
+        "fr": "7up",
+        "ar": "7up"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 50
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000111",
+       "name": {
+        "en": "Crush Orange",
+        "fr": "Crush Orange",
+        "ar": "Crush Orange"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 60
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000112",
+       "name": {
+        "en": "Canada Dry",
+        "fr": "Canada Dry",
+        "ar": "Canada Dry"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 70
+      },
+      {
+       "id": "a7a30000-0000-4000-8000-000000000113",
+       "name": {
+        "en": "Fanta Orange",
+        "fr": "Fanta Orange",
+        "ar": "Fanta Orange"
+       },
+       "maxQty": 1,
+       "deltaCents": 0,
+       "sortOrder": 80
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a7a10000-0000-4000-8000-000000000008",
+   "slug": "adeni-chai",
+   "category": "beverages",
+   "priceCents": 475,
+   "available": true,
+   "sortOrder": 450,
+   "image": "assets/dishes/adeni-chai.jpg",
+   "name": {
+    "en": "Adeni Chai",
+    "fr": "Thé adéni",
+    "ar": "شاي عدني"
+   },
+   "description": {
+    "en": "Traditional Adeni tea brewed with black tea, milk, and aromatic Yemeni spices. Contains milk.",
+    "fr": "Thé adéni traditionnel infusé de thé noir, de lait et d’épices yéménites aromatiques. Contient du lait.",
+    "ar": "شاي عدني تقليدي يُطبخ من الشاي الأسود والحليب والبهارات اليمنية العطرية. يحتوي على الحليب."
+   },
+   "story": {
+    "en": "Aden’s tea: strong black tea with milk and warm spices, the way the port city starts and ends a meal.",
+    "fr": "Le thé d’Aden : un thé noir corsé au lait et aux épices douces, comme on commence et finit un repas dans la ville portuaire.",
+    "ar": "شاي عدن: شاي أسود ثقيل بالحليب والبهارات الدافئة، يُشرب في عدن قبل الأكل وبعده."
+   },
+   "badge": {
+    "en": "",
+    "fr": "",
+    "ar": ""
+   },
+   "say": {
+    "en": "AH-deh-nee chai",
+    "fr": "A-dé-ni tchaï",
     "ar": ""
    }
   }
