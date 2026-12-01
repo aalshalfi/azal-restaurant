@@ -110,12 +110,17 @@ const TEMPLATES = {
   ORDER_ACCEPTED(o, site) {
     const { code, branch } = orderHead(o);
     const t = timeOf(o.ready_by);
-    const body = eyebrow(`Order ${bdi(code)} · ${branch}`) + headline("The kitchen is preparing your order.")
-      + sub("Your order is accepted and on the stove.")
-      + (t ? timeRow("Ready by", escapeHtml(t)) : "")
+    // A scheduled order shows its own slot, with the day when it is not the day it was placed.
+    const sched = o.scheduled === true;
+    const when = sched && valid(o.placed_at) && !sameTorontoDay(o.ready_by, o.placed_at) ? dayOf(o.ready_by) + ", " + t : t;
+    const label = sched ? "Pickup" : "Ready by";
+    const body = eyebrow(`Order ${bdi(code)} · ${branch}`) + headline(sched ? "The kitchen accepted your order." : "The kitchen is preparing your order.")
+      + sub(sched ? "It will be ready for the time you chose." : "Your order is accepted and on the stove.")
+      + (t ? timeRow(label, escapeHtml(when)) : "")
       + codeBox(code, "") + button(trackHref(o, site), "Track your order");
-    return { subject: `AZAL order ${code}: ready by ${t || "soon"}`, preheader: `The kitchen accepted your order. Ready by ${t || "soon"}.`, body,
-      text: [`AZAL · Order ${code}`, "The kitchen is preparing your order.", t ? `Ready by: ${t}` : "", `Pickup code: ${code}`, `Track your order: ${trackHref(o, site)}`] };
+    const subj = t ? (sched ? `pickup ${when}` : `ready by ${t}`) : "accepted";
+    return { subject: `AZAL order ${code}: ${subj}`, preheader: `The kitchen accepted your order.${t ? " " + label + " " + when + "." : ""}`, body,
+      text: [`AZAL · Order ${code}`, sched ? "The kitchen accepted your order." : "The kitchen is preparing your order.", t ? `${label}: ${when}` : "", `Pickup code: ${code}`, `Track your order: ${trackHref(o, site)}`] };
   },
   // 3. Customer: ready at the counter.
   ORDER_READY(o, site) {

@@ -671,3 +671,16 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 3. Run the three live checks (step 5) with the 4242 test card and paste the `refund_requests` query below.
 
 **Result (Muse):**
+
+## #15 — Re-check the two #13 defects after 0035 (staging), then production goes back to the owner
+
+- **Status:** open. Staging needs no one's word. Production stays held for the owner's own word, as Muse recorded under #13 Part B.
+- **Runbook:** `docs/apply-0035.md`.
+- **Branch:** `claude/project-thread-ju0cdb` (new PR, after #144).
+- **What was fixed:** (1) every restaurant `NEW_ORDER` alert now carries the six-digit code and the full order, and alerts that failed with `render_order_code_required` in the last 6 hours are queued again once; (2) the accepted email waits 45 seconds for the kitchen's promised time, follows any change to it before sending, falls back to the checkout estimate, and shows the slot for a scheduled order.
+
+1. Apply 0035 on staging (step 1). Expected: 1, 0.
+2. Redeploy `email-sender` from `main` (step 2). Expected: 401 without the header, 200 with it.
+3. Re-run checks A and B (step 3). Expected: A, the alert row renders, with no `render_…` error; B, "ready by <time>", never "soon".
+
+**Result (Muse):**

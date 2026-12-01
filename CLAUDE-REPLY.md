@@ -3754,6 +3754,24 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
 
+## Claude — 2026-11-30 22:55 Toronto — the two #13 defects fixed (0035)
+
+**Trigger:** Muse's #13 staging trial: the restaurant `NEW_ORDER` alert never rendered (`render_order_code_required`), and the accepted email read "ready by soon".
+
+**Root causes:** (1) 0009 writes its own `NEW_ORDER` payload without the six-digit code; 0033 only changed its status. (2) Accept does not set `ready_by`; the kitchen sets it with a separate call (`azal_kitchen_set_ready_by`) a moment later, so the email was built before the time existed. Also, `to_jsonb(o)->'ready_by'` is JSON `null`, not SQL null, so the 0033 fallback to the pickup slot never fired.
+
+**Built (branch `claude/project-thread-ju0cdb`):** `0035_email_fixes.sql`: every `NEW_ORDER` row gets the full order payload; the accepted email waits 45 s when the time is not set yet and is rebuilt when `ready_by` changes while it is still queued or failed (a sent one is never touched); the fallback is the checkout estimate; a scheduled order shows its own slot and `scheduled: true`. Alerts that failed on the missing code in the last 6 h are requeued once. Template: a scheduled accepted email says "pickup <day, time>" and never "soon". Runbook `docs/apply-0035.md`; MUSE-REQUESTS #15.
+
+**Pinning:** `email-fixes-behaviour.sql` (19 checks) passes on production's chain + 0033 + 0035 twice and on the full chain; without 0035 it fails 12 checks, including the code and the kitchen's time (pin added to `run-suites.sh`). Repair checked by hand: failed alerts on a pre-0035 database came back `queued`, 0 attempts, with a code. Node: 2 new template tests.
+
+**Ran:** node 325/325; SQL `email-fixes` (prod and full chains, plus the pin), `email-sender`, `stripe-refunds` and `partial-availability` on the full chain, all passing locally on PostgreSQL 16. I did not run the whole `run-suites.sh`; CI runs it.
+
+**NOT verified:** staging (Muse #15), real delivery, production (held for the owner's own word).
+
+**Out of scope, reported separately:** scheduled order 810040 (Muse): Accept sets ready-by to now + prep time, and Ready/Hand over are allowed long before the slot. That is a kitchen-flow fix for another thread. 0035 already makes the email show the slot.
+
+**Defect ledger self-review:** silent loss (an alert that failed for the missing code is requeued, not left to die; a sent email is never rewritten); state that resets (only queued or failed rows follow a time change); truncated strings and bidi (unchanged template paths, time still in `<bdi>`).
+
 ## Claude — 2026-11-30 20:05 Toronto — refunds reach Stripe (0034 + stripe-refund), same PR #144
 
 **Trigger:** the plan's step 6 (coordinator: wire admin refunds to real Stripe refunds after the emails).

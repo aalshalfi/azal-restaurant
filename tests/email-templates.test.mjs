@@ -99,3 +99,16 @@ test("a scheduled order for another day names the day", () => {
   const m = renderEmail("ORDER_CONFIRMED", { ...order, asap: false, pickup_at: T(40, 0) }, { siteUrl: SITE });
   assert.ok(/Saturday, December 5, 4:00 PM/.test(m.html), "day shown");
 });
+
+test("accepted email: the kitchen's time; never 'ready by soon'", () => {
+  const m = renderEmail("ORDER_ACCEPTED", order, { siteUrl: SITE });
+  assert.match(m.subject, /ready by 4:05 PM$/);
+  const none = renderEmail("ORDER_ACCEPTED", { ...order, ready_by: null }, { siteUrl: SITE });
+  assert.ok(!/soon/.test(none.subject), none.subject);
+});
+
+test("accepted email for a scheduled order shows its slot and day", () => {
+  const m = renderEmail("ORDER_ACCEPTED", { ...order, scheduled: true, ready_by: T(35, 30) }, { siteUrl: SITE });
+  assert.match(m.subject, /pickup Saturday, December 5, 11:30 AM/);
+  assert.ok(m.html.includes("Pickup") && m.html.includes("The kitchen accepted your order."));
+});

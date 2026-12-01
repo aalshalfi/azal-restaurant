@@ -77,6 +77,8 @@ suite full-tracking     tests/sql/order-tracking-behaviour.sql  full
 suite prod-email-sender   tests/sql/email-sender-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0033
 suite full-email-sender   tests/sql/email-sender-behaviour.sql  full
 suite full-stripe-refunds tests/sql/stripe-refunds-behaviour.sql  full 0034
+suite prod-email-fixes    tests/sql/email-fixes-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0035
+suite full-email-fixes    tests/sql/email-fixes-behaviour.sql  full
 suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0032
 suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
@@ -189,6 +191,18 @@ elif grep -q 'FAIL  the cancel goes through (it used to stop at refund_requires_
   echo "PASS  without 0034, Management cannot cancel a Stripe-paid order (refund_requires_provider)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the refunds suite failed without 0034, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0035 the email-fixes suite must FAIL (alert has no code, accepted email has no time)"
+db=azal_suite_pin35
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/email-fixes-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the email-fixes suite passed WITHOUT 0035, so it does not pin the fixes"; fails=$((fails+1))
+elif grep -q 'FAIL  the alert carries the six-digit code' "$log" && grep -q 'FAIL  the accepted email now says the kitchen' "$log"; then
+  echo "PASS  without 0035, the restaurant alert has no order code and the accepted email misses the kitchen's time"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the email-fixes suite failed without 0035, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 
