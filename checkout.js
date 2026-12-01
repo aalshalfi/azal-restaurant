@@ -237,11 +237,11 @@
 
   const S = {
     en: { kicker: "TEST MODE", title: "Your order", text: "Payment is in test mode: use a test card below. No real money moves.",
-      guestName: "Your name", guestEmail: "Email for your receipt and points", phone: "Mobile number (so the kitchen can call you)", phoneMember: "Mobile for this order (so the kitchen can call you)", whoTitle: "How would you like to order?", whoSignIn: "Sign in", whoJoin: "Create an account", whoGuest: "Continue as guest", whoBack: "Have an account? Sign in instead", inSignInGo: "Sign in and continue", inJoinGo: "Create account and continue", inBack: "Back", inToJoin: "New here? Create an account", inToSignIn: "Have an account? Sign in", inWelcome: "You’re signed in. Your order is just as you left it.", inSentTitle: "Check your email", inSent: "We sent a confirmation link to {email}. Open it, then sign in here: your order stays open. Or continue as a guest.", inSentPaid: "We sent a confirmation link to {email}. Open it, then sign in: this order’s points join your account when you do.", inSignInNow: "I’ve confirmed: sign in", whoGuestNote: "As a guest you pay the same and get the same pickup. Points are for members: to collect this order’s points later, join with the same email.", joinBtn: "Join & collect these points", e_phone: "Please check your mobile number (10 digits, or + and country code).", e_phone_required: "Please add your mobile number.", e_invalid_phone: "Please check your mobile number (10 digits, or + and country code).", signedAs: "Ordering as {email}",
+      guestName: "Your name", guestEmail: "Email for your receipt and points", phone: "Mobile number (so the kitchen can call you)", phoneMember: "Mobile for this order (so the kitchen can call you)", whoTitle: "How would you like to order?", whoSignIn: "Sign in", whoJoin: "Create an account", whoGuest: "Continue as guest", whoBack: "Have an account? Sign in instead", inSignInGo: "Sign in and continue", inJoinGo: "Create account and continue", inBack: "Back", inToJoin: "New here? Create an account", inToSignIn: "Have an account? Sign in", inWelcome: "You’re signed in. Your order is just as you left it.", inSentTitle: "Check your email", inSent: "We sent a confirmation link to {email}. Open it, then sign in here: your order stays open. Or continue as a guest.", inSentPaid: "We sent a confirmation link to {email}. Open it, then sign in: this order’s points join your account when you do.", inSignInNow: "I’ve confirmed: sign in", whoGuestNote: "As a guest you pay the same and get the same pickup. Points are for members: to collect this order’s points later, join with the same email.", joinBtn: "Join & collect these points", cjEarns: "This order earns", cjPoints: "{n} points", cjTitle: "Keep them: join the Majlis", cjTitleNoPts: "Keep this order’s points: join the Majlis", cjText: "Your points, your orders and “Order again” next time. Your name and mobile are already filled in: only a password is new.", cjOffers: "Send me AZAL offers and news by email and text. Optional.", cjJoinPts: "Join & keep my {n} points", cjLater: "Not now", cjTiny: "You can turn offers off at any time in your Majlis.", e_phone: "Please check your mobile number (10 digits, or + and country code).", e_phone_required: "Please add your mobile number.", e_invalid_phone: "Please check your mobile number (10 digits, or + and country code).", signedAs: "Ordering as {email}",
       note: "Note for the kitchen (optional)", notePh: "Allergies, less spice, extra bread…",
       card: "Card number (test cards only)", cardHelp: "Test cards: 4242 4242 4242 4242 pays · 4000 0000 0000 0002 is declined · 4000 0000 0000 9995 has insufficient funds.",
       pay: "Pay {total}", payPlain: "Place order and pay", working: "One moment…",
-      paid: "Paid. Ready at {time}. Pickup code {code}.", paidGuest: "Join with {email} to collect the points for this order.",
+      paid: "Paid. Ready at {time}. Pickup code {code}.",
       declined: "Card declined. Your order is kept for 15 minutes: try another test card.", insufficient: "Insufficient funds. Your order is kept for 15 minutes: try another test card.",
       e_not_test_card: "Only the test card numbers shown work here.", e_name: "Please add your name.", e_email: "Please check your email address.",
       e_slot_full: "That time just filled up. Choose another time.", e_closed: "We’re closed for orders at that time. Choose another time.", e_too_soon: "That time is too soon now. Choose another time.",
@@ -275,11 +275,11 @@
       e_already_paid: "This order is already paid.", e_order_closed: "This order can no longer be paid. Start again.",
       rcUnavailable: "The receipt could not be loaded. Your order is placed: the code above is what the counter needs."  },
     fr: { kicker: "MODE TEST", title: "Votre commande", text: "Le paiement est en mode test : utilisez une carte test ci-dessous. Aucun paiement réel n’est effectué.",
-      guestName: "Votre nom", guestEmail: "Courriel pour le reçu et les points", phone: "Numéro de cellulaire (pour que la cuisine puisse vous appeler)", phoneMember: "Cellulaire pour cette commande (pour que la cuisine puisse vous appeler)", whoTitle: "Comment souhaitez-vous commander\u00a0?", whoSignIn: "Se connecter", whoJoin: "Créer un compte", whoGuest: "Continuer en invité", whoBack: "Vous avez un compte\u00a0? Connectez-vous plutôt", inSignInGo: "Se connecter et continuer", inJoinGo: "Créer le compte et continuer", inBack: "Retour", inToJoin: "Nouveau\u00a0? Créer un compte", inToSignIn: "Vous avez un compte\u00a0? Se connecter", inWelcome: "Vous êtes connecté. Votre commande est telle que vous l’avez laissée.", inSentTitle: "Vérifiez vos courriels", inSent: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous ici\u00a0: votre commande reste ouverte. Ou continuez en invité.", inSentPaid: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous\u00a0: les points de cette commande s’ajouteront alors à votre compte.", inSignInNow: "J’ai confirmé\u00a0: me connecter", whoGuestNote: "En invité, vous payez le même prix et le retrait est le même. Les points sont réservés aux membres\u00a0: pour récupérer ceux de cette commande plus tard, inscrivez-vous avec le même courriel.", joinBtn: "S’inscrire et recevoir ces points", e_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", e_phone_required: "Veuillez indiquer votre numéro de cellulaire.", e_invalid_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", signedAs: "Commande au nom de {email}",
+      guestName: "Votre nom", guestEmail: "Courriel pour le reçu et les points", phone: "Numéro de cellulaire (pour que la cuisine puisse vous appeler)", phoneMember: "Cellulaire pour cette commande (pour que la cuisine puisse vous appeler)", whoTitle: "Comment souhaitez-vous commander\u00a0?", whoSignIn: "Se connecter", whoJoin: "Créer un compte", whoGuest: "Continuer en invité", whoBack: "Vous avez un compte\u00a0? Connectez-vous plutôt", inSignInGo: "Se connecter et continuer", inJoinGo: "Créer le compte et continuer", inBack: "Retour", inToJoin: "Nouveau\u00a0? Créer un compte", inToSignIn: "Vous avez un compte\u00a0? Se connecter", inWelcome: "Vous êtes connecté. Votre commande est telle que vous l’avez laissée.", inSentTitle: "Vérifiez vos courriels", inSent: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous ici\u00a0: votre commande reste ouverte. Ou continuez en invité.", inSentPaid: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous\u00a0: les points de cette commande s’ajouteront alors à votre compte.", inSignInNow: "J’ai confirmé\u00a0: me connecter", whoGuestNote: "En invité, vous payez le même prix et le retrait est le même. Les points sont réservés aux membres\u00a0: pour récupérer ceux de cette commande plus tard, inscrivez-vous avec le même courriel.", joinBtn: "S’inscrire et recevoir ces points", cjEarns: "Cette commande rapporte", cjPoints: "{n} points", cjTitle: "Gardez-les : rejoignez le Majlis", cjTitleNoPts: "Gardez les points de cette commande : rejoignez le Majlis", cjText: "Vos points, vos commandes et « Commander de nouveau » la prochaine fois. Votre nom et votre cellulaire sont déjà remplis : seul un mot de passe est nouveau.", cjOffers: "Envoyez-moi les offres et nouvelles d’AZAL par courriel et texto. Facultatif.", cjJoinPts: "S’inscrire et garder mes {n} points", cjLater: "Pas maintenant", cjTiny: "Vous pouvez désactiver les offres à tout moment dans votre Majlis.", e_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", e_phone_required: "Veuillez indiquer votre numéro de cellulaire.", e_invalid_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", signedAs: "Commande au nom de {email}",
       note: "Note pour la cuisine (facultatif)", notePh: "Allergies, moins épicé, plus de pain…",
       card: "Numéro de carte (cartes test seulement)", cardHelp: "Cartes test : 4242 4242 4242 4242 paie · 4000 0000 0000 0002 est refusée · 4000 0000 0000 9995 a des fonds insuffisants.",
       pay: "Payer {total}", payPlain: "Commander et payer", working: "Un instant…",
-      paid: "Payé. Prêt à {time}. Code de retrait {code}.", paidGuest: "Inscrivez-vous avec {email} pour recevoir les points de cette commande.",
+      paid: "Payé. Prêt à {time}. Code de retrait {code}.",
       declined: "Carte refusée. Votre commande est gardée 15 minutes : essayez une autre carte test.", insufficient: "Fonds insuffisants. Votre commande est gardée 15 minutes : essayez une autre carte test.",
       e_not_test_card: "Seuls les numéros de carte test indiqués fonctionnent ici.", e_name: "Veuillez indiquer votre nom.", e_email: "Veuillez vérifier votre courriel.",
       e_slot_full: "Cet horaire vient d’être complet. Choisissez un autre horaire.", e_closed: "Les commandes sont fermées à cette heure. Choisissez un autre horaire.", e_too_soon: "Cet horaire est trop proche. Choisissez un autre horaire.",
@@ -313,11 +313,11 @@
       e_already_paid: "Cette commande est déjà payée.", e_order_closed: "Cette commande ne peut plus être payée. Recommencez.",
       rcUnavailable: "Le reçu n’a pas pu être chargé. Votre commande est passée\u00a0: le code ci-dessus est ce qu’il faut au comptoir."  },
     ar: { kicker: "وضع التجربة", title: "طلبك", text: "الدفع هنا تجريبي: استخدم إحدى البطاقات التجريبية أدناه، ولن تُنقل أي أموال حقيقية.",
-      guestName: "اسمك", guestEmail: "البريد لإيصالك ونقاطك", phone: "رقم الجوال (ليتصل بك المطبخ عند الحاجة)", phoneMember: "رقم الجوال لهذا الطلب (ليتصل بك المطبخ عند الحاجة)", whoTitle: "كيف تحب أن تطلب؟", whoSignIn: "تسجيل الدخول", whoJoin: "إنشاء حساب", whoGuest: "المتابعة كضيف", whoBack: "لديك حساب؟ سجّل الدخول بدلاً من ذلك", inSignInGo: "سجّل الدخول وتابع", inJoinGo: "أنشئ الحساب وتابع", inBack: "رجوع", inToJoin: "جديد هنا؟ أنشئ حساباً", inToSignIn: "لديك حساب؟ سجّل الدخول", inWelcome: "دخلت إلى حسابك، وطلبك كما تركته.", inSentTitle: "افتح بريدك", inSent: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول هنا، وطلبك يبقى مفتوحاً. أو تابع كضيف.", inSentPaid: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول، فتُضاف نقاط هذا الطلب إلى حسابك.", inSignInNow: "أكّدت بريدي: سجّل الدخول", whoGuestNote: "كضيف تدفع السعر نفسه ويصلك الطلب بالطريقة نفسها. النقاط للأعضاء فقط، ولتحصل على نقاط هذا الطلب لاحقاً سجّل عضويتك بالبريد الإلكتروني نفسه.", joinBtn: "انضم واجمع نقاط هذا الطلب", e_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", e_phone_required: "اكتب رقم جوالك.", e_invalid_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", signedAs: "تطلب بحسابك {email}",
+      guestName: "اسمك", guestEmail: "البريد لإيصالك ونقاطك", phone: "رقم الجوال (ليتصل بك المطبخ عند الحاجة)", phoneMember: "رقم الجوال لهذا الطلب (ليتصل بك المطبخ عند الحاجة)", whoTitle: "كيف تحب أن تطلب؟", whoSignIn: "تسجيل الدخول", whoJoin: "إنشاء حساب", whoGuest: "المتابعة كضيف", whoBack: "لديك حساب؟ سجّل الدخول بدلاً من ذلك", inSignInGo: "سجّل الدخول وتابع", inJoinGo: "أنشئ الحساب وتابع", inBack: "رجوع", inToJoin: "جديد هنا؟ أنشئ حساباً", inToSignIn: "لديك حساب؟ سجّل الدخول", inWelcome: "دخلت إلى حسابك، وطلبك كما تركته.", inSentTitle: "افتح بريدك", inSent: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول هنا، وطلبك يبقى مفتوحاً. أو تابع كضيف.", inSentPaid: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول، فتُضاف نقاط هذا الطلب إلى حسابك.", inSignInNow: "أكّدت بريدي: سجّل الدخول", whoGuestNote: "كضيف تدفع السعر نفسه ويصلك الطلب بالطريقة نفسها. النقاط للأعضاء فقط، ولتحصل على نقاط هذا الطلب لاحقاً سجّل عضويتك بالبريد الإلكتروني نفسه.", joinBtn: "انضم واجمع نقاط هذا الطلب", cjEarns: "يكسبك هذا الطلب", cjPoints: "{n} نقطة", cjTitle: "احتفظ بها: انضم إلى المجلس", cjTitleNoPts: "احتفظ بنقاط هذا الطلب: انضم إلى المجلس", cjText: "نقاطك وطلباتك و«اطلب مرة أخرى» في زيارتك القادمة. اسمك ورقم جوالك معبّآن، ولا ينقص إلا كلمة مرور.", cjOffers: "أرسلوا لي عروض أزال وأخبارها بالبريد والرسائل. اختياري.", cjJoinPts: "انضم واحتفظ بـ{n} نقطة", cjLater: "ليس الآن", cjTiny: "تستطيع إيقاف العروض متى شئت من صفحة المجلس.", e_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", e_phone_required: "اكتب رقم جوالك.", e_invalid_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", signedAs: "تطلب بحسابك {email}",
       note: "ملاحظة للمطبخ (اختياري)", notePh: "حساسية، حار أقل، خبز إضافي…",
       card: "رقم البطاقة (بطاقات تجريبية فقط)", cardHelp: "بطاقات تجريبية: 4242 4242 4242 4242 تدفع · 4000 0000 0000 0002 تُرفض · 4000 0000 0000 9995 رصيدها غير كافٍ.",
       pay: "ادفع {total}", payPlain: "اطلب وادفع", working: "لحظة…",
-      paid: "تم الدفع. طلبك جاهز الساعة {time}. رمز الاستلام {code}.", paidGuest: "انضم إلى المجلس ببريدك {email} لتحصل على نقاط هذا الطلب.",
+      paid: "تم الدفع. طلبك جاهز الساعة {time}. رمز الاستلام {code}.",
       declined: "رُفضت البطاقة. نحفظ طلبك 15 دقيقة، فجرّب بطاقة تجريبية أخرى.", insufficient: "الرصيد غير كافٍ. نحفظ طلبك 15 دقيقة، فجرّب بطاقة تجريبية أخرى.",
       e_not_test_card: "تعمل هنا أرقام البطاقات التجريبية المعروضة فقط.", e_name: "اكتب اسمك.", e_email: "تحقّق من بريدك الإلكتروني.",
       e_slot_full: "امتلأ هذا الوقت للتو. اختر وقتاً آخر.", e_closed: "الطلبات مغلقة في هذا الوقت. اختر وقتاً آخر.", e_too_soon: "اقترب هذا الوقت كثيراً. اختر وقتاً آخر.",
@@ -706,16 +706,51 @@
       }
     } finally { if (!redirecting) { busy = false; paint(); } }
   });
-  let trackStop = null;
+  const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  let trackStop = null, offersWanted = false, joinPhone = null;
+  const earnOf = (o) => { const sub = Number(o && o.subtotal_cents); if (!Number.isFinite(sub) || sub <= 0) return 0; return Math.floor((sub - (Number(o.discount_cents) || 0)) * 10 / 100); };
+  function joinCard(o, guest, phone) {
+    offersWanted = false; joinPhone = phone || null;
+    const card = document.createElement("section"); card.className = "co-join-card"; card.id = "coJoinCard"; card.setAttribute("aria-labelledby", "coJoinTitle");
+    const em = guest.email, nm = guest.name, ph = phone;
+    const paintCard = (n) => {
+      const has = n > 0, f = nf().format(n);
+      card.innerHTML = (has ? '<p class="cj-earn">' + esc(L("cjEarns")) + '</p><p class="cj-pts">' + esc(L("cjPoints", { n: f })) + '</p>' : "") +
+        '<h3 id="coJoinTitle">' + esc(L(has ? "cjTitle" : "cjTitleNoPts")) + '</h3><p class="cj-text">' + esc(L("cjText")) + '</p>' +
+        '<p class="cj-email" dir="ltr">' + esc(em) + '</p>' +
+        '<label class="cj-offers"><input type="checkbox" id="coOffers"' + (offersWanted ? " checked" : "") + '> <span>' + esc(L("cjOffers")) + '</span></label>' +
+        '<button type="button" class="button button-gold co-join" id="coJoin">' + esc(has ? L("cjJoinPts", { n: f }) : L("joinBtn")) + '</button>' +
+        '<button type="button" class="cj-later" id="coJoinLater">' + esc(L("cjLater")) + '</button>' +
+        '<p class="cj-tiny">' + esc(L("cjTiny")) + '</p>';
+      card.querySelector("#coOffers").addEventListener("change", (e) => { offersWanted = e.target.checked; });
+      card.querySelector("#coJoin").addEventListener("click", () => { card.hidden = true; openAuth("join", "paid", em, { name: nm, phone: ph }); });
+      card.querySelector("#coJoinLater").addEventListener("click", () => { card.remove(); offersWanted = false; });
+    };
+    card.dataset.points = String(earnOf(o));
+    paintCard(earnOf(o));
+    card.repaint = (n) => { if (n > 0 && !card.hidden) { card.dataset.points = String(n); paintCard(n); } };
+    return card;
+  }
+  // The guest's offers choice, once they are a member: applied now if signed in, or kept in this browser until the
+  // emailed confirmation brings them back signed in (auth.js applies it then, for that same email only).
+  async function applyOffers(email, signedIn) {
+    if (!offersWanted) return;
+    if (signedIn && auth.setOffers) { try { await auth.setOffers(true, joinPhone ? true : null, "join_after_order"); return; } catch {} }
+    try { root.localStorage.setItem("azal-offers-pending", JSON.stringify({ email: String(email || "").toLowerCase(), at: Date.now() })); } catch {}
+  }
   function showPaid(o, guest, phone) {
     if (trackStop) { trackStop(); trackStop = null; }
     document.body.classList.remove("co-tracking"); const oldTrack = $("coTrack"); if (oldTrack) oldTrack.remove();
-    if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: o.order_code != null ? String(o.order_code) : "" }) + (guest ? " " + L("paidGuest", { email: guest.email }) : "");
+    // The guest's join pitch is the card below (it names the email), so the paid line no longer repeats it.
+    if (msg) msg.textContent = L("paid", { time: timeOf(o.pickup_at), code: o.order_code != null ? String(o.order_code) : "" });
     // The persisted code in large type, so the guest can just show the phone at the counter.
     if (msg && o.order_code != null) { const big = document.createElement("span"); big.className = "co-code"; big.textContent = String(o.order_code); msg.append(big); }
     // T-02 / F-OWN-16: the join line is a real action for guests: the join form with this order's email, locked.
     // T-22: it opens the join form right here, with that email locked (no page change).
-    if (msg && guest) { const a = document.createElement("button"); a.type = "button"; a.className = "button button-gold co-join"; a.id = "coJoin"; a.textContent = L("joinBtn"); const em = guest.email, nm = guest.name, ph = phone; a.addEventListener("click", () => { a.hidden = true; openAuth("join", "paid", em, { name: nm, phone: ph }); }); msg.append(a); }
+    // Owner 2026-11-30 18:20 (concept member-v2-join): joining is the marketing moment, so it is a card, not a line:
+    // what this order earns, the one-step join (name and mobile already filled in), and an OPTIONAL offers box that
+    // starts unticked (CASL: express consent only). "Not now" closes it; nothing is asked twice.
+    if (msg && guest) msg.append(joinCard(o, guest, phone));
     root.AZAL_REDEEM_CENTS = 0; redeem = 0; tipBps = 0;
     // The receipt is fetched after the payment, so it states the paid order, tip and HST number.
     showReceipt(o.order_id, guest && guest.email);
@@ -725,7 +760,8 @@
     if (msg && o.order_id && typeof root.AZALTrackMount === "function") {
       const t = document.createElement("div"); t.id = "coTrack"; t.className = "co-track"; msg.before(t);
       trackStop = root.AZALTrackMount(t, o.order_id, guest ? guest.email : null, { member: !guest,
-        onReady: () => { document.body.classList.add("co-tracking"); for (const n of Array.from(msg.childNodes)) if (n.nodeType === 3) n.textContent = ""; },
+        onReady: (d) => { document.body.classList.add("co-tracking"); for (const n of Array.from(msg.childNodes)) if (n.nodeType === 3) n.textContent = "";
+          const jc = $("coJoinCard"); if (jc && jc.repaint && !(Number(jc.dataset.points) > 0)) jc.repaint(earnOf(d)); },
         fallback: () => { t.remove(); } });
     }
     try { const c = typeof cart !== "undefined" ? cart : null; c.clear(); if (typeof renderCart === "function") renderCart(); } catch {}
@@ -781,7 +817,7 @@
   function closeAuth() {
     authGen++; authBusy = false;
     const from = authFrom; authMode = null; lockedEmail = ""; sentTo = "";
-    if (from === "paid") { const j = $("coJoin"); if (j) { j.hidden = false; j.focus(); } paint(); return; }
+    if (from === "paid") { const c = $("coJoinCard"); if (c) c.hidden = false; const j = $("coJoin"); if (j) j.focus(); paint(); return; }
     guestChosen = from === "guest"; paint();
     (guestChosen ? $("coName") : $("coWhoSignIn")).focus();
   }
@@ -805,6 +841,9 @@
     authMode = null; authBusy = false; lockedEmail = ""; guestChosen = false;
     try { document.dispatchEvent(new CustomEvent("azal:signed-in")); } catch {} // auth.js updates the header
     if (from === "paid") {
+      await applyOffers(null, true);
+      if (gen !== authGen) return;
+      const jc = $("coJoinCard"); if (jc) jc.remove();
       if (msg) { const p = document.createElement("p"); p.className = "co-auth-done"; p.id = "coAuthDone"; p.setAttribute("role", "status");
         p.textContent = claim.added > 0 ? tg("authClaimed").replace("{points}", nf().format(claim.added)) : L("inWelcome"); msg.append(p); }
       paint(); return;
@@ -833,7 +872,7 @@
         if (gen !== authGen) return;
         // F-OWN-14: if the project asks for email confirmation there is no session yet: say so plainly, and offer
         // sign-in right here (and the guest path) so it is never a dead end.
-        if (!r.session) { authBusy = false; authMode = "sent"; sentTo = email; $("coAuthPassword").value = ""; paint(); $("coAuthTitle").focus(); return; }
+        if (!r.session) { if (authFrom === "paid") await applyOffers(email, false); authBusy = false; authMode = "sent"; sentTo = email; $("coAuthPassword").value = ""; paint(); $("coAuthTitle").focus(); return; }
       } else {
         await auth.signIn(email, password);
         if (gen !== authGen) return;

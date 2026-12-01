@@ -22,14 +22,14 @@ async function open({ lang = "en", w = 390, options = true, num = 10001 } = {}) 
     if (u.includes("/rest/v1/user_roles") || u.includes("/rest/v1/orders")) return r.fulfill({ json: [] });
     return r.fulfill({ status: 404, json: {} }); });
   await p.addInitScript((l) => { localStorage.setItem("azal-language", l); if (!sessionStorage.getItem("s")) { sessionStorage.setItem("s", "1"); localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "aziz@example.invalid" } })); } }, lang);
-  await p.goto(base + "/member.html"); await p.waitForSelector(".mcard"); await p.waitForTimeout(400);
+  await p.goto(base + "/member.html"); await p.waitForSelector("#authCardPoints"); await p.waitForTimeout(400);
   return { p, srvState };
 }
 const back = (p) => p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 { const { p, srvState } = await open();
-  ok(/Points\s*2,824/.test(await p.textContent("#authCardPoints")), "V-1: the balance is on the card");
+  ok(/2,824\s*Points/.test(await p.textContent("#authCardPoints")), "V-1: the balance is on the card");
   ok(await p.textContent("#authCardNext") === "7,176 more points to $10.00 off", "V-1: the next reward by the redeemView rule (10,000 = $10)");
-  await p.waitForSelector(".mh-ledger");
+  await p.waitForSelector("#mjPtsToggle:not([hidden])"); await p.click("#mjPtsToggle"); await p.waitForSelector(".mh-ledger");
   ok(await p.locator(".member-stat-points, .mh-balance").count() === 0 && !/Balance/.test(await p.innerText("main")) && /2,824/.test(await p.textContent("#authCardPoints")), "V-1 / F-OWN-24: the balance is presented once on the page (card only; ledger entries kept)");
   srvState.points = 12824; await back(p); await p.waitForTimeout(500);
   ok(/12,824/.test(await p.textContent("#authCardPoints")) && await p.textContent("#authCardNext") === "7,176 more points to $20.00 off", "V-2: back on the tab, the balance and the next reward refresh themselves");
@@ -48,14 +48,14 @@ const back = (p) => p.evaluate(() => document.dispatchEvent(new Event("visibilit
   let release; srvState.hold = new Promise((r) => (release = r)); srvState.points = 99999;
   await p.evaluate(() => document.dispatchEvent(new CustomEvent("azal:order-collected"))); await p.waitForTimeout(150);
   await p.click(".majlis-quick"); await p.click("#authSignOut"); await p.waitForTimeout(300); release(); srvState.hold = null; await p.waitForTimeout(500);
-  ok(await p.locator("#authForm").count() === 1 && await p.locator(".mcard").count() === 0 && !/99,999/.test(await p.textContent("main")), "a late answer after sign-out never repaints the account");
+  ok(await p.locator("#authForm").count() === 1 && await p.locator("#authCardPoints").count() === 0 && !/99,999/.test(await p.textContent("main")), "a late answer after sign-out never repaints the account");
   await p.close(); }
 { const { p } = await open({ options: false });
   ok(/2,824/.test(await p.textContent("#authCardPoints")) && await p.locator("#authCardNext").isHidden(), "no rewards info from the server: the balance shows, no next line (nothing invented)");
   await p.close(); }
 { // F-OWN-26: founders (numbers 10001-10100) carry the mark and are told what it means; others see nothing extra
   const { p } = await open({ num: 10100 });
-  ok(await p.textContent("#authFounderMark") === "Founding member" && await p.locator(".mcard").evaluate(el => { const c=[...el.children]; return c.findIndex(x=>x.classList.contains("mcard-name")) < c.findIndex(x=>x.id==="authFounderMark"); }) && /first 100 members.*30% extra points on every order, for life.*starts when Majlis points open in full at launch/.test(await p.textContent("#authFounderNote")), "T-23C: founder badge is directly below the member name and the approved note remains");
+  ok(await p.textContent("#authFounderMark") === "Founding member" && await p.locator(".mj-hi").evaluate(el => { const c=[...el.children]; return c.findIndex(x=>x.tagName==="B") < c.findIndex(x=>x.id==="authFounderMark"); }) && /first 100 members.*30% extra points on every order, for life.*starts when Majlis points open in full at launch/.test(await p.textContent("#authFounderNote")), "T-23C: founder badge is directly below the member name and the approved note remains");
   await p.close();
   const o = await open({ num: 10101 });
   ok(await o.p.locator("#authFounderMark, #authFounderNote").count() === 0, "member 10101: no mark, nothing extra");
@@ -65,6 +65,6 @@ const back = (p) => p.evaluate(() => document.dispatchEvent(new Event("visibilit
   await a.p.close(); }
 for (const [lang, w, re] of [["ar", 320, /باقي 7,176 نقطة على خصم\u00a0\u2066/], ["fr", 390, /Encore 7\s176 points pour 10,00\s\$ de rabais/]]) {
   const { p } = await open({ lang, w });
-  ok(re.test(await p.textContent("#authCardNext")) && await p.evaluate(() => { const r = document.querySelector(".mcard").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), `${lang} @${w}: the next-reward line in ${lang} (amount isolated in Arabic), the card fits`);
+  ok(re.test(await p.textContent("#authCardNext")) && await p.evaluate(() => { const r = document.querySelector(".mj-points").getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), `${lang} @${w}: the next-reward line in ${lang} (amount isolated in Arabic), the card fits`);
   await p.close(); }
 await b.close(); srv.close(); if (fails) { console.log(fails + " failed"); process.exit(1); } else console.log("all passed");

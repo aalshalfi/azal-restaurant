@@ -34,15 +34,15 @@ for (const w of [390, 1280]) {
   ok(await p.getAttribute("#profilePanel .profile-majlis", "href") === "member.html", `@${w}: a way to the member page from other pages`);
   await p.keyboard.press("Escape");
   ok(await p.locator("#profilePanel").isHidden() && await p.evaluate(() => document.activeElement.classList.contains("majlis-quick")) && await p.getAttribute(icon, "aria-expanded") === "false", `@${w}: Escape closes it and returns focus to the icon`);
-  await p.click(icon); await p.mouse.click(20, 600);
+  await p.click(icon); await p.mouse.click(20, p.viewportSize().height - 5); // below the panel, whatever its height
   ok(await p.locator("#profilePanel").isHidden(), `@${w}: a tap outside closes it`);
-  await p.click(icon); await p.click("#authEditDetails"); await p.fill("#pfName", "Typing"); await p.mouse.click(20, 600);
+  await p.click(icon); await p.click("#authEditDetails"); await p.fill("#pfName", "Typing"); await p.mouse.click(20, p.viewportSize().height - 5);
   ok(await p.locator("#profilePanel").isVisible() && await p.inputValue("#pfName") === "Typing", `@${w}: …but not while the member is editing (nothing typed is lost)`);
   await ctx.close();
 }
 { const { ctx, p } = await open("member");
   ok(await p.locator(".member-card #authSignOut, .member-card .auth-details").count() === 0, "member page: no permanent details block or sign-out (they are behind the icon)");
-  ok(await p.locator(".mcard").isVisible() && await p.locator(".member-card .member-stats").count() === 0, "member page keeps the card; the lone 'Membership: Member' box is gone (the card says it)");
+  ok(await p.locator(".mj-points").isVisible() && await p.locator(".member-card .member-stats").count() === 0, "member page shows the points card; the lone 'Membership: Member' box is gone");
   ok(await p.locator("#profilePanel .profile-majlis").count() === 0 || (await p.click(icon), await p.locator("#profilePanel .profile-majlis").count() === 0), "on the member page itself the panel has no link back to it");
   await ctx.close(); }
 { const { ctx, p, sent } = await open("menu");

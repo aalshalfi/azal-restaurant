@@ -50,6 +50,22 @@
         ]);
         return { orders, ledger: ledgerAll.slice(0, 50), cups: cupsFrom(ledgerAll), entries: ledgerAll.length, total: ledgerAll.reduce((a, r) => a + Number(r.delta_points || 0), 0) };
       },
+      // 0032 "Order again": the dishes of one of the member's own orders, with each unit's options. A server
+      // without 0032 answers 404: the plain order lines are read instead, marked optionsUnknown, so a dish
+      // with choices is added as the menu lists it and named in the tray for the guest to check.
+      async reorder(orderId) {
+        const s = enabled && getSession ? await getSession() : null;
+        const uid = s && s.user && s.user.id;
+        if (!uid) throw Object.assign(new Error("signed_out"), { code: "signed_out" });
+        if (!/^[0-9a-f-]{36}$/i.test(String(orderId))) throw Object.assign(new Error("not_found"), { code: "not_found" });
+        let res;
+        try { res = await fetchFn(base + "/rest/v1/rpc/azal_reorder_lines", { method: "POST", headers: { apikey: config.anonKey, Authorization: "Bearer " + s.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ p_order: orderId }) }); }
+        catch { throw Object.assign(new Error("network"), { code: "network" }); }
+        if (res.ok) { const d = await res.json(); return Array.isArray(d) ? d : []; }
+        if (res.status !== 404) throw Object.assign(new Error("http_" + res.status), { code: "error", status: res.status });
+        const rows = await get("/rest/v1/order_items?select=menu_item_id,quantity,item_name_en_snapshot,item_name_fr_snapshot,orders!inner(user_id)&order_id=eq." + encodeURIComponent(orderId) + "&orders.user_id=eq." + encodeURIComponent(uid), s.access_token);
+        return rows.filter((r) => r.menu_item_id).map((r) => ({ menu_item_id: r.menu_item_id, quantity: r.quantity, name_en: r.item_name_en_snapshot, name_fr: r.item_name_fr_snapshot || r.item_name_en_snapshot, name_ar: r.item_name_en_snapshot, options: [], optionsUnknown: true }));
+      },
       // F-OWN-3: one order in full, on demand. `*` so the 0006 columns (discount_cents, redeemed_points) come along
       // when present and nothing breaks before 0006 is applied. Own rows only (user_id filter on top of RLS).
       async detail(orderId) {
@@ -113,7 +129,7 @@
   if (!h.enabled || !card) return;
 
   const S = {
-    en: { orders: "Your orders", none: "No orders yet. Your pickups will appear here.", points: "Your points", noPoints: "No points yet. Points are added when a paid order is collected.",
+    en: { pointsDetails: "Details", again: "Order again", againBusy: "Adding…", againDone: "In your order", againFail: "We couldn’t add this order. Try again.", againNone: "None of these dishes are on today’s menu.", myOrders: "My orders", orders: "Your orders", none: "No orders yet. Your pickups will appear here.", points: "Your points", noPoints: "No points yet. Points are added when a paid order is collected.",
       total: "Balance: {n} points", code: "Code {code}", pickup: "Pickup {time}", more: "and {n} more",
       st_placed: "Received", st_accepted: "Accepted", st_preparing: "Preparing", st_ready: "Ready for pickup", st_handed_over: "Collected", st_cancelled: "Cancelled", notYet: "not yet", st_rejected: "Rejected by the kitchen", rejectionReason: "Reason: {reason}", rejectionPaid: "This rejection does not refund your payment automatically; a refund is handled separately.", t_rejected: "Rejected by the kitchen",
       pay_unpaid: "Not paid", pay_paid: "Paid", pay_refunded: "Refunded", pay_voided: "Voided",
@@ -123,7 +139,7 @@
       details: "Order details", hide: "Hide details", each: "{price} each", subtotal: "Subtotal", pointsLine: "Majlis points ({n})", hst: "HST ({rate}%)", grand: "Total",
       pickupAt: "Pickup: {time}", phoneLine: "Mobile for this order: {phone}", note: "Your note: {note}", timeline: "What happened", t_placed: "Received", t_paid: "Paid", t_accepted: "Accepted", t_preparing: "Preparing", t_ready: "Ready", t_handed_over: "Collected", t_cancelled: "Cancelled",
       loading: "Loading…", checked: "Checked at {time}. Close and reopen to check again.", detailError: "We couldn’t load this order. Try again." },
-    fr: { orders: "Vos commandes", none: "Aucune commande pour l’instant. Vos retraits apparaîtront ici.", points: "Vos points", noPoints: "Pas encore de points. Ils sont ajoutés quand une commande payée est récupérée.",
+    fr: { pointsDetails: "Détails", again: "Commander de nouveau", againBusy: "Ajout…", againDone: "Dans votre commande", againFail: "Impossible d’ajouter cette commande. Réessayez.", againNone: "Aucun de ces plats n’est au menu aujourd’hui.", myOrders: "Mes commandes", orders: "Vos commandes", none: "Aucune commande pour l’instant. Vos retraits apparaîtront ici.", points: "Vos points", noPoints: "Pas encore de points. Ils sont ajoutés quand une commande payée est récupérée.",
       total: "Solde : {n} points", code: "Code {code}", pickup: "Retrait {time}", more: "et {n} de plus",
       st_placed: "Reçue", st_accepted: "Acceptée", st_preparing: "En préparation", st_ready: "Prête à emporter", st_handed_over: "Récupérée", st_cancelled: "Annulée", notYet: "pas encore", st_rejected: "Refusée par la cuisine",       rejectionReason: "Motif : {reason}", rejectionPaid: "Ce refus ne rembourse pas automatiquement votre paiement\u00a0; le remboursement est traité séparément.", t_rejected: "Refusée par la cuisine",
       pay_unpaid: "Non payée", pay_paid: "Payée", pay_refunded: "Remboursée", pay_voided: "Annulée",
@@ -133,7 +149,7 @@
       details: "Détails de la commande", hide: "Masquer les détails", each: "{price} chacun", subtotal: "Sous-total", pointsLine: "Points Majlis ({n})", hst: "TVH ({rate}\u00a0%)", grand: "Total",
       pickupAt: "Retrait\u00a0: {time}", phoneLine: "Cellulaire pour cette commande\u00a0: {phone}", note: "Votre note\u00a0: {note}", timeline: "Déroulement", t_placed: "Reçue", t_paid: "Payée", t_accepted: "Acceptée", t_preparing: "En préparation", t_ready: "Prête", t_handed_over: "Récupérée", t_cancelled: "Annulée",
       loading: "Chargement…", checked: "Vérifié à {time}. Fermez et rouvrez pour vérifier de nouveau.", detailError: "Impossible de charger cette commande. Réessayez." },
-    ar: { orders: "طلباتك", none: "لا طلبات بعد. ستظهر هنا طلباتك للاستلام.", points: "نقاطك", noPoints: "لا نقاط بعد. تُضاف النقاط عند استلام طلب مدفوع.",
+    ar: { pointsDetails: "التفاصيل", again: "اطلب مرة أخرى", againBusy: "نضيفه…", againDone: "في طلبك", againFail: "تعذّرت إضافة هذا الطلب. حاول مرة أخرى.", againNone: "لا شيء من هذه الأطباق في منيو اليوم.", myOrders: "طلباتي", orders: "طلباتك", none: "لا طلبات بعد. ستظهر هنا طلباتك للاستلام.", points: "نقاطك", noPoints: "لا نقاط بعد. تُضاف النقاط عند استلام طلب مدفوع.",
       total: "الرصيد: {n} نقطة", code: "الرمز {code}", pickup: "الاستلام {time}", more: "و{n} أخرى",
       st_placed: "وصلنا طلبك", st_accepted: "قُبل", st_preparing: "قيد التحضير", st_ready: "جاهز للاستلام", st_handed_over: "تم الاستلام", st_cancelled: "أُلغي", notYet: "لم يحدث بعد", st_rejected: "اعتذر المطبخ عن الطلب", rejectionReason: "السبب: {reason}", rejectionPaid: "هذا الرفض لا يُعيد مبلغك تلقائياً؛ يُعالَج الاسترداد بشكل منفصل.", t_rejected: "اعتذر المطبخ عن الطلب",
       pay_unpaid: "غير مدفوع", pay_paid: "مدفوع", pay_refunded: "مُسترد", pay_voided: "مُلغى",
@@ -218,62 +234,131 @@
     const b = document.getElementById("mhb-" + id); if (b && document.activeElement === document.body) b.focus();
   }
 
+  // Concept 2026-11-30 (member-v2): the order on its way sits in its own card at the top (#mjLive, from auth.js),
+  // the cups and the points history live in the points card (#mjCups, #mjLedger behind "Details"), and this
+  // section lists the other orders, each collected one with "Order again".
+  const LIVE = ["placed", "accepted", "preparing", "ready"];
+  const isLive = (r) => r.payment_status === "paid" && LIVE.includes(r.fulfilment_status) && !r.rejection_reason && !r.cancel_reason;
+  const liveBox = el("div", "mj-live-card"); let liveId = null, liveStop = null;
+  let ptsOpen = false, again = new Map(); // order id -> "busy" | "done" | "fail" | "none"
+  function setLive(id) {
+    if (id === liveId) return;
+    if (liveStop) { liveStop(); liveStop = null; }
+    liveId = id; liveBox.replaceChildren();
+    if (id && typeof root.AZALTrackMount === "function") liveStop = root.AZALTrackMount(liveBox, id, null, { member: true, compact: true, onClosed: (d) => { if (d && d.status === "handed_over") { try { document.dispatchEvent(new CustomEvent("azal:order-collected")); } catch {} } if (lastUid) refresh(); }, fallback: () => { liveBox.replaceChildren(); const s = document.getElementById("mjLive"); if (s) s.hidden = true; } });
+  }
+  function cupsRow() {
+    const cups = data.cups;
+    if (!(cups > 0)) return null;
+    const row = el("div", "mh-cups"); row.setAttribute("role", "img"); row.setAttribute("aria-label", cups === 1 ? L("cupsOne") : L("cups", { n: pts(cups) }));
+    for (let i = 0; i < Math.min(cups, 12); i++) row.append(cupIcon());
+    if (cups > 12) row.append(el("span", "mh-cups-more", L("cupsMore", { n: pts(cups - 12) })));
+    return row;
+  }
+  function ledgerList() {
+    const frag = document.createDocumentFragment();
+    if (data.cups > 0) frag.append(el("p", "mh-cups-text", data.cups === 1 ? L("cupsOne") : L("cups", { n: pts(data.cups) })));
+    if (!data.ledger.length) { frag.append(el("p", "mh-empty", L("noPoints"))); return frag; }
+    const ids = new Map(data.orders.map((r) => [r.id, code(r)]));
+    const ul = el("ul", "mh-ledger");
+    for (const r of data.ledger) {
+      const li = el("li", "mh-entry");
+      const n = Number(r.delta_points || 0);
+      li.append(el("span", "mh-when", when(r.created_at, { dateStyle: "medium" })), el("span", "mh-what", L("e_" + r.entry_type) + (r.entry_type === "adjustment" && r.reason ? " · " + L("adj_" + r.reason) : "") + (r.order_id ? " · " + L("forOrder", { code: ids.get(r.order_id) || "" }) : "")), el("strong", n >= 0 ? "mh-plus" : "mh-minus", (n >= 0 ? "+" : "−") + pts(Math.abs(n))));
+      ul.append(li);
+    }
+    frag.append(ul);
+    return frag;
+  }
+  // The parts that live inside auth.js's card. Called after every repaint of either side.
+  function attach() {
+    const slot = document.getElementById("mjLive");
+    if (slot) { if (liveBox.parentNode !== slot) slot.replaceChildren(liveBox); slot.hidden = !(data && liveId); }
+    const cupsSlot = document.getElementById("mjCups"), ledger = document.getElementById("mjLedger"), tog = document.getElementById("mjPtsToggle");
+    if (!cupsSlot || !ledger || !tog) return false;
+    const c = data && cupsRow(); cupsSlot.replaceChildren(...(c ? [c] : []));
+    tog.hidden = !data; tog.textContent = ptsOpen ? L("hide") : L("pointsDetails"); tog.setAttribute("aria-expanded", String(ptsOpen));
+    ledger.hidden = !(data && ptsOpen); ledger.replaceChildren(...(data && ptsOpen ? [ledgerList()] : []));
+    return true;
+  }
+  async function orderAgain(id) {
+    if (again.get(id) === "busy") return;
+    again.set(id, "busy"); paint();
+    const mine = epoch;
+    let lines = null;
+    try { lines = await h.reorder(id); } catch {}
+    if (mine !== epoch) return;
+    if (!lines || typeof root.AZAL_REORDER !== "function") { again.set(id, "fail"); paint(); return; }
+    const r = root.AZAL_REORDER(lines);
+    again.set(id, r && r.added && r.added.length ? "done" : "none"); paint();
+  }
   function paint() {
-    if (!data && !failed) { box.hidden = true; box.replaceChildren(); return; }
+    if (!data && !failed) { box.hidden = true; box.replaceChildren(); setLive(null); attach(); return; }
     box.hidden = false;
-    if (failed) { box.replaceChildren(el("p", "member-history-error", L("error"))); return; }
-    const o = el("div", "mh-block"); o.append(el("h2", null, L("orders")));
-    if (!data.orders.length) o.append(el("p", "mh-empty", L("none")));
+    if (failed) { box.replaceChildren(el("p", "member-history-error", L("error"))); setLive(null); attach(); return; }
+    const live = data.orders.find(isLive);
+    setLive(live ? live.id : null);
+    const cardHere = attach();
+    const o = el("div", "mh-block mh-orders-block"); o.append(el("h2", null, L("myOrders")));
+    const list = data.orders.filter((r) => !live || r.id !== live.id);
+    if (!list.length) o.append(el("p", "mh-empty", L("none")));
     else {
       const ul = el("ul", "mh-orders");
-      for (const r of data.orders) {
+      for (const r of list) {
         const li = el("li", "mh-order");
         const top = el("div", "mh-top");
-        top.append(el("strong", "mh-code", L("code", { code: code(r) })), el("span", "mh-date", when(r.placed_at, { dateStyle: "medium" })), el("span", "mh-total", money(r.total_cents)));
+        top.append(el("strong", "mh-code", L("code", { code: code(r) })), el("span", "mh-total", money(r.total_cents)));
         const items = (r.order_items || []).map((i) => i.quantity + "× " + (lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot));
         const shown = items.slice(0, 3).join(", ") + (items.length > 3 ? " " + L("more", { n: items.length - 3 }) : "");
-        const status = [L("st_" + (r.rejection_reason ? "rejected" : r.fulfilment_status)), L("pay_" + r.payment_status)];
+        // The chip already says what happened and when; this line adds only what the chip does not: a payment
+        // that is not simply "paid", the kitchen's or AZAL's reason, the pickup time still ahead.
+        const status = r.rejection_reason ? [L("st_rejected")] : [];
+        if (r.payment_status !== "paid") status.push(L("pay_" + r.payment_status));
         if (r.rejection_reason) { status.push(L("rejectionReason", { reason: r.rejection_reason })); if (r.payment_status === "paid") status.push(L("rejectionPaid")); }
         if (r.cancel_reason) status.push(L("cancelReason", { reason: r.cancel_reason }));
-        if (r.pickup_slot && !r.rejection_reason && !r.cancel_reason) status.push(L("pickup", { time: when(r.pickup_slot, { hour: "numeric", minute: "2-digit" }) }));
+        if (r.pickup_slot && !r.rejection_reason && !r.cancel_reason && r.fulfilment_status !== "handed_over") status.push(L("pickup", { time: when(r.pickup_slot, { hour: "numeric", minute: "2-digit" }) }));
+        const meta = el("div", "mh-meta");
+        const chip = el("span", "mh-chip" + (r.fulfilment_status === "handed_over" ? "" : " is-other"), L("st_" + (r.rejection_reason ? "rejected" : r.fulfilment_status)) + " · " + when(r.placed_at, { month: "short", day: "numeric" }));
+        meta.append(chip);
+        if (r.fulfilment_status === "handed_over" && r.payment_status === "paid") {
+          const st = again.get(r.id);
+          const b = el("button", "mh-again" + (st === "done" ? " is-done" : ""), L(st === "busy" ? "againBusy" : st === "done" ? "againDone" : "again"));
+          b.type = "button"; b.id = "mha-" + r.id; b.disabled = st === "busy";
+          b.addEventListener("click", () => orderAgain(r.id));
+          meta.append(b);
+        }
+        const statusEl = status.length ? el("p", "mh-status", status.join(" · ")) : null; if (statusEl) statusEl.style.overflowWrap = "anywhere";
         const isOpen = open.has(r.id);
         const btn = el("button", "mh-toggle text-link", isOpen ? L("hide") : L("details"));
         btn.type = "button"; btn.id = "mhb-" + r.id; btn.setAttribute("aria-expanded", String(isOpen)); btn.setAttribute("aria-controls", "mhd-" + r.id);
         btn.addEventListener("click", () => toggle(r.id));
-        const statusEl = el("p", "mh-status", status.join(" · ")); statusEl.style.overflowWrap = "anywhere";
-        li.append(top, el("p", "mh-items", shown), statusEl, btn);
+        li.append(top, el("p", "mh-items", shown), meta); if (statusEl) li.append(statusEl);
+        const st = again.get(r.id);
+        if (st === "fail" || st === "none") li.append(el("p", "mh-again-msg", L(st === "fail" ? "againFail" : "againNone")));
+        li.append(btn);
         if (isOpen) li.append(detailPanel(r.id));
         ul.append(li);
       }
       o.append(ul);
     }
-    // F-OWN-24 (owner): points are presented once. When the membership card shows the balance, this section keeps the
-    // ledger itself and drops its own Balance line; without the card (server before 0013) the line stays.
-    const p = el("div", "mh-block"); p.append(el("h2", null, L("points")));
-    if (!document.querySelector("#authCardPoints")) p.append(el("p", "mh-balance", L("total", { n: pts(data.total) })));
-    const cups = data.cups;
-    if (cups > 0) {
-      const row = el("div", "mh-cups"); row.setAttribute("role", "img"); row.setAttribute("aria-label", cups === 1 ? L("cupsOne") : L("cups", { n: pts(cups) }));
-      for (let i = 0; i < Math.min(cups, 12); i++) row.append(cupIcon());
-      if (cups > 12) row.append(el("span", "mh-cups-more", L("cupsMore", { n: pts(cups - 12) })));
-      p.append(row, el("p", "mh-cups-text", cups === 1 ? L("cupsOne") : L("cups", { n: pts(cups) })));
+    const parts = [o];
+    // No points card on the page (it needs a signed-in profile): the points stay in this section, as before.
+    if (!cardHere) {
+      const p = el("div", "mh-block"); p.append(el("h2", null, L("points")));
+      if (!document.querySelector("#authCardPoints")) p.append(el("p", "mh-balance", L("total", { n: pts(data.total) })));
+      const c = cupsRow(); if (c) p.append(c);
+      p.append(ledgerList());
+      parts.push(p);
     }
-    if (!data.ledger.length) p.append(el("p", "mh-empty", L("noPoints")));
-    else {
-      const ids = new Map(data.orders.map((r) => [r.id, code(r)]));
-      const ul = el("ul", "mh-ledger");
-      for (const r of data.ledger) {
-        const li = el("li", "mh-entry");
-        const n = Number(r.delta_points || 0);
-        li.append(el("span", "mh-when", when(r.created_at, { dateStyle: "medium" })), el("span", "mh-what", L("e_" + r.entry_type) + (r.entry_type === "adjustment" && r.reason ? " · " + L("adj_" + r.reason) : "") + (r.order_id ? " · " + L("forOrder", { code: ids.get(r.order_id) || "" }) : "")), el("strong", n >= 0 ? "mh-plus" : "mh-minus", (n >= 0 ? "+" : "−") + pts(Math.abs(n))));
-        ul.append(li);
-      }
-      p.append(ul);
-    }
-    const focused = document.activeElement && document.activeElement.id && document.activeElement.id.startsWith("mhb-") ? document.activeElement.id : null;
-    box.replaceChildren(o, p);
+    const focused = document.activeElement && document.activeElement.id && /^mh[ab]-/.test(document.activeElement.id) ? document.activeElement.id : null;
+    box.replaceChildren(...parts);
     if (focused) { const f = document.getElementById(focused); if (f) f.focus(); }
   }
+  document.addEventListener("azal:card-painted", () => attach());
+  document.addEventListener("click", (e) => {
+    if (!e.target || e.target.id !== "mjPtsToggle") return;
+    ptsOpen = !ptsOpen; attach(); document.getElementById("mjPtsToggle")?.focus();
+  });
   async function refresh() {
     const my = ++seq;
     try { const d = await h.load(); if (my !== seq) return; data = d; failed = false; }
@@ -281,7 +366,7 @@
     paint();
   }
   let lastUid = null;
-  const forget = () => { epoch++; open.clear(); cache.clear(); errIds.clear(); loadingIds.clear(); };
+  const forget = () => { epoch++; open.clear(); cache.clear(); errIds.clear(); loadingIds.clear(); again.clear(); ptsOpen = false; };
   document.addEventListener("azal:auth", async (e) => {
     if (e.detail && e.detail.status === "signed_in") {
       let uid = null; try { const s = auth && (await auth.session()); uid = s && s.user && s.user.id; } catch {}

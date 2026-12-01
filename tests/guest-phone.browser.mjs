@@ -44,7 +44,7 @@ const po = (sent) => sent.filter((s) => s.u.endsWith("/rpc/place_order"));
   await p.fill("#coPhone", "(343) 999-0002"); await p.click("#placeOrder"); await p.waitForTimeout(500);
   ok(po(sent).length === 1 && po(sent)[0].body.p_guest_phone === "+13439990002", "guest mobile sent normalised as p_guest_phone");
   const join = p.locator("#coJoin");
-  ok(await join.isVisible() && /Join & collect these points/.test(await join.textContent()) && (await join.evaluate((e) => e.tagName)) === "BUTTON" && await join.getAttribute("href") === null, "paid guest: a real 'Join & collect these points' button (T-22: it opens the join form in the sheet)");
+  ok(await join.isVisible() && /Join & (collect these|keep my [0-9,]+) points/.test(await join.textContent()) && (await join.evaluate((e) => e.tagName)) === "BUTTON" && await join.getAttribute("href") === null, "paid guest: a real Join button on the join card (T-22: it opens the join form in the sheet)");
   await p.close(); }
 { const { p, sent } = await checkout({ pre0010: true });
   await p.fill("#coName", "Amal"); await p.fill("#coEmail", "amal@example.invalid"); await p.fill("#coPhone", "3439990002"); await p.fill("#coCard", "4242 4242 4242 4242");

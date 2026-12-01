@@ -139,6 +139,12 @@
         await call("/auth/v1/user" + (redirectTo ? "?redirect_to=" + encodeURIComponent(redirectTo) : ""), { method: "PUT", token: s.access_token, body: { email: String(email).trim() } });
         return true;
       },
+      // 0032: the member's own offers consent (CASL). Only this RPC changes it, and the server records each change.
+      async setOffers(email, sms, source) {
+        const s = await session();
+        if (!s) throw Object.assign(new Error("signed_out"), { code: "signed_out" });
+        return call("/rest/v1/rpc/azal_set_offers", { method: "POST", token: s.access_token, body: { p_email: email == null ? null : Boolean(email), p_sms: sms == null ? null : Boolean(sms), p_source: source || "profile" } });
+      },
       async signOut() {
         const s = read();
         write(null);
@@ -157,7 +163,9 @@
             // select=* so the 0008 phone column comes along once it exists, and nothing breaks before.
             // B4: explicit columns; one fallback for a server without 0008 (no phone column -> 400).
             // T-23: member_number (0013) first; each 400 steps down one migration, so the page works before the apply.
-            q("/rest/v1/profiles?select=id,display_name,phone,member_number,created_at&id=eq." + encodeURIComponent(uid))
+            // 0032 offers consent first; a server without it answers 400 and the next step down is the 0013 row.
+            q("/rest/v1/profiles?select=id,display_name,phone,member_number,created_at,offers_email,offers_sms&id=eq." + encodeURIComponent(uid))
+              .catch((e) => { if (e.status === 400) return q("/rest/v1/profiles?select=id,display_name,phone,member_number,created_at&id=eq." + encodeURIComponent(uid)); throw e; })
               .catch((e) => { if (e.status === 400) return q("/rest/v1/profiles?select=id,display_name,phone&id=eq." + encodeURIComponent(uid)); throw e; })
               .catch((e) => { if (e.status === 400) return q("/rest/v1/profiles?select=id,display_name&id=eq." + encodeURIComponent(uid)); throw e; }).then((r) => r[0] || null),
             q("/rest/v1/memberships?select=status,joined_at&user_id=eq." + encodeURIComponent(uid)).then((r) => r[0] || null),
@@ -169,7 +177,8 @@
         }
         if (!profile) return { status: "no_profile", email: s.user && s.user.email };
         const points = (rows || []).reduce((a, r) => a + Number(r.delta_points || 0), 0);
-        return { status: "signed_in", email: s.user && s.user.email, name: profile.display_name || null, phone: profile.phone || null, hasPhoneField: "phone" in profile, memberSince: profile.created_at || null, memberNumber: Number.isSafeInteger(Number(profile.member_number)) && Number(profile.member_number) >= 10001 ? Number(profile.member_number) : null, membership: membership ? membership.status : null, points };
+        return { status: "signed_in", email: s.user && s.user.email, name: profile.display_name || null, phone: profile.phone || null, hasPhoneField: "phone" in profile, memberSince: profile.created_at || null, memberNumber: Number.isSafeInteger(Number(profile.member_number)) && Number(profile.member_number) >= 10001 ? Number(profile.member_number) : null, membership: membership ? membership.status : null, points,
+          hasOffers: "offers_email" in profile, offersEmail: profile.offers_email === true, offersSms: profile.offers_sms === true };
       }
     };
   }
@@ -267,27 +276,45 @@
       `<button class="text-link dark-link auth-switch" type="button" id="authCancelDetails">${esc(tr("authCancel"))}</button></div></form>`;
   }
 
-  // T-23 step 3 (owner 20:20, "بشكل انيق"): name · membership number · member since · barcode, on the official palette with
-  // the official AZAL symbol (the brand's own Sana'a arch) — nothing invented. Shown only when the server has the number.
-  function memberCard(st) {
+  // T-23 step 3 (owner 20:20, "بشكل انيق"): the membership card (number, since, barcode) now lives behind the profile
+  // icon (panelCard below); the Majlis page carries the name, number and founder mark in its greeting line.
+  // The points card (concept: brown, the balance large, the qahwa cups, how to use them). member-history.js fills
+  // #mjCups and, behind "Details", #mjLedger. Ids kept from the earlier card so the quiet refresh patches in place.
+  function pointsCard(st) {
+    return `<section class="mj-points" aria-label="${esc(tr("memberPointsLabel"))}">` +
+      `<div class="mj-pts-row" id="authCardPoints"><strong aria-live="polite">${fmtPoints(st.points || 0)}</strong> <span>${esc(tr("memberPointsLabel"))}</span></div>` +
+      `<div class="mj-cups" id="mjCups"></div>` +
+      `<p class="mj-use">${esc(tr("mjUsePoints"))} <button type="button" class="mj-more" id="mjPtsToggle" aria-expanded="false" aria-controls="mjLedger" hidden>${esc(tr("mjDetails"))}</button></p>` +
+      `<p class="mcard-next" id="authCardNext"${nextText(st) ? "" : " hidden"}>${esc(nextText(st))}</p>` +
+      `<div class="mj-ledger" id="mjLedger" hidden></div>` +
+      (isFounder(st) ? `<p class="auth-founder-note mj-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "") + `</section>`;
+  }
+  // Behind the profile icon: the membership card, compact (number, since, barcode for the counter).
+  function panelCard(st) {
+    if (!st.memberNumber) return "";
     const l = document.documentElement.lang;
     let since = "";
     try { if (st.memberSince) since = new Intl.DateTimeFormat(l === "fr" ? "fr-CA" : l === "ar" ? "ar-CA-u-nu-latn" : "en-CA", { month: "long", year: "numeric", timeZone: "America/Toronto" }).format(new Date(st.memberSince)); } catch {}
-    return `<figure class="mcard" aria-label="${esc(tr("memberCardKicker"))}">` +
+    return `<figure class="mcard mcard-panel" aria-label="${esc(tr("mcardPanel"))}">` +
       `<img class="mcard-mark" src="assets/azal-symbol.svg" alt="" aria-hidden="true">` +
-      `<img class="mcard-watermark" src="assets/azal-symbol.svg" alt="" aria-hidden="true">` +
-      `<div class="mcard-kicker">${esc(tr("memberCardKicker"))}</div>` +
-      // F-OWN-26: founders are exactly the first 100 numbers (10001-10100); derived, no new flag. Others see nothing extra.
-      `<div class="mcard-name">${esc(st.name || st.email || "")}</div>` +
-      (isFounder(st) ? `<div class="mcard-founder" id="authFounderMark">${esc(tr("authFounder"))}</div>` : "") +
-      `<div class="mcard-meta"><div id="authMemberNo"><span>${esc(tr("authMemberNo"))}</span> <strong><bdi dir="ltr">${st.memberNumber}</bdi></strong></div>` +
-      (since ? `<div id="authMemberSince"><span>${esc(tr("authMemberSince"))}</span> <strong>${esc(since)}</strong></div>` : "") +
-      // V-1 (adopted 2-0): the balance lives on the card (presented once; the stats line folds into it).
-      `<div id="authCardPoints"><span>${esc(tr("memberPointsLabel"))}</span> <strong aria-live="polite">${fmtPoints(st.points || 0)}</strong></div></div>` +
-      `<p class="mcard-next" id="authCardNext"${nextText(st) ? "" : " hidden"}>${esc(nextText(st))}</p>` +
-      `<div class="mcard-code">${code39Svg(st.memberNumber, tr("authBarcode").replace("{number}", st.memberNumber))}<div class="mcard-digits" dir="ltr">${st.memberNumber}</div></div>` +
-      `</figure>` +
-      (isFounder(st) ? `<p class="auth-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "");
+      `<div class="mcard-kicker">${esc(tr("mcardPanel"))}</div>` +
+      `<div class="mcard-meta"><div><span>${esc(tr("authMemberNo"))}</span> <strong><bdi dir="ltr">${st.memberNumber}</bdi></strong></div>` +
+      (since ? `<div id="authMemberSince"><span>${esc(tr("authMemberSince"))}</span> <strong>${esc(since)}</strong></div>` : "") + `</div>` +
+      `<div class="mcard-code">${code39Svg(st.memberNumber, tr("authBarcode").replace("{number}", st.memberNumber))}<div class="mcard-digits" dir="ltr">${st.memberNumber}</div></div></figure>`;
+  }
+  // 0032: the two offers switches (CASL). Shown only when the server has the columns; off until the member turns
+  // one on. A text needs a mobile number, so that switch waits for one.
+  let offersMsg = "";
+  function offersBlock(st) {
+    if (!st.hasOffers) return "";
+    const sw = (id, on, title, sub, disabled) => `<label class="pf-switch" for="${id}"><span><b>${esc(tr(title))}</b><small>${esc(tr(sub))}</small></span>` +
+      `<input type="checkbox" role="switch" id="${id}"${on ? " checked" : ""}${disabled ? " disabled" : ""}></label>`;
+    return `<div class="pf-offers" role="group" aria-labelledby="pfOffersTitle"><h3 class="auth-details-title" id="pfOffersTitle">${esc(tr("offersTitle"))}</h3>` +
+      sw("pfOffersEmail", st.offersEmail, "offersEmail", "offersEmailSub", false) +
+      sw("pfOffersSms", st.offersSms, "offersSms", "offersSmsSub", !st.phone && !st.offersSms) +
+      (!st.phone && !st.offersSms ? `<p class="auth-note">${esc(tr("offersNoPhone"))}</p>` : "") +
+      `<p class="auth-message" id="pfOffersMsg" role="status" aria-live="polite">${esc(offersMsg)}</p>` +
+      `<p class="auth-note">${esc(tr("offersNote"))}</p></div>`;
   }
   const isFounder = (st) => Number.isSafeInteger(st && st.memberNumber) && st.memberNumber >= 10001 && st.memberNumber <= 10100;
 
@@ -324,7 +351,7 @@
     panel.setAttribute("aria-label", tr("authDetails"));
     const onMember = Boolean(document.querySelector(".member-card"));
     panel.innerHTML = `<button class="profile-close" type="button" id="profileClose" aria-label="${esc(tr("ariaClose"))}">×</button>` +
-      (st.status === "signed_in" ? detailsBlock(st) : `<p class="auth-hello">${esc(st.email || "")}</p>`) +
+      (st.status === "signed_in" ? detailsBlock(st) + (editing ? "" : offersBlock(st) + panelCard(st)) : `<p class="auth-hello">${esc(st.email || "")}</p>`) +
       (onMember ? "" : `<a class="text-link dark-link profile-majlis" href="member.html">${esc(tr("navMajlisMine"))}</a>`) +
       `<div class="member-actions"><button class="button member-join" type="button" id="authSignOut">${esc(tr("authSignOut"))}</button></div>`;
     if (editing && !panel.hidden) document.getElementById("pfName")?.focus();
@@ -350,6 +377,19 @@
     // a tap outside closes it, unless the member is in the middle of editing
     if (!panel.hidden && !editing && !panel.contains(e.target) && !icon) closeProfile(false);
   }, true);
+  panel.addEventListener("change", async (e) => {
+    const box = e.target;
+    if (!box || (box.id !== "pfOffersEmail" && box.id !== "pfOffersSms") || !last || last.status !== "signed_in") return;
+    const email = box.id === "pfOffersEmail", on = box.checked, who = last.email;
+    box.disabled = true; offersMsg = "";
+    try {
+      const r = await auth.setOffers(email ? on : null, email ? null : on, "profile");
+      if (!last || last.email !== who) return;
+      if (r && typeof r === "object") { last.offersEmail = r.offers_email === true; last.offersSms = r.offers_sms === true; }
+    } catch { if (!last || last.email !== who) return; offersMsg = tr("offersFailed"); }
+    renderProfile(last);
+    document.getElementById(box.id)?.focus();
+  });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); closeProfile(); } });
   root.addEventListener("resize", () => { if (!panel.hidden) placePanel(panelFrom); });
 
@@ -361,19 +401,25 @@
     // T-23 step 2 / F-OWN-17 (owner, twice): a signed-in member never sees the join pitch; visitors keep it.
     const banner = document.querySelector(".member-banner");
     if (banner) banner.hidden = st.status === "signed_in" || st.status === "no_profile" || st.status === "error";
+    document.body.classList.toggle("mj", st.status === "signed_in");
     if (st.status === "signed_in" || st.status === "no_profile" || st.status === "error") {
       const pending = st.status !== "signed_in";
+      // Majlis page, concept approved 2026-11-30 18:21 Toronto (docs/design-concepts/2026-11-30-member-v2-*.png):
+      // one short column with no tabs. A greeting line with the number, the order on its way (member-history.js
+      // fills #mjLive, and only when there is one), the points card, then the orders. The membership card with its
+      // barcode moved behind the profile icon.
+      const hi = tr("mjHi").split("{name}");
       card.innerHTML =
-        `<div class="section-kicker">${tr("memberCardKicker")}</div>` +
-        `<p class="auth-hello">${esc(tr("authHello").replace("{name}", st.name || st.email || ""))}</p>` +
-        // T-23: the membership number (plain digits, left-to-right even in Arabic). Shown only when the server has it.
-        (st.memberNumber ? memberCard(st) : "") +
-        (st.memberNumber && !pending && st.membership === "active" ? "" : `<div class="member-stats"><div class="member-stat"><span>${tr("memberStatusLabel")}</span><strong>${pending ? tr("authSettingUp") : st.membership === "active" ? tr("authMemberActive") : tr("authMemberNone")}</strong></div>` +
-        // Owner 21:31: no placeholder where personal data would go; the points card renders only with real points behind it.
-        (pending || st.memberNumber ? "" : `<div class="member-stat member-stat-points"><span>${tr("memberPointsLabel")}</span><strong>${fmtPoints(st.points)}</strong></div>`) + `</div>`) +
+        `<p class="auth-hello mj-hi">${esc(hi[0] || "")}<b>${esc(st.name || st.email || "")}</b>${esc(hi[1] || "")}` +
+        (st.memberNumber ? `<span class="mj-sep" aria-hidden="true"> · </span><span id="authMemberNo">${esc(tr("authMemberNo"))} <bdi dir="ltr">${st.memberNumber}</bdi></span>` : "") +
+        (isFounder(st) ? `<span class="mj-sep" aria-hidden="true"> · </span><span class="mj-founder" id="authFounderMark">${esc(tr("authFounder"))}</span>` : "") + `</p>` +
+        `<div class="mj-live" id="mjLive" hidden></div>` +
+        (pending ? "" : pointsCard(st)) +
+        (pending || st.membership !== "active" ? `<div class="member-stats"><div class="member-stat"><span>${tr("memberStatusLabel")}</span><strong>${pending ? tr("authSettingUp") : tr("authMemberNone")}</strong></div></div>` : "") +
         (st.claimed ? `<p class="auth-claimed" role="status">${esc(tr("authClaimed").replace("{points}", fmtPoints(st.claimed)))}</p>` : "") +
         (st.claimFailed ? `<p class="auth-claimed auth-claim-failed" role="alert">${esc(tr("authClaimFailed"))} <button type="button" class="text-link dark-link" id="authClaimRetry">${esc(tr("authClaimRetry"))}</button></p>` : "") +
-        `<p class="auth-note">${tr("authPreviewNote")}</p>`;
+        (pending && isFounder(st) ? `<p class="auth-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "");
+      try { document.dispatchEvent(new CustomEvent("azal:card-painted")); } catch {} // member-history.js re-attaches its parts
       return;
     }
     if (mode === "code") {
@@ -427,6 +473,20 @@
       `<p class="auth-note">${tr("authPrivacy")}</p>`;
   }
 
+  // A guest who ticked "Send me offers" on the confirmation, then joined: if the account needed an email
+  // confirmation first, the choice waited in this browser for that same email. It is applied once, then forgotten.
+  const PENDING_OFFERS = "azal-offers-pending";
+  async function applyPendingOffers(my) {
+    if (!last || last.status !== "signed_in" || !last.hasOffers) return;
+    let p = null; try { p = JSON.parse(root.localStorage.getItem(PENDING_OFFERS) || "null"); } catch {}
+    if (!p || !p.email) return;
+    if (String(p.email).toLowerCase() !== String(last.email || "").toLowerCase() || !(Date.now() - Number(p.at) < 7 * 864e5)) { try { root.localStorage.removeItem(PENDING_OFFERS); } catch {} return; }
+    try {
+      const r = await auth.setOffers(true, last.phone ? true : null, "join_after_order");
+      try { root.localStorage.removeItem(PENDING_OFFERS); } catch {}
+      if (my === rSeq && r) { last.offersEmail = r.offers_email === true; last.offersSms = r.offers_sms === true; }
+    } catch {} // kept for the next visit
+  }
   const here = () => { try { return root.location.origin + root.location.pathname; } catch { return undefined; } };
   let rSeq = 0, lastQuiet = 0;
   async function refresh(afterSignIn) {
@@ -436,6 +496,8 @@
     const st = await withNext(await auth.state());
     if (my !== rSeq) return; // a newer refresh, or a sign-out, owns the page now
     last = st;
+    await applyPendingOffers(my);
+    if (my !== rSeq) return;
     if (claim.added > 0) last.claimed = claim.added;
     if (claim.failed) last.claimFailed = true;
     headerState(last);
@@ -536,7 +598,7 @@
     }
   });
   // V-2 (adopted 2-0): the balance refreshes itself — on returning to the tab, and when this member's order is collected
-  // (pulse.js). It re-reads the same auth.state(); no polling loop, no new endpoint. Only the two numbers are patched in
+  // (the live order card, member-history.js). It re-reads the same auth.state(); no polling loop, no new endpoint. Only the two numbers are patched in
   // place, so an open details form is never wiped; a sign-out or a different account takes the full path instead.
   async function quietRefresh(force) {
     if (!last || last.status !== "signed_in") return;
