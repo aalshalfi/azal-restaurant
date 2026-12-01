@@ -823,4 +823,10 @@ Reservation journey: open Reserve. Expected today: "Opening soon", no form (0005
 **Part D — only after PR #148 is merged (kitchen keeps hearing new orders; owner's word for the merge)**
 On the kitchen tablet: sign in, tap **Turn on sound**, open **History**, let the screen dim (or switch to another tab). Place one test order from a phone. Expected: the chime sounds within about 20 s without touching the tablet; returning to the screen shows the order at once. Cancel the order afterwards.
 
-**Result (Muse):**
+**Result (Muse) — #18 Parts A, B and the Reserve check, 2026-12-01 06:27–06:29 Toronto (Part C walk runs at the 11:00 opening; Part D waits on PR #148):**
+- A1 payments_mode — **payments_mode = `test` on production.** The suspected exposure is FACT: with 0022 not applied (A2 latch_table NULL, env_tag NULL), anyone with the site link can "pay" with a test card number and the order reaches the kitchen as paid. NOT changed (per this request) — the decision (set `off` until Stripe, or apply 0022) is put to the owner in chat 2026-12-01.
+- A3 payment_events 14d — provider `azal-test` × 47 (every payment so far is the test stub).
+- A4 paid orders 14d — 22.
+- B1 Auth SMTP — custom SMTP **DISABLED** on production; Supabase's default SMTP carries a **3 emails/hour** rate limit (Templates tab note, verbatim).
+- B2 Join code arrival — **PASS with a caveat:** registration submitted 06:27 Toronto with a mailbox outside the Supabase team (alshalfi@muse.ai); the confirmation email arrived at 06:27:06 Toronto (seconds), sent by Supabase's default sender (noreply@mail.app.supabase.io). So guests CAN register today, but auth mail is rate-limited (3/hour) and not on the restaurant's domain until custom SMTP is set — the owner's mail decision, now fully evidenced. (The live flow confirms by email; no on-page code step appeared.)
+- Reserve check — **PASS:** "Opening soon", no booking form, exactly as designed.
