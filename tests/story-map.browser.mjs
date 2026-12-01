@@ -20,7 +20,7 @@ for (const w of [390, 1280]) {
 }
 { const p = await b.newPage(); await p.addInitScript(() => localStorage.setItem("azal-language", "fr")); await p.goto(base + "/story.html"); await p.waitForSelector(".ymap-tab");
   await p.click("#ymap-sanaa"); const t = await p.textContent("#yemenMap");
-  ok(/Hauts plateaux de Sanaa/.test(t) && /Saltah yéménite/.test(t) && /Voir au menu/.test(t), "French names and dish stories"); await p.close(); }
+  ok(/Hauts plateaux de Sanaa/.test(t) && /Salta/.test(t) && /plat national du Yémen/.test(t) && /Voir au menu/.test(t), "French names and dish stories"); await p.close(); }
 { const p = await b.newPage(); await p.addInitScript(() => localStorage.setItem("azal-language", "en")); await p.goto(base + "/story.html"); await p.waitForSelector(".ymap-tab");
   await p.evaluate(() => { document.documentElement.lang = "ar"; }); await p.waitForTimeout(100); const t = await p.textContent("#yemenMap");
   ok(/اختر منطقة/.test(t) && /حضرموت/.test(t) && /خريطة مبسّطة/.test(t), "Arabic hint, region names and caption"); await p.close(); }

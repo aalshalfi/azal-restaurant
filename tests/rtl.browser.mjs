@@ -45,11 +45,19 @@ for (const w of [320, 390]) for (const pg of ["index", "menu", "member", "reserv
   const pad = await p.evaluate(() => { const s = getComputedStyle(document.querySelector(".member-steps")); return [s.paddingRight, s.paddingLeft]; });
   ok(pad[0] === "22px" && pad[1] === "0px", "ar: member steps indent on the right (marker gutter), not the left"); await p.close();
 }
-{ // direction arrows point the reading way: hero button and sufra choices
+{ // direction arrows point the reading way: the hero button (the menu's mood-guide arrows left with the guide, 2026-12-01)
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.addInitScript(() => localStorage.setItem("azal-language", "ar"));
   await p.goto(`${base}/index.html`); const h = await p.evaluate(() => getComputedStyle(document.querySelector(".hero .dir-arrow")).transform);
-  await p.goto(`${base}/menu.html`); const m = await p.evaluate(() => getComputedStyle(document.querySelector(".sufra-arrow")).transform);
-  ok(/^matrix\(-1/.test(h) && /^matrix\(-1/.test(m), "ar: ↗ arrows are mirrored to point the reading way"); await p.close();
+  ok(/^matrix\(-1/.test(h), "ar: the ↗ arrow is mirrored to point the reading way"); await p.close();
+}
+{ // the full menu reads right to left: section bar starts at the right, the + sits on the photo's left corner
+  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await p.addInitScript(() => localStorage.setItem("azal-language", "ar"));
+  await p.goto(`${base}/menu.html`); await p.waitForSelector(".menu-group");
+  const r = await p.evaluate(() => { const first = document.querySelector("#categoryTabs button").getBoundingClientRect(); const img = document.querySelector('#sec-appetizers .product-image').getBoundingClientRect(); const add = document.querySelector('#sec-appetizers .dish-add').getBoundingClientRect(); return { first: first.right, w: innerWidth, imgLeft: img.left, addLeft: add.left, textRight: document.querySelector('#sec-appetizers .product-info').getBoundingClientRect().right }; });
+  ok(r.first > r.w / 2, `ar: the first section sits at the right of the bar (${Math.round(r.first)}px of ${r.w})`);
+  ok(r.addLeft < r.imgLeft && r.imgLeft < r.w / 2, "ar: photo on the left, + on its outer corner, dish text on the right");
+  await p.close();
 }
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);

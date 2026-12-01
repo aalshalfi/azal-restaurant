@@ -28,7 +28,7 @@ test("3: real prices are stated as such: CAD before tax under the title, no 'exa
   // The test-payment notice stays: checkout.js swaps menuIntro for menuIntroTest while payments are in test mode.
   assert.match(menu, /<p class="menu-intro" data-i18n="menuIntro">Pickup in Ottawa\. Prices in CAD, before tax\.<\/p>/);
   assert.ok(!menu.includes('data-i18n="demoLabel"'));
-  assert.match(js, /menuIntroTest:"Pickup in Ottawa\. Prices in CAD, before tax\. Online payment is in test mode/);
+  assert.match(js, /menuIntroTest:"Pickup in Ottawa\. Prices in CAD, before tax\. Test mode: pay with a test card/);
   assert.match(css, /\.menu-top\{display:block\}/);
 });
 

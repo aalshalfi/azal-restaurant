@@ -13,7 +13,7 @@ for (const lang of ["ar", "en"]) for (const [w, h] of [[1280, 800], [390, 844]])
   const p = await b.newPage({ viewport: { width: w, height: h } });
   await p.addInitScript((l) => localStorage.setItem("azal-language", l), lang);
   await p.goto(base + "/menu.html"); await p.waitForSelector("[data-add]");
-  await p.locator("[data-add]").first().click(); await p.waitForTimeout(300);
+  await p.locator('.product-card[data-slug="hummus"] [data-add]').click(); await p.waitForTimeout(300); // a dish with no required choice
   if (await p.evaluate(() => document.querySelector("#cartDrawer")?.classList.contains("open"))) { await p.click("#cartClose"); await p.waitForTimeout(300); }
   const r = await p.evaluate(async () => {
     const bar = document.querySelector("#stickyCartBar"); if (!bar || bar.hidden) return { shown: false };
@@ -23,7 +23,7 @@ for (const lang of ["ar", "en"]) for (const [w, h] of [[1280, 800], [390, 844]])
       e.focus(); await new Promise((r) => setTimeout(r, 100)); if (hit(e.getBoundingClientRect(), bar.getBoundingClientRect())) covered++; }
     return { shown: true, covered, n: ids.length };
   });
-  ok(r.shown && r.n === 9 && r.covered === 0, `${lang} @${w}: bar shown; every focused Add button ends clear of the bar (${r.covered}/${r.n} covered)`);
+  ok(r.shown && r.n === 45 && r.covered === 0, `${lang} @${w}: bar shown; every focused Add button ends clear of the bar (${r.covered}/${r.n} covered)`);
   await p.close();
 }
 await b.close(); srv.close(); if (fails) { console.log(fails + " failed"); process.exit(1); }

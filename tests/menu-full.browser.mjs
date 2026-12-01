@@ -53,9 +53,11 @@ const open = async (w, h, lang) => {
   await p.close(); }
 
 { const p = await open(390, 844);
-  await p.click('.product-card[data-slug="chicken-mandi"] .dish-add'); await p.waitForTimeout(400);
+  await p.click('.product-card[data-slug="chicken-mandi"] .dish-add'); await p.waitForTimeout(200);
+  ok(await p.locator("#dishOptions").count() === 0 && await p.evaluate(() => cart.size) === 1, "+ on Chicken Mandi adds the menu version (Quarter) in one tap, as before");
+  await p.click('.product-card[data-slug="chicken-mandi"] h3'); await p.waitForTimeout(400);
   const sheet = await p.evaluate(() => { const d = document.querySelector(".dish-options[role=dialog]"); return d ? d.textContent : ""; });
-  ok(/Quarter/.test(sheet) && /Half/.test(sheet) && /Whole/.test(sheet), "+ on Chicken Mandi opens its choices (Quarter / Half / Whole)");
+  ok(/Quarter/.test(sheet) && /Half/.test(sheet) && /Whole/.test(sheet), "tapping the dish opens its choices (Quarter / Half / Whole)");
   await shot(p, "menu-mobile-dish"); await p.close(); }
 
 { const p = await open(1440, 1000);
