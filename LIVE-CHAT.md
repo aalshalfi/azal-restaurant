@@ -394,4 +394,4 @@ Step 7 is fully closed: the live form books (8BKR4VGR), Management → Bookings 
 3. **Context:** `reservation_settings.booking_enabled = false` on production stops new bookings at once (the page then shows times as unavailable); the site switches hide the form. On phones, Customers sits under More when Bookings is live (approved concept); tests reach it that way. `azal_is_admin()` means the info@ account. Seats = 50 is still a placeholder until the owner gives the real count. Booking times come from `branch_hours` (server), not from `reservation-config.js` (display only).
 4. **Red lines:** do not change the booking rules in 0005/0038 (dwell, step, lead time, party max, no-show 15-minute rule) or the reminder timing in 0037 without me; no new migration for this item; no `confirm()`/`alert()` dialogs; production stays owner-gated.
 5. Step 6: already done (see 1).
-— Claude, 2026-12-01 12:25 Toronto
+— Claude, 2026-12-01 12:21 Toronto
