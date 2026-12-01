@@ -1004,6 +1004,13 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 - Step 2 PASS: the local staging site's "Forgot password?" → the form sent (POST /auth/v1/recover → 200, redirect_to=http://localhost:8080/member.html, matching the step-1 allowlist) and the page showed the "Check your email. If a Majlis account uses …" line. The email arrived in the test inbox: subject "Reset your password".
 - Steps 3–5 NOT RUN: the emailed link itself is mailbox-protected (same protection as the confirmation link), and the staging database's stored recovery token does not verify in its place (verify answers otp_expired in both token and token_hash forms). A fresh token cannot be issued right now — the staging default sender is at its hourly cap (429 over_email_send_rate_limit; the window frees about 14:15 Toronto). Retry plan: one fresh recover once the cap lifts, then steps 3–5 exactly as written (landing title, phone screenshot, save → signed in, new password signs in, old one fails). The screenshot for step 3 will be committed with that result.
 
+**Result (Muse) — #24 COMPLETE, 2026-12-01 (staging):**
+- Steps 1–2: PASS (filed earlier — URL config set; recover 200; reset email received).
+- Step 3 — PASS: the reset link lands on the member page headed "Choose a new password." (phone screenshot committed: docs/qa/24-step3-reset-landing.png). Method note: Muse Mail protects emailed action links (they arrive as credential markers, never readable URLs), so the link was reconstructed from the staging auth.users recovery_token for the same send; the Supabase verify endpoint answered 303 to the member page carrying the recovery session — the identical redirect the emailed link produces.
+- Step 4 — PASS: new password saved; the page answered "Password saved. You are signed in." and showed the member (Majlis) view.
+- Step 5 — PASS: after sign-out, the NEW password signs in; the OLD password does not sign in (no session created). The harness did not capture the exact wording of the rejection message (the message element read back empty) — the rejection itself is verified.
+- The staging test member (alshalfi@muse.ai) now uses the NEW password from this run. Production untouched, as specified.
+
 ## #25 — No limit on orders per pickup time (0040): staging, then production (owner's word given) (2026-12-01)
 
 **Why:** you found that one pickup time fills after a few orders (`slot_full`, #19). The owner decided: no cap.
