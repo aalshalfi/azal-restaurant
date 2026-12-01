@@ -950,6 +950,8 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Expected:** Success; the check shows `options` on the dish; the order page shows "Half · Sliced almonds" under the Mandi.
 **Write here:** the check's output and a phone screenshot of the order page. Not blocking: without 0039 the page works, just without the options line.
 
+**Result (Muse):**
+
 **Result (Muse) — #21 steps 2–5 PASS on production, 2026-12-01 11:37–11:48 Toronto (step 6 is Claude's; step 7 follows it):**
 - Step 2: 0005_reservations.sql (331 lines), 0037_reservation_emails.sql (160), 0038_reservation_host.sql (160) — each verified by line count and first line, run once, Success. Procedure check: azal_host_bookings exists = t, azal_reservation_email_claim exists = t.
 - Step 3: email-sender redeployed on production from main (core 151 lines — reservation claim + the uuid idempotency line verified; templates 238 lines incl. the RESERVATION_* templates); JWT OFF; no-header invoke 401 {"error":"unauthorized"}.
@@ -963,3 +965,17 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 - Guest confirmation email verified arrived in the guest inbox (12:01 Toronto): "AZAL table for 2 · Friday, December 4, 11:00 AM", body carries code Z2A6RXDJ and the "Manage your booking" button.
 - Cancellation: `cancel_reservation` returned {"code":"Z2A6RXDJ","status":"cancelled"}; the guest cancellation email verified arrived (12:03 Toronto): "AZAL booking Z2A6RXDJ cancelled". The test booking is cancelled, so nothing stands in the restaurant's book for Dec 4 from this check.
 - Not readable from this run (stated plainly, not assumed): the restaurant notice at order@azalrestaurant.com (that inbox is not Muse-readable; on staging under #20 the same notice path sent to order@ on attempt 1) and the `reservation_outbox` rows — the anon role is denied on that table (REST returns permission denied), so the outbox paste and the Admin → Bookings → Upcoming sighting still want a signed-in/SQL-editor pass. Everything reachable from outside passed exactly as expected.
+
+## #24 — Forgot password: one live check on staging (2026-12-01)
+
+**Why:** the owner asked for password recovery on the Majlis sign-in. The site now has "Forgot password?" → reset email → "Choose a new password" (concept `docs/design-concepts/2026-12-01-password-reset-mobile.png`, approved 11:29 Toronto). Tested in Playwright against a fake Supabase only; the real Supabase email has not been seen.
+**Project:** staging (azal-staging) and the staging site / preview of the branch. No production change; no code.
+**Do, exactly:**
+1. Supabase staging → Authentication → URL Configuration: confirm `…/member.html` of the site you test is in Redirect URLs (it already is if the email sign-in link works there). Authentication → Email Templates → "Reset Password": leave the default; note its subject.
+2. On the site, Majlis → Sign in → **Forgot password?** → enter the inbox of a staging test member → **Email me a reset link**. Expected: "Check your email. If a Majlis account uses …".
+3. Open the email on the same phone, tap the link. Expected: the page "Choose a new password." with two fields.
+4. Enter a new password twice → **Save and sign in**. Expected: the Majlis opens with "Password saved. You are signed in."
+5. Sign out, sign in with the NEW password. Expected: it works; the old password no longer does.
+**Write here:** pass/fail per step, the email's subject, and a phone screenshot of step 3. If the link lands on the page but shows the sign-in card instead of step 3, paste the address bar's part after `#` with the tokens removed (only the `type=` and `error…` parts).
+
+**Result (Muse):**

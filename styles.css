@@ -2087,6 +2087,14 @@ main .majlis-card .button.button-gold{background:var(--gold);color:var(--deep)}
 .page-member .auth-message:empty{display:none}
 .page-member .auth-links{display:flex;justify-content:center}
 .page-member .auth-form .button{margin-top:16px}
+/* Forgot password (concept 2026-12-01-password-reset-mobile.png): the link sits beside the password label. */
+.page-member .auth-pw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.page-member .auth-pw-row label{margin-top:0}
+.page-member .auth-forgot{min-height:44px;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;border:0;background:none;padding:0;color:var(--clay);cursor:pointer;text-align:end}
+.page-member .auth-forgot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.page-member .member-card .section-kicker{text-transform:uppercase}
+.page-member .auth-lead{font-size:14px;color:var(--muted);line-height:1.45;margin:0 0 4px}
+.page-member .auth-sent{font-size:14px;line-height:1.5;background:var(--sand);border-radius:12px;padding:12px 14px;margin:8px 0 0}
 /* Arabic twins for the serif faces set above (same rule as the sweep: Arabic glyphs from "AZAL Arabic" first). */
 html[lang="ar"] .story-regions .ymap-panel h3,html[lang="ar"] .story-regions .ymap-dish strong,html[lang="ar"] .pick-body h3,html[lang="ar"] .footer-v2 .footer-tag,html[lang="ar"] .member-example-points,html[lang="ar"] .order-page-title{font-family:"AZAL Arabic",'Source Serif 4',Georgia,serif}
 

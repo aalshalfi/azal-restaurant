@@ -95,6 +95,27 @@
         }
         return true;
       },
+      // Forgot password (owner, 2026-12-01; concept docs/design-concepts/2026-12-01-password-reset-mobile.png): Supabase
+      // emails a recovery link that returns to redirectTo with "#access_token=…&type=recovery". The answer is the same
+      // whether or not the email has an account, so the page never reveals which emails are members.
+      async requestReset(email, redirectTo) {
+        if (!enabled) throw Object.assign(new Error("disabled"), { code: "disabled" });
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email || "").trim())) throw Object.assign(new Error("invalid_email"), { code: "invalid_email" });
+        try {
+          await call("/auth/v1/recover" + (redirectTo ? "?redirect_to=" + encodeURIComponent(redirectTo) : ""), { method: "POST", body: { email } });
+        } catch (e) {
+          if (/user not found/i.test(String(e.message || ""))) return true;
+          throw e;
+        }
+        return true;
+      },
+      // The new password, set with the recovery link's session (PUT /auth/v1/user).
+      async updatePassword(password) {
+        const s = await session();
+        if (!s) throw Object.assign(new Error("signed_out"), { code: "signed_out" });
+        await call("/auth/v1/user", { method: "PUT", token: s.access_token, body: { password } });
+        return true;
+      },
       async verifyCode(email, token) {
         if (!enabled) throw Object.assign(new Error("disabled"), { code: "disabled" });
         const s = toSession(await call("/auth/v1/verify", { method: "POST", body: { type: "email", email, token } }));
@@ -113,7 +134,7 @@
         try { user = await call("/auth/v1/user", { token: at }); } catch { return { error: "link_invalid" }; }
         const s = toSession({ access_token: at, refresh_token: rt, expires_in: p.get("expires_in"), user });
         write(s);
-        return { session: s };
+        return { session: s, recovery: p.get("type") === "recovery" };
       },
       // Guest points (0004): move pending claims for this verified email into the ledger.
       // { added: N, failed: false } on success (N may be 0); { added: 0, failed: true } when the call fails, so the UI can say so.
@@ -238,6 +259,7 @@
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtPoints = (n) => new Intl.NumberFormat(document.documentElement.lang === "fr" ? "fr-CA" : "en-CA").format(n);
   // F-OWN-1 (owner): a password is the main way in; the email link stays one tap away.
+  let resetSentTo = "", pwSaved = false;
   let last = null, mode = "signin", codeSentTo = "", message = "", lastSentAt = 0, editing = false, detailMsg = "";
   // T-02: a guest arriving from their order confirmation ("Join & collect these points") lands on the join form with
   // that order's email filled in and locked, so the order's pending points attach to the account they create.
@@ -423,6 +445,22 @@
     // T-23 step 2 / F-OWN-17 (owner, twice): a signed-in member never sees the join pitch; visitors keep it.
     const banner = document.querySelector(".member-banner");
     if (banner) banner.hidden = st.status === "signed_in" || st.status === "no_profile" || st.status === "error";
+    if (mode === "newpass" && st.status === "signed_out") { mode = "reset"; resetSentTo = ""; message = tr("authResetInvalid"); }
+    if (mode === "newpass") {
+      // The recovery link signed the member in for this one step: choose a new password, then the Majlis opens.
+      if (banner) banner.hidden = true;
+      document.body.classList.remove("mj");
+      card.innerHTML =
+        `<div class="section-kicker">${tr("memberCardKicker")}</div>` +
+        `<h2 class="auth-title">${tr("authNewTitle")}</h2><p class="auth-lead">${tr("authNewIntro")}</p>` +
+        `<form class="auth-form" id="authNewPass" novalidate>` +
+        `<label for="authNewPw">${tr("authNewPassword")}</label><input id="authNewPw" name="password" type="password" autocomplete="new-password" minlength="8" required>` +
+        `<label for="authNewPw2">${tr("authNewPassword2")}</label><input id="authNewPw2" name="password2" type="password" autocomplete="new-password" minlength="8" required>` +
+        `<p class="auth-message" id="authMessage" role="status" aria-live="polite">${esc(message)}</p>` +
+        `<button class="button button-gold" type="submit" id="authSubmit">${tr("authNewSave")}</button></form>` +
+        `<p class="auth-note">${tr("authPrivacy")}</p>`;
+      return;
+    }
     document.body.classList.toggle("mj", st.status === "signed_in");
     if (st.status === "signed_in" || st.status === "no_profile" || st.status === "error") {
       const pending = st.status !== "signed_in";
@@ -432,6 +470,7 @@
       // barcode moved behind the profile icon.
       const hi = tr("mjHi").split("{name}");
       card.innerHTML =
+        (pwSaved ? `<p class="auth-claimed" role="status" id="authPwSaved">${esc(tr("authNewSaved"))}</p>` : "") +
         `<p class="auth-hello mj-hi">${esc(hi[0] || "")}<b>${esc(st.name || st.email || "")}</b>${esc(hi[1] || "")}` +
         (st.memberNumber ? `<span class="mj-sep" aria-hidden="true"> · </span><span id="authMemberNo">${esc(tr("authMemberNo"))} <bdi dir="ltr">${st.memberNumber}</bdi></span>` : "") +
         (isFounder(st) ? `<span class="mj-sep" aria-hidden="true"> · </span><span class="mj-founder" id="authFounderMark">${esc(tr("authFounder"))}</span>` : "") + `</p>` +
@@ -443,6 +482,21 @@
         (pending && isFounder(st) ? `<p class="auth-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "");
       try { document.dispatchEvent(new CustomEvent("azal:card-painted")); } catch {} // member-history.js re-attaches its parts
       dock();
+      return;
+    }
+    if (mode === "reset") {
+      card.innerHTML =
+        `<div class="section-kicker">${tr("authResetKicker")}</div>` +
+        `<h2 class="auth-title">${tr("authResetTitle")}</h2>` +
+        (resetSentTo
+          ? `<p class="auth-sent" role="status">${esc(tr("authResetSent").replace("{email}", resetSentTo))}</p>`
+          : `<p class="auth-lead">${tr("authResetIntro")}</p>` +
+            `<form class="auth-form" id="authResetRequest" novalidate>` +
+            `<label for="authEmail">${tr("authEmail")}</label><input id="authEmail" name="email" type="email" autocomplete="email" required>` +
+            `<p class="auth-message" id="authMessage" role="status" aria-live="polite">${esc(message)}</p>` +
+            `<button class="button button-gold" type="submit" id="authSubmit">${tr("authResetSend")}</button></form>`) +
+        `<div class="auth-links"><button class="text-link dark-link auth-switch" type="button" id="authUsePassword">${tr("authBackSignIn")}</button></div>` +
+        `<p class="auth-note">${tr("authPrivacy")}</p>`;
       return;
     }
     if (mode === "code") {
@@ -491,7 +545,9 @@
         ? `<label for="authEmail">${tr("authEmail")}</label><input id="authEmail" name="email" type="email" autocomplete="email" required readonly aria-describedby="authJoinNote" value="${esc(joinEmail)}"><p class="auth-note" id="authJoinNote">${esc(tr("authJoinLocked"))}</p>`
         : `<label for="authEmail">${tr("authEmail")}</label><input id="authEmail" name="email" type="email" autocomplete="email" required>`) +
       (isUp ? `<label for="authPhone">${tr("authPhone")}</label><input id="authPhone" name="phone" type="tel" dir="ltr" autocomplete="tel" maxlength="24" required>` : "") +
-      `<label for="authPassword">${tr("authPassword")}</label><input id="authPassword" name="password" type="password" autocomplete="${isUp ? "new-password" : "current-password"}" minlength="8" required>` +
+      `<div class="auth-pw-row"><label for="authPassword">${tr("authPassword")}</label>` +
+      (isUp ? "" : `<button class="text-link auth-forgot" type="button" id="authForgot">${tr("authForgot")}</button>`) + `</div>` +
+      `<input id="authPassword" name="password" type="password" autocomplete="${isUp ? "new-password" : "current-password"}" minlength="8" required>` +
       `<p class="auth-message" id="authMessage" role="status" aria-live="polite">${esc(message)}</p>` +
       `<button class="button button-gold" type="submit" id="authSubmit">${tr(isUp ? "memberJoin" : "memberSignIn")}</button>` +
       `</form>` +
@@ -532,11 +588,12 @@
 
   document.addEventListener("click", async (e) => {
     if (e.target && e.target.id === "authSwitch") { mode = mode === "signin" ? "signup" : "signin"; message = ""; if (mode === "signin") joinEmail = ""; renderCard(last); }
-    if (e.target && e.target.id === "authSignOut") { rSeq++; await auth.signOut(); message = ""; mode = "signin"; codeSentTo = ""; editing = false; detailMsg = ""; refresh(); }
+    if (e.target && e.target.id === "authSignOut") { rSeq++; await auth.signOut(); message = ""; pwSaved = false; mode = "signin"; codeSentTo = ""; editing = false; detailMsg = ""; refresh(); }
     if (e.target && e.target.id === "authEditDetails") { editing = true; detailMsg = ""; renderCard(last); }
     if (e.target && e.target.id === "authCancelDetails") { editing = false; detailMsg = ""; renderCard(last); document.getElementById("authEditDetails")?.focus(); }
     if (e.target && e.target.id === "authClaimRetry") { e.target.disabled = true; message = ""; refresh(true); return; }
-    if (e.target && e.target.id === "authUsePassword") { mode = "signin"; message = ""; renderCard(last); }
+    if (e.target && e.target.id === "authUsePassword") { mode = "signin"; message = ""; resetSentTo = ""; renderCard(last); }
+    if (e.target && e.target.id === "authForgot") { mode = "reset"; resetSentTo = ""; message = ""; renderCard(last); document.getElementById("authEmail")?.focus(); }
     if (e.target && e.target.id === "authUseCode") { mode = "code"; codeSentTo = ""; message = ""; renderCard(last); }
     if (e.target && e.target.id === "authChangeEmail") { codeSentTo = ""; message = ""; renderCard(last); }
     if (e.target && e.target.id === "authResend") {
@@ -555,6 +612,30 @@
       btn.disabled = true;
       try { await auth.requestCode(email, here()); codeSentTo = email; lastSentAt = Date.now(); message = ""; renderCard(last); document.getElementById("authCode")?.focus(); }
       catch (err) { message = tr(errorKey(err)); const m = document.getElementById("authMessage"); if (m) m.textContent = message; btn.disabled = false; }
+      return;
+    }
+    if (e.target && e.target.id === "authResetRequest") {
+      e.preventDefault();
+      const email = e.target.email.value.trim();
+      const btn = document.getElementById("authSubmit");
+      const say = (k) => { message = tr(k); document.getElementById("authMessage").textContent = message; };
+      if (!email) { say("authErrMissingEmail"); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say("authErrInvalidEmail"); e.target.email.focus(); return; }
+      btn.disabled = true;
+      try { await auth.requestReset(email, here()); resetSentTo = email; message = ""; renderCard(last); }
+      catch (err) { message = tr(errorKey(err)); const m = document.getElementById("authMessage"); if (m) m.textContent = message; btn.disabled = false; }
+      return;
+    }
+    if (e.target && e.target.id === "authNewPass") {
+      e.preventDefault();
+      const pw = e.target.password.value, pw2 = e.target.password2.value;
+      const btn = document.getElementById("authSubmit");
+      const say = (k) => { message = tr(k); document.getElementById("authMessage").textContent = message; };
+      if (pw.length < 8) { say("authErrWeak"); e.target.password.focus(); return; }
+      if (pw !== pw2) { say("authNewMismatch"); e.target.password2.focus(); return; }
+      btn.disabled = true;
+      try { await auth.updatePassword(pw); mode = "signin"; message = ""; pwSaved = true; await refresh(true); }
+      catch (err) { message = tr(err && err.code === "signed_out" ? "authResetInvalid" : errorKey(err)); const m = document.getElementById("authMessage"); if (m) m.textContent = message; btn.disabled = false; }
       return;
     }
     if (e.target && e.target.id === "authCodeVerify") {
@@ -660,6 +741,7 @@
     if (h && /access_token=|error=/.test(h)) {
       const r = await auth.adoptLink(h);
       try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} // tokens never stay in the address bar
+      if (r && r.session && r.recovery) { mode = "newpass"; codeSentTo = ""; message = ""; return refresh(); }
       if (r && r.session) { mode = "signin"; codeSentTo = ""; message = ""; return refresh(true); }
       if (r && r.error) message = tr("authLinkInvalid");
     }
