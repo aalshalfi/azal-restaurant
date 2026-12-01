@@ -1,4 +1,4 @@
--- AZAL 0038: the order page shows each dish's size and extras (Claude, 2026-12-01).
+-- AZAL 0039: the order page shows each dish's size and extras (Claude, 2026-12-01).
 -- Apply after 0031. Idempotent (create or replace). Staging first; production needs the owner's word.
 --
 -- Found in the live test of 2026-12-01 (menu thread): the customer's confirmation and tracking page listed
@@ -34,7 +34,7 @@ begin
       'name_en', ij->>'item_name_en_snapshot', 'name_fr', ij->>'item_name_fr_snapshot', 'name_ar', ij->>'item_name_ar_snapshot',
       'quantity', (ij->>'quantity')::integer, 'line_total_cents', (ij->>'line_total_cents')::integer,
       'missing', ij->>'missing_at' is not null, 'removed', ij->>'removed_at' is not null,
-      -- 0038: the size and extras the guest chose, as the order recorded them (the receipt and kitchen already show them).
+      -- 0039: the size and extras the guest chose, as the order recorded them (the receipt and kitchen already show them).
       'options', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
           'name_en', xj->>'option_name_en_snapshot', 'name_fr', xj->>'option_name_fr_snapshot',
           'name_ar', coalesce(xj->>'option_name_ar_snapshot', ''), 'quantity', (xj->>'quantity')::integer)

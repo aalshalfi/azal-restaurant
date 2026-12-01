@@ -1,5 +1,5 @@
--- 0038 the order page shows size and extras: behaviour tests (Claude, 2026-12-01).
--- Run on a FRESH db: the full chain (which ends with 0038) then 0038 again. Without 0038 the options checks FAIL (pinned in run-suites.sh).
+-- 0039 the order page shows size and extras: behaviour tests (Claude, 2026-12-01).
+-- Run on a FRESH db: the full chain (which ends with 0039) then 0039 again. Without 0039 the options checks FAIL (pinned in run-suites.sh).
 -- Output lines start with PASS/FAIL. Synthetic users only (*@example.invalid), no real money.
 --
 -- What these pin (live test 2026-12-01): the customer's confirmation and tracking page listed "1× Chicken Mandi"

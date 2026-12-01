@@ -91,7 +91,7 @@
   const tf = (d) => new Intl.DateTimeFormat(loc(), { hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" }).format(new Date(d));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const nm = (i) => (lang() === "fr" ? i.name_fr || i.name_en : lang() === "ar" ? i.name_ar || i.name_en : i.name_en);
-  // A dish's size and extras under its name (0038), in the page's language: "Half · Sliced almonds · Extra Sahawiq × 2".
+  // A dish's size and extras under its name (0039), in the page's language: "Half · Sliced almonds · Extra Sahawiq × 2".
   const optLine = (i) => { const o = Array.isArray(i.options) ? i.options.filter((x) => x && (x.name_en || x.name_ar || x.name_fr)) : [];
     return o.length ? '<small class="trk-opts">' + esc(o.map((x) => nm(x) + (Number(x.quantity) > 1 ? " × " + Number(x.quantity) : "")).join(" · ")) + '</small>' : ""; };
   const tr = createTrack({ config: root.AZAL_SUPABASE || {}, fetch: root.fetch && root.fetch.bind(root), getToken: async () => { try { const s = auth && (await auth.session()); return s && s.access_token; } catch { return null; } } });

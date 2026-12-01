@@ -1,8 +1,11 @@
 // AZAL email sender (Claude, 2026-12-01). Shared by the email-sender Edge Function and by
 // tests/email-sender.test.mjs under Node, so everything is plain JavaScript with its dependencies passed in.
 //
-// One run: claim a batch from the outbox (0033 azal_email_claim, service role), render each row with
-// email-templates.mjs, send it through Resend, record the result (azal_email_result).
+// One run: claim a batch from the order outbox (0033 azal_email_claim, service role), render each row with
+// email-templates.mjs, send it through Resend, record the result (azal_email_result). Then the same for the
+// table-booking outbox (0037 azal_reservation_email_claim / azal_reservation_email_result). A database without
+// 0037 (or without 0005) answers the booking claim with 404: that is "no booking emails", never an error, so
+// the order emails keep going out exactly as before.
 //
 // Rules this file keeps, whatever the configuration says:
 //   * Nothing is sent unless EMAIL_ENABLED is exactly "true" and RESEND_API_KEY is set.
@@ -17,6 +20,8 @@ import { renderEmail } from "./email-templates.mjs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function idempotencyKey(row) {
+  const rid = String((row && row.payload && row.payload.reservation_id) || "");
+  if (UUID.test(rid)) return `azal-resv-${rid.toLowerCase()}-${row.id}`;   // booking rows: own numbering, own prefix
   const oid = String((row && row.payload && row.payload.order_id) || "");
   return UUID.test(oid) ? `azal-outbox-${oid.toLowerCase()}-${row.id}` : `azal-outbox-${row.id}`;
 }
@@ -67,13 +72,18 @@ export function createSenderHandler({ env, fetch, log = console }) {
       headers: { apikey: cfg.service, authorization: `Bearer ${cfg.service}`, "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!r.ok) throw new Error(`rpc_${name}_${r.status}`);
+    if (!r.ok) throw Object.assign(new Error(`rpc_${name}_${r.status}`), { status: r.status });
     return r.json();
   }
-  const record = (id, ok, providerId, error) =>
-    rpc("azal_email_result", { p_id: id, p_ok: ok, p_provider_id: providerId || null, p_error: error || null });
+  // Two outboxes, each with its own claim and its own result door. Row ids are only unique inside one outbox.
+  const SOURCES = [
+    { claim: "azal_email_claim", result: "azal_email_result", optional: false },
+    { claim: "azal_reservation_email_claim", result: "azal_reservation_email_result", optional: true },
+  ];
 
-  async function sendOne(row) {
+  async function sendOne(row, source) {
+    const record = (id, ok, providerId, error) =>
+      rpc(source.result, { p_id: id, p_ok: ok, p_provider_id: providerId || null, p_error: error || null });
     let msg;
     try {
       msg = renderEmail(row.event_type, row.payload, { siteUrl: cfg.siteUrl });
@@ -112,22 +122,29 @@ export function createSenderHandler({ env, fetch, log = console }) {
     if (!cfg.secret || !sameSecret(req.headers.get("x-azal-cron"), cfg.secret)) return json(401, { error: "unauthorized" });
     if (!cfg.enabled || !cfg.key) return json(200, { status: "disabled" });
     if (!cfg.db || !cfg.service) return json(500, { error: "not_configured" });
-    let rows;
-    try {
-      rows = await rpc("azal_email_claim", { p_limit: DEFAULTS.batch });
-    } catch (e) {
-      log.error("email-sender: claim failed", String(e && e.message));
-      return json(502, { error: "claim_failed" });
-    }
-    const out = { claimed: rows.length, sent: 0, failed: 0 };
-    for (const row of rows) {
-      let res;
-      try { res = await sendOne(row); } catch (e) {
-        log.error("email-sender: record failed", row.id, String(e && e.message));
-        res = "failed";
+    const out = { claimed: 0, sent: 0, failed: 0 };
+    for (const source of SOURCES) {
+      let rows;
+      try {
+        rows = await rpc(source.claim, { p_limit: DEFAULTS.batch });
+      } catch (e) {
+        if (source.optional && e && e.status === 404) continue;          // this database has no booking outbox yet
+        log.error("email-sender: claim failed", source.claim, String(e && e.message));
+        if (!source.optional) return json(502, { error: "claim_failed" });
+        out.reservation_claim_failed = true;                             // order emails already went out; say so
+        continue;
       }
-      if (res === "sent") out.sent++; else out.failed++;
-      if (res === "rate_limited") { out.rate_limited = true; break; }   // the rest stay leased and return in 5 minutes
+      out.claimed += rows.length;
+      for (const row of rows) {
+        let res;
+        try { res = await sendOne(row, source); } catch (e) {
+          log.error("email-sender: record failed", source.result, row.id, String(e && e.message));
+          res = "failed";
+        }
+        if (res === "sent") out.sent++; else out.failed++;
+        if (res === "rate_limited") { out.rate_limited = true; break; }   // the rest stay leased and return in 5 minutes
+      }
+      if (out.rate_limited) break;                                       // Resend said slow down: the next run continues
     }
     return json(200, out);
   };

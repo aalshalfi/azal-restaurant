@@ -27,28 +27,35 @@ async function open(lang = "en") {
 {
   const { page, sent } = await open();
   ok(await page.locator("[data-i18n='reserveNotice']").isHidden(), "'booking is not open' notice hidden when live");
-  ok(await page.locator(".reserve-form input, .reserve-form select").count() === 5, "exactly 5 inputs + time choice: party, date, name, mobile, email");
+  ok(await page.locator(".reserve-form input, .reserve-form select").count() === 3 && await page.locator("#rsParty[role=radiogroup] .rs-chip").count() === 7 && await page.locator("#rsDays .rs-day").count() === 30, "three typed fields (name, mobile, email); party, day and time are taps (1–6 + 7–10, 30 days)");
   ok(await page.locator(".reserve-form textarea, .reserve-form [id*=note], .reserve-form [id*=card]").count() === 0, "no note, card or menu field in the form");
-  ok(await page.locator(".rs-slot").count() === 3, "times come from reservation_availability");
+  ok(await page.locator(".rs-slot:not([disabled])").count() === 3, "times come from reservation_availability");
+  ok(await page.locator(".reserve-banner").isHidden() && await page.locator("h1:visible").count() === 1, "live: one visible h1, the 'opening soon' banner is gone");
+  await page.click('#rsDays [data-day]:nth-child(3)');
+  await page.waitForFunction(() => document.querySelector("#rsDays [data-day]:nth-child(3)").getAttribute("aria-checked") === "true");
+  ok(sent.filter((s) => s.fn === "reservation_availability").at(-1).bd.p_day === "2026-11-28", "tapping a day asks for that day's times");
+  await page.waitForSelector(".rs-slot");
   await page.click("#rsSubmit");
   ok(/Choose a time/.test(await page.textContent("#rsError")) && !sent.some((s) => s.fn === "reserve_table"), "no time chosen: nothing sent");
   await page.click(".rs-slot >> nth=0");
   await page.fill("#rsName", "Sara"); await page.fill("#rsEmail", "sara@example.com"); await page.fill("#rsPhone", "555-0101");
   await page.click("#rsSubmit");
   ok(/mobile number/.test(await page.textContent("#rsError")) && !sent.some((s) => s.fn === "reserve_table"), "short phone refused before sending");
-  await page.fill("#rsPhone", "343 555 0101"); await page.selectOption("#rsParty", "4"); await page.waitForSelector(".rs-slot");
+  await page.fill("#rsPhone", "343 555 0101"); await page.click('#rsParty [data-party="4"]'); await page.waitForSelector(".rs-slot");
   await page.click(".rs-slot >> nth=0"); await page.click("#rsSubmit");
   await page.waitForFunction(() => /filled up/.test(document.getElementById("rsError").textContent));
   ok(true, "slot_full shows a clear message and reloads times");
   await page.waitForSelector(".rs-slot"); await page.click(".rs-slot >> nth=1"); await page.click("#rsSubmit");
   await page.waitForSelector("#reserveDone:not([hidden])");
   const txt = await page.textContent("#reserveDone");
-  ok(!/\.\./.test(txt), "no doubled period after p.m."); ok(/table for 4/.test(txt) && /K7PQ2XMA/.test(txt) && /sara@example\.com/.test(txt), "confirmation shows party, code and email");
-  ok(!/sent to|envoyée/.test(txt) && /saved/.test(txt), "no false 'email sent' claim; says the booking is saved");
+  ok(!/\.\./.test(txt), "no doubled period after p.m."); ok(/See you \w+, Sara\./.test(txt) && /Guests\s*4/.test(txt) && /K7PQ2XMA/.test(txt) && /sara@example\.com/.test(txt), "confirmation: first name, guests, code and email");
+  ok(!/email sent|sent to|envoyée/i.test(txt) && /on its way/.test(txt), "no 'email sent' claim before the sender ran; says the confirmation is on its way");
+  await page.click("#rsCancelThis");
+  ok(await page.evaluate(() => document.getElementById("reserveCancel").open && document.getElementById("rcCode").value === "K7PQ2XMA" && document.getElementById("rcEmail").value === "sara@example.com"), "'Cancel this booking' opens the cancel form filled with the code and email");
   const rq = sent.filter((s) => s.fn === "reserve_table");
   ok(rq.length === 2 && rq[1].bd.p_phone === "+13435550101" && !/note|item|pay|card/.test(JSON.stringify(rq)), "two requests (full, then booked), phone normalised, no food/payment data");
   await page.screenshot({ path: process.env.SHOT || "/tmp/reserve-done.png", fullPage: false });
-  await page.click("#rcTitle"); await page.fill("#rcCode", "k7pq2xma"); await page.fill("#rcEmail", "sara@example.com"); await page.click("#rcSubmit");
+  await page.fill("#rcCode", "k7pq2xma"); await page.fill("#rcEmail", "sara@example.com"); await page.click("#rcSubmit");
   await page.waitForFunction(() => /cancelled/.test(document.getElementById("rcMsg").textContent));
   ok(true, "cancel with code + email");
   await page.fill("#rcCode", "ZZZZZZZZ"); await page.click("#rcSubmit"); await page.waitForFunction(() => /couldn’t find/.test(document.getElementById("rcMsg").textContent));
@@ -62,18 +69,17 @@ async function open(lang = "en") {
   ok(sent.filter((s) => s.fn === "reserve_table").length === before && /check your email/.test(await page.textContent("#rsError")), "markup email refused in the browser, nothing sent");
   await page.fill("#rsEmail", "inject@example.com"); await page.click("#rsSubmit"); await page.waitForSelector("#reserveDone:not([hidden])");
   ok(await page.evaluate(() => !window.__xss && document.querySelectorAll("#reserveDone img, #reserveDone svg").length === 0 && /<img src=x/.test(document.getElementById("reserveDone").textContent)), "server value with markup is shown literally, no element created, no script ran");
-  await page.selectOption("#rsParty", "9").catch(() => {});
   await page.close();
 }
 {
   const { page } = await open("fr");
-  ok(/Combien de personnes \?/.test(await page.textContent("label[for=rsParty]")) && /Téléphone mobile/.test(await page.textContent("label[for=rsPhone]")), "French labels with non-breaking spaces");
-  await page.selectOption("#rsParty", "9"); await page.waitForFunction(() => /Aucune table/.test(document.getElementById("rsSlotMsg").textContent));
+  ok(/Combien de personnes\u00a0\?/.test(await page.textContent("#rsPartyLabel")) && /Téléphone mobile/.test(await page.textContent("label[for=rsPhone]")), "French labels with non-breaking spaces");
+  await page.click('#rsParty [data-party="more"]'); await page.click('#rsPartyMore [data-party="9"]'); await page.waitForFunction(() => /Aucune table/.test(document.getElementById("rsSlotMsg").textContent));
   ok(true, "no slots: clear FR message");
   await page.close();
 }
 { const { page } = await open("ar");
-  ok(/كم شخصاً؟/.test(await page.textContent("label[for=rsParty]")) && /رقم الجوال/.test(await page.textContent("label[for=rsPhone]")) && await page.evaluate(() => document.documentElement.dir) === "rtl" && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Arabic labels, RTL, no overflow");
+  ok(/كم شخصاً؟/.test(await page.textContent("#rsPartyLabel")) && /رقم الجوال/.test(await page.textContent("label[for=rsPhone]")) && await page.evaluate(() => document.documentElement.dir) === "rtl" && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "Arabic labels, RTL, no overflow");
   await page.close(); }
 { // shared Supabase config present (sign-in/ordering live) but booking flags false: page stays inert, nothing is called
   const page = await b.newPage(); const calls = [];
@@ -104,5 +110,25 @@ for (const [flagOn, flagOff] of [["goLiveAuthorized", "bookingEnabled"], ["booki
   await page.evaluate(() => document.getElementById("languageToggle")?.click()); await page.waitForTimeout(200);
   ok(errors.length === 0, "no script errors with the cart markup absent, including a language switch" + (errors.length ? ": " + errors.join(" | ") : ""));
   await page.close();
+}
+{ // Owner-approved concept (2026-12-01): gaps between bookable times show as full; one button that repeats the choice;
+  // the summary card on desktop; no page overflow at 320 (the day strip scrolls inside itself).
+  for (const w of [320, 390, 1440]) {
+    const page = await b.newPage({ viewport: { width: w, height: 900 } });
+    await page.clock.setFixedTime(new Date("2026-11-26T15:00:00Z"));
+    await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
+    await page.route("https://fake.supabase.co/**", (r) => r.fulfill({ json: [{ starts_at: "2026-11-27T17:00:00Z", seats_left: 9 }, { starts_at: "2026-11-27T18:00:00Z", seats_left: 9 }, { starts_at: "2026-11-27T23:30:00Z", seats_left: 9 }] }));
+    await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace("bookingEnabled: false", "bookingEnabled: true").replace("goLiveAuthorized: false", "goLiveAuthorized: true"); r.fulfill({ contentType: "text/javascript", body }); });
+    await page.goto(`http://localhost:${port}/reserve.html`); await page.waitForSelector(".rs-slot");
+    const full = await page.locator(".rs-slot.rs-full").count(), groups = await page.locator(".rs-grp").allTextContents();
+    if (w === 390) ok(full === 11 && await page.locator(".rs-slot.rs-full >> nth=0").isDisabled() && /full/.test(await page.locator(".rs-slot.rs-full >> nth=0").getAttribute("aria-label")), "a time between two bookable times is shown struck through, disabled, and named 'full'");
+    if (w === 390) ok(groups.join("|") === "Lunch|Dinner", "times split into Lunch and Dinner");
+    await page.click(".rs-slot:not([disabled]) >> nth=2");
+    const cta = (await page.locator("#rsSubmit").innerText()).trim();
+    if (w < 960) ok(/^Book for 2 · Fri 27, 6:30\sp\.m\.$/.test(cta), `@${w}: the one button repeats the choice ("${cta}")`);
+    else ok(cta === "Book the table" && await page.locator(".rs-sum-day").isVisible() && /Friday, November 27/.test(await page.textContent(".rs-sum-day")) && /6:30/.test(await page.textContent("#rsSumTime")), "@1440: summary card shows the day and time; the button says Book the table");
+    ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `@${w}: no horizontal page overflow`);
+    await page.close();
+  }
 }
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);

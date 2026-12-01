@@ -1,0 +1,59 @@
+/* Management "Bookings" (Claude, 2026-12-01). Approved concept: docs/design-concepts/2026-12-01-reservations-{mobile,desktop}.png. */
+.admin-bookings{grid-template-columns:minmax(0,1fr);--ab-line:#E6D9C7;--ab-card:#FFFCF7;--ab-muted:#7A6555}
+.admin-bookings .ab-title{margin:0 0 12px}
+.ab-kpis{display:grid;grid-template-columns:1.6fr repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.ab-tonight{background:var(--brown);color:#fff;border-radius:18px;padding:16px 18px}
+.ab-kicker{color:#E9B866;letter-spacing:.14em;font-size:12px;font-weight:700}
+.ab-big{display:block;font-family:'Source Serif 4',Georgia,serif;font-weight:500;font-size:clamp(24px,3vw,30px);line-height:1.15;margin-top:4px}
+.ab-sub{font-size:13px;color:#E9CFA6;margin-top:4px}
+.ab-meter{height:8px;border-radius:6px;background:rgba(255,255,255,.18);margin-top:10px;overflow:hidden}.ab-meter i{display:block;height:100%;background:var(--gold)}
+.ab-kpi{background:var(--ab-card);border:1px solid var(--ab-line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;justify-content:center}
+.ab-kpi span{font-size:13px;color:var(--ab-muted)}.ab-kpi strong{font-size:20px;font-weight:800}
+.ab-card{background:var(--ab-card);border:1px solid var(--ab-line);border-radius:16px;padding:14px}
+.ab-top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.ab-tabs{display:flex;background:#E9DDCD;border-radius:12px;padding:4px;flex:1 1 320px;max-width:460px}
+.ab-tab{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:#6b5444;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.ab-tab[aria-pressed="true"]{background:#fff;color:var(--brown)}
+.ab-tools{display:flex;gap:8px;flex-wrap:wrap}
+.ab-pill{min-height:40px;padding:8px 16px;border:0;border-radius:999px;background:#EEE3D4;color:var(--brown);font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.ab-pill[aria-expanded="true"]{background:var(--brown);color:#fff}
+.ab-toolpanel{margin-top:12px;padding:12px;border:1px solid var(--ab-line);border-radius:12px;background:#fff}
+.ab-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:0}
+.ab-settings div{padding:8px 10px;background:var(--ab-card);border-radius:10px}.ab-settings dt{font-size:13px;color:var(--ab-muted)}.ab-settings dd{margin:2px 0 0;font-weight:800}
+.ab-close{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ab-close input{min-height:44px;padding:8px 10px;border:1px solid #b9a99a;border-radius:10px;background:#fff;color:var(--brown);font:inherit}
+.ab-closed h3{font-size:16px;margin:14px 0 6px}
+.ab-closed-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--ab-line)}
+.ab-status{margin:10px 0 0}.ab-status:empty{display:none}
+.ab-table-wrap{margin-top:12px}
+.ab-table{width:100%;border-collapse:collapse;font-size:15px}
+.ab-table th{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ab-muted);text-align:start;padding:10px;background:#F6EEE3}
+.ab-table td{padding:11px 10px;border-bottom:1px solid var(--ab-line);vertical-align:middle}
+.ab-time{font-weight:800;white-space:nowrap}
+.ab-who b{font-weight:700}.ab-who small,.ab-party-inline{display:none}.ab-phone{white-space:nowrap}
+.ab-code{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.ab-pill-status{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ab-s-confirmed{background:#F5E6C8;color:#7a4f0f}.ab-s-seated,.ab-s-done{background:#DDEBDD;color:#2a5f34}.ab-s-late,.ab-s-no-show{background:#F3D9D3;color:#8f2a1c}.ab-s-cancelled{background:#EEE6DC;color:#6b5848}
+.ab-act{text-align:end;white-space:nowrap}
+.ab-action{min-height:40px;min-width:44px;padding:8px 14px;border:0;border-radius:999px;background:#EEE3D4;color:var(--brown);font:inherit;font-weight:700;font-size:13px;cursor:pointer;margin-inline-start:6px}
+.ab-action.ab-primary{background:var(--brown);color:#fff}
+.ab-action:disabled{opacity:.5;cursor:progress}
+.ab-action:focus-visible,.ab-pill:focus-visible,.ab-tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ab-row.ab-cancelled td:not(.ab-act){color:#8a7868}
+.ab-phone-only,.admin-more-customers{display:none}
+@media(max-width:800px){
+  .ab-kpis{grid-template-columns:1fr}.ab-kpi{display:none}
+  .ab-top{flex-direction:column;align-items:stretch}.ab-tabs{max-width:none;flex:none}
+  .ab-table thead,.ab-day,.ab-party,.ab-phone,.ab-code,.ab-status-cell{display:none}
+  .ab-table,.ab-table tbody{display:block}
+  .ab-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--ab-line)}
+  .ab-row td{border:0;padding:0}
+  .ab-time{flex:none;min-width:64px}.ab-who{flex:1;min-width:0}.ab-party-inline{display:inline}
+  .ab-act .ab-action{padding:8px 12px;margin-inline-start:4px}
+  .ab-who small{display:block;color:var(--ab-muted);font-size:13px;overflow-wrap:anywhere}
+  .ab-phone-only{display:inline-block}
+  .admin-shell-link-wide{display:none!important}
+  .admin-more-customers{display:inline-flex;margin-bottom:12px}
+}
+/* 320px: the shell grew to its widest child and the page scrolled sideways (also on Orders before this file). */
+@media(max-width:800px){.admin-shell-layout,.admin-shell-content{min-width:0;max-width:100%}}
