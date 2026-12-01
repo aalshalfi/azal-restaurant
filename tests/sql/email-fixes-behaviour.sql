@@ -80,7 +80,7 @@ select zz_eq('a sent email is never rewritten',
 
 \echo ===== a scheduled order shows its own slot
 select set_config('zz.s', public.zz_sched('fx-key-sched-order-0001',
-  to_timestamp(ceil(extract(epoch from now() + interval '26 hours') / 900) * 900))::text, false) \g /dev/null
+  ((((now() at time zone 'America/Toronto')::date + 1) + time '12:00') at time zone 'America/Toronto'))::text, false) \g /dev/null
 select zz_eq('the cook accepts the scheduled order', zz_cook(format($q$select public.staff_update_order(%L,'accept')$q$, current_setting('zz.s'))), 'ok');
 select zz_eq('the scheduled email carries the slot, not now + prep time', zz_ob(current_setting('zz.s'), 'ORDER_ACCEPTED',
   $$((payload->>'ready_by')::timestamptz = (select o.scheduled_for from public.orders o where o.id = order_id))$$), 'true');
