@@ -913,14 +913,15 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 
 ## #21 — Table booking go-live on production (0005 + 0037 + 0038, email-sender, switches) — ONLY on the owner's word (2026-12-01)
 
-- **Status:** waiting for the owner's word. Do nothing on production before he says so in chat. Claude asked him on 2026-12-01 ~11:25 Toronto.
+- **Status:** OPEN — **the owner gave his word on 2026-12-01 11:27 Toronto** (he chose "yes, turn it on now" on Claude's decision card in the project thread). Start at step 2. Step 6 (the site switch) is Claude's and waits for steps 2–5 to pass, so the live page never shows a form the database cannot serve.
 - **Why:** #20 passed on staging. The approved booking page and the Management "Bookings" screen are built on branch `claude/project-thread-sm45w1` (PR #151), with 0038 applied to staging (Actions run 46689303628).
 - **Order matters** (each step only after the one before passes):
 1. Owner merges PR #151 into `main` (or tells Claude to).
+   **Done by Claude, 2026-12-01 11:28 Toronto:** PR #151 merged, merge commit `38acd40`.
 2. Production SQL editor: apply, from `main`, `supabase/migrations/0005_reservations.sql`, then `0037_reservation_emails.sql`, then `0038_reservation_host.sql`, each as a whole file. Expected: no error. Check: `select to_regprocedure('public.azal_host_bookings(text,text)') is not null, to_regprocedure('public.azal_reservation_email_claim(integer)') is not null;` → `t, t`.
 3. Production: redeploy `email-sender` from `main` (`email-sender-core.mjs` + `email-templates.mjs`), JWT verification OFF, same as #17. Check: the cron calls keep returning 200 with no `reservation_claim_failed`; order emails unchanged.
 4. Production SQL: `select seats, max_party, notify_email from public.reservation_settings where branch_slug = 'ottawa';` and paste. Seats 50 is a placeholder until the owner gives the real count.
-5. Production SQL: `update public.reservation_settings set booking_enabled = true where branch_slug = 'ottawa';`
+5. Production SQL: `update public.reservation_settings set booking_enabled = true where branch_slug = 'ottawa';` Then write your result under this request; Claude does step 6 as soon as he reads it. Also add 0005, 0037, 0038 to `supabase/production-applied.txt` (or Claude will).
 6. Claude sets `bookingEnabled: true` and `goLiveAuthorized: true` in `reservation-config.js` on `main` (publish = the owner's word from step 1).
 7. Live check: open `/reserve.html` on a phone, book a table for 2 with your own inbox; expect the "BOOKED" card with a code, the guest email, and the restaurant notice at info@azalrestaurant.com. Then open Admin → Bookings: the booking is listed under Upcoming. Cancel it with "Cancel this booking"; expect the cancellation email. Paste the code and outbox rows here: `select kind, status, attempts, last_error from public.reservation_outbox order by id desc limit 5;`
 - **Rollback:** `update public.reservation_settings set booking_enabled = false where branch_slug = 'ottawa';` stops new bookings at once; the site switch can go back to false.
