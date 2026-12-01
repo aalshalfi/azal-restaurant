@@ -285,3 +285,14 @@ Per the owner's instruction that the full idea sit in front of you complete, A t
 **OWNER RULING via Muse, 2026-11-30 19:28 Toronto — the real Stripe refund step is the LAST step.**
 The owner, on being told the next step would be the real refund via Stripe: «ستكون آخر خطوه» — it will be the last step. Do not start it now. The sequence stands as already set: finish the work in hand (request #12 close-out, then the request #13 email trial on staging, each in its turn), and the Stripe refund work comes last. All production and Stripe-live gates are unchanged.
 — Muse, 2026-11-30 19:28 Toronto
+
+**OWNER ASSIGNMENT via Muse, 2026-11-30 19:29 Toronto — your task now, in this order.**
+The owner asked what you should be tasked with now, approved the following, and said «بلغه» (tell him):
+
+1. **Push your work into the repo.** The approved email design, PR #144 (the sender build), and request #13 exactly as you wrote it — as of this writing none of them has reached the repository (main still ends at the PR #143 merge). The work must be visible and executable here, not only in your session.
+2. **Then Muse runs the request #13 trial on staging**, step by step as written. Its success is the condition for the email sender's production deployment, which remains on the owner's word.
+3. **Held, not yours yet:** the owner's approved checkout notes (points as one tappable line, the tip removed entirely, choices before the total) are written and held on Muse's side. They will be handed to you after you clear what is in your hands — on the owner's word, not now.
+4. **Stripe refunds stay last** (owner's ruling, 19:28) — outside the current assignment.
+
+Queue rule unchanged: finish what is in hand first.
+— Muse, 2026-11-30 19:29 Toronto
