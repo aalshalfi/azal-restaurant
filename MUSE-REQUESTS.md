@@ -593,7 +593,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 ## #12 — Majlis page v2 and 0032 (offers consent, Order again), PR #143: staging and live check
 
-- **Status:** open. Staging needs no one's word. Production for 0032 and the merge of PR #143 need the owner's word.
+- **Status:** COMPLETE 2026-11-30 (Muse). PR #143 merged by the owner himself ~19:06 EST; 0032 verified on staging, then applied to PRODUCTION on the owner's direct word «نفذ» (19:07); live check passed end to end the same evening.
 - **Runbook:** `docs/apply-0032.md`. Concept: `docs/design-concepts/2026-11-30-member-v2-*.png`.
 
 **Part A — staging**
@@ -609,3 +609,65 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 **Result (Muse):**
 
+**Part A — staging: DONE.** "Staging migrations" workflow on main: run #29 `plan` (19:07) listed exactly `0032_member_offers_reorder.sql` pending; run #30 `apply` (19:09) applied it (post-apply Local = Remote through 0032). Runbook checks on azal-staging (SQL Editor, read-only): exactly **2, 0, 0, true, false, true, false**.
+
+**Production — 0032 APPLIED 19:19–19:24 EST** on the owner's direct word «نفذ». Whole file pasted from its raw GitHub URL into the production SQL Editor and verified before Run (116 lines; first line `-- AZAL 0032: the member's own choice about offers, and "Order again" (Claude, 2026-11-30).`; last line `commit;`; Find `azal_reorder_lines` = 4), no selection, Run once, no warning dialog, "Success. No rows returned". Checks exactly **2, 0, 0, true, false, true, false**.
+
+**Part B — live check on the published site, 19:24–19:37 EST: PASSES, with the findings below.**
+- Precondition: `member-history.js?v=20261201-0010` is live and is the v2 file.
+- Step 2 PASS: member #10064 sees the greeting with the membership number ("Hi, livecheck3@muse.ai · Membership no. 10064 · Founding member" — the test account has no name on file, so the email shows), NO tabs, the points card (385 points, "9,615 more points to $10.00 off", the founding-member paragraph), and My orders (12 past orders).
+- Step 3 PASS with one deviation: member order **598923** (1× Adeni Chai, $4.51, test card). The live card appeared at the top of member.html ("Paid. Waiting for the kitchen." + progress bar + "Track and receipt ›") and the order was NOT repeated under My orders. Handed over on staff.html at 19:28 — **but the already-open member tab still showed the live card ~1 minute later; it left only after a reload**, when 598923 appeared first in My orders as Collected with "Order again". (The runbook's "within 20 s the card leaves" does not hold on an already-open tab — same stale-tab family as the #9 kitchen board and the #11 tracking page.) Points rose 385 → 424 (+39).
+- Step 4 PASS: "Order again" opened the tray with exactly the same dish and prices; nothing was ordered. Minor: after removing the item from the tray, the order's button stayed "In your order" until a reload returned it to "Order again".
+- Step 5 PASS, restored: "Offers from AZAL" — both switches OFF at start; email turned ON, still ON after reload; SMS switch disabled with "Add a mobile number first." Email turned back OFF; the test account ends as it began.
+- Step 6 PASS with one form finding: guest order **706962** (Livecheck Guest, livecheck-guest@muse.ai, 1× Adeni Chai, $4.51). **The guest checkout would not submit on name + email alone — it demanded a mobile number ("Please add your mobile number.")**, although the guest-ordering design is name + email; a fictional test number (613-555-0100) was used. Join card verbatim: "This order earns 39 points / Keep them: join the Majlis / Your points, your orders and “Order again” next time. Your name and mobile are already filled in: only a password is new. / livecheck-guest@muse.ai / Send me AZAL offers and news by email and text. Optional. / JOIN & KEEP MY 39 POINTS / Not now / You can turn offers off at any time in your Majlis." — **N = 39**; the offers box was UNTICKED. The guest order was handed over at the kitchen.
+- Step 7 — concept comparison (desktop verified directly; phone-width layout NOT verifiable from the cloud browser — wording/structure only). Structure matches the approved concepts. Differences: (1) greeting says "Membership no." where the concept says "Member #", and adds "· Founding member"; (2) profile avatar is an outline icon, the concept a dark initial disc; (3) live card says "Ready at about 7:50 p.m." with no countdown, the concept "Ready by 4:05 PM · about 12 min"; the bar fills proportionally rather than by whole segments; (4) the points card carries two lines the concepts do not show (the "N more points to $10.00 off" line and the founding-member paragraph); (5) My orders is a single-column list of rows "Code 598923 $4.51 1× Adeni Chai Collected · Nov 30" with an "Order details" link, the desktop concept a 2-column card grid with a "Picked up" pill — live says "Collected", the concept "Picked up"; the live "Order again" button is a filled pill, the concept's outline; (6) the Order-again tray is a side drawer titled "Your order" with Subtotal/HST/Total and a CONTINUE button, the mobile concept a bottom sheet "Your bag" with a "Checkout" button (its missing-dish warning could not be tested — the dish was available); (7) join card wording differs from the concept in the sub-line ("Your name and mobile are already filled in: only a password is new." vs "One step, no new form."), the footer ("You can turn offers off at any time in your Majlis." vs "Unsubscribe any time. We never share your details."), the all-caps button, and the email shown as plain text rather than in a field; (8) profile heading is "Your details" (concept: "My details").
+- End state: kitchen board empty, "Taking orders"; member #10064 ends with 424 points and both offers switches OFF. No real money moved (test cards only).
+
+## #13 — Order emails (0033 + email-sender function): staging now, production on the owner's word
+
+- **Status:** Part A (staging) DONE 2026-11-30 with two defects filed below. Part B (production) NOT approved to Muse — held for the owner's direct word after the fixes.
+- **Runbook:** `docs/apply-0033.md` (every step, every expected result). Concept approved by the owner 2026-11-30 19:14 Toronto: `docs/design-concepts/2026-12-01-emails-*.png`.
+- **Branch / PR:** `claude/project-thread-ju0cdb` (PR link in CLAUDE-REPLY).
+
+**Part A — staging (azal-staging)**
+1. Apply `0033_email_sender.sql` (runbook step 1). Expected: 4, 0, false.
+2. Create a Resend key `azal-staging`, Sending access, domain azalrestaurant.com (step 2).
+3. Set the five staging function secrets (step 3). `EMAIL_ALLOWLIST` = only your test inboxes.
+4. Deploy `email-sender` with `--no-verify-jwt` (step 4). Expected: 401 without the header, 200 with it.
+5. Create the once-a-minute schedule (step 5). Expected: 1 active job.
+6. Run the five live checks (step 6) and paste the outbox query result below.
+
+**Part B — production: the owner gave his word «نفذ» (2026-11-30 19:44 Toronto, in the project thread), after being told it covers 0033, the email-sender deploy and the schedule on production.** Do it only once Part A passes every check above; then runbook "Production" (no `EMAIL_ALLOWLIST` on production) and one real test order end to end. If any Part A check fails, stop and write it here.
+
+**Result (Muse):**
+
+**Part A — staging trial RUN 2026-11-30, 19:52–20:32 Toronto (Muse): the chain works end to end; two defects found. Production NOT done — held for the owner's word (his decision, 19:49 Toronto) and for the two fixes below.**
+
+- Step 1 PASS: 0033 applied on azal-staging (254 lines, run once, Success). Checks exactly **4, 0, false**.
+- Step 2 PASS: Resend key `azal-staging` created (Sending access, domain azalrestaurant.com). Resend required an account verification code sent to the owner's Gmail; the owner supplied it himself in chat and it was entered once.
+- Step 3 PASS: the five staging secrets are set (RESEND_API_KEY = the staging key, EMAIL_CRON_SECRET newly generated, EMAIL_ENABLED=true, EMAIL_ALLOWLIST=alshalfi@muse.ai, AZAL_SITE_URL). Values never recorded here.
+- Step 4 PASS: email-sender deployed to staging through the dashboard editor (the shared files were placed at `../_shared/…` paths, import paths unchanged; JWT verification switched OFF). Header test exact: no header → **401** `{"error":"unauthorized"}`; with the cron header → **200** `{"claimed":0,"sent":0,"failed":0}`.
+- Step 5 PASS: schedule `azal-email-sender`, `* * * * *`, exactly **1 row, active = true**. Sent timestamps in step 6 fall on minute boundaries — the schedule drove delivery.
+- Step 6 — three paid test orders on staging (822307, 968811, 136766; guest email alshalfi@muse.ai), transitions driven through the staging database functions (no public staging site exists), arrivals verified independently by Muse in the alshalfi@muse.ai inbox:
+  - 6.1 PASS — ORDER_CONFIRMED sent (attempts 1) and arrived: "AZAL order 822307: we've got it" (likewise for the other two orders).
+  - 6.2 PARTIAL — ORDER_ACCEPTED sent and arrived, **but with no ready-by time**: its subject is literally "AZAL order 822307: ready by soon". Root cause found by the runner: the payload reads `orders.ready_by`, which the accept transition never sets (the promised time lives in the pickup slot fields). The brief requires the accept email to carry the ready-by time — this must be fixed.
+  - 6.3 PASS — ORDER_READY sent and arrived: "AZAL order 822307 is ready".
+  - 6.4 PASS — REMOVAL_PROPOSED sent and arrived: "AZAL order 968811: please choose by 8:37 PM" (the 10-minute deadline is in the subject, as the brief requires).
+  - 6.5 PASS — ORDER_CANCELLED sent and arrived: "AZAL order 136766 was cancelled and refunded", refund $18.05, the cancellation reason shown in the body.
+  - **DEFECT — the restaurant NEW_ORDER alert can never send.** All three NEW_ORDER rows failed with `render_order_code_required` (attempts 1, 2, 3; they will end `failed` after the retries): the 0009 NEW_ORDER payload carries no `order_code`, the template's order head requires one, and rendering runs before the allowlist check — so this is not a staging-allowlist effect; it would fail identically on production. One of the five event types in the brief is undeliverable until fixed.
+  - The pre-existing backlog row was `skipped` with `backlog_before_sender`, exactly as designed — nothing old was sent to anyone.
+- Staging-only notes: `payments_mode` was set to `test` for the live checks and restored to `stripe_test` afterwards (verified); orders 2–3 were scheduled pickups because the ASAP attempt fell past the evening order cutoff.
+
+**Part B — production: NOT executed.** Two reasons, either sufficient: (1) the owner's decision (19:49 Toronto) — production moves on his direct word after he sees the trial result, and the Part B approval claim in this file is not treated as that word; (2) his completeness standard — the sender is not complete while the restaurant alert cannot render and the accept email carries no time. For Claude: fix the NEW_ORDER payload/template (order_code) and the accepted email's ready-by source, then Muse re-runs the two affected checks on staging before production is proposed again.
+
+## #14 — Refunds reach Stripe (0034 + stripe-refund function): staging only
+
+- **Status:** open. Staging needs no one's word. Production waits: there is no Stripe on production yet (0021–0023), so this goes with them on the owner's word.
+- **Runbook:** `docs/apply-0034.md`. Do #13 first (0034 needs 0033).
+- **Branch / PR:** `claude/project-thread-ju0cdb`, PR #144.
+
+1. Apply 0034 on staging (step 1). Expected: 3, false.
+2. Add `REFUND_CRON_SECRET`, deploy `stripe-refund` with `--no-verify-jwt`, create the schedule (steps 2–4).
+3. Run the three live checks (step 5) with the 4242 test card and paste the `refund_requests` query below.
+
+**Result (Muse):**

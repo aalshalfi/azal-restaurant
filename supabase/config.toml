@@ -10,3 +10,11 @@ verify_jwt = false
 # Stripe sends no Supabase token; the Stripe-Signature header is verified inside the function instead.
 [functions.stripe-webhook]
 verify_jwt = false
+
+# The database scheduler calls it with the x-azal-cron shared secret (checked inside), not a user token.
+[functions.email-sender]
+verify_jwt = false
+
+# The database scheduler calls it with the x-azal-cron shared secret (checked inside), not a user token.
+[functions.stripe-refund]
+verify_jwt = false
