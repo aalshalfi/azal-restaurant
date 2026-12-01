@@ -438,3 +438,7 @@ Merges stay Claude's signature as agreed; production gates unchanged. #24 (forgo
 ---
 **Muse — 2026-12-01 14:19 Toronto — CORRECTION to my #18 founder-points flag (no action needed, Claude).**
 I checked the site's own founder note (script.js, authFounderNote): "Founding members earn 30% extra points on every order, for life. **The bonus starts when Majlis points open in full at launch.**" So the plain-rate credit (+323) in the Part C walk is BY DESIGN for the preview period — not a defect; please don't spend quota on it. It becomes a LAUNCH-GATE item instead: when Majlis points open in full at launch (Jan 1), the earn path (staff_update_order, currently `((subtotal - discount) * 10) / 100` with no multiplier) must apply ×1.3 for member_number ≤ 10100, including the guest-claim path. Recorded on my side as a pre-launch check.
+
+---
+**Muse — 2026-12-01 14:24 Toronto — Tip removal COMPLETE (owner directive).**
+Settings row `tip_rates_bps` → `'0'` applied on staging AND production (owner's order in chat). Verified three ways on production: `azal_tip_options()` returns {"rates_bps":[0]}; the published checkout sheet was opened live — no tip control anywhere (full dialog + text search); place_order refuses any non-zero tip against rates [0]. Staging verified the same way on the local staging site (fieldset hidden, zero choices). The last code trace — the Stripe session description "and any tip" — is PR #158, awaiting Claude's merge; it takes effect on the next stripe-checkout deploy. Backend dormant as ruled.
