@@ -1119,8 +1119,8 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .staff-summary-grid dd{margin:3px 0 0;font-size:23px;font-weight:750;overflow-wrap:anywhere}
 .staff-summary-copy{width:100%;min-height:150px;box-sizing:border-box;padding:10px;border:1px solid #d8c8b8;background:#fff;color:var(--brown);font:inherit;white-space:pre-wrap}
 @media(min-width:801px){
- #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:start}
- #staffRoot .staff-shell-nav{grid-column:1;grid-row:2;min-height:220px}
+ #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:max-content minmax(0,1fr);gap:18px;align-items:start}
+ #staffRoot .staff-shell-nav{grid-column:1;grid-row:2;min-height:220px;min-width:96px}
  #staffRoot .staff-shell-content{grid-column:2;grid-row:2}
 }
 @media(max-width:800px){
@@ -1674,3 +1674,78 @@ body.mj .mh-toggle{justify-self:start;font-size:13px;min-height:32px}
 .co-join-card .cj-tiny{margin:0;font-size:12px;color:#cdb79c}
 body.mj .mh-toggle{text-transform:none;letter-spacing:0;font-weight:700;color:var(--clay)}
 body.mj .mj-founder-note{margin:2px 0 0;padding:10px 0 0;border:0;border-top:1px solid rgba(205,142,45,.4);background:none;color:#e8d4b8;font-size:13px;line-height:1.5}
+/* Desktop kitchen (owner-approved concept docs/design-concepts/2026-11-30-desktop-kitchen.png): one top line with the
+   title, status, Pause and the three tabs; the board and every screen use the full width. The rail stays for 801-999 px. */
+@media(min-width:1000px){
+ #staffRoot.staff{max-width:1680px;padding:22px 32px 40px}
+ #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:start;position:relative}
+ #staffRoot .staff-shell-head{display:contents}
+ #staffRoot .staff-shell-head>*{grid-column:1/-1}
+ #staffRoot .staff-shell-head>.staff-topline{grid-column:1;grid-row:1;margin:0;flex-wrap:nowrap}
+ #staffRoot .staff-topline .staff-service{flex:0 1 620px}
+ #staffRoot .staff-shell-head>.staff-sheet{grid-column:1;grid-row:1}
+ #staffRoot .staff-shell-nav{grid-column:2;grid-row:1;align-self:center;position:static;display:flex;gap:4px;min-height:0;min-width:0;padding:4px;border:0;border-radius:12px;background:#efe6da}
+ #staffRoot .staff-shell-nav a{min-height:44px;padding:6px 16px;border-inline-start:0;border-radius:9px;white-space:nowrap}
+ #staffRoot .staff-shell-nav a[aria-current=page]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+ #staffRoot .staff-shell-content{grid-column:1/-1;grid-row:auto;margin-top:14px}
+ #staffRoot .staff-flash:empty{display:none}
+ .staff-board{gap:18px}
+ .staff-col,.staff-col:not(.is-current){min-height:calc(100dvh - 260px);border-radius:16px}
+ .staff-col>h2{font-size:17px}
+ .staff-col .staff-code{font-size:26px}
+ .staff-col .staff-items{font-size:18px}
+ .staff-history-screen:not([hidden]){display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start}
+ .staff-history-screen .staff-summary-panel{position:sticky;top:16px}
+}
+/* Desktop management (owner-approved concept docs/design-concepts/2026-11-30-desktop-admin.png): a real table with
+   items and the ready time; the details keep their own 420 px column, so opening them never squeezes the rows. */
+.admin-row-items,.admin-row-ready{display:none}
+@media(min-width:1000px){
+ .page-admin .admin{max-width:1680px;padding-inline:32px;margin-inline:auto}
+ #adminScreen-orders.has-detail{grid-template-columns:minmax(0,1fr) 420px}
+ .admin-order-head,.admin-record.admin-order-row,#adminScreen-orders.has-detail .admin-order-head,#adminScreen-orders.has-detail .admin-record.admin-order-row{grid-template-columns:76px minmax(120px,190px) minmax(0,1fr) 84px 84px 88px;grid-template-areas:"code chip items who ready amt";gap:10px}
+ .admin-row-items{display:block;grid-area:items;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#5b4637}
+ .admin-row-ready{display:block;grid-area:ready;font-size:14px;color:var(--brown)}
+ .admin-row-branch,.admin-order-head span:nth-child(6){display:none}
+ .admin-order-row .admin-chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ #adminScreen-orders.has-detail .admin-order-head,#adminScreen-orders.has-detail .admin-record.admin-order-row{grid-template-columns:76px minmax(120px,170px) minmax(0,1fr) 84px 88px;grid-template-areas:"code chip items ready amt"}
+ #adminScreen-orders.has-detail .admin-row-who,#adminScreen-orders.has-detail .admin-order-head span:nth-child(4){display:none}
+ .admin-order-row .admin-row-who{white-space:nowrap}
+}
+/* Desktop Majlis page (owner-approved concept docs/design-concepts/2026-11-30-desktop-member.png): the usuals first,
+   the orders as one table, and a fixed right column with the points, the details, the offers and the card. The phone
+   page stays as approved (member-v2): these parts show from 1000 px only. */
+.mj-side{display:contents}
+.mj-usuals,.mj-worth{display:none}
+@media(min-width:1000px){
+ body.mj main{max-width:1440px;grid-template-columns:minmax(0,1fr) 360px;gap:18px 28px;padding:26px 32px 56px}
+ body.mj .mj-side{display:grid;gap:14px;align-content:start;grid-column:2;grid-row:2 / span 12}
+ body.mj .mj-side .mj-points{grid-column:auto;grid-row:auto}
+ body.mj .mj-usuals{display:block;grid-column:1}
+ .mj-worth{display:block;margin:0;font-size:15px;color:#e8d9c6}
+ .mj-usual-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .mj-usual{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:130px auto;background:#fff;border:1px solid #e5d8ca;border-radius:14px;overflow:hidden}
+ .mj-usual-ph{grid-column:1/-1;background:linear-gradient(135deg,#c79a5c,#8a4f22)}
+ .mj-usual-ph img{display:block;width:100%;height:100%;object-fit:cover}
+ .mj-usual-tx{padding:10px 12px;min-width:0}.mj-usual-tx b{display:block;font-size:16px}.mj-usual-tx small{color:var(--muted);font-size:13px}
+ .mj-usual-add{align-self:center;margin-inline-end:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--gold);color:var(--brown);font-size:22px;font-weight:800;line-height:1;cursor:pointer}
+ .mj-usual-add:focus-visible{outline:3px solid var(--brown);outline-offset:2px}
+ body.mj .mh-orders{display:block;background:#fff;border:1px solid #e5d8ca;border-radius:14px;overflow:hidden}
+ body.mj .mh-order{grid-template-columns:118px minmax(0,1fr) minmax(150px,auto) 92px 150px 128px;grid-template-areas:"code items chip total again tog";align-items:center;column-gap:14px;row-gap:2px;border:0;border-bottom:1px solid #f0e7dc;border-radius:0;padding:12px 16px}
+ body.mj .mh-order:last-child{border-bottom:0}
+ body.mj .mh-order .mh-top,body.mj .mh-order .mh-meta{display:contents}
+ body.mj .mh-order .mh-code{grid-area:code}
+ body.mj .mh-order .mh-items{grid-area:items;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.mj .mh-order .mh-chip{grid-area:chip;justify-self:start;white-space:nowrap}
+ body.mj .mh-order .mh-total{grid-area:total;text-align:end}
+ body.mj .mh-order .mh-again{grid-area:again;justify-self:end;min-height:36px}
+ body.mj .mh-order .mh-toggle{grid-area:tog;justify-self:end}
+ body.mj .mh-order>*:not(.mh-top):not(.mh-meta):not(.mh-items):not(.mh-toggle){grid-column:1/-1}
+ body.mj .mh-order>.mh-status,body.mj .mh-order>.mh-again-msg{grid-column:2 / -1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.mj .mh-order.is-void{color:#a8988a}
+ body.mj .mh-order.is-void>.mh-status{display:none}
+ body.mj .mh-order.is-void .mh-code,body.mj .mh-order.is-void .mh-total,body.mj .mh-order.is-void .mh-items{color:#a8988a}
+ body.mj .mh-order.is-void .mh-chip{background:#f3ece4;color:#a8988a}
+ .profile-panel.is-docked{position:static;inset:auto;z-index:auto;width:auto;max-height:none;overflow:visible;background:#fff;border:1px solid #e5d8ca;border-radius:14px;box-shadow:none}
+ .profile-panel.is-docked .auth-details-title{padding-inline-end:0}
+}

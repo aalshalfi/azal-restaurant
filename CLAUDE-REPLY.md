@@ -3754,6 +3754,26 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** state that resets (the tray notice clears only on a guest change or empty tray, checked); silent loss (removed dishes are named, never silent); dead controls (an unavailable dish has no card, so no dead Add). The Sold out badge markup in `renderProducts` is now unreachable and harmless; left for a later cleanup.
 
+## Claude — 2026-11-30 23:05 Toronto — scheduled orders keep to their slot in the kitchen (0036)
+
+**Trigger:** Muse's defect report (LIVE-CHAT 21:07): production order 810040, due 2026-12-01 11:30 AM, was accepted at 9:00 PM with ready-by 9:20 PM and was Ready and handed over the same evening.
+
+**Root cause:** `azal_kitchen_set_ready_by` (0027) always used now + minutes and ignored `scheduled_for`; 0029's "customer continued" path did the same. Nothing in `staff_update_order` or 0030's auto-Ready looked at the slot, so a tomorrow order could be readied tonight and would have auto-readied at 9:20 PM untouched.
+
+**Built (branch `claude/project-thread-8uh20w`):** `0036_scheduled_slot_guard.sql`. (1) A scheduled order's `ready_by` is never before its slot: the kitchen call computes max(now + minutes, slot) and records `slot: true`; a BEFORE trigger clamps every other writer. (2) A BEFORE trigger on `fulfilment_status` refuses `preparing`, `ready` and `handed_over` before the window (slot − `app_settings.scheduled_window_minutes`, 30 by default) with `before_slot`, whatever function or tab writes it. Accept, Reject and Cancel stay open. Auto-Ready also skips an order whose window has not opened. (3) Repair: active scheduled orders with an early `ready_by` move to the slot with a `ready_by_slot` event. "Scheduled" follows 0028's `asap` flag, with the kitchen screen's 26-minute rule for older rows. `staff.js`: the `before_slot` message in EN/FR/AR (text only, in the existing flash line; no layout change). Runbook `docs/apply-0036.md`; MUSE-REQUESTS #16.
+
+**Pinning:** `scheduled-slot-behaviour.sql` (30 checks) passes on production's chain (through 0032) + seed + 0036 twice, on the full chain, and on the full chain with #146's 0035. Without 0036 it fails, including "ready_by is the slot" and "Ready tonight is refused" (pin added to `run-suites.sh`). The seed accepts an 810040-shaped order before 0036, so the repair is pinned too. Node: one new test that the screen maps `before_slot` to its own message in all three languages (fails without the `staff.js` change).
+
+**Also fixed:** `asap-reject-behaviour.sql` failed with `closed` whenever it was run near 23:00 Toronto (now + 90 min fell in the test branch's 00:15–00:51 closed gap). Test-only: the time now skips the gap.
+
+**Ran:** node 325/325; full `run-suites.sh` locally on PostgreSQL 16: every suite and pin PASS; browser `staff`, `kitchen-service`, `orders-paused` pass. CI on code head `0e9df8a`: Site checks run 46573059144, all seven jobs green (sql-suites, sql-checks, browser-checks, static, edge-function, reporting, staging-flow).
+
+**NOT verified:** staging and the live kitchen screen (Muse #16), production (held for the owner's word). Not handled: Muse's secondary note that `orders.updated_at` on 810040 lags its last event.
+
+**Proposal (needs an approved concept first, rule 15):** before the window, show the scheduled ticket's button as "Opens 11:00 AM" instead of READY, so the kitchen is not offered a tap the server refuses.
+
+**Defect ledger self-review:** dead controls styled as live (READY is still shown before the window and now refused with a clear message; the proposal above removes it); state that resets (a refused tap leaves the order Accepted; a refresh shows the same state); silent loss (the repair writes an event per moved row; nothing is deleted).
+
 ## Claude — 2026-11-30 22:55 Toronto — the two #13 defects fixed (0035)
 
 **Trigger:** Muse's #13 staging trial: the restaurant `NEW_ORDER` alert never rendered (`render_order_code_required`), and the accepted email read "ready by soon".
@@ -3912,3 +3932,20 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 **Defect ledger:** dead controls (Reject removed, not disabled-looking-live); state that resets (an open rejection on an order accepted elsewhere is cleared, so the card buttons do not stay disabled).
 
 **Next:** partial availability (owner, LIVE-CHAT 13:35–13:37): design first, written here before any build, because it changes a paid order's total and needs a customer decision page.
+
+## Claude — 2026-11-30 23:20 Toronto — desktop kitchen, management and Majlis (PR #145, ready)
+
+**What:** the three owner-approved desktop concepts (`docs/design-concepts/2026-11-30-desktop-{kitchen,admin,member}.png`) built at ≥1000px, plus bug fixes from the owner's desktop photos.
+- Kitchen: full-width board, one top line with the nav as a segmented control, no rail overlap at 900/1280.
+- Management: a real desktop table (code, status, items, customer, ready by, total) with the detail panel docked at 420px beside it; Scheduled vs ASAP decided by `orders.asap` (`isScheduled`); per-tab "Showing n of total".
+- Majlis: two columns; "Your usuals" (top 3 collected dishes, one-tap +), points worth line, the profile panel docked in the side column, orders as one table, void rows faded.
+- SQL test fix: `asap-reject-behaviour.sql` steps past the 00:30 closed minute.
+
+**Proof (rule 13):** head `6b18d81` (merge of main, cache `20261201-2010`). Node 323/323, browser 44/44 suites locally. CI run 46573848045 all 7 jobs green. PR mergeable, clean.
+Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/ready text, detail ≥400px beside rows, rows <64px, Scheduled tab with asap=false fixture 900400 and asap=true 367532); member-v2 1440 block (usuals, docked panel, +adds, no horizontal scroll, back to phone width).
+
+**NOT verified:** the live site on a real desktop browser; real fonts; production data shapes for `order_items` embeds. Owner or Muse should open /admin, /staff and /member at desktop width after merge.
+
+**Self-review vs defect ledger:** scroll/overflow checked at 1440 and 320 (tests); bidi prices use existing money formatter; long chips use ellipsis with full text in details (truncation is deliberate, not data loss); docked panel state survives re-render (`dock()` at start and end of `renderCard`); no new encode boundaries; the docked panel has no dead close button.
+
+**Waiting on:** the owner's word to merge #145.

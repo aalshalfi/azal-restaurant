@@ -119,6 +119,19 @@ const card = (p, c) => p.locator(".staff-order", { hasText: c });
   const box = await d.page.locator(".staff-sheet").boundingBox(), btn = await d.page.locator("#staffPauseOpen").boundingBox();
   ok(box && box.width < 400 && box.y >= btn.y + btn.height - 2, "desktop: the pause choices open as a small panel under the button");
   await d.page.close();
+  // Owner photos 2026-11-30 19:32/19:35: the 76px rail let "Scheduled 0" and "History" run under the order card.
+  for (const w of [900, 1280]) { const r = await open({ width: w });
+    for (const v of ["queue", "history"]) {
+      await r.page.click('.staff-shell-nav a[data-staff-view="' + v + '"]'); await r.page.waitForTimeout(150);
+      const fit = await r.page.evaluate(() => { const c = document.querySelector(".staff-shell-content").getBoundingClientRect();
+        const apart = (a) => a.right <= c.left + 0.5 || a.bottom <= c.top + 0.5;
+        return [...document.querySelectorAll(".staff-shell-nav a, .staff-shell-nav a *")].every((x) => apart(x.getBoundingClientRect()) && x.scrollWidth <= x.clientWidth + 1); });
+      if (process.env.RAIL_SHOT) await r.page.screenshot({ path: "/tmp/kitchen-" + w + "-" + v + ".png" });
+      ok(fit, w + " " + v + ": the left rail fits its labels and counts; nothing runs under the content");
+    }
+    if (w >= 1000) ok(await r.page.evaluate(() => { const n = document.querySelector(".staff-shell-nav").getBoundingClientRect(), t = document.querySelector(".staff-topline").getBoundingClientRect(), b = document.querySelector("#staffRoot").getBoundingClientRect();
+      return n.top < t.bottom && n.bottom > t.top && n.left >= t.right && b.width > 1180; }), w + ": desktop concept: the tabs sit on the top line beside the status, and the screen uses the full width");
+    await r.page.close(); }
   const e = await open({ empty: true });
   ok(/All caught up/.test(await e.page.locator(".staff-empty").textContent()) && await e.page.locator(".staff-seg").count() === 0, "empty queue: a calm message, no switch");
   await e.page.close(); }
