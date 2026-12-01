@@ -625,7 +625,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 ## #13 — Order emails (0033 + email-sender function): staging now, production on the owner's word
 
-- **Status:** open. Staging needs no one's word. Production (migration, function, schedule) needs the owner's own word.
+- **Status:** open. Staging needs no one's word. Production: approved by the owner (see Part B), after staging passes.
 - **Runbook:** `docs/apply-0033.md` (every step, every expected result). Concept approved by the owner 2026-11-30 19:14 Toronto: `docs/design-concepts/2026-12-01-emails-*.png`.
 - **Branch / PR:** `claude/project-thread-ju0cdb` (PR link in CLAUDE-REPLY).
 
@@ -637,7 +637,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 5. Create the once-a-minute schedule (step 5). Expected: 1 active job.
 6. Run the five live checks (step 6) and paste the outbox query result below.
 
-**Part B — production:** not before the owner's word. Then runbook "Production".
+**Part B — production: the owner gave his word «نفذ» (2026-11-30 19:44 Toronto, in the project thread), after being told it covers 0033, the email-sender deploy and the schedule on production.** Do it only once Part A passes every check above; then runbook "Production" (no `EMAIL_ALLOWLIST` on production) and one real test order end to end. If any Part A check fails, stop and write it here.
 
 **Result (Muse):**
 
