@@ -8,7 +8,10 @@
 # docs/owner-readiness.md A1-A3 (0019, then 0018, then 0020, owner 2026-11-29 14:07);
 # 0024 by the owner in the SQL Editor per docs/apply-0024.md (reported 2026-11-30 00:13 Toronto, PR #132);
 # 0025 by Muse in the SQL Editor per docs/apply-0025.md (MUSE-REQUESTS #2, 2026-11-30 06:26 Toronto, PR #134).
-# NOT on production yet: 0005 (reservations, gated on a real email sender), 0021 (tip and HST), 0022, 0023.
+# 0021, 0022, 0023 by Muse in the SQL Editor per MUSE-REQUESTS #19 Part C (2026-12-01, owner's direct word in chat);
+# checks after the apply: 45 items / 7 categories / 45 Ottawa available / 41 option groups, the five runbook prices exact,
+# payments latch locked = false, payments_mode still 'test', azal.environment not set.
+# NOT on production yet: 0005 (reservations, gated on a real email sender).
 0002_p2_fixes.sql
 0003_membership_provisioning.sql
 0004_ordering_functions.sql
@@ -38,3 +41,6 @@
 0033_email_sender.sql
 0035_email_fixes.sql
 0036_scheduled_slot_guard.sql
+0021_tip_and_hst.sql
+0022_test_payments_guard.sql
+0023_options_and_stripe_test.sql
