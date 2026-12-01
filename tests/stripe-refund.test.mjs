@@ -67,6 +67,14 @@ test("a live-mode refund object is refused", async () => {
   assert.equal(h.calls.results[0].p_error, "live_refund_refused");
 });
 
+test("a refund object with no livemode field (current Stripe API versions) is accepted", async () => {
+  const h = harness([row()], () => ({ status: 200, body: { object: "refund", id: "re_3", status: "succeeded", amount: 4026 } }));
+  const out = await (await createRefundHandler({ env, fetch: h.fetch, log: quiet })(post())).json();
+  assert.equal(out.succeeded, 1);
+  assert.equal(h.calls.results[0].p_status, "succeeded");
+  assert.equal(h.calls.results[0].p_refund_id, "re_3");
+});
+
 test("a failed refund names Stripe's reason", async () => {
   const h = harness([row()], () => ({ status: 200, body: { object: "refund", id: "re_2", status: "failed", failure_reason: "expired_or_canceled_card", amount: 4026, livemode: false } }));
   await createRefundHandler({ env, fetch: h.fetch, log: quiet })(post());
