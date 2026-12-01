@@ -7,11 +7,19 @@
 // Rules this file keeps, whatever the configuration says:
 //   * Nothing is sent unless EMAIL_ENABLED is exactly "true" and RESEND_API_KEY is set.
 //   * Only a caller holding EMAIL_CRON_SECRET may start a run (the scheduler); everyone else gets 401.
-//   * Each row is sent with Idempotency-Key "azal-outbox-<id>", so a retry after a crash cannot send twice.
+//   * Each row is sent with Idempotency-Key "azal-outbox-<order id>-<row id>", so a retry after a crash cannot send
+//     twice. The order id (a random uuid) keeps keys apart between databases that share one Resend account: staging
+//     and production both number their rows from 1, and a bare "azal-outbox-<id>" collided (Resend 409).
 //   * When EMAIL_ALLOWLIST is set (staging), mail goes only to those addresses or @domains; others fail
 //     visibly with "not_on_allowlist" and are never sent.
 //   * The API key, the service key and the email bodies never reach a log line or a response.
 import { renderEmail } from "./email-templates.mjs";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function idempotencyKey(row) {
+  const oid = String((row && row.payload && row.payload.order_id) || "");
+  return UUID.test(oid) ? `azal-outbox-${oid.toLowerCase()}-${row.id}` : `azal-outbox-${row.id}`;
+}
 
 const RESEND_URL = "https://api.resend.com/emails";
 export const DEFAULTS = Object.freeze({
@@ -81,7 +89,7 @@ export function createSenderHandler({ env, fetch, log = console }) {
     try {
       r = await fetch(RESEND_URL, {
         method: "POST",
-        headers: { authorization: `Bearer ${cfg.key}`, "content-type": "application/json", "idempotency-key": `azal-outbox-${row.id}` },
+        headers: { authorization: `Bearer ${cfg.key}`, "content-type": "application/json", "idempotency-key": idempotencyKey(row) },
         body: JSON.stringify({ from: cfg.from, to: [row.to_email], reply_to: cfg.replyTo, subject: msg.subject, html: msg.html, text: msg.text }),
       });
     } catch {

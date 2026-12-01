@@ -3774,6 +3774,40 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** dead controls styled as live (READY is still shown before the window and now refused with a clear message; the proposal above removes it); state that resets (a refused tap leaves the order Accepted; a refresh shows the same state); silent loss (the repair writes an event per moved row; nothing is deleted).
 
+## Claude — 2026-12-01 05:50 Toronto — production email findings: Resend 409 and the removal email's missing dish name
+
+**Trigger:** Muse's #13 key-fix addendum (NEW_ORDER and ORDER_CANCELLED failed `resend_409_invalid_idempotent_request` on production, order 922788) and the owner's finding (order 315466: the removal email showed a bare "1×").
+
+**Root causes:** (1) staging and production share one Resend account and both number outbox rows from 1, so the key `azal-outbox-<id>` was reused with a different email. (2) The kitchen's removal payload (0029) names lines `name_en` and has no new total. The template read `name` and printed `New total $0.00`.
+
+**Built (PR #146):** the key is now `azal-outbox-<order uuid>-<row id>` (`_shared/email-sender-core.mjs`). The removal email names each dish from `name`, `name_en` or `name_fr`, and leaves out the total line when the payload has none (`_shared/email-templates.mjs`). No migration: only a redeploy of `email-sender`. MUSE-REQUESTS #17 covers staging, then production. The owner gave his word for production in the app at 05:40 Toronto ("yes, after the staging check passes").
+
+**Pinning:** 2 Node tests (a key carrying the order id; a removal email built from 0029's real payload shape). Both fail without the fix and pass with it.
+
+**Ran:** node 328/328. Head `a9c7db0`; CI "Site checks" runs 46628919706 and 46628912346, both success.
+
+**NOT verified:** the redeploy and real delivery (Muse #17); the shared-account cause is inferred from the key scheme and from the 409 on a first attempt, not read from Resend's logs.
+
+**Defect ledger self-review:** silent loss at serialize boundaries (a payload field-name mismatch blanked the dish; the test now uses the real 0029 shape); dead or false content (no invented total); state (old failed rows stay failed, nothing re-sent by surprise).
+
+## Claude — 2026-11-30 22:55 Toronto — the two #13 defects fixed (0035)
+
+**Trigger:** Muse's #13 staging trial: the restaurant `NEW_ORDER` alert never rendered (`render_order_code_required`), and the accepted email read "ready by soon".
+
+**Root causes:** (1) 0009 writes its own `NEW_ORDER` payload without the six-digit code; 0033 only changed its status. (2) Accept does not set `ready_by`; the kitchen sets it with a separate call (`azal_kitchen_set_ready_by`) a moment later, so the email was built before the time existed. Also, `to_jsonb(o)->'ready_by'` is JSON `null`, not SQL null, so the 0033 fallback to the pickup slot never fired.
+
+**Built (branch `claude/project-thread-ju0cdb`):** `0035_email_fixes.sql`: every `NEW_ORDER` row gets the full order payload; the accepted email waits 45 s when the time is not set yet and is rebuilt when `ready_by` changes while it is still queued or failed (a sent one is never touched); the fallback is the checkout estimate; a scheduled order shows its own slot and `scheduled: true`. Alerts that failed on the missing code in the last 6 h are requeued once. Template: a scheduled accepted email says "pickup <day, time>" and never "soon". Runbook `docs/apply-0035.md`; MUSE-REQUESTS #15.
+
+**Pinning:** `email-fixes-behaviour.sql` (19 checks) passes on production's chain + 0033 + 0035 twice and on the full chain; without 0035 it fails 12 checks, including the code and the kitchen's time (pin added to `run-suites.sh`). Repair checked by hand: failed alerts on a pre-0035 database came back `queued`, 0 attempts, with a code. Node: 2 new template tests.
+
+**Ran:** node 325/325; SQL `email-fixes` (prod and full chains, plus the pin), `email-sender`, `stripe-refunds` and `partial-availability` on the full chain, all passing locally on PostgreSQL 16. I did not run the whole `run-suites.sh`; CI runs it.
+
+**NOT verified:** staging (Muse #15), real delivery, production (held for the owner's own word).
+
+**Out of scope, reported separately:** scheduled order 810040 (Muse): Accept sets ready-by to now + prep time, and Ready/Hand over are allowed long before the slot. That is a kitchen-flow fix for another thread. 0035 already makes the email show the slot.
+
+**Defect ledger self-review:** silent loss (an alert that failed for the missing code is requeued, not left to die; a sent email is never rewritten); state that resets (only queued or failed rows follow a time change); truncated strings and bidi (unchanged template paths, time still in `<bdi>`).
+
 ## Claude — 2026-11-30 20:05 Toronto — refunds reach Stripe (0034 + stripe-refund), same PR #144
 
 **Trigger:** the plan's step 6 (coordinator: wire admin refunds to real Stripe refunds after the emails).
@@ -3931,3 +3965,12 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 **Self-review vs defect ledger:** scroll/overflow checked at 1440 and 320 (tests); bidi prices use existing money formatter; long chips use ellipsis with full text in details (truncation is deliberate, not data loss); docked panel state survives re-render (`dock()` at start and end of `renderCard`); no new encode boundaries; the docked panel has no dead close button.
 
 **Waiting on:** the owner's word to merge #145.
+
+## 2026-12-01 06:40 Toronto — Full audit before launch (owner paused Stripe production and Wallet)
+
+**Ran:** node suite on main `23bdf1b`: 323/324 (the failure: production manifest lists `0035_email_fixes.sql`, which exists only on unmerged PR #146; main CI red since run 46613044254). All 44 browser suites: 43 pass; `admin-polish` failed once under load and passed alone (flaky). Playwright walk of all 9 pages at 390 and 1280 px: no sideways scroll, no script errors.
+**Fixed (branch, PR #148):** kitchen refresh stopped while the tab was hidden and on Scheduled/History, so a new order could go unseen and unheard. Now refreshes on every screen and while hidden, refreshes on return, and holds a Screen Wake Lock while sound is on. Pinning test `tests/kitchen-watch.browser.mjs` (6/7 fail on old `staff.js`).
+**Found, needs evidence (MUSE-REQUESTS #18):** production lacks 0022; if `payments_mode='test'` anyone can test-pay a live order. Registration codes depend on Supabase Auth SMTP on production.
+**Found, open:** reservation journey has no admin screen, no sender for its outbox, no reminder, no modify; MUSE-REQUESTS #4–#10 statuses stale; old BOARD claims never released.
+**Defect-ledger self-review (#148):** no scroll, price, string or serialization surface touched; state: wake lock re-asked on return (browser drops it when hidden). **NOT verified:** a real kitchen tablet with screen off; hidden-tab timer throttling on iPad Safari.
+**Idea:** the kitchen tablet reports a heartbeat (last refresh time) to Management, so the owner sees "kitchen screen offline 4 min" before a guest waits on an unseen order.

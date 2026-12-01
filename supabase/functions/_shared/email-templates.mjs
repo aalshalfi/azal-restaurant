@@ -89,6 +89,7 @@ function orderHead(o) {
   if (!code) throw new TypeError("order_code_required");
   return { code, branch: escapeHtml(oneLine(o.branch_name || "Ottawa", 40)) };
 }
+const itemName = (it) => oneLine((it && (it.name || it.name_en || it.name_fr)) || "Item", 80);
 const trackHref = (o, site) => link(o.track_path || "order.html", site);
 
 const TEMPLATES = {
@@ -110,12 +111,17 @@ const TEMPLATES = {
   ORDER_ACCEPTED(o, site) {
     const { code, branch } = orderHead(o);
     const t = timeOf(o.ready_by);
-    const body = eyebrow(`Order ${bdi(code)} · ${branch}`) + headline("The kitchen is preparing your order.")
-      + sub("Your order is accepted and on the stove.")
-      + (t ? timeRow("Ready by", escapeHtml(t)) : "")
+    // A scheduled order shows its own slot, with the day when it is not the day it was placed.
+    const sched = o.scheduled === true;
+    const when = sched && valid(o.placed_at) && !sameTorontoDay(o.ready_by, o.placed_at) ? dayOf(o.ready_by) + ", " + t : t;
+    const label = sched ? "Pickup" : "Ready by";
+    const body = eyebrow(`Order ${bdi(code)} · ${branch}`) + headline(sched ? "The kitchen accepted your order." : "The kitchen is preparing your order.")
+      + sub(sched ? "It will be ready for the time you chose." : "Your order is accepted and on the stove.")
+      + (t ? timeRow(label, escapeHtml(when)) : "")
       + codeBox(code, "") + button(trackHref(o, site), "Track your order");
-    return { subject: `AZAL order ${code}: ready by ${t || "soon"}`, preheader: `The kitchen accepted your order. Ready by ${t || "soon"}.`, body,
-      text: [`AZAL · Order ${code}`, "The kitchen is preparing your order.", t ? `Ready by: ${t}` : "", `Pickup code: ${code}`, `Track your order: ${trackHref(o, site)}`] };
+    const subj = t ? (sched ? `pickup ${when}` : `ready by ${t}`) : "accepted";
+    return { subject: `AZAL order ${code}: ${subj}`, preheader: `The kitchen accepted your order.${t ? " " + label + " " + when + "." : ""}`, body,
+      text: [`AZAL · Order ${code}`, sched ? "The kitchen accepted your order." : "The kitchen is preparing your order.", t ? `${label}: ${when}` : "", `Pickup code: ${code}`, `Track your order: ${trackHref(o, site)}`] };
   },
   // 3. Customer: ready at the counter.
   ORDER_READY(o, site) {
@@ -134,17 +140,18 @@ const TEMPLATES = {
     const missing = (Array.isArray(o.items) ? o.items : []).filter((it) => it.missing !== false);
     const by = timeOf(o.deadline);
     const n = missing.length;
-    const list = missing.map((it) => `<div style="font-size:15px;color:${C.brown};padding:3px 0"><span style="text-decoration:line-through;color:#9C8A7A">${Math.max(1, cents(it.quantity) || 1)}× ${escapeHtml(oneLine(it.name, 80))}</span></div>`).join("");
+    const hasTotal = o.new_total_cents !== null && o.new_total_cents !== undefined && o.new_total_cents !== "" && Number.isFinite(Number(o.new_total_cents));
+    const list = missing.map((it) => `<div style="font-size:15px;color:${C.brown};padding:3px 0"><span style="text-decoration:line-through;color:#9C8A7A">${Math.max(1, cents(it.quantity) || 1)}× ${escapeHtml(itemName(it))}</span></div>`).join("");
     const deal = box(`<div style="font-size:12px;letter-spacing:1.5px;color:#8A5A12;font-weight:700;margin-bottom:6px">NOT AVAILABLE TODAY</div>${list}`
       + `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:12px;border-top:1px solid ${C.line}"><tr><td style="padding:10px 0 4px;font-size:14px;color:${C.muted}">If you continue, we refund</td><td align="right" style="padding:10px 0 4px;font-size:16px;font-weight:800;color:${C.green}">${bdi(money(o.refund_cents))}</td></tr>`
-      + `<tr><td style="padding:4px 0;font-size:14px;color:${C.muted}">New total</td><td align="right" style="padding:4px 0;font-size:16px;font-weight:800;color:${C.brown}">${bdi(money(o.new_total_cents))}</td></tr></table>`, { bg: C.amberSoft, border: "#F1DDB4" });
+      + (hasTotal ? `<tr><td style="padding:4px 0;font-size:14px;color:${C.muted}">New total</td><td align="right" style="padding:4px 0;font-size:16px;font-weight:800;color:${C.brown}">${bdi(money(o.new_total_cents))}</td></tr>` : "") + `</table>`, { bg: C.amberSoft, border: "#F1DDB4" });
     const body = eyebrow(`Order ${bdi(code)} · ${branch}`) + headline(n === 1 ? "One item isn’t available." : `${n} items aren’t available.`)
       + sub(`The rest of your order is fine. Please choose${by ? " by <strong style=\"color:" + C.brown + "\">" + bdi(escapeHtml(by)) + "</strong>" : ""}: continue without ${n === 1 ? "it" : "them"}, or cancel for a full refund.`)
       + deal + button(link(o.order_path || o.track_path, site), "Choose on your order page")
       + note(`No answer${by ? " by " + bdi(escapeHtml(by)) : " within 10 minutes"}? We cancel the whole order and refund it in full.`);
     return { subject: `AZAL order ${code}: please choose${by ? " by " + by : ""}`, preheader: `Part of your order is unavailable. You have 10 minutes to choose.`, body,
-      text: [`AZAL · Order ${code}`, n === 1 ? "One item isn’t available." : `${n} items aren’t available.`, ...missing.map((it) => `- ${Math.max(1, cents(it.quantity) || 1)}x ${oneLine(it.name, 80)}`),
-        `If you continue, we refund ${money(o.refund_cents)}. New total ${money(o.new_total_cents)}.`, `Choose${by ? " by " + by : ""}: ${link(o.order_path || o.track_path, site)}`,
+      text: [`AZAL · Order ${code}`, n === 1 ? "One item isn’t available." : `${n} items aren’t available.`, ...missing.map((it) => `- ${Math.max(1, cents(it.quantity) || 1)}x ${itemName(it)}`),
+        `If you continue, we refund ${money(o.refund_cents)}.` + (hasTotal ? ` New total ${money(o.new_total_cents)}.` : ""), `Choose${by ? " by " + by : ""}: ${link(o.order_path || o.track_path, site)}`,
         `No answer${by ? " by " + by : " within 10 minutes"}? We cancel the whole order and refund it in full.`] };
   },
   // 5. Customer: cancelled and refunded.

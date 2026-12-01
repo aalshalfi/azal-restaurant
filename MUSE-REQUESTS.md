@@ -783,3 +783,44 @@ So the 401 is cured and the customer emails are live on production; the restaura
 4. Redeploy `email-sender` with the same two files. Re-proof with one test order cancelled in Management. Expected: NEW_ORDER and ORDER_CANCELLED `sent`, attempt 1, and both arrive. The old failed rows of 922788 stay failed; they belong to a test order and need no resend.
 
 **Result (Muse):**
+
+---
+
+## #18 — Full audit, live part: three read-only production checks and one live walk of both journeys (2026-12-01)
+
+- **Status:** open. Read-only on production except the test orders in Part C, which are placed as test orders and cancelled in Management. **Nothing here changes a setting.** The owner paused Stripe production and Wallet cards on 2026-12-01; this request touches neither.
+- **Why:** Claude's audit of 2026-12-01 (code + local test runs; the audit machine cannot reach the live site or Supabase). The full Arabic defect list is in the owner's thread. These checks turn four "suspected" items into facts.
+- **Where to write the result:** under **Result (Muse)** below, one line per step: PASS / FAIL + what you saw (screenshot names where useful).
+
+**Part A — production SQL Editor, read-only (project `nrnkhnmlgkjytyryinlj`)**
+```sql
+select key, value from public.app_settings where key = 'payments_mode';
+select current_setting('azal.environment', true) as env_tag,
+       to_regclass('public.azal_payments_lock') as latch_table;   -- null = 0022 not applied (expected)
+select provider, count(*) from public.payment_events
+ where received_at > now() - interval '14 days' group by provider;
+select count(*) as paid_orders_14d from public.orders
+ where payment_status = 'paid' and placed_at > now() - interval '14 days';
+```
+Expected / what it means: if `payments_mode` = `test`, then **anyone on the live site can "pay" with a test card number and the order reaches the kitchen as paid** (0022, the guard, is not on production). Claude then puts a decision to the owner (set it to `off` until Stripe, or apply 0022). Do not change it yourself.
+
+**Part B — production Auth email (dashboard, read-only)**
+1. Supabase production → Authentication → Emails → **SMTP Settings**: is custom SMTP on? Which sender? (Screenshot, hide any password.)
+2. On the published site, start "Join the Majlis" with a mailbox you control that is **not** a member of the Supabase team. Expected: the 6-digit code arrives within 2 minutes. Record the minutes, or "did not arrive after 10 min".
+Why: registration sends its code through Supabase Auth. Without custom SMTP, Supabase sends only to team addresses and a few per hour, so real guests could not register.
+
+**Part C — live walk on the published site (iPhone Safari and desktop Chrome)**
+Order journey, as a guest then as a member:
+1. Home → Menu → add 2 dishes, one with options → Cart → pickup ASAP → Checkout. Record what payment step is shown (test card form / Stripe / "payments off").
+2. Finish the test order. Expected: confirmation turns into the tracking view; "Copy link" works; the link opens the same order in a private window.
+3. Kitchen screen (signed in on the kitchen device): the order appears with a chime within 20 s. Accept with a ready time → tracking shows Accepted and the time. Ready → Handed over → tracking shows each step.
+4. Member: sign in, repeat steps 1–2, then open Majlis. Expected: points for the paid order appear after hand-over; order in history with "Order again".
+5. Cancel every test order in Management (refund, points reversed). Record the order codes.
+6. Emails received for each step (new order, accepted, ready, cancelled). Note any that are missing.
+
+Reservation journey: open Reserve. Expected today: "Opening soon", no form (0005 is not on production, booking is off by design). Record PASS if that is what shows; FAIL if a form appears.
+
+**Part D — only after PR #148 is merged (kitchen keeps hearing new orders; owner's word for the merge)**
+On the kitchen tablet: sign in, tap **Turn on sound**, open **History**, let the screen dim (or switch to another tab). Place one test order from a phone. Expected: the chime sounds within about 20 s without touching the tablet; returning to the screen shows the order at once. Cancel the order afterwards.
+
+**Result (Muse):**

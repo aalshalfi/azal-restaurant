@@ -99,3 +99,31 @@ test("a scheduled order for another day names the day", () => {
   const m = renderEmail("ORDER_CONFIRMED", { ...order, asap: false, pickup_at: T(40, 0) }, { siteUrl: SITE });
   assert.ok(/Saturday, December 5, 4:00 PM/.test(m.html), "day shown");
 });
+
+test("accepted email: the kitchen's time; never 'ready by soon'", () => {
+  const m = renderEmail("ORDER_ACCEPTED", order, { siteUrl: SITE });
+  assert.match(m.subject, /ready by 4:05 PM$/);
+  const none = renderEmail("ORDER_ACCEPTED", { ...order, ready_by: null }, { siteUrl: SITE });
+  assert.ok(!/soon/.test(none.subject), none.subject);
+});
+
+test("accepted email for a scheduled order shows its slot and day", () => {
+  const m = renderEmail("ORDER_ACCEPTED", { ...order, scheduled: true, ready_by: T(35, 30) }, { siteUrl: SITE });
+  assert.match(m.subject, /pickup Saturday, December 5, 11:30 AM/);
+  assert.ok(m.html.includes("Pickup") && m.html.includes("The kitchen accepted your order."));
+});
+
+// Owner finding 2026-12-01 (order 315466): the kitchen's removal payload (0029) names lines "name_en" and carries
+// no new total; the email showed a bare struck-through "1×" and "New total $0.00".
+test("the removal email names each unavailable dish from the kitchen's own payload", () => {
+  const p = { order_id: "6f1c0b6e-1111-4222-8333-444455556666", order_code: "315466", name: "Amal", refund_cents: 2824, deadline: T(16, 2),
+    items: [{ id: "a", name_en: "Lamb Mandi", name_fr: "Mandi d'agneau", quantity: 1, line_total_cents: 2499 },
+            { id: "b", name_en: "Hummus", name_fr: "Houmous", quantity: 2, line_total_cents: 1198 }],
+    order_path: "order.html?o=6f1c0b6e-1111-4222-8333-444455556666&t=" + "b".repeat(64) };
+  const m = renderEmail("REMOVAL_PROPOSED", p, { siteUrl: SITE });
+  assert.ok(m.html.includes("1× Lamb Mandi") && m.html.includes("2× Hummus"));
+  assert.ok(m.text.includes("- 1x Lamb Mandi") && m.text.includes("- 2x Hummus"));
+  assert.ok(m.html.includes("2 items aren’t available."));
+  assert.ok(!m.html.includes("New total") && !m.text.includes("New total"), "no total is invented when the payload has none");
+  assert.ok(m.html.includes("<bdi>$28.24</bdi>"));
+});
