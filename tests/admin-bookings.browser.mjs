@@ -18,7 +18,7 @@ function fresh() { return {
     { id: "r4", code: "K7PQ2XMA", name: "Sara Ahmed", phone: "+13435550101", party: 4, starts_at: at(18, 30), status: "confirmed", created_at: at(9, 0, 2) },
     { id: "r5", code: "B8NV3PJD", name: "Yusuf", phone: "+16135550144", party: 8, starts_at: at(19, 0), status: "confirmed", created_at: at(9, 0, 2) } ],
   upcoming: [{ id: "u1", code: "H2XW9RNE", name: "Lina", phone: "+13435550177", party: 6, starts_at: at(19, 0, 7), status: "confirmed", created_at: at(9, 0, 4) }] }; }
-async function open({ role = "admin", lang = "en", w = 1280, live = true } = {}) {
+async function open({ role = "admin", lang = "en", w = 1280, live = true, failCancel = false } = {}) {
   const p = await b.newPage({ viewport: { width: w, height: 900 } }); const calls = []; const db = fresh(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.clock.setFixedTime(new Date(NOW));
   await p.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
@@ -38,7 +38,7 @@ async function open({ role = "admin", lang = "en", w = 1280, live = true } = {})
         settings: { seats: 50, dwell_minutes: 60, step_minutes: 30, max_party: 10, min_lead_minutes: 60, window_days: 30, booking_enabled: true },
         summary: today ? { tables: act.length, guests: act.reduce((s, x) => s + x.party, 0), seated: db.rows.filter((x) => x.status === "seated" || x.status === "completed").length,
           no_show: db.rows.filter((x) => x.status === "no_show").length, cancelled: db.rows.filter((x) => x.status === "cancelled").length, busiest_at: at(19, 0), busiest_seats: 12 } : null } }); }
-    if (u.endsWith("/rpc/staff_set_reservation_status")) { const x = [...db.rows, ...db.upcoming].find((y) => y.id === body.p_reservation); x.status = body.p_status; return r.fulfill({ json: { reservation_id: x.id, status: x.status } }); }
+    if (u.endsWith("/rpc/staff_set_reservation_status")) { if (failCancel && body.p_status === "cancelled") return r.fulfill({ status: 400, json: { message: "bad_transition" } }); const x = [...db.rows, ...db.upcoming].find((y) => y.id === body.p_reservation); x.status = body.p_status; return r.fulfill({ json: { reservation_id: x.id, status: x.status } }); }
     if (u.endsWith("/rpc/azal_host_close_day")) { db.closures.push({ day: body.p_day, reason: body.p_reason }); return r.fulfill({ json: { day: body.p_day, closed: true, bookings_on_day: body.p_day === "2026-12-07" ? 1 : 0 } }); }
     if (u.endsWith("/rpc/azal_host_reopen_day")) { db.closures = db.closures.filter((c) => c.day !== body.p_day); return r.fulfill({ json: { day: body.p_day, closed: false } }); }
     if (u.endsWith("/rpc/azal_admin_menu")) return r.fulfill({ json: { branch_slug: "ottawa", can_edit_names: role === "admin", categories: [], items: [] } });
@@ -69,11 +69,11 @@ const row = (p, id) => p.locator(`.ab-row[data-id="${id}"]`);
   ok(await p.locator('.admin-shell-link[aria-current="page"]').textContent() === "Bookings", "#bookings opens it");
   ok(/TONIGHT · SAT, DEC 5|TONIGHT · FRI, DEC 5/.test(await p.textContent(".ab-tonight")) && /4 tables · 17 guests/.test(await p.textContent(".ab-tonight")) && /Busiest at 7:00\sp\.m\.: 12 of 50 seats/.test(await p.textContent(".ab-tonight")), "tonight first: tables, guests and the busiest time with seats");
   ok(await p.locator(".ab-row .ab-time").allTextContents().then((t) => t.map((x) => x.replace(/\s/g, " ")).join("|")) === "4:30 p.m.|5:30 p.m.|6:00 p.m.|6:30 p.m.|7:00 p.m.", "one line per booking, in time order");
-  ok(await row(p, "r4").locator(".ab-action").allTextContents().then((t) => t.join("|")) === "Seat", "a confirmed table on time: one action, Seat");
+  ok(await row(p, "r4").locator(".ab-action").allTextContents().then((t) => t.join("|")) === "Seat|Cancel", "a confirmed table on time: Seat, plus the quiet host Cancel");
   ok(/20 min late/.test(await row(p, "r2").textContent()) && await row(p, "r2").locator(".ab-action").allTextContents().then((t) => t.join("|")) === "Seat|No-show", "20 minutes late: No-show appears (Seat stays for a guest who walks in late)");
   ok(await row(p, "r3").locator(".ab-action").allTextContents().then((t) => t.join("|")) === "Done", "a seated table: Done");
   ok(await row(p, "r1").locator(".ab-action").count() === 0 && /Cancelled/.test(await row(p, "r1").textContent()), "a cancelled booking has no action");
-  await row(p, "r4").locator(".ab-action").click(); await p.waitForFunction(() => /Done/.test(document.querySelector('.ab-row[data-id="r4"] .ab-act').textContent));
+  await row(p, "r4").locator('.ab-action[data-next="seated"]').click(); await p.waitForFunction(() => /Done/.test(document.querySelector('.ab-row[data-id="r4"] .ab-act').textContent));
   ok(calls.some((c) => /staff_set_reservation_status/.test(c.u) && c.body.p_reservation === "r4" && c.body.p_status === "seated") && db.rows.find((x) => x.id === "r4").status === "seated", "Seat sends seated; the line then offers Done");
   await p.click('.ab-tab[data-view="upcoming"]'); await p.waitForSelector('.ab-row[data-id="u1"]');
   ok(/Lina/.test(await p.textContent(".ab-table")) && await p.locator(".ab-table th").first().textContent() === "Day", "Upcoming lists later days, with the day");
@@ -97,6 +97,37 @@ for (const lang of ["en", "fr", "ar"]) for (const w of [320, 390]) {
   ok(bar.length === 6 && !overflow && await p.locator(".ab-row:visible").count() === 5 && await p.locator(".ab-kpi:visible").count() === 0 && errs.length === 0,
     `${lang} @${w}: six tabs (Customers moves into More), one line per booking, no overflow` + (overflow ? " (OVERFLOW)" : "") + (errs.length ? " " + errs.join("|") : ""));
   if (lang === "en" && w === 390) { await p.click('.admin-shell-link[href="#more"]'); ok(await p.locator(".admin-more-customers:visible").count() === 1, "@390: More holds the Customers link"); }
+  await p.close();
+}
+{ // Host cancel (owner-approved design, 2026-12-01): the row asks first; only the second tap sends.
+  const { p, calls, db, errs } = await open();
+  const sent = () => calls.filter((c) => /staff_set_reservation_status/.test(c.u));
+  await row(p, "r4").locator(".ab-cancel").click();
+  ok(await row(p, "r4").locator(".ab-confirm").count() === 1 && /Cancel this booking\? The guest gets an email\./.test(await row(p, "r4").textContent()), "Cancel opens the ask inside the row");
+  ok(sent().length === 0, "the first tap sends nothing");
+  await row(p, "r4").locator(".ab-keep").click();
+  ok(await row(p, "r4").locator(".ab-confirm").count() === 0 && sent().length === 0 && /Seat/.test(await row(p, "r4").locator(".ab-act").textContent()), "Keep returns the row untouched");
+  await row(p, "r4").locator(".ab-cancel").click();
+  await row(p, "r4").locator(".ab-do-cancel").click();
+  await p.waitForFunction(() => /Cancelled/.test(document.querySelector('.ab-row[data-id="r4"]').textContent));
+  const cc = sent().filter((c) => c.body.p_status === "cancelled");
+  ok(cc.length === 1 && cc[0].body.p_reservation === "r4" && db.rows.find((x) => x.id === "r4").status === "cancelled", "Cancel booking sends cancelled exactly once");
+  ok(/Cancelled\s*2/.test(await p.textContent(".ab-kpis")), "the row reads Cancelled and the Cancelled count rises");
+  ok(errs.length === 0, "no script errors in the cancel flow" + (errs.length ? ": " + errs.join(" | ") : "")); await p.close(); }
+
+{ // The server refuses (already changed elsewhere): the row stays, the host is told to reload.
+  const { p, db, errs } = await open({ failCancel: true });
+  await row(p, "r4").locator(".ab-cancel").click();
+  await row(p, "r4").locator(".ab-do-cancel").click();
+  await p.waitForFunction(() => /Already changed/.test(document.querySelector(".ab-status").textContent));
+  ok(db.rows.find((x) => x.id === "r4").status === "confirmed" && /Seat/.test(await row(p, "r4").locator(".ab-act").textContent()), "bad_transition: the row is kept, with the reload message");
+  ok(errs.length === 0, "no script errors on the error path"); await p.close(); }
+
+for (const w of [320, 390, 1440]) {
+  const { p, errs } = await open({ w });
+  await row(p, "r4").locator(".ab-cancel").click();
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  ok(!overflow && await row(p, "r4").locator(".ab-confirm").count() === 1 && errs.length === 0, `cancel ask open @${w}: no overflow` + (overflow ? " (OVERFLOW)" : ""));
   await p.close();
 }
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);

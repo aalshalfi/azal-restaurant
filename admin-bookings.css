@@ -37,6 +37,9 @@
 .ab-act{text-align:end;white-space:nowrap}
 .ab-action{min-height:40px;min-width:44px;padding:8px 14px;border:0;border-radius:999px;background:#EEE3D4;color:var(--brown);font:inherit;font-weight:700;font-size:13px;cursor:pointer;margin-inline-start:6px}
 .ab-action.ab-primary{background:var(--brown);color:#fff}
+.ab-action.ab-cancel{background:transparent;border:1px solid #C9BBA6;color:#6B5444}
+.ab-confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;white-space:normal;text-align:start}
+.ab-confirm span{font-size:14px;font-weight:600;color:var(--brown)}
 .ab-action:disabled{opacity:.5;cursor:progress}
 .ab-action:focus-visible,.ab-pill:focus-visible,.ab-tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ab-row.ab-cancelled td:not(.ab-act){color:#8a7868}
@@ -50,6 +53,9 @@
   .ab-row td{border:0;padding:0}
   .ab-time{flex:none;min-width:64px}.ab-who{flex:1;min-width:0}.ab-party-inline{display:inline}
   .ab-act .ab-action{padding:8px 12px;margin-inline-start:4px}
+  .ab-row.ab-confirming{flex-wrap:wrap}
+  .ab-row.ab-confirming .ab-act{flex:1 1 100%}
+  .ab-confirm{justify-content:flex-start}
   .ab-who small{display:block;color:var(--ab-muted);font-size:13px;overflow-wrap:anywhere}
   .ab-phone-only{display:inline-block}
   .admin-shell-link-wide{display:none!important}
