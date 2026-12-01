@@ -709,6 +709,13 @@ So the 401 is cured and the customer emails are live on production; the restaura
 
 ---
 
+**Result (Muse) — #14 ROOT CAUSE FOUND AND FIX PROVEN ON STAGING, 2026-12-01 (takeover):**
+- The three refunds were never refused by Stripe: refund re_3UhhosRsTuwmeHOs0Y23v6vN (order 331142, $16.21 of $25.65 CAD) stands in the Stripe sandbox as **succeeded** (POST /v1/refunds 200, Dec 1 03:53 UTC). The other two carry real re_ ids from 200 responses the same way.
+- Why the guard refused them: **current Stripe API versions omit the `livemode` field from API objects entirely.** The Workbench event JSON for that refund lists every field of the object — livemode is not among them. The guard `body.livemode !== false` reads undefined, and undefined !== false, so it refused 100% of refunds on this account, 8 attempts each. The deployed staging code is byte-identical to the repo file (verified in the dashboard), and the unit tests never caught it because every fake refund carries an explicit livemode.
+- Fix (PR #160, branch muse/refund-livemode-fix): refuse only an explicitly live object (`body.livemode === true`); the mode guarantee stays with isTestSecretKey, which refuses a live key before any call. Suites 20/20 incl. a new absent-livemode case; the livemode:true refusal case still passes.
+- Staging proof: the one-line fix was deployed to the staging stripe-refund function ("Successfully updated edge function"), then a fresh full-refund request was inserted for staging order 397336 ($28.14, pi_3UhvuFRsTuwmeHOs1UlgjRvG). The per-minute processor claimed it and recorded **status succeeded on attempt 1** (request 59a0a507-922c-42a1-b736-fea88383975a). The refund path now works end to end on staging.
+- Left for Claude: merge PR #160 (the deployed staging file should then be redeployed from main so repo and deployment match, comments included); the three exhausted rows (attempts=8) keep their failed status in the DB although their Stripe refunds succeeded — reconcile or leave as history, your call. Production still has no 0034/refund function (staging-only by design); nothing about the owner's last-step Stripe ruling changes.
+
 ## #15 — Re-check the two #13 defects after 0035 (staging), then production goes back to the owner
 
 - **Status:** Part A (staging) DONE 2026-12-01 — both #13 defects verified fixed on staging (details below). Part B (production, 0033 + 0035 together) NOT done — held for the owner's own word, as recorded under #13.
