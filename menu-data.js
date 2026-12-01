@@ -79,7 +79,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1495,
    "available": true,
    "sortOrder": 10,
-   "image": "",
+   "image": "assets/dishes/lamb-mandi-special-deal.jpg",
    "name": {
     "en": "Lamb Mandi Special Deal",
     "fr": "Offre spéciale Mandi d’agneau",
@@ -543,7 +543,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 475,
    "available": true,
    "sortOrder": 30,
-   "image": "",
+   "image": "assets/dishes/maraq.jpg",
    "name": {
     "en": "Maraq",
     "fr": "Maraq (bouillon d’agneau)",
@@ -577,7 +577,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 595,
    "available": true,
    "sortOrder": 40,
-   "image": "",
+   "image": "assets/dishes/oat-soup.jpg",
    "name": {
     "en": "Oat Soup",
     "fr": "Soupe d’avoine",
@@ -611,7 +611,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 715,
    "available": true,
    "sortOrder": 50,
-   "image": "",
+   "image": "assets/dishes/tabeekh.jpg",
    "name": {
     "en": "Tabeekh",
     "fr": "Tabeekh (ragoût de légumes)",
@@ -645,7 +645,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 715,
    "available": true,
    "sortOrder": 60,
-   "image": "",
+   "image": "assets/dishes/lentil-soup.jpg",
    "name": {
     "en": "Lentil Soup",
     "fr": "Soupe de lentilles",
@@ -679,7 +679,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 715,
    "available": true,
    "sortOrder": 70,
-   "image": "",
+   "image": "assets/dishes/okra.jpg",
    "name": {
     "en": "Okra",
     "fr": "Okra (gombo)",
@@ -713,7 +713,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 715,
    "available": true,
    "sortOrder": 80,
-   "image": "",
+   "image": "assets/dishes/mulukhiyah.jpg",
    "name": {
     "en": "Mulukhiyah (Jute Mallow)",
     "fr": "Mulukhiyah (corète)",
@@ -747,7 +747,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 835,
    "available": true,
    "sortOrder": 90,
-   "image": "",
+   "image": "assets/dishes/hummus.jpg",
    "name": {
     "en": "Hummus",
     "fr": "Houmous",
@@ -781,7 +781,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1195,
    "available": true,
    "sortOrder": 100,
-   "image": "",
+   "image": "assets/dishes/green-salad.jpg",
    "name": {
     "en": "Green Salad",
     "fr": "Salade verte",
@@ -815,7 +815,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1435,
    "available": true,
    "sortOrder": 110,
-   "image": "",
+   "image": "assets/dishes/fattoush.jpg",
    "name": {
     "en": "Fattoush",
     "fr": "Fattoush",
@@ -849,7 +849,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 715,
    "available": true,
    "sortOrder": 120,
-   "image": "",
+   "image": "assets/dishes/cucumber-yogurt.jpg",
    "name": {
     "en": "Cucumber Yogurt",
     "fr": "Yaourt au concombre",
@@ -883,7 +883,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 95,
    "available": true,
    "sortOrder": 130,
-   "image": "",
+   "image": "assets/dishes/sahawiq.jpg",
    "name": {
     "en": "Sahawiq",
     "fr": "Sahawiq (sauce piquante)",
@@ -917,7 +917,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 835,
    "available": true,
    "sortOrder": 140,
-   "image": "",
+   "image": "assets/dishes/fries.jpg",
    "name": {
     "en": "Fries",
     "fr": "Frites",
@@ -951,7 +951,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 475,
    "available": true,
    "sortOrder": 150,
-   "image": "",
+   "image": "assets/dishes/yemeni-rashoosh-bread.jpg",
    "name": {
     "en": "Yemeni Rashoosh Bread",
     "fr": "Pain yéménite Rashoosh",
@@ -985,7 +985,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 2275,
    "available": true,
    "sortOrder": 160,
-   "image": "",
+   "image": "assets/dishes/muqalqal-meat.jpg",
    "name": {
     "en": "Muqalqal Meat",
     "fr": "Viande Muqalqal",
@@ -1057,7 +1057,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 2275,
    "available": true,
    "sortOrder": 170,
-   "image": "",
+   "image": "assets/dishes/liver.jpg",
    "name": {
     "en": "Liver",
     "fr": "Foie",
@@ -1129,7 +1129,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1675,
    "available": true,
    "sortOrder": 180,
-   "image": "",
+   "image": "assets/dishes/yemeni-dry-white-beans.jpg",
    "name": {
     "en": "Yemeni Dry White Beans",
     "fr": "Haricots blancs secs à la yéménite",
@@ -1201,7 +1201,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1675,
    "available": true,
    "sortOrder": 190,
-   "image": "",
+   "image": "assets/dishes/beans-mudara.jpg",
    "name": {
     "en": "Beans Mudara",
     "fr": "Haricots Mudara",
@@ -1273,7 +1273,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1675,
    "available": true,
    "sortOrder": 200,
-   "image": "",
+   "image": "assets/dishes/shakshuka.jpg",
    "name": {
     "en": "Shakshuka",
     "fr": "Shakshuka",
@@ -1345,7 +1345,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1295,
    "available": true,
    "sortOrder": 210,
-   "image": "",
+   "image": "assets/dishes/yemeni-foul.jpg",
    "name": {
     "en": "Yemeni Foul",
     "fr": "Foul yéménite (fèves)",
@@ -1417,7 +1417,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1555,
    "available": true,
    "sortOrder": 220,
-   "image": "",
+   "image": "assets/dishes/chicken-mandi.jpg",
    "name": {
     "en": "Chicken Mandi",
     "fr": "Mandi au poulet",
@@ -1619,7 +1619,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 2755,
    "available": true,
    "sortOrder": 230,
-   "image": "",
+   "image": "assets/dishes/lamb-mandi.jpg",
    "name": {
     "en": "Lamb Mandi",
     "fr": "Mandi d’agneau",
@@ -1810,7 +1810,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 2755,
    "available": true,
    "sortOrder": 240,
-   "image": "",
+   "image": "assets/dishes/haneeth-lamb.jpg",
    "name": {
     "en": "Haneeth Lamb",
     "fr": "Haneeth d’agneau",
@@ -1976,7 +1976,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 6595,
    "available": true,
    "sortOrder": 250,
-   "image": "",
+   "image": "assets/dishes/family-lamb-mandi.jpg",
    "name": {
     "en": "Family Lamb Mandi",
     "fr": "Mandi d’agneau familial",
@@ -2167,7 +2167,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 5395,
    "available": true,
    "sortOrder": 260,
-   "image": "",
+   "image": "assets/dishes/family-mix-mandi.jpg",
    "name": {
     "en": "Family Mix Mandi",
     "fr": "Mandi mixte familial",
@@ -2358,7 +2358,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 2275,
    "available": true,
    "sortOrder": 270,
-   "image": "",
+   "image": "assets/dishes/fahsa.jpg",
    "name": {
     "en": "Fahsa",
     "fr": "Fahsa",
@@ -2455,7 +2455,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 2275,
    "available": true,
    "sortOrder": 280,
-   "image": "",
+   "image": "assets/dishes/salta.jpg",
    "name": {
     "en": "Salta",
     "fr": "Salta",
@@ -2527,7 +2527,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 835,
    "available": true,
    "sortOrder": 290,
-   "image": "",
+   "image": "assets/dishes/mandi-rice.jpg",
    "name": {
     "en": "Mandi Rice",
     "fr": "Riz Mandi",
@@ -2740,7 +2740,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 3595,
    "available": true,
    "sortOrder": 300,
-   "image": "",
+   "image": "assets/dishes/tandoori-sea-bass.jpg",
    "name": {
     "en": "Tandoori Sea Bass",
     "fr": "Bar au tandoor",
@@ -2808,7 +2808,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 2875,
    "available": true,
    "sortOrder": 320,
-   "image": "",
+   "image": "assets/dishes/yemeni-style-shrimp.jpg",
    "name": {
     "en": "Yemeni Style Shrimp",
     "fr": "Crevettes à la yéménite",
@@ -2842,7 +2842,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1435,
    "available": true,
    "sortOrder": 330,
-   "image": "",
+   "image": "assets/dishes/chicken-mandi-burrito.jpg",
    "name": {
     "en": "Chicken Mandi Burrito",
     "fr": "Burrito Mandi au poulet",
@@ -2876,7 +2876,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1915,
    "available": true,
    "sortOrder": 340,
-   "image": "",
+   "image": "assets/dishes/lamb-mandi-burrito.jpg",
    "name": {
     "en": "Lamb Mandi Burrito",
     "fr": "Burrito Mandi à l’agneau",
@@ -2944,7 +2944,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1195,
    "available": true,
    "sortOrder": 360,
-   "image": "",
+   "image": "assets/dishes/masoub.jpg",
    "name": {
     "en": "Ma'soub",
     "fr": "Ma’soub",
@@ -3016,7 +3016,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1195,
    "available": true,
    "sortOrder": 370,
-   "image": "",
+   "image": "assets/dishes/date-fatteh.jpg",
    "name": {
     "en": "Date Fatteh",
     "fr": "Fatteh aux dattes",
@@ -3088,7 +3088,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1795,
    "available": true,
    "sortOrder": 380,
-   "image": "",
+   "image": "assets/dishes/areeka.jpg",
    "name": {
     "en": "Areeka",
     "fr": "Areeka",
@@ -3122,7 +3122,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1795,
    "available": true,
    "sortOrder": 390,
-   "image": "",
+   "image": "assets/dishes/knafeh.jpg",
    "name": {
     "en": "Knafeh",
     "fr": "Knafeh",
@@ -3156,7 +3156,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1195,
    "available": true,
    "sortOrder": 400,
-   "image": "",
+   "image": "assets/dishes/signature-mocktail.jpg",
    "name": {
     "en": "Signature Mocktail",
     "fr": "Mocktail signature",
@@ -3190,7 +3190,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1195,
    "available": true,
    "sortOrder": 410,
-   "image": "",
+   "image": "assets/dishes/mango-juice.jpg",
    "name": {
     "en": "Mango Juice",
     "fr": "Jus de mangue",
@@ -3224,7 +3224,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1195,
    "available": true,
    "sortOrder": 420,
-   "image": "",
+   "image": "assets/dishes/lemon-mint-juice.jpg",
    "name": {
     "en": "Lemon & Mint Juice",
     "fr": "Jus citron-menthe",
@@ -3258,7 +3258,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 395,
    "available": true,
    "sortOrder": 430,
-   "image": "",
+   "image": "assets/dishes/ayran-yogurt-drink.jpg",
    "name": {
     "en": "Ayran Yogurt Drink",
     "fr": "Ayran (boisson au yaourt)",
@@ -3292,7 +3292,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 295,
    "available": true,
    "sortOrder": 440,
-   "image": "",
+   "image": "assets/dishes/soft-drinks.jpg",
    "name": {
     "en": "Soft Drinks",
     "fr": "Boissons gazeuses",
@@ -3430,7 +3430,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 475,
    "available": true,
    "sortOrder": 450,
-   "image": "",
+   "image": "assets/dishes/adeni-chai.jpg",
    "name": {
     "en": "Adeni Chai",
     "fr": "Thé adéni",
