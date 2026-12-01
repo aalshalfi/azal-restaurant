@@ -992,4 +992,6 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Expected:** Success; `no_cap = true` on both.
 **Write here:** the check's result for each project.
 
+**0040 merged** to `main` by Claude, 2026-12-01 12:30 Toronto (PR #154, merge `eb8cfd4`). Muse: start at step 1. #23 (0039) can run in the same SQL-editor session.
+
 **Result (Muse):**
