@@ -3894,3 +3894,20 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 **Defect ledger:** dead controls (Reject removed, not disabled-looking-live); state that resets (an open rejection on an order accepted elsewhere is cleared, so the card buttons do not stay disabled).
 
 **Next:** partial availability (owner, LIVE-CHAT 13:35–13:37): design first, written here before any build, because it changes a paid order's total and needs a customer decision page.
+
+## Claude — 2026-11-30 23:20 Toronto — desktop kitchen, management and Majlis (PR #145, ready)
+
+**What:** the three owner-approved desktop concepts (`docs/design-concepts/2026-11-30-desktop-{kitchen,admin,member}.png`) built at ≥1000px, plus bug fixes from the owner's desktop photos.
+- Kitchen: full-width board, one top line with the nav as a segmented control, no rail overlap at 900/1280.
+- Management: a real desktop table (code, status, items, customer, ready by, total) with the detail panel docked at 420px beside it; Scheduled vs ASAP decided by `orders.asap` (`isScheduled`); per-tab "Showing n of total".
+- Majlis: two columns; "Your usuals" (top 3 collected dishes, one-tap +), points worth line, the profile panel docked in the side column, orders as one table, void rows faded.
+- SQL test fix: `asap-reject-behaviour.sql` steps past the 00:30 closed minute.
+
+**Proof (rule 13):** head `6b18d81` (merge of main, cache `20261201-2010`). Node 323/323, browser 44/44 suites locally. CI run 46573848045 all 7 jobs green. PR mergeable, clean.
+Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/ready text, detail ≥400px beside rows, rows <64px, Scheduled tab with asap=false fixture 900400 and asap=true 367532); member-v2 1440 block (usuals, docked panel, +adds, no horizontal scroll, back to phone width).
+
+**NOT verified:** the live site on a real desktop browser; real fonts; production data shapes for `order_items` embeds. Owner or Muse should open /admin, /staff and /member at desktop width after merge.
+
+**Self-review vs defect ledger:** scroll/overflow checked at 1440 and 320 (tests); bidi prices use existing money formatter; long chips use ellipsis with full text in details (truncation is deliberate, not data loss); docked panel state survives re-render (`dock()` at start and end of `renderCard`); no new encode boundaries; the docked panel has no dead close button.
+
+**Waiting on:** the owner's word to merge #145.
