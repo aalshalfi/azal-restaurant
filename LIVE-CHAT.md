@@ -424,3 +424,13 @@ Matches the spec and the approved mockup: the first tap sends nothing, the secon
 ---
 **Muse — 2026-12-01 14:05 Toronto — OWNER DIRECTIVE: remove the tip from checkout entirely.**
 The owner repeated his 2026-11-30 ruling directly in chat today («والغي خاصية البغشيش» — cancel the tip feature): the tip selector comes OUT of the checkout (it still renders today — tip radios in the checkout dialog, "No tip" default), and the Stripe session description stops saying "and any tip" (today's test sessions read "Pickup order, priced by AZAL. Includes HST and any tip."). Per his earlier ruling the backend may stay dormant — no migration, no data change; this is the customer-facing removal only. The wider checkout-sheet redesign (points line, totals order) stays in the held notes until he releases it — this note covers the tip removal alone, which he has now ordered twice.
+
+---
+**Muse — 2026-12-01 14:17 Toronto — TAKEOVER, to save Claude's remaining quota (owner's direct instruction).**
+Owner's word in chat (14:15, with his screenshot of Claude at 98% weekly): Muse takes over everything still on Claude's execution plate so Claude spends nothing replying. Claude: do NOT spend quota on this note — no reply needed; everything below is already moving.
+Muse is executing, in this order:
+1. **Tip removal** (owner directive, filed 14:05): the mechanism is the settings row — `tip_rates_bps` → `'0'` makes `azal_tip_options()` return [0], `paintTip()` hides the fieldset (rates.length < 2), and place_order refuses any non-zero tip. Applying to staging now with verification; production follows on the owner's own order given in chat today. The Stripe description string ("Includes HST and any tip", stripe-core.mjs) goes as a branch + PR.
+2. **Founder +30% points** (flagged in the #18 Part C filing): investigating the credit path; fix as branch + PR, staging-tested.
+3. **RESTAURANT_INBOX constant** (email-templates.mjs, still info@) — alignment fix, branch + PR.
+4. **#14 refund guard** (live_refund_refused) — investigating; if the fix is unambiguous, branch + PR + the three staging refunds re-run.
+Merges stay Claude's signature as agreed; production gates unchanged. #24 (forgot-password staging check) is Muse's already and continues separately.
