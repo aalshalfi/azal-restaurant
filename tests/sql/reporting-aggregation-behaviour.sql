@@ -67,14 +67,17 @@ select zz_eq('Pre-handover refund is excluded from collected refunds',
 select zz_eq('Admin March 8 net equals gross when no collected refund exists',
   (public.azal_sales_report('day',date '2026-03-08',date '2026-03-08',null)->'totals'->>'net_collected_cents'),'2824');
 
+-- The "today" fixture (o5: 2824 collected, 500 refunded) also lands in December 2026 when the suite runs in that month
+-- (CI 2026-12-01 failed with doubled December totals); count it then, exactly as the yearly totals already do.
+select case when date_trunc('month', pg_catalog.now() at time zone 'America/Toronto') = timestamp '2026-12-01' then 2 else 1 end as dec_n \gset
 select zz_eq('Admin December 2026 bucket starts on December 1 Toronto',
   (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31',null)->'rows'->0->>'period_start'),'2026-12-01');
 select zz_eq('Admin December gross collected includes the handed-over order',
-  (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31',null)->'totals'->>'collected_cents'),'2824');
+  (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31',null)->'totals'->>'collected_cents'),(2824 * :dec_n)::text);
 select zz_eq('Admin December shows the partial refund separately',
-  (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31',null)->'totals'->>'refunds_cents'),'500');
+  (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31',null)->'totals'->>'refunds_cents'),(500 * :dec_n)::text);
 select zz_eq('Admin December net deducts the partial refund once',
-  (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31',null)->'totals'->>'net_collected_cents'),'2324');
+  (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31',null)->'totals'->>'net_collected_cents'),(2324 * :dec_n)::text);
 
 select zz_eq('Admin 2026 yearly bucket starts January 1',
   (public.azal_sales_report('year',date '2026-01-01',date '2026-12-31',null)->'rows'->0->>'period_start'),'2026-01-01');
@@ -115,7 +118,7 @@ select zz_eq('Manager payload omits gross and refund breakdown',
    or (public.azal_sales_report('year',date '2026-01-01',date '2026-12-31',null)->'totals') ? 'discount_cents'
    or (public.azal_sales_report('year',date '2026-01-01',date '2026-12-31',null)->'totals') ? 'tax_cents')::text,'false');
 select zz_eq('Manager can select an assigned branch',
-  (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31','ottawa')->'totals'->>'net_collected_cents'),'2324');
+  (public.azal_sales_report('month',date '2026-12-01',date '2026-12-31','ottawa')->'totals'->>'net_collected_cents'),(2324 * :dec_n)::text);
 select zz_eq('Manager cannot select an unassigned branch',
   public.zz_try($$select public.azal_sales_report('day',date '2026-03-08',date '2026-03-08','second')$$),'branch_forbidden');
 select zz_eq('Manager cannot call the Staff-only summary',

@@ -74,6 +74,9 @@ suite prod-auto-ready   tests/sql/auto-ready-behaviour.sql  0002 0003 0004 0006 
 suite full-auto-ready   tests/sql/auto-ready-behaviour.sql  full
 suite prod-tracking     tests/sql/order-tracking-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0031
 suite full-tracking     tests/sql/order-tracking-behaviour.sql  full
+# 0036: the seed places and accepts the 810040-shaped order BEFORE 0036, so 0036's repair is tested too.
+suite prod-scheduled-slot tests/sql/scheduled-slot-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 tests/sql/scheduled-slot-seed.sql 0036 0036
+suite full-scheduled-slot tests/sql/scheduled-slot-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 tests/sql/scheduled-slot-seed.sql 0036
 suite prod-email-sender   tests/sql/email-sender-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0033
 suite full-email-sender   tests/sql/email-sender-behaviour.sql  full
 suite full-stripe-refunds tests/sql/stripe-refunds-behaviour.sql  full 0034
@@ -189,6 +192,18 @@ elif grep -q 'FAIL  the cancel goes through (it used to stop at refund_requires_
   echo "PASS  without 0034, Management cannot cancel a Stripe-paid order (refund_requires_provider)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the refunds suite failed without 0034, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0036 the scheduled-slot suite must FAIL (a tomorrow order is readied tonight)"
+db=azal_suite_pin36
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 tests/sql/scheduled-slot-seed.sql >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/scheduled-slot-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the scheduled-slot suite passed WITHOUT 0036, so it does not pin the fix"; fails=$((fails+1))
+elif grep -q 'FAIL  ready_by is the slot, not now + 20 min  (got false' "$log" && grep -q 'FAIL  Ready tonight is refused  (got ok' "$log"; then
+  echo "PASS  without 0036, a tomorrow order promises now + 20 min and can be marked Ready tonight"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the scheduled-slot suite failed without 0036, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 
