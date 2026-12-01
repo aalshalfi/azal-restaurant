@@ -4027,3 +4027,11 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 **Defect ledger:** overflow tested; bidi prices via `money`; truncation: dish stories clamp to 2 lines (full text on the menu); state: switching Join/Sign in re-renders the form exactly as the old link did (typed email is not kept, unchanged behaviour); dead controls: none added, the + is hidden while ordering is paused.
 
 **Idea:** the story map remembers the region a guest last opened and the home "Start here" row starts with that region's dish on the next visit: discovery that turns into a repeat order.
+
+## 2026-12-01 11:25 Toronto — order page shows size and extras (0038), on PR #152
+
+- **Defect:** the customer's confirmation/tracking page listed "1× Chicken Mandi" without "Half" or "Sliced almonds"; kitchen and receipt had them.
+- **Fix:** `0038_track_item_options.sql` re-creates `azal_order_track()` with per-line `options` (EN/FR/AR, quantity); `track.js` prints "Half · Sliced almonds · Extra Sahawiq × 2" under the dish. Guide `docs/apply-0038.md`, staging request MUSE #22. Production only on the owner's word.
+- **Proof:** head `b3c97ee`; node 328/328; browser 48/48 suites; SQL `track-options-behaviour.sql` 5 PASS on full chain + 0038 twice, and FAILS without 0038 (pinned in `run-suites.sh`); browser pin `order-tracking` part 12 fails without the `track.js` change. CI Site checks run 46686641485: success.
+- **NOT verified:** staging and production. The staging workflow cannot push from this branch because staging's history has 0037 (reservations branch) that this branch lacks; MUSE #22 applies 0038 in the SQL editor instead.
+- **Ledger:** overflow checked at 320 px EN/AR with options; options strings are not truncated (wrap); no prices added (no bidi change); state unchanged.
