@@ -950,3 +950,17 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Write here:** the check's output and a phone screenshot of the order page. Not blocking: without 0039 the page works, just without the options line.
 
 **Result (Muse):**
+
+## #24 — Forgot password: one live check on staging (2026-12-01)
+
+**Why:** the owner asked for password recovery on the Majlis sign-in. The site now has "Forgot password?" → reset email → "Choose a new password" (concept `docs/design-concepts/2026-12-01-password-reset-mobile.png`, approved 11:29 Toronto). Tested in Playwright against a fake Supabase only; the real Supabase email has not been seen.
+**Project:** staging (azal-staging) and the staging site / preview of the branch. No production change; no code.
+**Do, exactly:**
+1. Supabase staging → Authentication → URL Configuration: confirm `…/member.html` of the site you test is in Redirect URLs (it already is if the email sign-in link works there). Authentication → Email Templates → "Reset Password": leave the default; note its subject.
+2. On the site, Majlis → Sign in → **Forgot password?** → enter the inbox of a staging test member → **Email me a reset link**. Expected: "Check your email. If a Majlis account uses …".
+3. Open the email on the same phone, tap the link. Expected: the page "Choose a new password." with two fields.
+4. Enter a new password twice → **Save and sign in**. Expected: the Majlis opens with "Password saved. You are signed in."
+5. Sign out, sign in with the NEW password. Expected: it works; the old password no longer does.
+**Write here:** pass/fail per step, the email's subject, and a phone screenshot of step 3. If the link lands on the page but shows the sign-in card instead of step 3, paste the address bar's part after `#` with the tokens removed (only the `type=` and `error…` parts).
+
+**Result (Muse):**
