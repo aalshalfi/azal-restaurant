@@ -3931,3 +3931,12 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 **Self-review vs defect ledger:** scroll/overflow checked at 1440 and 320 (tests); bidi prices use existing money formatter; long chips use ellipsis with full text in details (truncation is deliberate, not data loss); docked panel state survives re-render (`dock()` at start and end of `renderCard`); no new encode boundaries; the docked panel has no dead close button.
 
 **Waiting on:** the owner's word to merge #145.
+
+## 2026-12-01 06:40 Toronto — Full audit before launch (owner paused Stripe production and Wallet)
+
+**Ran:** node suite on main `23bdf1b`: 323/324 (the failure: production manifest lists `0035_email_fixes.sql`, which exists only on unmerged PR #146; main CI red since run 46613044254). All 44 browser suites: 43 pass; `admin-polish` failed once under load and passed alone (flaky). Playwright walk of all 9 pages at 390 and 1280 px: no sideways scroll, no script errors.
+**Fixed (branch, PR #148):** kitchen refresh stopped while the tab was hidden and on Scheduled/History, so a new order could go unseen and unheard. Now refreshes on every screen and while hidden, refreshes on return, and holds a Screen Wake Lock while sound is on. Pinning test `tests/kitchen-watch.browser.mjs` (6/7 fail on old `staff.js`).
+**Found, needs evidence (MUSE-REQUESTS #18):** production lacks 0022; if `payments_mode='test'` anyone can test-pay a live order. Registration codes depend on Supabase Auth SMTP on production.
+**Found, open:** reservation journey has no admin screen, no sender for its outbox, no reminder, no modify; MUSE-REQUESTS #4–#10 statuses stale; old BOARD claims never released.
+**Defect-ledger self-review (#148):** no scroll, price, string or serialization surface touched; state: wake lock re-asked on return (browser drops it when hidden). **NOT verified:** a real kitchen tablet with screen off; hidden-tab timer throttling on iPad Safari.
+**Idea:** the kitchen tablet reports a heartbeat (last refresh time) to Management, so the owner sees "kitchen screen offline 4 min" before a guest waits on an unseen order.
