@@ -52,7 +52,7 @@ function fixture() {
       const filtered = all.filter(p => !term || [p.display_name,p.phone,p.email,String(p.member_number)].some(v => String(v || "").toLowerCase().includes(term)));
       body = { rows: filtered.slice(args.p_offset || 0, (args.p_offset || 0) + (args.p_limit || 50)), total: filtered.length, limit: args.p_limit || 50, offset: args.p_offset || 0 };
     }
-    if (path === "/rest/v1/orders" && url.includes("order_items(")) body = [{
+    if (path === "/rest/v1/orders" && url.includes("order_events(")) body = [{
       ...data["/rest/v1/orders"][0], subtotal_cents: 2499, discount_cents: 0, redeemed_points: 0, tax_rate_bps: 1300, tax_cents: 325,
       customer_note: "No onions",
       order_items: [{ id: "i1", quantity: 1, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi", unit_price_cents: 2499, line_total_cents: 2499,
