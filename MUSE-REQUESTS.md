@@ -765,3 +765,21 @@ So the 401 is cured and the customer emails are live on production; the restaura
 - **Live proof on the published site, order 909720** (guest, 1× Adeni Chai, scheduled today Dec 1, 11:30 AM, paid in test mode): kitchen Accept with "Ready in 20 min" at 04:22 → the card read **"Ready by 11:30 a.m."** (the slot). The order row: fulfilment accepted, scheduled_for = ready_by = 2026-12-01 16:30 UTC, **anchored = true**. Events include **`ready_by_set` with `slot = true`, written by the staff function** — the check-C sub-item that staging could not exercise is now proven on production. Tapping READY returned the specific message **"Too early: this is a scheduled order. Ready and Hand over open 30 minutes before its pickup time."** and the order stayed Accepted. The order was then cancelled from Management ("Activation check", refunded in test) as clean-up.
 - Request #16 is COMPLETE on production: the 810040 defect cannot recur — accept anchors to the slot, auto-Ready fires at the slot, and Ready/Hand over are server-refused before the window.
 
+
+## #17 — Two email fixes found on production (409 on the restaurant alert and cancellation; removal email without the dish name): redeploy email-sender
+
+- **Status:** open. Staging needs no one's word. **Owner's word for production given in the app on 2026-12-01 at 05:40 Toronto: he tapped «نعم بعد نجاح التجربة» (yes, after the staging check passes). If steps 1–2 pass, go straight on to step 4. If they fail, stop and report.**
+- **Branch / PR:** the fix is on branch `claude/project-thread-ju0cdb` (PR #146, not merged yet; CI green). Take both files from that branch: `supabase/functions/_shared/email-sender-core.mjs` and `supabase/functions/_shared/email-templates.mjs` (https://github.com/aalshalfi/azal-restaurant/tree/claude/project-thread-ju0cdb/supabase/functions/_shared). No migration.
+- **What was wrong, and the fix:**
+  1. **Resend 409 `invalid_idempotent_request`** on NEW_ORDER and ORDER_CANCELLED (order 922788). Staging and production use one Resend account, and both number their outbox rows from 1. The key `azal-outbox-<id>` was therefore reused by the other database with a different email, and Resend refused it. The key is now `azal-outbox-<order uuid>-<row id>`, which cannot repeat between databases. File: `_shared/email-sender-core.mjs`.
+  2. **The removal email did not name the dish** (owner finding, order 315466). The kitchen's payload (0029) calls a line `name_en`, but the template read `name`. The template now reads either. It also no longer prints "New total $0.00": that payload carries no total, so the line is left out, and the refund amount stays. File: `_shared/email-templates.mjs`.
+
+**Staging**
+1. Redeploy `email-sender` with both `_shared` files from the PR head (`email-sender-core.mjs` and `email-templates.mjs`), JWT verification OFF. Check: 401 without the header; the once-a-minute cron calls keep returning 200.
+2. Kitchen proposes a removal on a paid test order with two dishes. Expected: the email arrives listing each dish by name ("1× Lamb Mandi"), the refund amount, the deadline, and no "New total $0.00".
+3. Optional: allow the branch inbox on the staging allowlist for one test order. Expected: NEW_ORDER `sent`, with no 409.
+
+**Production (on the owner's word)**
+4. Redeploy `email-sender` with the same two files. Re-proof with one test order cancelled in Management. Expected: NEW_ORDER and ORDER_CANCELLED `sent`, attempt 1, and both arrive. The old failed rows of 922788 stay failed; they belong to a test order and need no resend.
+
+**Result (Muse):**
