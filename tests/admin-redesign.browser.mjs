@@ -132,6 +132,19 @@ const noScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <=
   ok(/#customers\/u1$/.test(p.url()) && await p.locator(".admin-customer-detail").isVisible(), "customers: the whole line opens that customer");
   await p.close(); }
 
+{ // Desktop concept (docs/design-concepts/2026-11-30-desktop-admin.png): items and the ready time as columns; the details keep their own column.
+  const { p } = await open(1440, "orders/777123");
+  await p.waitForSelector("#adminScreen-orders .admin-order-detail");
+  await p.locator('[data-order-view="active"]').click(); await p.waitForTimeout(100);
+  const r = p.locator('.admin-order-row[data-order-code="118583"]');
+  ok(/1× Lamb Mandi/.test(await r.locator(".admin-row-items").textContent()) && /\d:\d\d/.test(await r.locator(".admin-row-ready").textContent()), "desktop: each row names its items and its ready time");
+  const geo = await p.evaluate(() => { const d = document.querySelector("#adminScreen-orders .admin-order-detail").getBoundingClientRect(); const rows = [...document.querySelectorAll("#adminScreen-orders .admin-order-row:not([hidden])")].map((x) => x.getBoundingClientRect());
+    return { w: Math.round(d.width), right: Math.max(...rows.map((x) => x.right)), left: d.left, tall: Math.max(...rows.map((x) => x.height)) }; });
+  ok(geo.w >= 400 && geo.right <= geo.left && geo.tall < 64, `desktop: the details are a ${geo.w}px column beside the rows, and no row wraps (${Math.round(geo.tall)}px)`);
+  if (process.env.ADMIN_SHOT) await p.screenshot({ path: process.env.ADMIN_SHOT });
+  ok(await noScroll(p), "1440: no horizontal scroll");
+  await p.close(); }
+
 { CONTACT = { display_name: null, phone: null, email: "livecheck@example.invalid", member_number: 10064 };
   const { p } = await open(1280, "orders/777123");
   await p.waitForSelector("#adminScreen-orders .admin-detail-who");

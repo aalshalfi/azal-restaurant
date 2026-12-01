@@ -119,7 +119,7 @@
           // Order-list reads deliberately exclude every customer contact field.
           // Concept 2026-11-30 (admin): the promised ready time and a pending question to the customer label each line;
           // the list stays contact-blind (no account ids, names or phones) until one order is opened. ready_by needs 0027 and removal_state 0029; an older server answers 400 and the base list is used.
-          const base = "/rest/v1/orders?select=id,order_code,branch_slug,fulfilment_status,payment_status,subtotal_cents,discount_cents,redeemed_points,tax_rate_bps,tax_cents,total_cents,placed_at,scheduled_for,pickup_slot";
+          const base = "/rest/v1/orders?select=id,order_code,branch_slug,fulfilment_status,payment_status,subtotal_cents,discount_cents,redeemed_points,tax_rate_bps,tax_cents,total_cents,placed_at,scheduled_for,pickup_slot,order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)";
           const tail = "&order=placed_at.desc,id.desc&limit=500&offset=" + offset;
           let page;
           for (const extra of rich === false ? [""] : [",ready_by,removal_state,asap", ",ready_by,removal_state", ",ready_by", ""]) {
@@ -271,7 +271,9 @@
       card.dataset.placedAt=o.placed_at||""; card.dataset.branch=o.branch_slug||""; if(o.ready_by)card.dataset.readyBy=o.ready_by; if(o.removal_state)card.dataset.removal=o.removal_state; card.dataset.totalCents=String(o.total_cents||0);
       const code=el("strong","admin-row-code"); code.append(el("span","visually-hidden",L("order")+" "),document.createTextNode(publicCode(o)));
       card.append(code,statusChip(o),
+        el("span","admin-row-items",(o.order_items||[]).map(i=>i.quantity+"× "+(lang()==="fr"?i.item_name_fr_snapshot||i.item_name_en_snapshot:i.item_name_en_snapshot)).join(", ")),
         el("span","admin-record-meta admin-row-who",whenShort(o.placed_at)),
+        el("span","admin-row-ready",o.ready_by?whenShort(o.ready_by):""),
         el("span","admin-row-branch",branchName(o.branch_slug)),
         el("span","admin-row-amt",money(o.total_cents)));
       const view=el("button","button admin-detail-button admin-row-open",L("view"));view.type="button";view.setAttribute("aria-label",L("view")+" · "+L("order")+" "+publicCode(o));view.addEventListener("click",async()=>{view.disabled=true;const requestSeq=seq;try{const row=await adm.orderDetail(o.id);if(requestSeq!==seq||!acc||acc.status!=="signed_in"||acc.role!=="admin"||signingOut)return;detailRow=row;workspaceError=false;}catch{if(requestSeq!==seq||!acc||acc.role!=="admin"||signingOut)return;workspaceError=true;}paint();});

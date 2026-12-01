@@ -1674,3 +1674,41 @@ body.mj .mh-toggle{justify-self:start;font-size:13px;min-height:32px}
 .co-join-card .cj-tiny{margin:0;font-size:12px;color:#cdb79c}
 body.mj .mh-toggle{text-transform:none;letter-spacing:0;font-weight:700;color:var(--clay)}
 body.mj .mj-founder-note{margin:2px 0 0;padding:10px 0 0;border:0;border-top:1px solid rgba(205,142,45,.4);background:none;color:#e8d4b8;font-size:13px;line-height:1.5}
+/* Desktop kitchen (owner-approved concept docs/design-concepts/2026-11-30-desktop-kitchen.png): one top line with the
+   title, status, Pause and the three tabs; the board and every screen use the full width. The rail stays for 801-999 px. */
+@media(min-width:1000px){
+ #staffRoot.staff{max-width:1680px;padding:22px 32px 40px}
+ #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:start;position:relative}
+ #staffRoot .staff-shell-head{display:contents}
+ #staffRoot .staff-shell-head>*{grid-column:1/-1}
+ #staffRoot .staff-shell-head>.staff-topline{grid-column:1;grid-row:1;margin:0;flex-wrap:nowrap}
+ #staffRoot .staff-topline .staff-service{flex:0 1 620px}
+ #staffRoot .staff-shell-head>.staff-sheet{grid-column:1;grid-row:1}
+ #staffRoot .staff-shell-nav{grid-column:2;grid-row:1;align-self:center;position:static;display:flex;gap:4px;min-height:0;min-width:0;padding:4px;border:0;border-radius:12px;background:#efe6da}
+ #staffRoot .staff-shell-nav a{min-height:44px;padding:6px 16px;border-inline-start:0;border-radius:9px;white-space:nowrap}
+ #staffRoot .staff-shell-nav a[aria-current=page]{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+ #staffRoot .staff-shell-content{grid-column:1/-1;grid-row:auto;margin-top:14px}
+ #staffRoot .staff-flash:empty{display:none}
+ .staff-board{gap:18px}
+ .staff-col,.staff-col:not(.is-current){min-height:calc(100dvh - 260px);border-radius:16px}
+ .staff-col>h2{font-size:17px}
+ .staff-col .staff-code{font-size:26px}
+ .staff-col .staff-items{font-size:18px}
+ .staff-history-screen:not([hidden]){display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start}
+ .staff-history-screen .staff-summary-panel{position:sticky;top:16px}
+}
+/* Desktop management (owner-approved concept docs/design-concepts/2026-11-30-desktop-admin.png): a real table with
+   items and the ready time; the details keep their own 420 px column, so opening them never squeezes the rows. */
+.admin-row-items,.admin-row-ready{display:none}
+@media(min-width:1000px){
+ .page-admin .admin{max-width:1680px;padding-inline:32px;margin-inline:auto}
+ #adminScreen-orders.has-detail{grid-template-columns:minmax(0,1fr) 420px}
+ .admin-order-head,.admin-record.admin-order-row,#adminScreen-orders.has-detail .admin-order-head,#adminScreen-orders.has-detail .admin-record.admin-order-row{grid-template-columns:76px minmax(120px,190px) minmax(0,1fr) 84px 84px 88px;grid-template-areas:"code chip items who ready amt";gap:10px}
+ .admin-row-items{display:block;grid-area:items;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#5b4637}
+ .admin-row-ready{display:block;grid-area:ready;font-size:14px;color:var(--brown)}
+ .admin-row-branch,.admin-order-head span:nth-child(6){display:none}
+ .admin-order-row .admin-chip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ #adminScreen-orders.has-detail .admin-order-head,#adminScreen-orders.has-detail .admin-record.admin-order-row{grid-template-columns:76px minmax(120px,170px) minmax(0,1fr) 84px 88px;grid-template-areas:"code chip items ready amt"}
+ #adminScreen-orders.has-detail .admin-row-who,#adminScreen-orders.has-detail .admin-order-head span:nth-child(4){display:none}
+ .admin-order-row .admin-row-who{white-space:nowrap}
+}
