@@ -77,7 +77,7 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  const listRead=requests.find(x=>x.url.includes("/rest/v1/orders?")&&!x.url.includes("order_items("));
  const listSelect=listRead?new URL(listRead.url).searchParams.get("select")||"":"";
  check(!!listRead&&!/user_id|guest_name|guest_email|contact_phone/.test(listSelect),lang+" "+width+": order-list SELECT excludes guest name, email and phone");
- await page.locator('.admin-shell-nav a[href="#customers"]').click();
+ { /* phones: with Bookings live, Customers sits under More (approved concept 2026-12-01) */ const cl = page.locator('.admin-shell-nav a[href="#customers"]'); if (await cl.isVisible()) await cl.click(); else { await page.locator('.admin-shell-nav a[href="#more"]').click(); await page.locator('a.admin-more-customers').click(); } }
  const customerCard=page.locator('#adminScreen-customers .admin-record[data-user-id="u1"]');
  check(await customerCard.locator(".admin-customer-anonymize").count()===0,lang+" "+width+": anonymize is absent from the customer directory");
  await customerCard.locator(".admin-customer-open").click();
@@ -119,8 +119,8 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
 for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  const {page,requests}=await open({role:"manager",lang,width});
  const managerDestinations=await page.locator("#adminRoot .admin-shell-link").allTextContents();
- const expectedManagerDestinations=["Orders","Menu","Reports"];
- check(managerDestinations.length===3&&expectedManagerDestinations.every(x=>managerDestinations.includes(x)),lang+" "+width+": Manager sees only authorized Orders, Menu (own branch, 0024) and Reports destinations");
+ const expectedManagerDestinations=["Orders","Bookings","Menu","Reports"]; // Bookings: live since 2026-12-01 (0038 lets the branch manager seat guests)
+ check(managerDestinations.length===4&&expectedManagerDestinations.every(x=>managerDestinations.includes(x)),lang+" "+width+": Manager sees only authorized Orders, Bookings, Menu (own branch, 0024) and Reports destinations");
  await page.locator('.admin-shell-nav a[href="#reports"]').click();
  await page.waitForSelector(".admin-report-form select");
  check(await page.locator(".admin-report-form select option").count()===2&&await page.locator(".admin-report-form select option").first().textContent()==="All assigned branches"&&await page.locator(".admin-report-form select option").nth(1).textContent()==="ottawa",lang+" "+width+": Manager can choose all assigned branches or the authorized Ottawa branch");

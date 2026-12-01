@@ -1,7 +1,8 @@
 // Provisional AZAL reservation defaults selected by Muse (2026-11-25).
 // This is a single display/config source while P2 schema work is frozen.
-// After the schema baseline and migration gate, replace the static values with the
-// approved read-only opening_hours settings row. This file never enables booking.
+// Booking went live on the owner's word, 2026-12-01 11:27 Toronto (MUSE-REQUESTS #21). The server is the truth:
+// times come from branch_hours and reservation_settings; reservation_settings.booking_enabled = false stops new
+// bookings at once, and setting both switches below back to false hides the form again.
 window.AZAL_RESERVATION_CONFIG = Object.freeze({
   timezone: "America/Toronto",
   openingDays: [0, 1, 2, 3, 4, 5, 6], // daily; editable through the future settings row
@@ -15,7 +16,7 @@ window.AZAL_RESERVATION_CONFIG = Object.freeze({
   guestFields: Object.freeze(["name", "mobilePhone", "email", "partySize", "dateTime"]), // owner rule 07:48: table only, these and nothing else
   phoneRequired: true,
   notificationMethod: "email",
-  notificationEmail: "info@azalrestaurant.com", // owner rule 07:48 (via Muse 07:50); display/config only. Booking emails are sent by the server outbox sender (not built yet)
-  bookingEnabled: false,
-  goLiveAuthorized: false
+  notificationEmail: "order@azalrestaurant.com", // owner routing 2026-12-01 11:20: bookings go to the restaurant's order inbox; display only, the server uses reservation_settings.notify_email
+  bookingEnabled: true,
+  goLiveAuthorized: true
 });
