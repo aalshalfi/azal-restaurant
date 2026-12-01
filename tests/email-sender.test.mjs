@@ -8,12 +8,19 @@ const row = (id, event_type = "ORDER_CONFIRMED", to = "guest@example.invalid") =
   payload: { order_code: 762593, branch_name: "Ottawa", asap: true, items: [{ name: "Adeni Chai", quantity: 1, line_total_cents: 399 }], tax_cents: 52, total_cents: 451, track_path: "order.html" } });
 const quiet = { error() {} };
 
-function harness({ rows = [], resend = () => ({ status: 200, body: { id: "msg_" + Math.random() } }) } = {}) {
-  const calls = { results: [], sends: [] };
+// resvRows: the 0037 booking outbox. null = a database without 0037 (PostgREST answers 404), like production today.
+function harness({ rows = [], resvRows = null, resvStatus = 200, resend = () => ({ status: 200, body: { id: "msg_" + Math.random() } }) } = {}) {
+  const calls = { results: [], resvResults: [], sends: [], resvClaims: 0 };
   const fetch = async (url, init) => {
     const body = JSON.parse(init.body);
     if (url.endsWith("/rpc/azal_email_claim")) return new Response(JSON.stringify(rows), { status: 200 });
     if (url.endsWith("/rpc/azal_email_result")) { calls.results.push(body); return new Response('"ok"', { status: 200 }); }
+    if (url.endsWith("/rpc/azal_reservation_email_claim")) {
+      calls.resvClaims++;
+      if (resvRows === null) return new Response(JSON.stringify({ code: "PGRST202", message: "Could not find the function" }), { status: 404 });
+      return new Response(JSON.stringify(resvStatus === 200 ? resvRows : { message: "boom" }), { status: resvStatus });
+    }
+    if (url.endsWith("/rpc/azal_reservation_email_result")) { calls.resvResults.push(body); return new Response('"ok"', { status: 200 }); }
     if (url === "https://api.resend.com/emails") {
       calls.sends.push({ headers: init.headers, body });
       const r = resend(body); return new Response(JSON.stringify(r.body), { status: r.status });
@@ -108,4 +115,54 @@ test("the idempotency key carries the order id, so two databases never share a k
   const ka = h.calls.sends[0].headers["idempotency-key"], kb = h2.calls.sends[0].headers["idempotency-key"];
   assert.equal(ka, "azal-outbox-6f1c0b6e-1111-4222-8333-444455556666-7");
   assert.notEqual(ka, kb);
+});
+
+// 0037 (2026-12-01): table-booking emails go through the same sender, from their own outbox and doors.
+const RID = "5d0c3a9e-2222-4333-8444-555566667777";
+const resv = (id, event_type = "RESERVATION_CONFIRMED", to = "sara@example.invalid") => ({ id, event_type, to_email: to, attempts: 1,
+  payload: { reservation_id: RID, code: "ABCD2345", branch_name: "Ottawa", guest_name: "Sara A.", guest_phone: "+13435550101", party_size: 4,
+    starts_at: "2026-12-05T00:00:00Z", now: "2026-12-04T12:00:00Z" } });
+
+test("booking emails are sent and recorded at the booking door, with their own idempotency key", async () => {
+  const h = harness({ rows: [row(41)], resvRows: [resv(41), resv(42, "RESERVATION_NOTICE", "info@azalrestaurant.com")] });
+  const out = await (await createSenderHandler({ env, fetch: h.fetch, log: quiet })(post())).json();
+  assert.deepEqual(out, { claimed: 3, sent: 3, failed: 0 });
+  const keys = h.calls.sends.map((x) => x.headers["idempotency-key"]);
+  assert.deepEqual(keys, ["azal-outbox-41", `azal-resv-${RID}-41`, `azal-resv-${RID}-42`]);   // same row id, never the same key
+  assert.match(h.calls.sends[1].body.subject, /AZAL table for 4/);
+  assert.match(h.calls.sends[2].body.subject, /New booking ABCD2345/);
+  assert.deepEqual(h.calls.results.map((r) => r.p_id), [41]);              // the order door hears only about the order row
+  assert.deepEqual(h.calls.resvResults.map((r) => r.p_id), [41, 42]);      // the booking door only about booking rows
+});
+
+test("a database without 0037 (production today): order emails go out and nothing else changes", async () => {
+  const h = harness({ rows: [row(5)] });
+  const out = await (await createSenderHandler({ env, fetch: h.fetch, log: quiet })(post())).json();
+  assert.deepEqual(out, { claimed: 1, sent: 1, failed: 0 });
+  assert.equal(h.calls.resvClaims, 1);
+});
+
+test("a broken booking claim never stops the order emails, and is reported", async () => {
+  const errors = [];
+  const h = harness({ rows: [row(5)], resvRows: [], resvStatus: 500 });
+  const out = await (await createSenderHandler({ env, fetch: h.fetch, log: { error: (...a) => errors.push(a.join(" ")) } })(post())).json();
+  assert.deepEqual(out, { claimed: 1, sent: 1, failed: 0, reservation_claim_failed: true });
+  assert.ok(errors.some((e) => e.includes("azal_reservation_email_claim")));
+});
+
+test("rate limited on orders: the booking outbox waits for the next run", async () => {
+  const h = harness({ rows: [row(1)], resvRows: [resv(1)], resend: () => ({ status: 429, body: { name: "rate_limit_exceeded" } }) });
+  const out = await (await createSenderHandler({ env, fetch: h.fetch, log: quiet })(post())).json();
+  assert.equal(out.rate_limited, true);
+  assert.equal(h.calls.resvClaims, 0);
+  assert.equal(h.calls.sends.length, 1);
+});
+
+test("a booking row that cannot be rendered fails at the booking door and is not sent", async () => {
+  const bad = resv(3); bad.payload.code = "";
+  const h = harness({ resvRows: [bad] });
+  await createSenderHandler({ env, fetch: h.fetch, log: quiet })(post());
+  assert.equal(h.calls.sends.length, 0);
+  assert.equal(h.calls.resvResults[0].p_error, "render_reservation_code_required");
+  assert.equal(h.calls.results.length, 0);
 });

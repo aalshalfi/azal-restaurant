@@ -82,6 +82,9 @@ suite full-email-sender   tests/sql/email-sender-behaviour.sql  full
 suite full-stripe-refunds tests/sql/stripe-refunds-behaviour.sql  full 0034
 suite prod-email-fixes    tests/sql/email-fixes-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0035
 suite full-email-fixes    tests/sql/email-fixes-behaviour.sql  full
+# 0037: production gets 0005 and 0037 together; the seed books a table BEFORE 0037 so the backlog rule is tested.
+suite prod-reservation-emails tests/sql/reservation-emails-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0036 0021 0022 0023 0005 tests/sql/reservation-emails-seed.sql 0037 0037
+suite full-reservation-emails tests/sql/reservation-emails-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 tests/sql/reservation-emails-seed.sql 0037
 suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0032
 suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
@@ -98,6 +101,19 @@ elif grep -q 'FAIL  latched: tok_test_ok is refused although mode is test  (got 
   echo "PASS  without 0022, tok_test_ok still pays after a real provider arrived (the hole 0022 closes)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the guard suite failed without 0022, but not for the expected reason"; fails=$((fails+1))
+fi
+rm -f "$pin"; dropdb --if-exists "$db"
+
+echo "===== pinning: without 0037 the reservation-email suite must FAIL (booking emails are never claimed)"
+db=azal_suite_pin37
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0036 0021 0022 0023 0005 tests/sql/reservation-emails-seed.sql >/dev/null 2>&1
+pin="$(mktemp --suffix=.sql)"; sed '/^\\ir /d' tests/sql/reservation-emails-behaviour.sql >"$pin"
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh "$pin" >"$log" 2>&1; then
+  echo "FAIL  the reservation-email suite passed WITHOUT 0037, so it does not pin the fix"; fails=$((fails+1))
+elif grep -q 'FAIL  anon cannot claim  (got function public.azal_reservation_email_claim(integer) does not exist' "$log"; then
+  echo "PASS  without 0037, booking emails have no sender door: every reservation_outbox row waits forever (the gap 0037 closes)"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the reservation-email suite failed without 0037, but not for the expected reason"; fails=$((fails+1))
 fi
 rm -f "$pin"; dropdb --if-exists "$db"
 
