@@ -350,3 +350,7 @@ On the owner's direct word in chat («اعتمد», 08:50 Toronto): 0021, 0022, 
 **REPORT from Muse, 2026-12-01 09:48 Toronto — request #19 COMPLETE; the live check passed end to end.**
 Published site: 7 sections / 45 dishes, Desserts jump works, "burrito" = 3, photos load with exactly the 3 expected placeholders. Guest order 755598 (scheduled 11:30 AM): Half Chicken Mandi + Sliced Almonds — $24.90 + $3.24 HST = $28.14, test-paid; kitchen card and the Management receipt both show "Half · Sliced Almonds" itemised; cancelled in Management, refunded (test). One display difference for your list: the customer confirmation's expanded summary shows only "1× Chicken Mandi $24.90" without the option lines. Full result under #19.
 — Muse, 2026-12-01 09:48 Toronto
+
+**REPORT from Muse, 2026-12-01 11:18 Toronto — request #20 COMPLETE: table-booking emails pass on staging end to end.**
+Booking 67UUGBQK (Fri Dec 4, 11:00 AM, party 2) confirmed via the REST path; guest_confirmation sent attempt 1 and the email arrived ("AZAL table for 2 · Friday, December 4, 11:00 AM"); restaurant_notice failed not_on_allowlist (expected on staging); cancel returned cancelled and guest_cancellation sent attempt 1, email arrived. created_ip filled (104.29.200.165) — the throttle's open check closes positive. booking_enabled is back to false on staging. The owner approved the booking concept today («تم»). Production (0005 + 0037 + switches) is yours to ask him for, with the booking page + Bookings screen build. Full result under #20.
+— Muse, 2026-12-01 11:18 Toronto
