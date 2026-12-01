@@ -21,31 +21,40 @@ async function open(lang = "en") {
   await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace(/bookingEnabled: (true|false)/, "bookingEnabled: true").replace(/goLiveAuthorized: (true|false)/, "goLiveAuthorized: true"); r.fulfill({ contentType: "text/javascript", body }); });
   await page.addInitScript((l) => localStorage.setItem("azal-language", l), lang);
   await page.goto(`http://localhost:${port}/reserve.html`);
-  await page.waitForSelector(".rs-slot");
+  await page.waitForSelector(".rs-slot", { state: "attached" });
   return { page, sent };
 }
+// Collapsed form (owner-approved 2026-12-01): choices live in sheets behind their rows.
+const openSheet = async (page, row) => { await page.click(row); await page.waitForSelector("#rsSheetWrap:not([hidden])"); };
+const pickSlot = async (page, sel) => { await openSheet(page, "#rsRowTime"); await page.click(sel); await page.waitForFunction(() => document.getElementById("rsSheetWrap").hidden); };
 {
   const { page, sent } = await open();
   ok(await page.locator("[data-i18n='reserveNotice']").isHidden(), "'booking is not open' notice hidden when live");
-  ok(await page.locator(".reserve-form input, .reserve-form select").count() === 3 && await page.locator("#rsParty[role=radiogroup] .rs-chip").count() === 7 && await page.locator("#rsDays .rs-day").count() === 30, "three typed fields (name, mobile, email); party, day and time are taps (1–6 + 7–10, 30 days)");
+  ok(await page.locator(".reserve-form input, .reserve-form select").count() === 3 && await page.locator("#rsParty[role=radiogroup] .rs-chip").count() === 7 && await page.locator(".rs-row").count() === 3, "three typed fields (name, mobile, email); guests, day and time are three rows that open sheets");
   ok(await page.locator(".reserve-form textarea, .reserve-form [id*=note], .reserve-form [id*=card]").count() === 0, "no note, card or menu field in the form");
   ok(await page.locator(".rs-slot:not([disabled])").count() === 3, "times come from reservation_availability");
   ok(await page.locator(".reserve-banner").isHidden() && await page.locator("h1:visible").count() === 1, "live: one visible h1, the 'opening soon' banner is gone");
-  await page.click('#rsDays [data-day]:nth-child(3)');
-  await page.waitForFunction(() => document.querySelector("#rsDays [data-day]:nth-child(3)").getAttribute("aria-checked") === "true");
+  await openSheet(page, "#rsRowDay");
+  ok(await page.locator("#rsCalGrid [data-day]").count() === 10, "calendar: the November grid offers the 10 in-window days it shows (Nov 26–30, Dec 1–5); every other day is greyed");
+  await page.click("#rsCalNext");
+  ok(await page.locator("#rsCalGrid [data-day]").count() === 27, "calendar: the December grid offers its 27 in-window days (Nov 29–30, Dec 1–25), one tap each, no swiping");
+  await page.click("#rsCalPrev");
+  await page.click('#rsCalGrid [data-day="2026-11-28"]');
+  await page.waitForFunction(() => document.getElementById("rsSheetWrap").hidden);
   ok(sent.filter((s) => s.fn === "reservation_availability").at(-1).bd.p_day === "2026-11-28", "tapping a day asks for that day's times");
-  await page.waitForSelector(".rs-slot");
+  ok(/November 28/.test(await page.textContent("#rsRowDayV")), "the day row shows the chosen day");
+  await page.waitForSelector(".rs-slot", { state: "attached" });
   await page.click("#rsSubmit");
   ok(/Choose a time/.test(await page.textContent("#rsError")) && !sent.some((s) => s.fn === "reserve_table"), "no time chosen: nothing sent");
-  await page.click(".rs-slot >> nth=0");
+  await pickSlot(page, ".rs-slot >> nth=0");
   await page.fill("#rsName", "Sara"); await page.fill("#rsEmail", "sara@example.com"); await page.fill("#rsPhone", "555-0101");
   await page.click("#rsSubmit");
   ok(/mobile number/.test(await page.textContent("#rsError")) && !sent.some((s) => s.fn === "reserve_table"), "short phone refused before sending");
-  await page.fill("#rsPhone", "343 555 0101"); await page.click('#rsParty [data-party="4"]'); await page.waitForSelector(".rs-slot");
-  await page.click(".rs-slot >> nth=0"); await page.click("#rsSubmit");
+  await page.fill("#rsPhone", "343 555 0101"); await openSheet(page, "#rsRowParty"); await page.click('#rsParty [data-party="4"]'); await page.waitForFunction(() => document.getElementById("rsSheetWrap").hidden); await page.waitForSelector(".rs-slot", { state: "attached" });
+  await pickSlot(page, ".rs-slot >> nth=0"); await page.click("#rsSubmit");
   await page.waitForFunction(() => /filled up/.test(document.getElementById("rsError").textContent));
   ok(true, "slot_full shows a clear message and reloads times");
-  await page.waitForSelector(".rs-slot"); await page.click(".rs-slot >> nth=1"); await page.click("#rsSubmit");
+  await page.waitForSelector(".rs-slot", { state: "attached" }); await pickSlot(page, ".rs-slot >> nth=1"); await page.click("#rsSubmit");
   await page.waitForSelector("#reserveDone:not([hidden])");
   const txt = await page.textContent("#reserveDone");
   ok(!/\.\./.test(txt), "no doubled period after p.m."); ok(/See you \w+, Sara\./.test(txt) && /Guests\s*4/.test(txt) && /K7PQ2XMA/.test(txt) && /sara@example\.com/.test(txt), "confirmation: first name, guests, code and email");
@@ -62,9 +71,9 @@ async function open(lang = "en") {
   ok(true, "wrong code: 'not found' message (server returns status, not an error)");
   // XSS regression: markup in the email never reaches the server; markup coming back from the server renders as text.
   await page.click("#rsAnother").catch(() => {});
-  await page.waitForSelector("#reserveForm:not([hidden]) .rs-slot");
+  await page.waitForSelector(".rs-slot", { state: "attached" });
   const before = sent.filter((s) => s.fn === "reserve_table").length;
-  await page.click(".rs-slot >> nth=2"); await page.fill("#rsName", "Inject"); await page.fill("#rsPhone", "3435550101");
+  await pickSlot(page, ".rs-slot >> nth=2"); await page.fill("#rsName", "Inject"); await page.fill("#rsPhone", "3435550101");
   await page.fill("#rsEmail", "<svg/onload=window.__xss=1>@example.com"); await page.click("#rsSubmit");
   ok(sent.filter((s) => s.fn === "reserve_table").length === before && /check your email/.test(await page.textContent("#rsError")), "markup email refused in the browser, nothing sent");
   await page.fill("#rsEmail", "inject@example.com"); await page.click("#rsSubmit"); await page.waitForSelector("#reserveDone:not([hidden])");
@@ -74,7 +83,7 @@ async function open(lang = "en") {
 {
   const { page } = await open("fr");
   ok(/Combien de personnes\u00a0\?/.test(await page.textContent("#rsPartyLabel")) && /Téléphone mobile/.test(await page.textContent("label[for=rsPhone]")), "French labels with non-breaking spaces");
-  await page.click('#rsParty [data-party="more"]'); await page.click('#rsPartyMore [data-party="9"]'); await page.waitForFunction(() => /Aucune table/.test(document.getElementById("rsSlotMsg").textContent));
+  await openSheet(page, "#rsRowParty"); await page.click('#rsParty [data-party="more"]'); await page.click('#rsPartyMore [data-party="9"]'); await page.waitForFunction(() => /Aucune table/.test(document.getElementById("rsSlotMsg").textContent));
   ok(true, "no slots: clear FR message");
   await page.close();
 }
@@ -113,18 +122,18 @@ for (const [flagOn, flagOff] of [["goLiveAuthorized", "bookingEnabled"], ["booki
   await page.close();
 }
 { // Owner-approved concept (2026-12-01): gaps between bookable times show as full; one button that repeats the choice;
-  // the summary card on desktop; no page overflow at 320 (the day strip scrolls inside itself).
+  // the summary card on desktop; no page overflow at 320 (the choices live in sheets, nothing scrolls sideways).
   for (const w of [320, 390, 1440]) {
     const page = await b.newPage({ viewport: { width: w, height: 900 } });
     await page.clock.setFixedTime(new Date("2026-11-26T15:00:00Z"));
     await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
     await page.route("https://fake.supabase.co/**", (r) => r.fulfill({ json: [{ starts_at: "2026-11-27T17:00:00Z", seats_left: 9 }, { starts_at: "2026-11-27T18:00:00Z", seats_left: 9 }, { starts_at: "2026-11-27T23:30:00Z", seats_left: 9 }] }));
     await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace(/bookingEnabled: (true|false)/, "bookingEnabled: true").replace(/goLiveAuthorized: (true|false)/, "goLiveAuthorized: true"); r.fulfill({ contentType: "text/javascript", body }); });
-    await page.goto(`http://localhost:${port}/reserve.html`); await page.waitForSelector(".rs-slot");
+    await page.goto(`http://localhost:${port}/reserve.html`); await page.waitForSelector(".rs-slot", { state: "attached" });
     const full = await page.locator(".rs-slot.rs-full").count(), groups = await page.locator(".rs-grp").allTextContents();
     if (w === 390) ok(full === 11 && await page.locator(".rs-slot.rs-full >> nth=0").isDisabled() && /full/.test(await page.locator(".rs-slot.rs-full >> nth=0").getAttribute("aria-label")), "a time between two bookable times is shown struck through, disabled, and named 'full'");
     if (w === 390) ok(groups.join("|") === "Lunch|Dinner", "times split into Lunch and Dinner");
-    await page.click(".rs-slot:not([disabled]) >> nth=2");
+    await pickSlot(page, ".rs-slot:not([disabled]) >> nth=2");
     const cta = (await page.locator("#rsSubmit").innerText()).trim();
     if (w < 960) ok(/^Book for 2 · Fri 27, 6:30\sp\.m\.$/.test(cta), `@${w}: the one button repeats the choice ("${cta}")`);
     else ok(cta === "Book the table" && await page.locator(".rs-sum-day").isVisible() && /Friday, November 27/.test(await page.textContent(".rs-sum-day")) && /6:30/.test(await page.textContent("#rsSumTime")), "@1440: summary card shows the day and time; the button says Book the table");
