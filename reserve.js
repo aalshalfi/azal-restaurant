@@ -121,18 +121,21 @@
   };
   // Owner-approved concept (2026-12-01 11:03 Toronto): one screen, one button; party, day and time are taps.
   Object.assign(S.en, { pageTitle: "Book a table", lead: "No deposit. We confirm by email.", howMany: "How many?", more: "7–10", day: "Day", today: "Today", lunch: "Lunch", dinner: "Dinner",
+    rowGuests: "{n} people", calPrev: "Previous month", calNext: "Next month", closeSheet: "Close",
     details: "Your details", yourTable: "YOUR TABLE", guests: "Guests", depositRow: "Deposit", none: "None", pickTimeRow: "Choose a time",
     bookFor: "Book for {n} · {day}, {time}", summaryNote: "Confirmation and code by email. Cancel any time before, with the code.", full: "{time}, full",
     booked: "BOOKED", seeYou: "See you {day}, {name}.", codeLabel: "BOOKING CODE",
     doneKeep: "A confirmation with this code is on its way to {email}. For a booking made ahead, we also send a short reminder about 3 hours before.",
     cancelThis: "Cancel this booking", seeMenu: "See the menu", haveCode: "Have a code? Cancel a booking" });
   Object.assign(S.fr, { pageTitle: "Réserver une table", lead: "Aucun dépôt. Nous confirmons par courriel.", howMany: "Combien de personnes ?", more: "7–10", day: "Jour", today: "Aujourd’hui", lunch: "Midi", dinner: "Soir",
+    rowGuests: "{n} personnes", calPrev: "Mois précédent", calNext: "Mois suivant", closeSheet: "Fermer",
     details: "Vos coordonnées", yourTable: "VOTRE TABLE", guests: "Personnes", depositRow: "Dépôt", none: "Aucun", pickTimeRow: "Choisissez une heure",
     bookFor: "Réserver pour {n} · {day}, {time}", summaryNote: "Confirmation et code par courriel. Annulation possible jusqu’à l’heure, avec le code.", full: "{time}, complet",
     booked: "RÉSERVÉ", seeYou: "À {day}, {name}.", codeLabel: "CODE DE RÉSERVATION",
     doneKeep: "Une confirmation avec ce code part vers {email}. Pour une réservation faite à l’avance, nous envoyons aussi un rappel environ 3 heures avant.",
     cancelThis: "Annuler cette réservation", seeMenu: "Voir le menu", haveCode: "Vous avez un code ? Annuler une réservation" });
   Object.assign(S.ar, { pageTitle: "احجز طاولة", lead: "بلا عربون، ونؤكّد الحجز بالبريد.", howMany: "كم شخصاً؟", more: "7–10", day: "اختر اليوم", today: "اليوم", lunch: "الغداء", dinner: "العشاء",
+    rowGuests: "{n} أشخاص", calPrev: "الشهر السابق", calNext: "الشهر التالي", closeSheet: "إغلاق",
     details: "بياناتك", yourTable: "طاولتك", guests: "الأشخاص", depositRow: "العربون", none: "لا يوجد", pickTimeRow: "اختر وقتاً",
     bookFor: "احجز لـ{n} · {day}، {time}", summaryNote: "يصلك التأكيد والرمز بالبريد. يمكنك الإلغاء قبل الموعد بالرمز.", full: "{time}، ممتلئ",
     booked: "تم الحجز", seeYou: "نراك {day} يا {name}.", codeLabel: "رمز الحجز",
@@ -170,10 +173,11 @@
   const form = mk("form", "reserve-form"); form.id = "reserveForm"; form.noValidate = true;
   form.innerHTML =
     `<div class="rs-main">` +
-    `<fieldset class="rs-group"><legend id="rsPartyLabel"></legend><div class="rs-chips" id="rsParty" role="radiogroup" aria-labelledby="rsPartyLabel"></div>` +
-    `<div class="rs-chips rs-more" id="rsPartyMore" role="radiogroup" aria-labelledby="rsPartyLabel" hidden></div></fieldset>` +
-    `<fieldset class="rs-group"><legend id="rsDayLabel"></legend><div class="rs-days" id="rsDays" role="radiogroup" aria-labelledby="rsDayLabel"></div></fieldset>` +
-    `<fieldset class="rs-group rs-times"><legend id="rsTimeLabel"></legend><div id="rsSlots" role="radiogroup" aria-labelledby="rsTimeLabel"></div><p class="rs-help" id="rsSlotMsg" aria-live="polite"></p></fieldset>` +
+    `<div class="rs-pickers">` +
+    `<button type="button" class="rs-row" id="rsRowParty" aria-haspopup="dialog"><span class="rs-row-t"><span class="rs-row-k" id="rsRowPartyK"></span><span class="rs-row-v" id="rsRowPartyV"></span></span><span class="rs-row-chev" aria-hidden="true">›</span></button>` +
+    `<button type="button" class="rs-row" id="rsRowDay" aria-haspopup="dialog"><span class="rs-row-t"><span class="rs-row-k" id="rsRowDayK"></span><span class="rs-row-v" id="rsRowDayV"></span></span><span class="rs-row-chev" aria-hidden="true">›</span></button>` +
+    `<button type="button" class="rs-row" id="rsRowTime" aria-haspopup="dialog"><span class="rs-row-t"><span class="rs-row-k" id="rsRowTimeK"></span><span class="rs-row-v" id="rsRowTimeV"></span></span><span class="rs-row-chev" aria-hidden="true">›</span></button>` +
+    `</div>` +
     `<fieldset class="rs-group"><legend id="rsDetailsLabel"></legend><div class="rs-fields">` +
     `<label class="visually-hidden" for="rsName"></label><input id="rsName" autocomplete="name" maxlength="80">` +
     `<label class="visually-hidden" for="rsPhone"></label><input id="rsPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">` +
@@ -188,10 +192,23 @@
   const done = mk("div", "reserve-done"); done.id = "reserveDone"; done.hidden = true; done.setAttribute("role", "status"); done.tabIndex = -1;
   const cancel = mk("details", "reserve-cancel"); cancel.id = "reserveCancel";
   cancel.innerHTML = `<summary id="rcTitle"></summary><form id="rcForm" novalidate><label for="rcCode"></label><input id="rcCode" autocomplete="off" maxlength="8" spellcheck="false" style="text-transform:uppercase"><label for="rcEmail"></label><input id="rcEmail" type="email" autocomplete="email" maxlength="254"><p class="rs-error" id="rcMsg" role="status"></p><button class="rs-ghost" type="submit" id="rcSubmit"></button></form>`;
-  live.append(kicker, title, lead, form, after, done, cancel);
+  // Owner-approved collapsed form (2026-12-01): the three choices live behind their rows; a tap opens
+  // that choice in a sheet — party as chips, day as a calendar month, time as the slot groups.
+  const sheetWrap = mk("div", "rs-sheet-wrap"); sheetWrap.id = "rsSheetWrap"; sheetWrap.hidden = true;
+  sheetWrap.innerHTML =
+    `<div class="rs-sheet" role="dialog" aria-modal="true" aria-labelledby="rsSheetTitle"><div class="rs-sheet-grab" aria-hidden="true"></div>` +
+    `<div class="rs-sheet-head"><h3 id="rsSheetTitle"></h3><button type="button" class="rs-sheet-x" id="rsSheetClose">×</button></div>` +
+    `<fieldset class="rs-group" id="rsPanelParty"><legend id="rsPartyLabel"></legend><div class="rs-chips" id="rsParty" role="radiogroup" aria-labelledby="rsPartyLabel"></div>` +
+    `<div class="rs-chips rs-more" id="rsPartyMore" role="radiogroup" aria-labelledby="rsPartyLabel" hidden></div></fieldset>` +
+    `<fieldset class="rs-group" id="rsPanelDay"><legend id="rsDayLabel"></legend><div class="rs-cal">` +
+    `<div class="rs-cal-head"><button type="button" class="rs-cal-nav" id="rsCalPrev">‹</button><div class="rs-cal-title" id="rsCalTitle"></div><button type="button" class="rs-cal-nav" id="rsCalNext">›</button></div>` +
+    `<div class="rs-cal-dow" id="rsCalDow" aria-hidden="true"></div><div class="rs-cal-grid" id="rsCalGrid" role="radiogroup" aria-labelledby="rsDayLabel"></div></div></fieldset>` +
+    `<fieldset class="rs-group rs-times" id="rsPanelTime"><legend id="rsTimeLabel"></legend><div id="rsSlots" role="radiogroup" aria-labelledby="rsTimeLabel"></div><p class="rs-help" id="rsSlotMsg" aria-live="polite"></p></fieldset></div>`;
+  live.append(kicker, title, lead, form, after, done, cancel, sheetWrap);
   how.prepend(live);
   const $ = (id) => document.getElementById(id);
   let party = Math.min(2, maxParty), day = today, slots = [], grid = [], chosen = null, busy = false, booked = null, loadSeq = 0, showMore = false;
+  let sheet = null, calCursor = today.slice(0, 7), sheetReturn = null;
 
   function radio(btn, on, i, firstFallback) { btn.type = "button"; btn.setAttribute("role", "radio"); btn.setAttribute("aria-checked", String(on)); btn.tabIndex = on || (firstFallback && i === 0) ? 0 : -1; return btn; }
   function paintParty() {
@@ -202,12 +219,51 @@
     moreBox.hidden = !(showMore || party > 6);
     moreBox.replaceChildren(...Array.from({ length: Math.max(0, maxParty - 6) }, (_, i) => { const n = i + 7; const b = radio(mk("button", "rs-chip", String(n)), party === n, i, false); b.dataset.party = n; return b; }));
   }
-  function paintDays() {
-    $("rsDays").replaceChildren(...days.map((d, i) => {
-      const b = radio(mk("button", "rs-day"), d === day, i, false); b.dataset.day = d;
-      const top = mk("small", null, i === 0 ? L("today") : new Intl.DateTimeFormat(loc(), { weekday: "short", timeZone: TZ }).format(new Date(noon(d))).replace(/\.$/, ""));
-      const num = mk("b", null, new Intl.DateTimeFormat(loc(), { day: "numeric", timeZone: TZ }).format(new Date(noon(d))));
-      b.setAttribute("aria-label", fmtDate(noon(d))); b.append(top, num); return b; }));
+  function paintRows() {
+    $("rsRowPartyK").textContent = L("guests"); $("rsRowPartyV").textContent = L("rowGuests", { n: party });
+    $("rsRowDayK").textContent = L("day"); $("rsRowDayV").textContent = fmtDate(noon(day));
+    $("rsRowTimeK").textContent = L("time"); $("rsRowTimeV").textContent = chosen ? fmtTime(chosen) : L("pickTimeRow");
+  }
+  const monthOf = (iso) => iso.slice(0, 7);
+  const shiftMonth = (ym, delta) => { const [y, m] = ym.split("-").map(Number); const d = new Date(Date.UTC(y, m - 1 + delta, 1)); return d.toISOString().slice(0, 7); };
+  function paintCalendar() {
+    const [y, m] = calCursor.split("-").map(Number);
+    $("rsCalTitle").textContent = new Intl.DateTimeFormat(loc(), { month: "long", year: "numeric", timeZone: TZ }).format(new Date(noon(calCursor + "-01")));
+    $("rsCalDow").replaceChildren(...Array.from({ length: 7 }, (_, i) => mk("span", null,
+      new Intl.DateTimeFormat(loc(), { weekday: "narrow", timeZone: TZ }).format(new Date(Date.UTC(2026, 10, 29 + i, 17))))));
+    const firstDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const total = Math.ceil((firstDow + daysInMonth) / 7) * 7;
+    const startMs = Date.UTC(y, m - 1, 1) - firstDow * 86400000;
+    const cells = [];
+    for (let i = 0; i < total; i++) {
+      const iso = new Date(startMs + i * 86400000).toISOString().slice(0, 10);
+      const bookable = days.includes(iso);
+      const b = mk("button", "rs-cal-d" + (iso === today ? " rs-cal-today" : "") + (iso === day ? " rs-cal-sel" : ""));
+      b.type = "button"; b.textContent = String(Number(iso.slice(8)));
+      if (bookable) { b.dataset.day = iso; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(iso === day)); b.setAttribute("aria-label", fmtDate(noon(iso))); b.tabIndex = iso === day ? 0 : -1; }
+      else { b.disabled = true; b.classList.add("rs-cal-off"); b.setAttribute("aria-hidden", "true"); }
+      cells.push(b);
+    }
+    $("rsCalGrid").replaceChildren(...cells);
+    $("rsCalPrev").disabled = calCursor <= monthOf(today);
+    $("rsCalNext").disabled = shiftMonth(calCursor, 1) + "-01" > days[days.length - 1];
+    $("rsCalPrev").setAttribute("aria-label", L("calPrev")); $("rsCalNext").setAttribute("aria-label", L("calNext"));
+  }
+  function openSheet(name) {
+    sheet = name; sheetReturn = { party: $("rsRowParty"), day: $("rsRowDay"), time: $("rsRowTime") }[name];
+    $("rsPanelParty").hidden = name !== "party"; $("rsPanelDay").hidden = name !== "day"; $("rsPanelTime").hidden = name !== "time";
+    $("rsSheetTitle").textContent = { party: L("howMany"), day: L("day"), time: L("time") }[name];
+    $("rsSheetClose").setAttribute("aria-label", L("closeSheet"));
+    if (name === "day") paintCalendar();
+    $("rsSheetWrap").hidden = false;
+    const panel = { party: $("rsPanelParty"), day: $("rsPanelDay"), time: $("rsPanelTime") }[name];
+    (panel.querySelector('[aria-checked="true"]:not([disabled])') || $("rsSheetClose")).focus();
+  }
+  function closeSheet() {
+    if (!sheet) return;
+    sheet = null; $("rsSheetWrap").hidden = true;
+    if (sheetReturn) sheetReturn.focus();
   }
   function paintSlots() {
     const box = $("rsSlots"); const open = new Set(slots.map((s) => s.starts_at));
@@ -255,7 +311,7 @@
     for (const [id, k] of [["rcCode", "cancelCode"], ["rcEmail", "cancelEmail"]]) cancel.querySelector(`label[for=${id}]`).textContent = L(k);
     big.textContent = L("big", { n: maxParty }); codeLink.textContent = L("haveCode");
     $("rcTitle").textContent = L("cancelTitle"); $("rcSubmit").textContent = L("cancelBtn");
-    paintParty(); paintDays(); paintSlots(); paintSummary(); paintDone();
+    paintParty(); paintRows(); paintCalendar(); paintSlots(); paintSummary(); paintDone();
   }
   // Every start on the step grid from the first to the last bookable time; the gaps between are full.
   function buildGrid(list) {
@@ -281,19 +337,27 @@
   }
   $("rsParty").addEventListener("click", (e) => { const b = e.target.closest("[data-party]"); if (!b) return;
     if (b.dataset.party === "more") { showMore = true; if (party <= 6) { party = 7; loadSlots(); } else paint(); $("rsPartyMore").querySelector('[aria-checked="true"]')?.focus(); return; }
-    party = Number(b.dataset.party); showMore = false; loadSlots(); $("rsParty").querySelector(`[data-party="${party}"]`)?.focus(); });
-  $("rsPartyMore").addEventListener("click", (e) => { const b = e.target.closest("[data-party]"); if (!b) return; party = Number(b.dataset.party); loadSlots(); $("rsPartyMore").querySelector(`[data-party="${party}"]`)?.focus(); });
+    party = Number(b.dataset.party); showMore = false; closeSheet(); loadSlots(); });
+  $("rsPartyMore").addEventListener("click", (e) => { const b = e.target.closest("[data-party]"); if (!b) return; party = Number(b.dataset.party); closeSheet(); loadSlots(); });
   for (const id of ["rsParty", "rsPartyMore"]) $(id).addEventListener("keydown", (e) => { const all = Array.from({ length: maxParty }, (_, i) => i + 1);
     if (arrowMove(e, all, party, (n) => { party = n; if (n > 6) showMore = true; })) { loadSlots(); (document.querySelector(`#rsParty [data-party="${party}"], #rsPartyMore [data-party="${party}"]`))?.focus(); } });
-  $("rsDays").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (!b) return; day = b.dataset.day; loadSlots(); $("rsDays").querySelector(`[data-day="${day}"]`)?.focus(); });
-  $("rsDays").addEventListener("keydown", (e) => { if (arrowMove(e, days, day, (d) => { day = d; })) { loadSlots(); const b = $("rsDays").querySelector(`[data-day="${day}"]`); b?.focus(); b?.scrollIntoView({ block: "nearest", inline: "nearest" }); } });
-  $("rsSlots").addEventListener("click", (e) => { const b = e.target.closest(".rs-slot"); if (!b || b.disabled) return; chosen = b.dataset.at; $("rsError").textContent = ""; paint(); $("rsSlots").querySelector(`[data-at="${chosen}"]`).focus(); });
+  $("rsRowParty").addEventListener("click", () => openSheet("party"));
+  $("rsRowDay").addEventListener("click", () => openSheet("day"));
+  $("rsRowTime").addEventListener("click", () => openSheet("time"));
+  $("rsSheetClose").addEventListener("click", closeSheet);
+  $("rsSheetWrap").addEventListener("click", (e) => { if (e.target === $("rsSheetWrap")) closeSheet(); });
+  $("rsSheetWrap").addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+  $("rsCalGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (!b) return; day = b.dataset.day; calCursor = monthOf(day); closeSheet(); loadSlots(); });
+  $("rsCalGrid").addEventListener("keydown", (e) => { if (arrowMove(e, days, day, (d) => { day = d; calCursor = monthOf(day); })) { loadSlots(); $("rsCalGrid").querySelector(`[data-day="${day}"]`)?.focus(); } });
+  $("rsCalPrev").addEventListener("click", () => { calCursor = shiftMonth(calCursor, -1); paintCalendar(); });
+  $("rsCalNext").addEventListener("click", () => { calCursor = shiftMonth(calCursor, 1); paintCalendar(); });
+  $("rsSlots").addEventListener("click", (e) => { const b = e.target.closest(".rs-slot"); if (!b || b.disabled) return; chosen = b.dataset.at; $("rsError").textContent = ""; closeSheet(); paint(); });
   $("rsSlots").addEventListener("keydown", (e) => { const open = slots.map((s) => s.starts_at); if (arrowMove(e, open, chosen, (t) => { chosen = t; })) { paint(); $("rsSlots").querySelector(`[data-at="${chosen}"]`).focus(); } });
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); if (busy) return;
     const f = { party, startsAt: chosen, name: $("rsName").value, phone: $("rsPhone").value, email: $("rsEmail").value };
     const bad = validate(f, maxParty);
-    if (bad) { $("rsError").textContent = errText("invalid_" + bad); const target = { party: "rsParty", time: "rsSlots", name: "rsName", phone: "rsPhone", email: "rsEmail" }[bad]; ($(target).querySelector?.(".rs-slot:not([disabled]), .rs-chip") || $(target)).focus(); return; }
+    if (bad) { $("rsError").textContent = errText("invalid_" + bad); const target = { party: "rsRowParty", time: "rsRowTime", name: "rsName", phone: "rsPhone", email: "rsEmail" }[bad]; $(target).focus(); return; }
     busy = true; $("rsError").textContent = ""; paint();
     try {
       const r = await rs.reserve(f);
@@ -307,7 +371,7 @@
   done.addEventListener("click", (e) => {
     if (e.target.id === "rsCancelThis" && booked) { cancel.open = true; $("rcCode").value = booked.code; $("rcEmail").value = booked.email; cancel.scrollIntoView({ block: "center" }); $("rcSubmit").focus(); return; }
     if (e.target.id !== "rsAnother") return;
-    booked = null; done.hidden = true; form.hidden = false; after.hidden = false; kicker.hidden = title.hidden = lead.hidden = false; form.reset(); day = today; loadSlots(); $("rsParty").querySelector('[aria-checked="true"]')?.focus();
+    booked = null; done.hidden = true; form.hidden = false; after.hidden = false; kicker.hidden = title.hidden = lead.hidden = false; form.reset(); day = today; calCursor = monthOf(today); loadSlots(); $("rsRowParty").focus();
   });
   codeLink.addEventListener("click", (e) => { e.preventDefault(); cancel.open = true; cancel.scrollIntoView({ block: "center" }); $("rcCode").focus(); });
   $("rcForm").addEventListener("submit", async (e) => {
