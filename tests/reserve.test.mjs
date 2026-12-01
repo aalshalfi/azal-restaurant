@@ -84,6 +84,7 @@ test("booking has its own go-live gate: shared Supabase config alone is not enou
   assert.equal(R.bookingLive({ bookingEnabled: "true", goLiveAuthorized: true }, sb), false);
   assert.equal(R.bookingLive({ bookingEnabled: true, goLiveAuthorized: true }, { url: null, anonKey: null }), false);
   const cfg = readFileSync(new URL("../reservation-config.js", import.meta.url), "utf8");
-  assert.match(cfg, /bookingEnabled: false,/);
-  assert.match(cfg, /goLiveAuthorized: false/);
+  // Owner's word 2026-12-01 11:27 Toronto (MUSE-REQUESTS #21): both switches on, as real booleans.
+  assert.match(cfg, /bookingEnabled: true,/);
+  assert.match(cfg, /goLiveAuthorized: true/);
 });

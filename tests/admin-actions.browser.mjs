@@ -95,7 +95,7 @@ const status = (box) => box.locator(".admin-actions-status").textContent();
 
 { // Points: preview, below-zero block, category shown to the member, note internal.
   const { p, calls, errs } = await open({ order: orderOf({}), answers: { azal_admin_points_adjust: (body) => ({ entry_id: 10, user_id: "u1", delta: body.p_delta, balance: 100 + body.p_delta, duplicate: false }) } });
-  await p.locator('.admin-shell-nav a[href="#customers"]').click();
+  { /* phones: with Bookings live, Customers sits under More (approved concept 2026-12-01) */ const cl = p.locator('.admin-shell-nav a[href="#customers"]'); if (await cl.isVisible()) await cl.click(); else { await p.locator('.admin-shell-nav a[href="#more"]').click(); await p.locator('a.admin-more-customers').click(); } }
   await p.locator('#adminScreen-customers .admin-record[data-user-id="u1"] .admin-customer-open').click();
   await p.waitForSelector(".admin-customer-detail .admin-actions-points");
   const box = p.locator(".admin-customer-detail .admin-actions-points");

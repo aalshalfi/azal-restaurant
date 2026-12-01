@@ -18,7 +18,7 @@ async function open(lang = "en") {
     if (u.endsWith("cancel_reservation")) return r.fulfill({ json: bd.p_code === "K7PQ2XMA" ? { code: "K7PQ2XMA", status: "cancelled" } : { status: "not_found" } });
     return r.fulfill({ status: 404, json: {} });
   });
-  await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace("bookingEnabled: false", "bookingEnabled: true").replace("goLiveAuthorized: false", "goLiveAuthorized: true"); r.fulfill({ contentType: "text/javascript", body }); });
+  await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace(/bookingEnabled: (true|false)/, "bookingEnabled: true").replace(/goLiveAuthorized: (true|false)/, "goLiveAuthorized: true"); r.fulfill({ contentType: "text/javascript", body }); });
   await page.addInitScript((l) => localStorage.setItem("azal-language", l), lang);
   await page.goto(`http://localhost:${port}/reserve.html`);
   await page.waitForSelector(".rs-slot");
@@ -85,6 +85,7 @@ async function open(lang = "en") {
   const page = await b.newPage(); const calls = [];
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
   await page.route("https://fake.supabase.co/**", (r) => { calls.push(r.request().url()); r.fulfill({ json: [] }); });
+  await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace(/bookingEnabled: (true|false)/, "bookingEnabled: false").replace(/goLiveAuthorized: (true|false)/, "goLiveAuthorized: false"); r.fulfill({ contentType: "text/javascript", body }); });
   await page.goto(`http://localhost:${port}/reserve.html`); await page.waitForTimeout(400);
   ok(await page.locator("#reserveForm").count() === 0 && calls.filter((u) => /reserv/.test(u)).length === 0 && await page.locator("[data-i18n='reserveNotice']").isVisible(), "Supabase config on + booking flags false: no form, no booking call, notice stays");
   await page.close();
@@ -96,7 +97,7 @@ for (const [flagOn, flagOff] of [["goLiveAuthorized", "bookingEnabled"], ["booki
   const page = await b.newPage(); const calls = [];
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
   await page.route("https://fake.supabase.co/**", (r) => { calls.push(r.request().url()); r.fulfill({ json: [] }); });
-  await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace(flagOn + ": false", flagOn + ": true"); r.fulfill({ contentType: "text/javascript", body }); });
+  await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace(new RegExp(flagOn + ": (true|false)"), flagOn + ": true").replace(new RegExp(flagOff + ": (true|false)"), flagOff + ": false"); r.fulfill({ contentType: "text/javascript", body }); });
   await page.goto(`http://localhost:${port}/reserve.html`); await page.waitForTimeout(400);
   ok(await page.locator("#reserveForm").count() === 0 && calls.length === 0 && await page.locator("[data-i18n='reserveNotice']").isVisible(), `valid Supabase config, ${flagOn}=true but ${flagOff}=false: no form, nothing called`);
   await page.close();
@@ -118,7 +119,7 @@ for (const [flagOn, flagOff] of [["goLiveAuthorized", "bookingEnabled"], ["booki
     await page.clock.setFixedTime(new Date("2026-11-26T15:00:00Z"));
     await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
     await page.route("https://fake.supabase.co/**", (r) => r.fulfill({ json: [{ starts_at: "2026-11-27T17:00:00Z", seats_left: 9 }, { starts_at: "2026-11-27T18:00:00Z", seats_left: 9 }, { starts_at: "2026-11-27T23:30:00Z", seats_left: 9 }] }));
-    await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace("bookingEnabled: false", "bookingEnabled: true").replace("goLiveAuthorized: false", "goLiveAuthorized: true"); r.fulfill({ contentType: "text/javascript", body }); });
+    await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace(/bookingEnabled: (true|false)/, "bookingEnabled: true").replace(/goLiveAuthorized: (true|false)/, "goLiveAuthorized: true"); r.fulfill({ contentType: "text/javascript", body }); });
     await page.goto(`http://localhost:${port}/reserve.html`); await page.waitForSelector(".rs-slot");
     const full = await page.locator(".rs-slot.rs-full").count(), groups = await page.locator(".rs-grp").allTextContents();
     if (w === 390) ok(full === 11 && await page.locator(".rs-slot.rs-full >> nth=0").isDisabled() && /full/.test(await page.locator(".rs-slot.rs-full >> nth=0").getAttribute("aria-label")), "a time between two bookable times is shown struck through, disabled, and named 'full'");

@@ -66,7 +66,7 @@ async function open(pageName, { role = "admin", signedIn = true, lang = "en", w 
   ok(/New ?1/.test(t) && /Picked up ?1/.test(t) && /1 unpaid checkout\(s\) today never reached the kitchen/.test(t) && /Collected sales today ?\$22\.59/.test(t) && /42 Majlis members/.test(t), "overview: today's counts, collected sales first, member count from the server");
   ok(/Ottawa: 3 orders today, 1 collected/.test(t), "per-branch line");
   const destinations = await p.locator("#adminRoot .admin-shell-link").allTextContents();
-  ok(JSON.stringify(destinations) === JSON.stringify(["Today","Orders","Menu","Customers","Reports","More"]), "Admin shell: the five T-27 destinations plus Menu (T-21, phase 1b), in order");
+  ok(JSON.stringify(destinations) === JSON.stringify(["Today","Orders","Bookings","Menu","Customers","Reports","More"]), "Admin shell: the five T-27 destinations plus Menu (T-21, phase 1b) and Bookings (live since 2026-12-01), in order");
   ok(!/Availability/.test(destinations.join(" ")), "no separate dead Availability destination (availability lives in Menu)");
   const attentionDebug = await p.locator('#adminScreen-orders [data-order-card="1"]').evaluateAll(cards=>cards.map(c=>({status:c.dataset.status,payment:c.dataset.paymentStatus,code:c.dataset.orderCode})));
   await p.waitForFunction(()=>document.querySelector("#adminTeamInvites .admin-record"));

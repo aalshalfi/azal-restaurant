@@ -11,7 +11,11 @@
 # 0021, 0022, 0023 by Muse in the SQL Editor per MUSE-REQUESTS #19 Part C (2026-12-01, owner's direct word in chat);
 # checks after the apply: 45 items / 7 categories / 45 Ottawa available / 41 option groups, the five runbook prices exact,
 # payments latch locked = false, payments_mode still 'test', azal.environment not set.
-# NOT on production yet: 0005 (reservations, gated on a real email sender).
+# 0005, 0037, 0038 by Muse in the SQL Editor per MUSE-REQUESTS #21 (2026-12-01, owner's word in the project thread 11:27 Toronto,
+# confirmed in chat); email-sender redeployed from main in the same run; booking_enabled set true; BOTH notify addresses
+# (reservation_settings + order_notification_settings) set to order@azalrestaurant.com per the owner's routing directive
+# (restaurant notifications go to the kitchen inbox; info@ is the admin account only).
+# NOT on production yet: 0034 (Stripe refunds — staging only, by the owner's ruling it is the last step).
 0002_p2_fixes.sql
 0003_membership_provisioning.sql
 0004_ordering_functions.sql
@@ -44,3 +48,6 @@
 0021_tip_and_hst.sql
 0022_test_payments_guard.sql
 0023_options_and_stripe_test.sql
+0005_reservations.sql
+0037_reservation_emails.sql
+0038_reservation_host.sql

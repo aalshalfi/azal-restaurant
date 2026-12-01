@@ -22,7 +22,7 @@ async function open({ role = "admin", lang = "en", w = 1280, live = true } = {})
   const p = await b.newPage({ viewport: { width: w, height: 900 } }); const calls = []; const db = fresh(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.clock.setFixedTime(new Date(NOW));
   await p.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
-  if (live) await p.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace("bookingEnabled: false", "bookingEnabled: true").replace("goLiveAuthorized: false", "goLiveAuthorized: true"); r.fulfill({ contentType: "text/javascript", body }); });
+  await p.route("**/reservation-config.js*", async (r) => { const v = live ? "true" : "false"; const body = (await (await r.fetch()).text()).replace(/bookingEnabled: (true|false)/, "bookingEnabled: " + v).replace(/goLiveAuthorized: (true|false)/, "goLiveAuthorized: " + v); r.fulfill({ contentType: "text/javascript", body }); });
   await p.route("https://fake.supabase.co/**", (r) => {
     const req = r.request(), u = decodeURIComponent(req.url()); let body = null; try { body = req.postDataJSON(); } catch {}
     if (/azal_host|reservation_status/.test(u)) calls.push({ u, body });
