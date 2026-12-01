@@ -21,6 +21,6 @@ for (const [lang, cart, re] of [["fr", cartOf([[MANDI, 1]]), /1 article\./], ["f
   const m = await p.textContent("#checkoutMessage"); ok(re.test(m) && !/\(s\)/.test(m), `F-WALK-7: ${lang} ${cart[0][1]} → ${re}`); await p.close();
 }
 { const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.addInitScript(() => localStorage.setItem("azal-language", "ar")); await p.goto(`${base}/index.html`);
-  const g = await p.evaluate(() => { const l = document.querySelector(".hero-actions .text-link"), cs = getComputedStyle(l); return [cs.borderBottomStyle, cs.textDecorationLine]; });
-  ok(g[0] === "none" && g[1] === "underline", "F-WALK-7: Arabic hero link underline follows the text (no detached border)"); await p.close(); }
+  const g = await p.evaluate(() => { const l = document.querySelector(".story-teaser-link .text-link") /* site look 2026-12: the hero has two buttons, no text link */, cs = getComputedStyle(l); return [cs.borderBottomStyle, cs.textDecorationLine]; });
+  ok(g[0] === "none" && g[1] === "underline", "F-WALK-7: Arabic home text link underline follows the text (no detached border)"); await p.close(); }
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);

@@ -48,8 +48,9 @@ for (const w of [320, 390]) for (const pg of ["index", "menu", "member", "reserv
 { // direction arrows point the reading way: hero button and sufra choices
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.addInitScript(() => localStorage.setItem("azal-language", "ar"));
-  await p.goto(`${base}/index.html`); const h = await p.evaluate(() => getComputedStyle(document.querySelector(".hero .dir-arrow")).transform);
+  // Site look 2026-12: the hero buttons carry no arrow; the home "Full menu" chevron points the reading way instead.
+  await p.goto(`${base}/index.html`); const h = await p.evaluate(() => document.querySelector(".hero .dir-arrow") ? "arrow" : getComputedStyle(document.querySelector(".picks-more"), "::after").content);
   await p.goto(`${base}/menu.html`); const m = await p.evaluate(() => getComputedStyle(document.querySelector(".sufra-arrow")).transform);
-  ok(/^matrix\(-1/.test(h) && /^matrix\(-1/.test(m), "ar: ↗ arrows are mirrored to point the reading way"); await p.close();
+  ok(h === '" ‹"' && /^matrix\(-1/.test(m), "ar: ↗ arrows are mirrored and the home chevron points the reading way"); await p.close();
 }
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);
