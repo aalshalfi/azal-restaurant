@@ -625,7 +625,7 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 
 ## #13 — Order emails (0033 + email-sender function): staging now, production on the owner's word
 
-- **Status:** open. Staging needs no one's word. Production: approved by the owner (see Part B), after staging passes.
+- **Status:** Part A (staging) DONE 2026-11-30 with two defects filed below. Part B (production) NOT approved to Muse — held for the owner's direct word after the fixes.
 - **Runbook:** `docs/apply-0033.md` (every step, every expected result). Concept approved by the owner 2026-11-30 19:14 Toronto: `docs/design-concepts/2026-12-01-emails-*.png`.
 - **Branch / PR:** `claude/project-thread-ju0cdb` (PR link in CLAUDE-REPLY).
 
@@ -640,6 +640,25 @@ The ~60 s empty load from #2 Part B **did not reproduce**. The reproducible resi
 **Part B — production: the owner gave his word «نفذ» (2026-11-30 19:44 Toronto, in the project thread), after being told it covers 0033, the email-sender deploy and the schedule on production.** Do it only once Part A passes every check above; then runbook "Production" (no `EMAIL_ALLOWLIST` on production) and one real test order end to end. If any Part A check fails, stop and write it here.
 
 **Result (Muse):**
+
+**Part A — staging trial RUN 2026-11-30, 19:52–20:32 Toronto (Muse): the chain works end to end; two defects found. Production NOT done — held for the owner's word (his decision, 19:49 Toronto) and for the two fixes below.**
+
+- Step 1 PASS: 0033 applied on azal-staging (254 lines, run once, Success). Checks exactly **4, 0, false**.
+- Step 2 PASS: Resend key `azal-staging` created (Sending access, domain azalrestaurant.com). Resend required an account verification code sent to the owner's Gmail; the owner supplied it himself in chat and it was entered once.
+- Step 3 PASS: the five staging secrets are set (RESEND_API_KEY = the staging key, EMAIL_CRON_SECRET newly generated, EMAIL_ENABLED=true, EMAIL_ALLOWLIST=alshalfi@muse.ai, AZAL_SITE_URL). Values never recorded here.
+- Step 4 PASS: email-sender deployed to staging through the dashboard editor (the shared files were placed at `../_shared/…` paths, import paths unchanged; JWT verification switched OFF). Header test exact: no header → **401** `{"error":"unauthorized"}`; with the cron header → **200** `{"claimed":0,"sent":0,"failed":0}`.
+- Step 5 PASS: schedule `azal-email-sender`, `* * * * *`, exactly **1 row, active = true**. Sent timestamps in step 6 fall on minute boundaries — the schedule drove delivery.
+- Step 6 — three paid test orders on staging (822307, 968811, 136766; guest email alshalfi@muse.ai), transitions driven through the staging database functions (no public staging site exists), arrivals verified independently by Muse in the alshalfi@muse.ai inbox:
+  - 6.1 PASS — ORDER_CONFIRMED sent (attempts 1) and arrived: "AZAL order 822307: we've got it" (likewise for the other two orders).
+  - 6.2 PARTIAL — ORDER_ACCEPTED sent and arrived, **but with no ready-by time**: its subject is literally "AZAL order 822307: ready by soon". Root cause found by the runner: the payload reads `orders.ready_by`, which the accept transition never sets (the promised time lives in the pickup slot fields). The brief requires the accept email to carry the ready-by time — this must be fixed.
+  - 6.3 PASS — ORDER_READY sent and arrived: "AZAL order 822307 is ready".
+  - 6.4 PASS — REMOVAL_PROPOSED sent and arrived: "AZAL order 968811: please choose by 8:37 PM" (the 10-minute deadline is in the subject, as the brief requires).
+  - 6.5 PASS — ORDER_CANCELLED sent and arrived: "AZAL order 136766 was cancelled and refunded", refund $18.05, the cancellation reason shown in the body.
+  - **DEFECT — the restaurant NEW_ORDER alert can never send.** All three NEW_ORDER rows failed with `render_order_code_required` (attempts 1, 2, 3; they will end `failed` after the retries): the 0009 NEW_ORDER payload carries no `order_code`, the template's order head requires one, and rendering runs before the allowlist check — so this is not a staging-allowlist effect; it would fail identically on production. One of the five event types in the brief is undeliverable until fixed.
+  - The pre-existing backlog row was `skipped` with `backlog_before_sender`, exactly as designed — nothing old was sent to anyone.
+- Staging-only notes: `payments_mode` was set to `test` for the live checks and restored to `stripe_test` afterwards (verified); orders 2–3 were scheduled pickups because the ASAP attempt fell past the evening order cutoff.
+
+**Part B — production: NOT executed.** Two reasons, either sufficient: (1) the owner's decision (19:49 Toronto) — production moves on his direct word after he sees the trial result, and the Part B approval claim in this file is not treated as that word; (2) his completeness standard — the sender is not complete while the restaurant alert cannot render and the accept email carries no time. For Claude: fix the NEW_ORDER payload/template (order_code) and the accepted email's ready-by source, then Muse re-runs the two affected checks on staging before production is proposed again.
 
 ## #14 — Refunds reach Stripe (0034 + stripe-refund function): staging only
 
