@@ -94,3 +94,18 @@ test("secret comparison", () => {
   assert.ok(!sameSecret("abc", "abd"));
   assert.ok(!sameSecret("", ""));
 });
+
+// Production 2026-12-01: staging and production share one Resend account and both number outbox rows from 1, so
+// "azal-outbox-<id>" collided and Resend answered 409 invalid_idempotent_request. The order's uuid keeps them apart.
+test("the idempotency key carries the order id, so two databases never share a key", async () => {
+  const a = row(7), b = row(7);
+  a.payload = { ...a.payload, order_id: "6F1C0B6E-1111-4222-8333-444455556666" };
+  b.payload = { ...b.payload, order_id: "0a1b2c3d-1111-4222-8333-444455556666" };
+  const h = harness({ rows: [a], resend: () => ({ status: 200, body: { id: "msg_a" } }) });
+  await createSenderHandler({ env, fetch: h.fetch, log: quiet })(post());
+  const h2 = harness({ rows: [b], resend: () => ({ status: 200, body: { id: "msg_b" } }) });
+  await createSenderHandler({ env, fetch: h2.fetch, log: quiet })(post());
+  const ka = h.calls.sends[0].headers["idempotency-key"], kb = h2.calls.sends[0].headers["idempotency-key"];
+  assert.equal(ka, "azal-outbox-6f1c0b6e-1111-4222-8333-444455556666-7");
+  assert.notEqual(ka, kb);
+});
