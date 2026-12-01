@@ -282,6 +282,7 @@
   // #mjCups and, behind "Details", #mjLedger. Ids kept from the earlier card so the quiet refresh patches in place.
   function pointsCard(st) {
     return `<section class="mj-points" aria-label="${esc(tr("memberPointsLabel"))}">` +
+      (st.worthCents > 0 ? `<p class="mj-worth" id="mjWorth">${esc(tr("mjWorth").replace("{amount}", fmtMoney(st.worthCents)))}</p>` : "") +
       `<div class="mj-pts-row" id="authCardPoints"><strong aria-live="polite">${fmtPoints(st.points || 0)}</strong> <span>${esc(tr("memberPointsLabel"))}</span></div>` +
       `<div class="mj-cups" id="mjCups"></div>` +
       `<p class="mj-use">${esc(tr("mjUsePoints"))} <button type="button" class="mj-more" id="mjPtsToggle" aria-expanded="false" aria-controls="mjLedger" hidden>${esc(tr("mjDetails"))}</button></p>` +
@@ -330,6 +331,8 @@
         const opts = await co.options();
         const v = rv(Object.assign({}, opts, { balance: Number(st.points) || 0 }), Number.MAX_SAFE_INTEGER);
         if (v && v.any && v.next && v.next.points > (Number(st.points) || 0)) { st.nextMore = v.next.points - (Number(st.points) || 0); st.nextCents = v.next.cents; }
+        // Desktop concept: what the balance takes off an order today, by the same rule checkout uses (capped as there).
+        if (v && Array.isArray(v.usable) && v.usable.length) st.worthCents = v.usable[v.usable.length - 1].cents;
       }
     } catch {} // no rewards info: the balance still shows, the next line stays hidden
     return st;
@@ -350,7 +353,7 @@
     if (!on) { closeProfile(false); panel.replaceChildren(); return; }
     panel.setAttribute("aria-label", tr("authDetails"));
     const onMember = Boolean(document.querySelector(".member-card"));
-    panel.innerHTML = `<button class="profile-close" type="button" id="profileClose" aria-label="${esc(tr("ariaClose"))}">×</button>` +
+    panel.innerHTML = (docked ? "" : `<button class="profile-close" type="button" id="profileClose" aria-label="${esc(tr("ariaClose"))}">×</button>`) +
       (st.status === "signed_in" ? detailsBlock(st) + (editing ? "" : offersBlock(st) + panelCard(st)) : `<p class="auth-hello">${esc(st.email || "")}</p>`) +
       (onMember ? "" : `<a class="text-link dark-link profile-majlis" href="member.html">${esc(tr("navMajlisMine"))}</a>`) +
       `<div class="member-actions"><button class="button member-join" type="button" id="authSignOut">${esc(tr("authSignOut"))}</button></div>`;
@@ -365,13 +368,14 @@
     (document.getElementById("pfName") && editing ? document.getElementById("pfName") : panel).focus();
   }
   function closeProfile(restore) {
-    if (panel.hidden) return;
+    if (panel.hidden || docked) return;
     panel.hidden = true; editing = false; detailMsg = "";
     icons().forEach((a) => a.setAttribute("aria-expanded", "false"));
     if (restore !== false && panelFrom) panelFrom.focus();
   }
   document.addEventListener("click", (e) => {
     const icon = e.target && e.target.closest && e.target.closest(".majlis-quick");
+    if (icon && signedIn(last) && docked) { e.preventDefault(); panel.scrollIntoView({ block: "nearest" }); panel.focus({ preventScroll: true }); return; }
     if (icon && signedIn(last)) { e.preventDefault(); panel.hidden ? openProfile(icon) : closeProfile(); return; }
     if (e.target && e.target.id === "profileClose") { closeProfile(); return; }
     // a tap outside closes it, unless the member is in the middle of editing
@@ -393,8 +397,26 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); closeProfile(); } });
   root.addEventListener("resize", () => { if (!panel.hidden) placePanel(panelFrom); });
 
+  // Desktop concept (docs/design-concepts/2026-11-30-desktop-member.png): on the Majlis page, from 1000 px, the
+  // details, offers and membership card stay open in the page's right column instead of a panel over the page.
+  const wide = root.matchMedia ? root.matchMedia("(min-width:1000px)") : { matches: false };
+  let docked = false;
+  function dock() {
+    const host = document.getElementById("mjSide");
+    const want = Boolean(host && wide.matches && last && last.status === "signed_in");
+    if (want) {
+      if (panel.parentNode !== host) host.append(panel);
+      if (!docked) { docked = true; editing = false; }
+      panel.classList.add("is-docked"); panel.setAttribute("role", "region"); panel.style.top = ""; panel.hidden = false;
+      renderProfile(last);
+    } else if (docked) {
+      docked = false; panel.classList.remove("is-docked"); panel.setAttribute("role", "dialog"); panel.hidden = true; document.body.append(panel);
+      renderProfile(last);
+    }
+  }
+  if (wide.addEventListener) wide.addEventListener("change", () => dock());
   function renderCard(st) {
-    renderProfile(st);
+    renderProfile(st); dock();
     try { document.dispatchEvent(new CustomEvent("azal:auth", { detail: { status: st && st.status } })); } catch {} // member-history.js listens
     const card = document.querySelector(".member-card");
     if (!card) return;
@@ -414,12 +436,13 @@
         (st.memberNumber ? `<span class="mj-sep" aria-hidden="true"> · </span><span id="authMemberNo">${esc(tr("authMemberNo"))} <bdi dir="ltr">${st.memberNumber}</bdi></span>` : "") +
         (isFounder(st) ? `<span class="mj-sep" aria-hidden="true"> · </span><span class="mj-founder" id="authFounderMark">${esc(tr("authFounder"))}</span>` : "") + `</p>` +
         `<div class="mj-live" id="mjLive" hidden></div>` +
-        (pending ? "" : pointsCard(st)) +
+        `<div class="mj-side" id="mjSide">${pending ? "" : pointsCard(st)}</div>` +
         (pending || st.membership !== "active" ? `<div class="member-stats"><div class="member-stat"><span>${tr("memberStatusLabel")}</span><strong>${pending ? tr("authSettingUp") : tr("authMemberNone")}</strong></div></div>` : "") +
         (st.claimed ? `<p class="auth-claimed" role="status">${esc(tr("authClaimed").replace("{points}", fmtPoints(st.claimed)))}</p>` : "") +
         (st.claimFailed ? `<p class="auth-claimed auth-claim-failed" role="alert">${esc(tr("authClaimFailed"))} <button type="button" class="text-link dark-link" id="authClaimRetry">${esc(tr("authClaimRetry"))}</button></p>` : "") +
         (pending && isFounder(st) ? `<p class="auth-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "");
       try { document.dispatchEvent(new CustomEvent("azal:card-painted")); } catch {} // member-history.js re-attaches its parts
+      dock();
       return;
     }
     if (mode === "code") {
