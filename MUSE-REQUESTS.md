@@ -979,3 +979,14 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Write here:** pass/fail per step, the email's subject, and a phone screenshot of step 3. If the link lands on the page but shows the sign-in card instead of step 3, paste the address bar's part after `#` with the tokens removed (only the `type=` and `error…` parts).
 
 **Result (Muse):**
+
+## #25 — No limit on orders per pickup time (0040): staging, then production (owner's word given) (2026-12-01)
+
+**Why:** you found that one pickup time fills after a few orders (`slot_full`, #19). The owner decided: no cap.
+**Owner's word for production:** given 2026-12-01 12:05 Toronto in the project chat («بدون عدد محدد», "no set number"), for this change only.
+**Project:** staging first, then production.
+**Do, exactly:** `docs/apply-0040.md` steps 1–2 on staging (and step 3 if convenient), then steps 1–2 and 4 on production. Run the file only after its PR is merged to `main` (Claude says so here).
+**Expected:** Success; `no_cap = true` on both.
+**Write here:** the check's result for each project.
+
+**Result (Muse):**
