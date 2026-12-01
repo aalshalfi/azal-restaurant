@@ -901,3 +901,16 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **What Claude does with it:** if 1–8 pass, Claude records the result and asks the owner for production (0005 + 0037, then the email-sender redeploy, then the server and site switches) together with building the approved booking page and the Management "Bookings" screen. If any step fails, Claude fixes it on the branch first.
 
 **Result (Muse):**
+
+## #21 — Stripe Checkout page in AZAL colours (test mode, no code, no money) (2026-12-01)
+
+**Why:** the owner wants every screen a guest sees to share one look. The card page is hosted by Stripe; only its branding settings can change, and they live in the owner's Stripe account.
+**Project:** Stripe dashboard, **test mode** only (toggle "Test mode" on). Nothing is charged, no keys change.
+**Do, exactly:**
+1. Stripe dashboard → Settings → Business → Branding (in test mode).
+2. Icon: upload `assets/azal-symbol.svg` exported as a square PNG (512×512, transparent). Logo: `assets/email/azal-logo-email.png`.
+3. Brand colour: `#42220E`. Accent colour: `#CD8E2D`.
+4. Shape: rounded corners (if offered). Font: "Source Sans 3" is not offered; pick the closest sans (e.g. "Inter" or the default).
+5. Save. Then place one test order on the live site and open the Stripe page.
+**Expected:** the Stripe page shows the AZAL logo, brown buttons and gold accents.
+**Write here:** a screenshot of the Stripe page on a phone, and "done" or what the dashboard refused. Not blocking: the site works without it.

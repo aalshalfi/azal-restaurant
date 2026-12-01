@@ -2088,3 +2088,46 @@ main .majlis-card .button.button-gold{background:var(--gold);color:var(--deep)}
 .page-member .auth-form .button{margin-top:16px}
 /* Arabic twins for the serif faces set above (same rule as the sweep: Arabic glyphs from "AZAL Arabic" first). */
 html[lang="ar"] .story-regions .ymap-panel h3,html[lang="ar"] .story-regions .ymap-dish strong,html[lang="ar"] .pick-body h3,html[lang="ar"] .footer-v2 .footer-tag,html[lang="ar"] .member-example-points,html[lang="ar"] .order-page-title{font-family:"AZAL Arabic",'Source Serif 4',Georgia,serif}
+
+/* UNIFIED PAGES 2026-12 — bag, checkout, tracking and status lines (same cards, buttons and corners as the pages). */
+/* One primary button colour on light surfaces: brown. Gold stays for dark surfaces (home hero, Majlis card). */
+.button.button-gold{background:var(--brown);color:var(--ivory)}
+.button.button-gold:hover{background:var(--deep)}
+.button.button-gold:disabled{background:#d9c9b5;color:#8a7461}
+.hero-v2 .button.button-gold,main .majlis-card .button.button-gold{background:var(--gold);color:var(--deep)}
+.hero-v2 .button.button-gold:hover,main .majlis-card .button.button-gold:hover{background:#dfaa50}
+/* Bag */
+.cart-drawer{background:var(--ivory)}
+.cart-head{border-bottom:1px solid var(--line)}
+.cart-head h2{font-weight:500;font-size:30px}
+.cart-row{border-bottom:1px solid var(--line);align-items:center;padding:14px 0}
+.cart-row strong{font-family:'Source Serif 4',Georgia,serif;font-size:18px;font-weight:600}
+html[lang="ar"] .cart-row strong{font-family:"AZAL Arabic",'Source Serif 4',Georgia,serif}
+.cart-row small{font-size:13px;line-height:1.4}
+.quantity-controls{gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--cream);padding:2px}
+.quantity-controls button{width:40px;height:40px;min-width:40px;border:0;border-radius:50%;background:transparent;font-size:18px;color:var(--brown)}
+.quantity-controls button:hover{background:var(--sand)}
+.quantity-controls button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.quantity-controls span{min-width:20px;text-align:center;font-weight:700}
+.cart-bottom{border-top:1px solid var(--line)}
+.total-line{font-size:15px;padding:3px 0}
+.total-grand{font-size:17px}
+.cart-drawer .checkout-button,.checkout-panel .button{border-radius:12px;min-height:52px;font-size:16px}
+.empty-cart{font-size:15px;color:var(--muted);text-align:center;padding:40px 10px}
+.tray-notice{background:var(--tag);color:var(--clay);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+/* Checkout */
+.checkout-panel{border-radius:18px;background:var(--ivory)}
+@media(max-width:800px){.checkout-modal{padding:0;align-items:end}.checkout-panel{border-radius:22px 22px 0 0;width:100%}}
+.checkout-panel h2{font-weight:500}
+.checkout-panel label{letter-spacing:0;text-transform:none;font-weight:700;font-size:13px}
+.checkout-panel input,.checkout-panel select{border-radius:12px;background:#fff;border-color:var(--line)}
+.co-who-join,.co-who-guest,.checkout-panel .button:not(.button-gold){border:1px solid var(--line)!important;background:var(--cream);color:var(--brown);border-radius:12px}
+.pickup-slot,.pickup-asap{border-radius:12px;border-color:var(--line)}
+.co-points,.co-signed,.cj-earn,.cj-offers{border-radius:16px}
+.co-error,.checkout-message{border-radius:12px}
+/* Status lines (menu loading, unavailable, paused, order not found): one calm card. */
+.no-products,.orders-paused,.order-page .staff-note,.order-page .track-note{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:18px 20px;color:var(--muted);font-size:15px;text-align:center}
+.orders-paused{background:var(--tag);border-color:#ebcfae;color:var(--clay);font-weight:600}
+/* Order page */
+.order-page{padding:28px clamp(18px,4.5vw,64px) 48px;max-width:760px}
+.order-page .removal-banner.is-done:only-child{background:var(--cream);border:1px solid var(--line);border-radius:16px;color:var(--brown);padding:18px 20px}
