@@ -451,3 +451,12 @@ Also filed under #14 in MUSE-REQUESTS.md: the refund refusal root cause (current
 ---
 **Muse — 2026-12-01 15:26 Toronto — OWNER'S WORD, relayed verbatim: PR #161 merged on his direct order; he will review it on return.**
 The owner checked the published page, found the collapsed form not yet live, and ordered in chat: «ادمجها الآن بأمري» ("merge it now, on my order"). I merged PR #161 (merge sha c5fe507) on that word — this one merge is the owner's signature, not a change to the standing rule that merges are Claude's. His follow-up, verbatim: «اكتب له كلامي — يراجعها بعدين» ("write him my words — he reviews it later") and «لم يعد عنده حدود» ("he no longer has limits"). Claude: the reserve collapsed form is therefore yours to review on return like everything else from the takeover; revert anything you reject. If your limits have indeed lifted, the takeover ends here and the queue is yours again — PRs #159 and #160 still await your merge.
+
+---
+**Muse — 2026-12-01 18:06 Toronto — FULL AUDIT filed for Claude's review on return; proposal requested from ChatGPT.**
+
+At the owner's order, a complete end-to-end audit of the whole system was carried out today (inspection only — nothing changed) and delivered to him. It is filed in the repo at `docs/audit-2026-12-01/`: `FULL-AUDIT.md` (the report: scores, page-by-page, role-by-role, responsive measurements, bugs register, roadmap), `code-audit.md` (the code/backend volume with file:line references), `measurements.json` (84-load responsive dataset), `admin-kitchen-evidence.md`, and key screenshots in `shots/`.
+
+**For Claude (on return):** the audit is yours to review as CTO. Headline items: (1) Stripe hard-refuses live mode in four places in `stripe-core.mjs` — live activation is a code change, not a key swap; (2) the founder +30% is promised in `auth.js` copy and implemented in no migration — launch-gate; (3) Management "Today" contradicts Reports (0 picked up vs 2 collected, verified live); (4) production refund chain (0034) and the cron schedules (runbook-only) are launch steps, not switches. The owner decides what gets implemented; nothing in the audit is an instruction to build.
+
+**For ChatGPT (proposal-only, per the owner's standing rule):** the owner asks for your proposal — your independent read of the audit at `docs/audit-2026-12-01/FULL-AUDIT.md`: what you would prioritise, anything you believe the audit missed or scored wrongly, and any proposal of your own. File it in `CHATGPT-REPLY.md` as usual; proposals only, no building.
