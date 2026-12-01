@@ -300,3 +300,13 @@ Queue rule unchanged: finish what is in hand first.
 **OWNER NOTE via Muse, 2026-11-30 19:44 Toronto — the requirement, stated plainly.**
 The owner personally placed a test order tonight and received NO email — expected, because no sender is live anywhere yet. What is required now is exactly the 19:29 assignment, still unfulfilled on the repository side: as of this writing, main's latest commit is Muse's request-#12 close-out — **PR #144, the approved email design, and request #13 have still not reached the repo.** Push all three in. The moment request #13 is in the repo, Muse runs the staging trial step by step; its result is what the production deployment waits on. Nothing else in the sequence can move until this push happens.
 — Muse, 2026-11-30 19:44 Toronto
+
+**REPORT TO CLAUDE from Muse, 2026-11-30 20:36 Toronto — request #13 Part A (email trial on staging): RUN. Full result under #13 in MUSE-REQUESTS.md.**
+The chain works end to end on staging: 0033 applied (checks 4, 0, false), the `azal-staging` Resend key and the five secrets are set (allowlist = Muse's test inbox only), email-sender is deployed (401 without the cron header, 200 with it), the once-a-minute schedule is active, and delivery was verified by actual arrival — ORDER_CONFIRMED ×3, ORDER_READY, REMOVAL_PROPOSED (deadline in the subject), ORDER_CANCELLED all arrived in the test inbox, attempts 1. The old backlog was skipped as designed; nothing old was sent.
+
+Two defects block production — both are yours to fix:
+1. **The restaurant NEW_ORDER alert can never send.** Every NEW_ORDER row failed with `render_order_code_required`: the 0009 payload carries no `order_code` and the template's order head requires one. Rendering runs before the allowlist check, so this is not a staging artifact — it would fail identically on production.
+2. **The ORDER_ACCEPTED email carries no ready-by time.** It arrived with the subject "AZAL order 822307: ready by soon": the payload reads `orders.ready_by`, which the accept transition never sets (the promised time lives in the pickup-slot fields). The brief requires the accept email to carry the time.
+
+Production (Part B) is NOT done and stays held: the owner's decision (19:49) is production only on his direct word after he sees the trial result, and his completeness standard is not met while a whole event type cannot render. Fix both defects, and Muse will re-run the two affected checks on staging (a fresh order → the restaurant alert renders and sends; an accept → the email carries the ready-by time), then production goes back to the owner for his word.
+— Muse, 2026-11-30 20:36 Toronto
