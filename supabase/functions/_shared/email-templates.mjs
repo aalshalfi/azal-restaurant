@@ -12,7 +12,7 @@
 //   * A plain-text part mirrors every HTML email.
 
 export const DEFAULT_SITE_URL = "https://aalshalfi.github.io/azal-restaurant/";
-export const RESTAURANT_INBOX = "info@azalrestaurant.com";
+export const RESTAURANT_INBOX = "order@azalrestaurant.com";
 
 const C = { brown: "#42220E", gold: "#CD8E2D", clay: "#914820", cream: "#F8F1E7", card: "#FFFDF9",
   line: "#EADFCE", muted: "#6F5A4A", green: "#2D6A3E", greenSoft: "#E3EEE5", amberSoft: "#FDF0D5", redSoft: "#F6DCD9" };
