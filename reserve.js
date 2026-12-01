@@ -119,87 +119,197 @@
       e_rate_limited: "طلبات حجز كثيرة بهذا البريد الآن. انتظر بضع دقائق.", e_not_found: "لم نجد حجزاً بهذا الرمز وهذا البريد.", e_too_late: "لم يعد ممكناً إلغاء هذا الحجز عبر الموقع. اتصل بنا.",
       e_network: "مشكلة في الاتصال. تأكّد من الشبكة وحاول مرة أخرى، ولن يتكرر حجزك.", e_error: "حدث خطأ. حاول مرة أخرى." },
   };
+  // Owner-approved concept (2026-12-01 11:03 Toronto): one screen, one button; party, day and time are taps.
+  Object.assign(S.en, { pageTitle: "Book a table", lead: "No deposit. We confirm by email.", howMany: "How many?", more: "7–10", day: "Day", today: "Today", lunch: "Lunch", dinner: "Dinner",
+    details: "Your details", yourTable: "YOUR TABLE", guests: "Guests", depositRow: "Deposit", none: "None", pickTimeRow: "Choose a time",
+    bookFor: "Book for {n} · {day}, {time}", summaryNote: "Confirmation and code by email. Cancel any time before, with the code.", full: "{time}, full",
+    booked: "BOOKED", seeYou: "See you {day}, {name}.", codeLabel: "BOOKING CODE",
+    doneKeep: "A confirmation with this code is on its way to {email}. For a booking made ahead, we also send a short reminder about 3 hours before.",
+    cancelThis: "Cancel this booking", seeMenu: "See the menu", haveCode: "Have a code? Cancel a booking" });
+  Object.assign(S.fr, { pageTitle: "Réserver une table", lead: "Aucun dépôt. Nous confirmons par courriel.", howMany: "Combien de personnes ?", more: "7–10", day: "Jour", today: "Aujourd’hui", lunch: "Midi", dinner: "Soir",
+    details: "Vos coordonnées", yourTable: "VOTRE TABLE", guests: "Personnes", depositRow: "Dépôt", none: "Aucun", pickTimeRow: "Choisissez une heure",
+    bookFor: "Réserver pour {n} · {day}, {time}", summaryNote: "Confirmation et code par courriel. Annulation possible jusqu’à l’heure, avec le code.", full: "{time}, complet",
+    booked: "RÉSERVÉ", seeYou: "À {day}, {name}.", codeLabel: "CODE DE RÉSERVATION",
+    doneKeep: "Une confirmation avec ce code part vers {email}. Pour une réservation faite à l’avance, nous envoyons aussi un rappel environ 3 heures avant.",
+    cancelThis: "Annuler cette réservation", seeMenu: "Voir le menu", haveCode: "Vous avez un code ? Annuler une réservation" });
+  Object.assign(S.ar, { pageTitle: "احجز طاولة", lead: "بلا عربون، ونؤكّد الحجز بالبريد.", howMany: "كم شخصاً؟", more: "7–10", day: "اختر اليوم", today: "اليوم", lunch: "الغداء", dinner: "العشاء",
+    details: "بياناتك", yourTable: "طاولتك", guests: "الأشخاص", depositRow: "العربون", none: "لا يوجد", pickTimeRow: "اختر وقتاً",
+    bookFor: "احجز لـ{n} · {day}، {time}", summaryNote: "يصلك التأكيد والرمز بالبريد. يمكنك الإلغاء قبل الموعد بالرمز.", full: "{time}، ممتلئ",
+    booked: "تم الحجز", seeYou: "نراك {day} يا {name}.", codeLabel: "رمز الحجز",
+    doneKeep: "يصل تأكيد بهذا الرمز إلى {email}. وإن كان الحجز مسبقاً نرسل تذكيراً قصيراً قبل الموعد بنحو 3 ساعات.",
+    cancelThis: "ألغِ هذا الحجز", seeMenu: "شاهد قائمة الطعام", haveCode: "عندك رمز؟ ألغِ حجزاً" });
   const lang = () => { const l = document.documentElement.lang; return l === "fr" || l === "ar" ? l : "en"; };
   const L = (k, v) => { let s = S[lang()][k] || S.en[k] || k; for (const x in v || {}) s = s.split("{" + x + "}").join(v[x]); return s.replace(/\.\./g, "."); };
   const loc = () => ({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" })[lang()];
   const fmtTime = (iso) => new Intl.DateTimeFormat(loc(), { hour: "numeric", minute: "2-digit", timeZone: TZ }).format(new Date(iso)).replace(/\.\./g, ".");
+  // Short time for a chip under LUNCH / DINNER: "6:30" in English (the group says which half of the day), "18 h 30" in French.
+  const fmtChip = (iso) => { const parts = new Intl.DateTimeFormat(loc(), { hour: "numeric", minute: "2-digit", timeZone: TZ }).formatToParts(new Date(iso));
+    return parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").replace(/[\s  .]+$/, "").trim(); };
   const fmtDate = (iso) => new Intl.DateTimeFormat(loc(), { weekday: "long", month: "long", day: "numeric", timeZone: TZ }).format(new Date(iso));
+  const fmtDayShort = (iso) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", timeZone: TZ }).format(new Date(iso)).replace(/\.$/, "");
+  const fmtWeekday = (iso) => new Intl.DateTimeFormat(loc(), { weekday: "long", timeZone: TZ }).format(new Date(iso));
+  const noon = (day) => day + "T17:00:00Z"; // midday in Toronto: safe for naming a calendar day in any of its offsets
+  const hourOf = (iso) => Number(new Intl.DateTimeFormat("en-CA", { hour: "numeric", hourCycle: "h23", timeZone: TZ }).format(new Date(iso)));
   const errText = (code) => { const k = "e_" + code; return S.en[k] ? L(k, { n: maxParty }) : L("e_error"); };
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-  // Turn the "how it will work" panel into the live booking panel. Static notices that are no longer true go away.
-  ["reserveNotice", "reserveSoon"].forEach((k) => document.querySelectorAll(`[data-i18n="${k}"]`).forEach((el) => { el.hidden = true; }));
+  // The page turns from "how booking will work" into the booking screen. Notices that are no longer true go away.
+  document.body.classList.add("booking-live");
+  ["reserveNotice", "reserveSoon", "reserveDeposit"].forEach((k) => document.querySelectorAll(`[data-i18n="${k}"]`).forEach((el) => { el.hidden = true; }));
+  const banner = document.querySelector(".reserve-banner"); if (banner) banner.hidden = true;
   const steps = how.querySelector(".reserve-steps"), howTitle = how.querySelector("#reserveHowTitle");
-  if (steps) steps.hidden = true;
-  const today = torontoDate(Date.now(), 0), last = torontoDate(Date.now(), 30);
-  const form = document.createElement("form");
-  form.className = "reserve-form"; form.noValidate = true; form.id = "reserveForm";
-  form.innerHTML =
-    `<label for="rsParty"></label><select id="rsParty">${Array.from({ length: maxParty }, (_, i) => `<option value="${i + 1}"${i === 1 ? " selected" : ""}>${i + 1}</option>`).join("")}</select><p class="rs-help" id="rsBig"></p>` +
-    `<label for="rsDate"></label><input id="rsDate" type="date" min="${today}" max="${last}" value="${today}">` +
-    `<fieldset class="rs-times"><legend id="rsTimeLabel"></legend><div id="rsSlots" role="radiogroup" aria-labelledby="rsTimeLabel"></div><p class="rs-help" id="rsSlotMsg" aria-live="polite"></p></fieldset>` +
-    `<label for="rsName"></label><input id="rsName" autocomplete="name" maxlength="80">` +
-    `<label for="rsPhone"></label><input id="rsPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">` +
-    `<label for="rsEmail"></label><input id="rsEmail" type="email" autocomplete="email" maxlength="254">` +
-    `<p class="rs-error" id="rsError" role="alert"></p><button class="button button-gold" type="submit" id="rsSubmit"></button><p class="rs-help" id="rsDeposit"></p>`;
-  const done = document.createElement("div"); done.className = "reserve-done"; done.id = "reserveDone"; done.hidden = true; done.setAttribute("role", "status"); done.tabIndex = -1;
-  const cancel = document.createElement("details"); cancel.className = "reserve-cancel"; cancel.id = "reserveCancel";
-  cancel.innerHTML = `<summary id="rcTitle"></summary><form id="rcForm" novalidate><label for="rcCode"></label><input id="rcCode" autocomplete="off" maxlength="8" spellcheck="false" style="text-transform:uppercase"><label for="rcEmail"></label><input id="rcEmail" type="email" autocomplete="email" maxlength="254"><p class="rs-error" id="rcMsg" role="status"></p><button class="button" type="submit" id="rcSubmit"></button></form>`;
-  const deposit = how.querySelector("[data-i18n='reserveDeposit']"); if (deposit) deposit.hidden = true;
-  (steps || howTitle).after(form, done, cancel);
-  const $ = (id) => document.getElementById(id);
-  let slots = [], chosen = null, busy = false, booked = null, loadSeq = 0;
+  if (steps) steps.hidden = true; if (howTitle) howTitle.hidden = true;
+  const oldActions = how.querySelector(".reserve-actions"); if (oldActions) oldActions.hidden = true;
+  const phoneLine = how.querySelector(".reserve-phone");
+  const today = torontoDate(Date.now(), 0), windowDays = 30;
+  const days = Array.from({ length: windowDays }, (_, i) => torontoDate(Date.now(), i));
+  const step = cfg.slotIntervalMinutes || 30;
 
+  const live = mk("div", "rs-live"); live.id = "reserveLive";
+  const kicker = mk("div", "section-kicker"); const title = mk("h1", "rs-title"); title.id = "rsTitle"; const lead = mk("p", "rs-lead");
+  const form = mk("form", "reserve-form"); form.id = "reserveForm"; form.noValidate = true;
+  form.innerHTML =
+    `<div class="rs-main">` +
+    `<fieldset class="rs-group"><legend id="rsPartyLabel"></legend><div class="rs-chips" id="rsParty" role="radiogroup" aria-labelledby="rsPartyLabel"></div>` +
+    `<div class="rs-chips rs-more" id="rsPartyMore" role="radiogroup" aria-labelledby="rsPartyLabel" hidden></div></fieldset>` +
+    `<fieldset class="rs-group"><legend id="rsDayLabel"></legend><div class="rs-days" id="rsDays" role="radiogroup" aria-labelledby="rsDayLabel"></div></fieldset>` +
+    `<fieldset class="rs-group rs-times"><legend id="rsTimeLabel"></legend><div id="rsSlots" role="radiogroup" aria-labelledby="rsTimeLabel"></div><p class="rs-help" id="rsSlotMsg" aria-live="polite"></p></fieldset>` +
+    `<fieldset class="rs-group"><legend id="rsDetailsLabel"></legend><div class="rs-fields">` +
+    `<label class="visually-hidden" for="rsName"></label><input id="rsName" autocomplete="name" maxlength="80">` +
+    `<label class="visually-hidden" for="rsPhone"></label><input id="rsPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">` +
+    `<label class="visually-hidden" for="rsEmail"></label><input id="rsEmail" type="email" autocomplete="email" maxlength="254"></div></fieldset>` +
+    `<p class="rs-error" id="rsError" role="alert"></p></div>` +
+    `<aside class="rs-summary" aria-labelledby="rsSumDay"><div class="rs-sum-kicker" id="rsSumKicker"></div><h2 class="rs-sum-day" id="rsSumDay"></h2>` +
+    `<dl class="rs-rows"><div><dt id="rsSumTimeL"></dt><dd id="rsSumTime"></dd></div><div><dt id="rsSumGuestsL"></dt><dd id="rsSumGuests"></dd></div><div><dt id="rsSumDepL"></dt><dd id="rsSumDep"></dd></div></dl>` +
+    `<button class="rs-cta" type="submit" id="rsSubmit"><span class="rs-cta-long" id="rsCtaLong"></span><span class="rs-cta-short" id="rsCtaShort"></span></button>` +
+    `<p class="rs-sum-note" id="rsSumNote"></p></aside>`;
+  const after = mk("div", "rs-after"); const big = mk("p", "rs-help"); big.id = "rsBig"; const codeLink = mk("a", "rs-link"); codeLink.href = "#reserveCancel"; codeLink.id = "rsHaveCode";
+  big.hidden = true; after.append(big); if (phoneLine) after.append(phoneLine); after.append(codeLink);
+  const done = mk("div", "reserve-done"); done.id = "reserveDone"; done.hidden = true; done.setAttribute("role", "status"); done.tabIndex = -1;
+  const cancel = mk("details", "reserve-cancel"); cancel.id = "reserveCancel";
+  cancel.innerHTML = `<summary id="rcTitle"></summary><form id="rcForm" novalidate><label for="rcCode"></label><input id="rcCode" autocomplete="off" maxlength="8" spellcheck="false" style="text-transform:uppercase"><label for="rcEmail"></label><input id="rcEmail" type="email" autocomplete="email" maxlength="254"><p class="rs-error" id="rcMsg" role="status"></p><button class="rs-ghost" type="submit" id="rcSubmit"></button></form>`;
+  live.append(kicker, title, lead, form, after, done, cancel);
+  how.prepend(live);
+  const $ = (id) => document.getElementById(id);
+  let party = Math.min(2, maxParty), day = today, slots = [], grid = [], chosen = null, busy = false, booked = null, loadSeq = 0, showMore = false;
+
+  function radio(btn, on, i, firstFallback) { btn.type = "button"; btn.setAttribute("role", "radio"); btn.setAttribute("aria-checked", String(on)); btn.tabIndex = on || (firstFallback && i === 0) ? 0 : -1; return btn; }
+  function paintParty() {
+    const box = $("rsParty"), moreBox = $("rsPartyMore"); const small = Math.min(6, maxParty);
+    const chips = Array.from({ length: small }, (_, i) => { const n = i + 1; const b = radio(mk("button", "rs-chip", String(n)), party === n, i, false); b.dataset.party = n; return b; });
+    if (maxParty > 6) { const m = radio(mk("button", "rs-chip rs-chip-more", L("more")), party > 6, 99, false); m.dataset.party = "more"; m.setAttribute("aria-expanded", String(showMore || party > 6)); chips.push(m); }
+    box.replaceChildren(...chips);
+    moreBox.hidden = !(showMore || party > 6);
+    moreBox.replaceChildren(...Array.from({ length: Math.max(0, maxParty - 6) }, (_, i) => { const n = i + 7; const b = radio(mk("button", "rs-chip", String(n)), party === n, i, false); b.dataset.party = n; return b; }));
+  }
+  function paintDays() {
+    $("rsDays").replaceChildren(...days.map((d, i) => {
+      const b = radio(mk("button", "rs-day"), d === day, i, false); b.dataset.day = d;
+      const top = mk("small", null, i === 0 ? L("today") : new Intl.DateTimeFormat(loc(), { weekday: "short", timeZone: TZ }).format(new Date(noon(d))).replace(/\.$/, ""));
+      const num = mk("b", null, new Intl.DateTimeFormat(loc(), { day: "numeric", timeZone: TZ }).format(new Date(noon(d))));
+      b.setAttribute("aria-label", fmtDate(noon(d))); b.append(top, num); return b; }));
+  }
+  function paintSlots() {
+    const box = $("rsSlots"); const open = new Set(slots.map((s) => s.starts_at));
+    const groups = [["lunch", grid.filter((t) => hourOf(t) < 16)], ["dinner", grid.filter((t) => hourOf(t) >= 16)]].filter(([, list]) => list.length);
+    let i = 0; const firstOpen = grid.find((t) => open.has(t));
+    box.replaceChildren(...groups.map(([k, list]) => {
+      const g = mk("div", "rs-slot-group"); const h = mk("div", "rs-grp", L(k)); h.setAttribute("aria-hidden", "true");
+      const row = mk("div", "rs-chips");
+      for (const t of list) {
+        const isOpen = open.has(t); const b = mk("button", "rs-slot rs-chip" + (isOpen ? "" : " rs-full"), fmtChip(t));
+        b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(t === chosen));
+        b.setAttribute("aria-label", isOpen ? fmtTime(t) : L("full", { time: fmtTime(t) }));
+        if (!isOpen) { b.disabled = true; b.setAttribute("aria-disabled", "true"); }
+        b.tabIndex = isOpen && (t === chosen || (!chosen && t === firstOpen)) ? 0 : -1; b.dataset.at = t; row.append(b); i++;
+      }
+      g.append(h, row); return g; }));
+  }
+  function paintSummary() {
+    $("rsSumKicker").textContent = L("yourTable"); $("rsSumDay").textContent = fmtDate(chosen || noon(day));
+    $("rsSumTimeL").textContent = L("time"); $("rsSumTime").textContent = chosen ? fmtTime(chosen) : L("pickTimeRow");
+    $("rsSumGuestsL").textContent = L("guests"); $("rsSumGuests").textContent = String(party);
+    $("rsSumDepL").textContent = L("depositRow"); $("rsSumDep").textContent = L("none");
+    $("rsCtaShort").textContent = busy ? L("working") : L("book");
+    $("rsCtaLong").textContent = busy ? L("working") : chosen ? L("bookFor", { n: party, day: fmtDayShort(chosen), time: fmtTime(chosen) }) : L("book");
+    $("rsSumNote").textContent = L("summaryNote");
+  }
+  function paintDone() {
+    if (!booked) return;
+    const card = mk("div", "rs-done-card");
+    const first = String(booked.name || "").trim().split(/\s+/)[0] || "";
+    card.append(mk("div", "rs-done-kicker", L("booked")), mk("h2", "rs-done-main", first ? L("seeYou", { day: fmtWeekday(booked.starts_at), name: first }) : L("done", { party: booked.party_size, date: fmtDate(booked.starts_at), time: fmtTime(booked.starts_at) })));
+    const dl = mk("dl", "rs-rows rs-rows-dark");
+    for (const [k, v] of [["date", fmtDate(booked.starts_at)], ["time", fmtTime(booked.starts_at)], ["guests", String(booked.party_size)]]) { const r = mk("div"); r.append(mk("dt", null, L(k)), mk("dd", null, v)); dl.append(r); }
+    card.append(dl, mk("div", "rs-done-kicker rs-code-label", L("codeLabel")), mk("p", "rs-code", String(booked.code)));
+    const keep = mk("p", "rs-help rs-done-keep", L("doneKeep", { email: booked.email }));
+    const c = mk("button", "rs-ghost", L("cancelThis")); c.type = "button"; c.id = "rsCancelThis";
+    const menu = mk("a", "rs-ghost", L("seeMenu")); menu.href = "menu.html";
+    const again = mk("button", "rs-link", L("another")); again.type = "button"; again.id = "rsAnother";
+    done.replaceChildren(card, keep, c, menu, again);
+  }
   function paint() {
-    if (howTitle) howTitle.textContent = L("book");
-    for (const [id, k] of [["rsParty", "party"], ["rsDate", "date"], ["rsName", "name"], ["rsPhone", "phone"], ["rsEmail", "email"], ["rcCode", "cancelCode"], ["rcEmail", "cancelEmail"]]) form.parentNode.querySelector(`label[for=${id}]`).textContent = L(k);
-    $("rsTimeLabel").textContent = L("time"); $("rsBig").textContent = L("big", { n: maxParty }); $("rsDeposit").textContent = L("deposit");
-    $("rsSubmit").textContent = busy ? L("working") : L("book"); $("rcTitle").textContent = L("cancelTitle"); $("rcSubmit").textContent = L("cancelBtn");
-    const box = $("rsSlots"); box.replaceChildren(...slots.map((sl, i) => {
-      const btn = document.createElement("button");
-      btn.type = "button"; btn.className = "rs-slot"; btn.setAttribute("role", "radio");
-      btn.setAttribute("aria-checked", String(sl.starts_at === chosen)); btn.tabIndex = sl.starts_at === chosen || (!chosen && i === 0) ? 0 : -1;
-      btn.dataset.at = sl.starts_at; btn.textContent = fmtTime(sl.starts_at); return btn;
-    }));
-    if (booked) {
-      const p = (cls, text) => { const el = document.createElement("p"); if (cls) el.className = cls; el.textContent = text; return el; };
-      const again = document.createElement("button"); again.type = "button"; again.className = "button"; again.id = "rsAnother"; again.textContent = L("another");
-      done.replaceChildren(p("rs-done-main", L("done", { party: booked.party_size, date: fmtDate(booked.starts_at), time: fmtTime(booked.starts_at) })), p("rs-code", L("doneCode", { code: booked.code })), p("", L("doneKeep", { email: booked.email })), again);
-    }
+    kicker.textContent = L("kicker"); title.textContent = L("pageTitle"); lead.textContent = L("lead");
+    $("rsPartyLabel").textContent = L("howMany"); $("rsDayLabel").textContent = L("day"); $("rsTimeLabel").textContent = L("time"); $("rsDetailsLabel").textContent = L("details");
+    for (const [id, k] of [["rsName", "name"], ["rsPhone", "phone"], ["rsEmail", "email"]]) { form.querySelector(`label[for=${id}]`).textContent = L(k); $(id).placeholder = L(k); }
+    for (const [id, k] of [["rcCode", "cancelCode"], ["rcEmail", "cancelEmail"]]) cancel.querySelector(`label[for=${id}]`).textContent = L(k);
+    big.textContent = L("big", { n: maxParty }); codeLink.textContent = L("haveCode");
+    $("rcTitle").textContent = L("cancelTitle"); $("rcSubmit").textContent = L("cancelBtn");
+    paintParty(); paintDays(); paintSlots(); paintSummary(); paintDone();
+  }
+  // Every start on the step grid from the first to the last bookable time; the gaps between are full.
+  function buildGrid(list) {
+    if (!list.length) return [];
+    const ms = list.map((s) => Date.parse(s.starts_at)).sort((a, b) => a - b); const out = [];
+    for (let t = ms[0]; t <= ms[ms.length - 1]; t += step * 60000) out.push(new Date(t).toISOString());
+    const iso = new Set(list.map((s) => new Date(s.starts_at).toISOString()));
+    return out.map((t) => iso.has(t) ? list.find((s) => new Date(s.starts_at).toISOString() === t).starts_at : t);
   }
   async function loadSlots() {
-    const seq = ++loadSeq; chosen = null; slots = []; $("rsSlotMsg").textContent = L("loading"); paint();
+    const seq = ++loadSeq; chosen = null; slots = []; grid = []; $("rsSlotMsg").textContent = L("loading"); paint();
     try {
-      const r = await rs.availability($("rsDate").value, Number($("rsParty").value));
+      const r = await rs.availability(day, party);
       if (seq !== loadSeq) return;
-      slots = r; $("rsSlotMsg").textContent = r.length ? "" : L("noSlots");
+      slots = r || []; grid = buildGrid(slots); $("rsSlotMsg").textContent = slots.length ? "" : L("noSlots");
     } catch (e) { if (seq === loadSeq) $("rsSlotMsg").textContent = errText(e.code); }
     paint();
   }
-  $("rsParty").addEventListener("change", loadSlots);
-  $("rsDate").addEventListener("change", loadSlots);
-  $("rsSlots").addEventListener("click", (e) => { const b = e.target.closest(".rs-slot"); if (!b) return; chosen = b.dataset.at; paint(); $("rsSlots").querySelector(`[data-at="${chosen}"]`).focus(); });
-  $("rsSlots").addEventListener("keydown", (e) => {
-    if (!["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key) || !slots.length) return;
-    e.preventDefault();
-    const i = Math.max(0, slots.findIndex((s) => s.starts_at === chosen)), n = (i + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + slots.length) % slots.length;
-    chosen = slots[n].starts_at; paint(); $("rsSlots").querySelector(`[data-at="${chosen}"]`).focus();
-  });
+  function arrowMove(e, list, current, set) {
+    const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }; if (!(e.key in keys) || !list.length) return false;
+    e.preventDefault(); const dir = document.documentElement.dir === "rtl" && (e.key === "ArrowRight" || e.key === "ArrowLeft") ? -keys[e.key] : keys[e.key];
+    const i = Math.max(0, list.indexOf(current)); set(list[(i + dir + list.length) % list.length]); return true;
+  }
+  $("rsParty").addEventListener("click", (e) => { const b = e.target.closest("[data-party]"); if (!b) return;
+    if (b.dataset.party === "more") { showMore = true; if (party <= 6) { party = 7; loadSlots(); } else paint(); $("rsPartyMore").querySelector('[aria-checked="true"]')?.focus(); return; }
+    party = Number(b.dataset.party); showMore = false; loadSlots(); $("rsParty").querySelector(`[data-party="${party}"]`)?.focus(); });
+  $("rsPartyMore").addEventListener("click", (e) => { const b = e.target.closest("[data-party]"); if (!b) return; party = Number(b.dataset.party); loadSlots(); $("rsPartyMore").querySelector(`[data-party="${party}"]`)?.focus(); });
+  for (const id of ["rsParty", "rsPartyMore"]) $(id).addEventListener("keydown", (e) => { const all = Array.from({ length: maxParty }, (_, i) => i + 1);
+    if (arrowMove(e, all, party, (n) => { party = n; if (n > 6) showMore = true; })) { loadSlots(); (document.querySelector(`#rsParty [data-party="${party}"], #rsPartyMore [data-party="${party}"]`))?.focus(); } });
+  $("rsDays").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (!b) return; day = b.dataset.day; loadSlots(); $("rsDays").querySelector(`[data-day="${day}"]`)?.focus(); });
+  $("rsDays").addEventListener("keydown", (e) => { if (arrowMove(e, days, day, (d) => { day = d; })) { loadSlots(); const b = $("rsDays").querySelector(`[data-day="${day}"]`); b?.focus(); b?.scrollIntoView({ block: "nearest", inline: "nearest" }); } });
+  $("rsSlots").addEventListener("click", (e) => { const b = e.target.closest(".rs-slot"); if (!b || b.disabled) return; chosen = b.dataset.at; $("rsError").textContent = ""; paint(); $("rsSlots").querySelector(`[data-at="${chosen}"]`).focus(); });
+  $("rsSlots").addEventListener("keydown", (e) => { const open = slots.map((s) => s.starts_at); if (arrowMove(e, open, chosen, (t) => { chosen = t; })) { paint(); $("rsSlots").querySelector(`[data-at="${chosen}"]`).focus(); } });
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); if (busy) return;
-    const f = { party: Number($("rsParty").value), startsAt: chosen, name: $("rsName").value, phone: $("rsPhone").value, email: $("rsEmail").value };
+    const f = { party, startsAt: chosen, name: $("rsName").value, phone: $("rsPhone").value, email: $("rsEmail").value };
     const bad = validate(f, maxParty);
-    if (bad) { $("rsError").textContent = errText("invalid_" + bad); const target = { party: "rsParty", time: "rsSlots", name: "rsName", phone: "rsPhone", email: "rsEmail" }[bad]; ($(target).querySelector?.(".rs-slot") || $(target)).focus(); return; }
+    if (bad) { $("rsError").textContent = errText("invalid_" + bad); const target = { party: "rsParty", time: "rsSlots", name: "rsName", phone: "rsPhone", email: "rsEmail" }[bad]; ($(target).querySelector?.(".rs-slot:not([disabled]), .rs-chip") || $(target)).focus(); return; }
     busy = true; $("rsError").textContent = ""; paint();
     try {
       const r = await rs.reserve(f);
-      booked = Object.assign({ email: String(f.email).trim().toLowerCase() }, r);
-      form.hidden = true; done.hidden = false; busy = false; paint(); done.focus();
+      booked = Object.assign({ email: String(f.email).trim().toLowerCase(), name: String(f.name).trim() }, r);
+      form.hidden = true; after.hidden = true; kicker.hidden = title.hidden = lead.hidden = true; done.hidden = false; busy = false; paint(); done.focus();
     } catch (err) {
       busy = false; $("rsError").textContent = errText(err.code); paint();
       if (["slot_full", "closed", "too_soon"].includes(err.code)) loadSlots();
     }
   });
-  done.addEventListener("click", (e) => { if (e.target.id !== "rsAnother") return; booked = null; done.hidden = true; form.hidden = false; form.reset(); $("rsDate").value = today; loadSlots(); $("rsParty").focus(); });
+  done.addEventListener("click", (e) => {
+    if (e.target.id === "rsCancelThis" && booked) { cancel.open = true; $("rcCode").value = booked.code; $("rcEmail").value = booked.email; cancel.scrollIntoView({ block: "center" }); $("rcSubmit").focus(); return; }
+    if (e.target.id !== "rsAnother") return;
+    booked = null; done.hidden = true; form.hidden = false; after.hidden = false; kicker.hidden = title.hidden = lead.hidden = false; form.reset(); day = today; loadSlots(); $("rsParty").querySelector('[aria-checked="true"]')?.focus();
+  });
+  codeLink.addEventListener("click", (e) => { e.preventDefault(); cancel.open = true; cancel.scrollIntoView({ block: "center" }); $("rcCode").focus(); });
   $("rcForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const code = $("rcCode").value.trim().toUpperCase(), email = $("rcEmail").value.trim();
@@ -207,6 +317,7 @@
     try { const r = await rs.cancel(code, email); $("rcMsg").textContent = L("cancelled", { code: r.code }); loadSlots(); }
     catch (err) { $("rcMsg").textContent = errText(err.code); }
   });
+  if (location.hash === "#reserveCancel") cancel.open = true;
   new MutationObserver(() => { paint(); if (!slots.length && $("rsSlotMsg").textContent) loadSlots(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   paint(); loadSlots();
 })(typeof window !== "undefined" ? window : globalThis);

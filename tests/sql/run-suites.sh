@@ -85,6 +85,9 @@ suite full-email-fixes    tests/sql/email-fixes-behaviour.sql  full
 # 0037: production gets 0005 and 0037 together; the seed books a table BEFORE 0037 so the backlog rule is tested.
 suite prod-reservation-emails tests/sql/reservation-emails-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0036 0021 0022 0023 0005 tests/sql/reservation-emails-seed.sql 0037 0037
 suite full-reservation-emails tests/sql/reservation-emails-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 tests/sql/reservation-emails-seed.sql 0037
+# 0038: the Management "Bookings" screen (host list, close a day, manager may seat).
+suite prod-reservation-host tests/sql/reservation-host-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0036 0021 0022 0023 0005 0037 0038 0038
+suite full-reservation-host tests/sql/reservation-host-behaviour.sql  full
 suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0032
 suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
@@ -116,6 +119,18 @@ else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the reservation-email suite failed without 0037, but not for the expected reason"; fails=$((fails+1))
 fi
 rm -f "$pin"; dropdb --if-exists "$db"
+
+echo "===== pinning: without 0038 the host suite must FAIL (no Bookings screen data, managers cannot seat)"
+db=azal_suite_pin38
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0036 0021 0022 0023 0005 0037 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/reservation-host-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the host suite passed WITHOUT 0038, so it does not pin the change"; fails=$((fails+1))
+elif grep -q 'FAIL  the branch manager reads it  (got function public.azal_host_bookings' "$log"; then
+  echo "PASS  without 0038, the Bookings screen has no data door"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the host suite failed without 0038, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
 
 echo "===== pinning: without 0026 the menu repair suite must FAIL (five dishes refused at checkout)"
 db=azal_suite_pin26
