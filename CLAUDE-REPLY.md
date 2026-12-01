@@ -3766,7 +3766,7 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Also fixed:** `asap-reject-behaviour.sql` failed with `closed` whenever it was run near 23:00 Toronto (now + 90 min fell in the test branch's 00:15–00:51 closed gap). Test-only: the time now skips the gap.
 
-**Ran:** node 325/325; full `run-suites.sh` locally on PostgreSQL 16: every suite and pin PASS; browser `staff`, `kitchen-service`, `orders-paused` pass.
+**Ran:** node 325/325; full `run-suites.sh` locally on PostgreSQL 16: every suite and pin PASS; browser `staff`, `kitchen-service`, `orders-paused` pass. CI on code head `0e9df8a`: Site checks run 46573059144, all seven jobs green (sql-suites, sql-checks, browser-checks, static, edge-function, reporting, staging-flow).
 
 **NOT verified:** staging and the live kitchen screen (Muse #16), production (held for the owner's word). Not handled: Muse's secondary note that `orders.updated_at` on 810040 lags its last event.
 
