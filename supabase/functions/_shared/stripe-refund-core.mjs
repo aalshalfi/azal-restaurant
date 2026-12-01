@@ -50,7 +50,14 @@ export function createRefundHandler({ env, fetch, log = console }) {
       await rpc("azal_refund_result", { p_id: row.id, p_status: "failed", p_error: `stripe_${r.status}` + (code ? "_" + String(code).slice(0, 60) : "") });
       return "failed";
     }
-    if (body.livemode !== false) {
+    // Refuse only an explicitly live refund object. Current Stripe API versions omit the
+    // livemode field from API objects entirely (undefined here), which the old !== false
+    // check refused as well — it rejected every legitimate test refund on the sandbox
+    // account (proven live 2026-12-01: refund re_3UhhosRsTuwmeHOs0Y23v6vN succeeded in
+    // Stripe while this guard recorded live_refund_refused). The mode guarantee is the
+    // test-key gate above: a live key is refused before any call, so an object answered
+    // to a test key cannot be a live refund.
+    if (body.livemode === true) {
       await rpc("azal_refund_result", { p_id: row.id, p_status: "failed", p_refund_id: body.id, p_error: "live_refund_refused" });
       return "failed";
     }
