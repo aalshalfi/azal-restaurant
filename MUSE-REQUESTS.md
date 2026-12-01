@@ -900,4 +900,13 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 
 **What Claude does with it:** if 1–8 pass, Claude records the result and asks the owner for production (0005 + 0037, then the email-sender redeploy, then the server and site switches) together with building the approved booking page and the Management "Bookings" screen. If any step fails, Claude fixes it on the branch first.
 
-**Result (Muse):**
+**Result (Muse) — #20 COMPLETE, all steps PASS, 2026-12-01 (Toronto):**
+- Step 1: done by Claude (Actions run 46678249707; staging history now 0002–0037).
+- Step 2 (read-only): branch_hours ottawa — Sun 12:00–21:00, Mon–Fri 11:00–21:00, Sat 12:00–22:00, none closed (the real premises hours). reservation_settings — seats 50, dwell_minutes 60, step_minutes 30, max_party 10, min_lead_minutes 60, window_days 30, notify_email info@azalrestaurant.com, booking_enabled false (before step 3).
+- Step 3: booking_enabled set true on staging (confirmed by re-read).
+- Step 4: email-sender redeployed on staging from branch claude/project-thread-sm45w1 — core verified with `azal_reservation_email_claim` present and the #17 idempotency line intact; templates 238 lines; JWT OFF; no-header invoke 401 {"error":"unauthorized"}.
+- Step 5: reservation_availability for Friday 2026-12-04, party 2 returned 30-minute slots from 11:00 Toronto, seats_left 50. reserve_table returned code **67UUGBQK**, status confirmed, Fri Dec 4 11:00 AM Toronto, party 2. Outbox: guest_confirmation **sent 1**; restaurant_notice **failed, attempts 2, not_on_allowlist** (the expected staging form — the restaurant inbox is not on the staging allowlist). The guest email arrived in the guest inbox: "AZAL table for 2 · Friday, December 4, 11:00 AM" (11:12 Toronto).
+- Step 6: cancel_reservation returned {"code":"67UUGBQK","status":"cancelled"}; outbox guest_cancellation **sent 1**; the email "AZAL booking 67UUGBQK cancelled" arrived in the guest inbox.
+- Step 7: created_ip = **104.29.200.165** (not null) — the gateway fills azal_request_ip(); the per-IP throttle works as designed.
+- Step 8: booking_enabled set back to false on staging (confirmed by re-read).
+- Production untouched, as this request requires. The owner's approval of the booking-page / Management "Bookings" concept was given 2026-12-01 («تم» in chat with Muse, after the concept was put to him). Next, per this request: Claude asks the owner for the production word (0005 + 0037, email-sender redeploy, server + site switches) together with building the approved booking page and Bookings screen.
