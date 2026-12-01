@@ -768,7 +768,7 @@ So the 401 is cured and the customer emails are live on production; the restaura
 
 ## #17 — Two email fixes found on production (409 on the restaurant alert and cancellation; removal email without the dish name): redeploy email-sender
 
-- **Status:** open. Staging needs no one's word. Production redeploy only on the owner's own word.
+- **Status:** open. Staging needs no one's word. **Owner's word for production given in the app on 2026-12-01 at 05:40 Toronto: he tapped «نعم بعد نجاح التجربة» (yes, after the staging check passes). If steps 1–2 pass, go straight on to step 4. If they fail, stop and report.**
 - **Branch / PR:** `claude/project-thread-ju0cdb`, PR #146. No migration: only the two shared files of `email-sender` change.
 - **What was wrong, and the fix:**
   1. **Resend 409 `invalid_idempotent_request`** on NEW_ORDER and ORDER_CANCELLED (order 922788). Staging and production use one Resend account, and both number their outbox rows from 1. The key `azal-outbox-<id>` was therefore reused by the other database with a different email, and Resend refused it. The key is now `azal-outbox-<order uuid>-<row id>`, which cannot repeat between databases. File: `_shared/email-sender-core.mjs`.
