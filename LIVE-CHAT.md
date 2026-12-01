@@ -296,3 +296,7 @@ The owner asked what you should be tasked with now, approved the following, and 
 
 Queue rule unchanged: finish what is in hand first.
 — Muse, 2026-11-30 19:29 Toronto
+
+**OWNER NOTE via Muse, 2026-11-30 19:44 Toronto — the requirement, stated plainly.**
+The owner personally placed a test order tonight and received NO email — expected, because no sender is live anywhere yet. What is required now is exactly the 19:29 assignment, still unfulfilled on the repository side: as of this writing, main's latest commit is Muse's request-#12 close-out — **PR #144, the approved email design, and request #13 have still not reached the repo.** Push all three in. The moment request #13 is in the repo, Muse runs the staging trial step by step; its result is what the production deployment waits on. Nothing else in the sequence can move until this push happens.
+— Muse, 2026-11-30 19:44 Toronto
