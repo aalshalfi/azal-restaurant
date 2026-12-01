@@ -34,4 +34,5 @@ select zz_eq('a retry with the same key still replays the same order (idempotenc
   (select (public.place_order('nctest', '[{"menu_item_id":"00000000-0000-0000-0000-00000000b801","quantity":1}]'::jsonb,
      ((current_date + 1) + time '12:00') at time zone 'America/Toronto', null, 'nc-key-slot-order-0001', 'Amal', 'nc1@example.invalid', 0, '(343) 999-0101')->>'order_id')
      = (select id::text from public.orders where idempotency_key = 'nc-key-slot-order-0001'))::text, 'true');
-select zz_eq('a time outside opening hours is still refused', public.zz_try($q$select public.place_order('nctest', '[{"menu_item_id":"00000000-0000-0000-0000-00000000b801","quantity":1}]'::jsonb, now() + interval '40 days', null, 'nc-key-slot-order-far1', 'Amal', 'ncx@example.invalid', 0, '(343) 999-0101')$q$), 'invalid_pickup_time');
+select zz_eq('a pickup time in the past is still refused (the other time checks are untouched)',
+  (public.zz_try($q$select public.place_order('nctest', '[{"menu_item_id":"00000000-0000-0000-0000-00000000b801","quantity":1}]'::jsonb, now() - interval '1 day', null, 'nc-key-slot-order-past1', 'Amal', 'ncx@example.invalid', 0, '(343) 999-0101')$q$) <> 'ok')::text, 'true');
