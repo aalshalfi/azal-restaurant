@@ -9,7 +9,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); 
 const br = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
 const now = Date.now(), ago = (m) => new Date(now - m * 60000).toISOString();
 const O = (i, code, f, p, t, m) => ({ id: `12345678-1234-1234-1234-12345678901${i}`, order_code: code, branch_slug: "ottawa", fulfilment_status: f, payment_status: p, total_cents: t, placed_at: ago(m), scheduled_for: null, user_id: i % 2 ? "u1" : null, guest_name: i % 2 ? null : "Guest", order_items: [{ quantity: 1, item_name_en_snapshot: "Lamb Mandi" }] });
-const ORDERS = [O(0, 463585, "placed", "paid", 2824, 9), Object.assign(O(5, 640021, "placed", "paid", 7177, 4), { removal_state: "pending" }), Object.assign(O(1, 118583, "accepted", "paid", 451, 12), { ready_by: new Date(now + 8 * 60000).toISOString() }), O(2, 292898, "ready", "paid", 6667, 55), O(3, 777123, "handed_over", "paid", 6328, 90), O(4, 555111, "cancelled", "paid", 1899, 140)];
+const ORDERS = [O(0, 463585, "placed", "paid", 2824, 9), Object.assign(O(5, 640021, "placed", "paid", 7177, 4), { removal_state: "pending" }), Object.assign(O(1, 118583, "accepted", "paid", 451, 12), { ready_by: new Date(now + 8 * 60000).toISOString() }), O(2, 292898, "ready", "paid", 6667, 55), O(3, 777123, "handed_over", "paid", 6328, 90), O(4, 555111, "cancelled", "paid", 1899, 140),
+  // Owner photo 2026-11-30 18:53: an ASAP order (promised time ahead) sat under Scheduled. asap=true keeps it Active; asap=false with a later time is Scheduled.
+  Object.assign(O(6, 367532, "ready", "paid", 451, 3), { scheduled_for: new Date(now + 12 * 60000).toISOString(), asap: true }),
+  Object.assign(O(7, 900400, "placed", "paid", 2499, 2), { scheduled_for: new Date(now + 180 * 60000).toISOString(), asap: false })];
 const DETAIL = Object.assign({}, ORDERS[4], { user_id: "u1", subtotal_cents: 5900, discount_cents: 300, redeemed_points: 300, tax_rate_bps: 1300, tax_cents: 728, customer_note: null, guest_name: null,
   order_items: [{ id: "i1", quantity: 2, line_total_cents: 4998, item_name_en_snapshot: "Lamb Mandi", order_item_options: [] }, { id: "i2", quantity: 1, line_total_cents: 902, item_name_en_snapshot: "Hummus", order_item_options: [] }],
   order_events: [{ id: 1, event_type: "placed", created_at: ago(90), details: {} }, { id: 2, event_type: "accept", created_at: ago(88), details: {} }, { id: 3, event_type: "ready_by_set", created_at: ago(88), details: { minutes: 20 } }, { id: 4, event_type: "ready", created_at: ago(70), details: {} }, { id: 5, event_type: "hand_over", created_at: ago(67), details: {} }] });
@@ -17,6 +20,7 @@ const CUST = Array.from({ length: 6 }, (_, i) => ({ user_id: "u" + i, display_na
 const MENU = { categories: [{ id: "c1", slug: "rice", name_en: "Rice", sort_order: 1, active: true }, { id: "c2", slug: "drinks", name_en: "Drinks", sort_order: 2, active: true }],
   items: [["Lamb Mandi", 2499, "c1", true], ["Fahsa", 1899, "c1", false], ["Chicken Mandi", 2199, "c1", true], ["Adeni Chai", 451, "c2", true]].map(([n, p, c, a], i) => ({ id: `aaaaaaaa-0000-4000-8000-00000000000${i}`, slug: "s" + i, category_id: c, name_en: n, name_fr: n, name_ar: n, description_en: "", description_fr: "", description_ar: "", active: true, on_branch: true, price_cents: p, available: a, sold_out_until: null })) };
 
+let CONTACT = { display_name: "Omar", phone: "+16135550102", email: "omar@example.invalid", member_number: 10002 };
 async function open(w, hash = "home") {
   const p = await br.newPage({ viewport: { width: w, height: 860 } }); const urls = []; const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   p.on("request", (q) => urls.push(q.url()));
@@ -28,7 +32,7 @@ async function open(w, hash = "home") {
     if (u.includes("/rest/v1/staff_branch_access")) return r.fulfill({ json: [] });
     if (u.includes("/rest/v1/branches")) return r.fulfill({ json: [{ slug: "ottawa", name: "Ottawa", orders_paused_until: null }] });
     if (u.includes("/rest/v1/orders") && u.includes("id=eq.")) { const id = u.split("id=eq.")[1].split("&")[0]; const o = ORDERS.find((x) => x.id === id); return r.fulfill({ json: [o.order_code === 777123 ? DETAIL : Object.assign({}, DETAIL, o, { order_events: [] })] }); }
-    if (u.includes("/rpc/azal_admin_customer_contact")) return r.fulfill({ json: { display_name: "Omar", phone: "+16135550102", email: "omar@example.invalid", member_number: 10002 } });
+    if (u.includes("/rpc/azal_admin_customer_contact")) return r.fulfill({ json: CONTACT });
     if (u.includes("/rest/v1/orders")) return r.fulfill({ json: ORDERS });
     if (u.includes("/rpc/azal_admin_customer_directory_page")) return r.fulfill({ json: { rows: CUST, total: 6, limit: 50, offset: 0 } });
     if (u.includes("/rpc/azal_sales_report")) return r.fulfill({ json: { role: "admin", totals: { order_count: 14, collected_count: 11, net_collected_cents: 38420 }, rows: [{ period_start: "2026-11-30", branch_slug: "ottawa", order_count: 14, collected_count: 11, net_collected_cents: 38420 }] } });
@@ -49,7 +53,7 @@ const noScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <=
 
 { const { p, errs } = await open(390);
   const hero = await p.locator(".admin-hero").textContent();
-  ok(/Collected sales today\s*\$63\.28/.test(hero) && /6 orders today · 1 picked up · 6 Majlis members/.test(hero), "Today: the money first, then orders and members");
+  ok(/Collected sales today\s*\$63\.28/.test(hero) && /8 orders today · 1 picked up · 6 Majlis members/.test(hero), "Today: the money first, then orders and members");
   ok(await p.locator(".admin-kitchen-line").isVisible() && /Kitchen taking orders/.test(await p.locator(".admin-kitchen-line").textContent()), "Today: the kitchen line says the kitchen is taking orders, with a link to it");
   const needs = await p.locator("#adminScreen-home .admin-need").allTextContents();
   ok(needs.length === 4 && /Refund due · 555111/.test(needs[0]) && /Refund$/.test(needs[0].trim()), "Needs you: a refund still owed comes first, with its Refund action");
@@ -69,8 +73,12 @@ const noScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <=
 
 { const { p, urls } = await open(390, "orders");
   const visible = async () => p.locator("#adminScreen-orders .admin-order-row:visible").evaluateAll((x) => x.map((c) => c.dataset.orderCode));
-  ok(JSON.stringify(await visible()) === JSON.stringify(["463585", "640021", "118583", "292898"]), "Active really hides collected and cancelled orders (they showed in every tab before)");
-  ok(/Active\s*4/.test(await p.locator('[data-order-view="active"]').textContent()), "each tab says how many orders it holds");
+  ok(JSON.stringify(await visible()) === JSON.stringify(["463585", "640021", "118583", "292898", "367532"]), "Active really hides collected and cancelled orders (they showed in every tab before)");
+  ok(/Active\s*5/.test(await p.locator('[data-order-view="active"]').textContent()), "each tab says how many orders it holds");
+  ok(/Showing 5 of 5/.test(await p.locator(".admin-order-showing").textContent()), "the count line counts the open tab only, not all 8 orders");
+  await p.locator('[data-order-view="scheduled"]').click();
+  ok(JSON.stringify(await visible()) === JSON.stringify(["900400"]) && /Showing 1 of 1/.test(await p.locator(".admin-order-showing").textContent()), "Scheduled holds only the order for a later time; the ASAP one stays Active (asap flag, 0028)");
+  await p.locator('[data-order-view="active"]').click();
   const row = p.locator('.admin-order-row[data-order-code="118583"]');
   ok(/Cooking · ready/.test(await row.locator(".admin-chip").textContent()) && /\d:\d\d/.test(await row.locator(".admin-row-who").textContent()) && /\$4\.51/.test(await row.locator(".admin-row-amt").textContent()), "one line: code, a status chip, the time and the amount (the list stays contact-blind)");
   ok(/Waiting for customer/.test(await p.locator('.admin-order-row[data-order-code="640021"] .admin-chip').textContent()), "an order waiting on its customer says so");
@@ -122,6 +130,27 @@ const noScroll = (p) => p.evaluate(() => document.documentElement.scrollWidth <=
   ok(r && r.height < 80, `customers: one short line per customer (${Math.round(r && r.height)}px)`);
   await p.locator("#adminScreen-customers .admin-record[data-user-id]").nth(1).click({ position: { x: 20, y: 20 } });
   ok(/#customers\/u1$/.test(p.url()) && await p.locator(".admin-customer-detail").isVisible(), "customers: the whole line opens that customer");
+  await p.close(); }
+
+{ // Desktop concept (docs/design-concepts/2026-11-30-desktop-admin.png): items and the ready time as columns; the details keep their own column.
+  const { p } = await open(1440, "orders/777123");
+  await p.waitForSelector("#adminScreen-orders .admin-order-detail");
+  await p.locator('[data-order-view="active"]').click(); await p.waitForTimeout(100);
+  const r = p.locator('.admin-order-row[data-order-code="118583"]');
+  ok(/1× Lamb Mandi/.test(await r.locator(".admin-row-items").textContent()) && /\d:\d\d/.test(await r.locator(".admin-row-ready").textContent()), "desktop: each row names its items and its ready time");
+  const geo = await p.evaluate(() => { const d = document.querySelector("#adminScreen-orders .admin-order-detail").getBoundingClientRect(); const rows = [...document.querySelectorAll("#adminScreen-orders .admin-order-row:not([hidden])")].map((x) => x.getBoundingClientRect());
+    return { w: Math.round(d.width), right: Math.max(...rows.map((x) => x.right)), left: d.left, tall: Math.max(...rows.map((x) => x.height)) }; });
+  ok(geo.w >= 400 && geo.right <= geo.left && geo.tall < 64, `desktop: the details are a ${geo.w}px column beside the rows, and no row wraps (${Math.round(geo.tall)}px)`);
+  if (process.env.ADMIN_SHOT) await p.screenshot({ path: process.env.ADMIN_SHOT });
+  ok(await noScroll(p), "1440: no horizontal scroll");
+  await p.close(); }
+
+{ CONTACT = { display_name: null, phone: null, email: "livecheck@example.invalid", member_number: 10064 };
+  const { p } = await open(1280, "orders/777123");
+  await p.waitForSelector("#adminScreen-orders .admin-detail-who");
+  const who = await p.locator("#adminScreen-orders .admin-detail-who").textContent();
+  ok(/^Customer: #10064 · livecheck@example\.invalid · /.test(who) && !who.includes("—"), "a member without a name or phone: no dashes for the empty fields (" + who + ")");
+  CONTACT = { display_name: "Omar", phone: "+16135550102", email: "omar@example.invalid", member_number: 10002 };
   await p.close(); }
 
 for (const w of [320, 1280]) { const { p } = await open(w);

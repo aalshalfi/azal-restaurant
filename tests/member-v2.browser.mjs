@@ -24,7 +24,7 @@ async function member({ w = 390, lang = "en", live = true, rpc404 = false, offer
     const u = decodeURIComponent(r.request().url()); let body = null; try { body = r.request().postDataJSON(); } catch {} sent.push({ u, body });
     if (u.includes("/rest/v1/orders?select=id,order_code,placed_at")) return r.fulfill({ json: [
       ...(live ? [{ id: LIVE, order_code: 762593, placed_at: "2026-11-30T20:50:00Z", pickup_slot: null, fulfilment_status: "accepted", payment_status: "paid", total_cents: 451, order_items: [{ quantity: 1, item_name_en_snapshot: "Adeni Chai" }] }] : []),
-      { id: DONE, order_code: 123456, placed_at: "2026-11-25T17:00:00Z", pickup_slot: "2026-11-25T17:30:00Z", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 6325, order_items: [{ quantity: 2, item_name_en_snapshot: "Lamb Mandi" }, { quantity: 1, item_name_en_snapshot: "Old bread" }] },
+      { id: DONE, order_code: 123456, placed_at: "2026-11-25T17:00:00Z", pickup_slot: "2026-11-25T17:30:00Z", fulfilment_status: "handed_over", payment_status: "paid", total_cents: 6325, order_items: [{ menu_item_id: dishId(MANDI), quantity: 2, item_name_en_snapshot: "Lamb Mandi" }, { quantity: 1, item_name_en_snapshot: "Old bread" }] },
       { id: OLD, order_code: 117930, placed_at: "2026-11-18T17:00:00Z", pickup_slot: null, fulfilment_status: "cancelled", payment_status: "refunded", total_cents: 902, order_items: [{ quantity: 1, item_name_en_snapshot: "Hummus" }] }] });
     if (u.endsWith("/rpc/azal_order_track")) return r.fulfill({ json: { order_code: 762593, status: st.status, payment_status: "paid", placed_at: "2026-11-30T20:50:00Z", accepted_at: "2026-11-30T20:52:00Z", ready_by: "2026-11-30T21:12:00Z", items: [{ name_en: "Adeni Chai", quantity: 1, line_total_cents: 399 }], subtotal_cents: 399, tax_cents: 52, total_cents: 451 } });
     if (u.endsWith("/rpc/azal_reorder_lines")) { if (rpc404) return r.fulfill({ status: 404, json: { code: "PGRST202" } });
@@ -124,6 +124,27 @@ for (const [lang, w] of [["ar", 320], ["fr", 390], ["en", 1280]]) {
   const desk = w >= 900 ? await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); return r(".mj-points").left > r("#mjLive").right && r(".mh-orders-block").left < r(".mj-points").left; }) : true;
   ok(fit && desk, `${lang} @${w}: fits${w >= 900 ? "; desktop: live order and orders on the left, points on the right" : ""}`);
   await p.screenshot({ path: `/tmp/member-v2-${lang}-${w}.png`, fullPage: true });
+  await p.close(); }
+
+{ // Desktop concept (docs/design-concepts/2026-11-30-desktop-member.png).
+  const { p, sent } = await member({ w: 1440, live: false });
+  await p.waitForSelector(".mj-usual");
+  const geo = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { side: r("#mjSide"), pts: r(".mj-points"), panel: r("#profilePanel"), orders: r(".mh-orders-block"), usuals: r(".mj-usuals"), rows: [...document.querySelectorAll(".mh-order")].map((x) => x.getBoundingClientRect().height) }; });
+  ok(geo.usuals.top < geo.orders.top && geo.usuals.right < geo.side.left, "desktop: your usuals come first, left of the side column");
+  ok(/Lamb Mandi/.test(await p.locator(".mj-usual").first().textContent()) && /Ordered once/.test(await p.locator(".mj-usual").first().textContent()), "desktop: a usual names the dish and how often it was collected");
+  ok(geo.panel.top > geo.pts.top && geo.panel.left >= geo.side.left - 1 && await p.locator("#profilePanel").isVisible() && await p.locator("#profileClose").count() === 0, "desktop: details, offers and the card stay open in the right column, under the points, with no close button");
+  ok(await p.locator("#profilePanel #pfOffersEmail").count() === 1 && await p.locator("#profilePanel .mcard-panel").count() === 1, "desktop: the offers switches and the membership card are in that column");
+  ok(Math.max(...geo.rows) < 64, `desktop: each past order is one table line (${Math.round(Math.max(...geo.rows))}px)`);
+  ok(/is-void/.test(await p.locator(".mh-order", { hasText: "117930" }).getAttribute("class")), "desktop: a cancelled order is marked to show faded");
+  await p.screenshot({ path: "/tmp/member-desktop-1440.png", fullPage: true });
+  await p.click("header .majlis-quick"); await p.waitForTimeout(100);
+  ok(await p.locator("#profilePanel").isVisible(), "desktop: the profile icon brings the column into view; it does not hide it");
+  await p.locator(".mj-usual-add").first().click(); await p.waitForTimeout(150);
+  ok(/Lamb Mandi/.test(await p.locator("#cartItems").textContent()), "desktop: + adds the usual to the order");
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "1440: no horizontal scroll");
+  await p.setViewportSize({ width: 390, height: 900 }); await p.waitForTimeout(150);
+  ok(await p.locator("#profilePanel").isHidden() && await p.locator(".mj-usuals").isHidden(), "phone width: the column goes back behind the icon and the usuals hide (phone concept unchanged)");
   await p.close(); }
 
 // After paying as a guest: the join card (concept member-v2-join).

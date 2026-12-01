@@ -41,7 +41,7 @@
           (async () => {
             // Newest column first (0025 cancel_reason, 0012 rejection_reason); an older server answers 400 and we step back.
             for (const extra of [",rejection_reason,cancel_reason", ",rejection_reason", ""]) {
-              try { return await get("/rest/v1/orders?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents" + extra + ",order_items(quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
+              try { return await get("/rest/v1/orders?select=id,order_code,placed_at,pickup_slot,fulfilment_status,payment_status,total_cents" + extra + ",order_items(menu_item_id,quantity,item_name_en_snapshot,item_name_fr_snapshot)" +
                 "&user_id=eq." + u + "&order=placed_at.desc&limit=20", s.access_token); }
               catch (e) { if (e.status !== 400 || extra === "") throw e; }
             }
@@ -129,7 +129,7 @@
   if (!h.enabled || !card) return;
 
   const S = {
-    en: { pointsDetails: "Details", again: "Order again", againBusy: "Adding…", againDone: "In your order", againFail: "We couldn’t add this order. Try again.", againNone: "None of these dishes are on today’s menu.", myOrders: "My orders", orders: "Your orders", none: "No orders yet. Your pickups will appear here.", points: "Your points", noPoints: "No points yet. Points are added when a paid order is collected.",
+    en: { usuals: "Your usuals", usualTimes: "Ordered {n} times", usualOnce: "Ordered once", usualAdd: "Add {dish} to your order", pointsDetails: "Details", again: "Order again", againBusy: "Adding…", againDone: "In your order", againFail: "We couldn’t add this order. Try again.", againNone: "None of these dishes are on today’s menu.", myOrders: "My orders", orders: "Your orders", none: "No orders yet. Your pickups will appear here.", points: "Your points", noPoints: "No points yet. Points are added when a paid order is collected.",
       total: "Balance: {n} points", code: "Code {code}", pickup: "Pickup {time}", more: "and {n} more",
       st_placed: "Received", st_accepted: "Accepted", st_preparing: "Preparing", st_ready: "Ready for pickup", st_handed_over: "Collected", st_cancelled: "Cancelled", notYet: "not yet", st_rejected: "Rejected by the kitchen", rejectionReason: "Reason: {reason}", rejectionPaid: "This rejection does not refund your payment automatically; a refund is handled separately.", t_rejected: "Rejected by the kitchen",
       pay_unpaid: "Not paid", pay_paid: "Paid", pay_refunded: "Refunded", pay_voided: "Voided",
@@ -139,7 +139,7 @@
       details: "Order details", hide: "Hide details", each: "{price} each", subtotal: "Subtotal", pointsLine: "Majlis points ({n})", hst: "HST ({rate}%)", grand: "Total",
       pickupAt: "Pickup: {time}", phoneLine: "Mobile for this order: {phone}", note: "Your note: {note}", timeline: "What happened", t_placed: "Received", t_paid: "Paid", t_accepted: "Accepted", t_preparing: "Preparing", t_ready: "Ready", t_handed_over: "Collected", t_cancelled: "Cancelled",
       loading: "Loading…", checked: "Checked at {time}. Close and reopen to check again.", detailError: "We couldn’t load this order. Try again." },
-    fr: { pointsDetails: "Détails", again: "Commander de nouveau", againBusy: "Ajout…", againDone: "Dans votre commande", againFail: "Impossible d’ajouter cette commande. Réessayez.", againNone: "Aucun de ces plats n’est au menu aujourd’hui.", myOrders: "Mes commandes", orders: "Vos commandes", none: "Aucune commande pour l’instant. Vos retraits apparaîtront ici.", points: "Vos points", noPoints: "Pas encore de points. Ils sont ajoutés quand une commande payée est récupérée.",
+    fr: { usuals: "Vos habitudes", usualTimes: "Commandé {n} fois", usualOnce: "Commandé une fois", usualAdd: "Ajouter {dish} à votre commande", pointsDetails: "Détails", again: "Commander de nouveau", againBusy: "Ajout…", againDone: "Dans votre commande", againFail: "Impossible d’ajouter cette commande. Réessayez.", againNone: "Aucun de ces plats n’est au menu aujourd’hui.", myOrders: "Mes commandes", orders: "Vos commandes", none: "Aucune commande pour l’instant. Vos retraits apparaîtront ici.", points: "Vos points", noPoints: "Pas encore de points. Ils sont ajoutés quand une commande payée est récupérée.",
       total: "Solde : {n} points", code: "Code {code}", pickup: "Retrait {time}", more: "et {n} de plus",
       st_placed: "Reçue", st_accepted: "Acceptée", st_preparing: "En préparation", st_ready: "Prête à emporter", st_handed_over: "Récupérée", st_cancelled: "Annulée", notYet: "pas encore", st_rejected: "Refusée par la cuisine",       rejectionReason: "Motif : {reason}", rejectionPaid: "Ce refus ne rembourse pas automatiquement votre paiement\u00a0; le remboursement est traité séparément.", t_rejected: "Refusée par la cuisine",
       pay_unpaid: "Non payée", pay_paid: "Payée", pay_refunded: "Remboursée", pay_voided: "Annulée",
@@ -149,7 +149,7 @@
       details: "Détails de la commande", hide: "Masquer les détails", each: "{price} chacun", subtotal: "Sous-total", pointsLine: "Points Majlis ({n})", hst: "TVH ({rate}\u00a0%)", grand: "Total",
       pickupAt: "Retrait\u00a0: {time}", phoneLine: "Cellulaire pour cette commande\u00a0: {phone}", note: "Votre note\u00a0: {note}", timeline: "Déroulement", t_placed: "Reçue", t_paid: "Payée", t_accepted: "Acceptée", t_preparing: "En préparation", t_ready: "Prête", t_handed_over: "Récupérée", t_cancelled: "Annulée",
       loading: "Chargement…", checked: "Vérifié à {time}. Fermez et rouvrez pour vérifier de nouveau.", detailError: "Impossible de charger cette commande. Réessayez." },
-    ar: { pointsDetails: "التفاصيل", again: "اطلب مرة أخرى", againBusy: "نضيفه…", againDone: "في طلبك", againFail: "تعذّرت إضافة هذا الطلب. حاول مرة أخرى.", againNone: "لا شيء من هذه الأطباق في منيو اليوم.", myOrders: "طلباتي", orders: "طلباتك", none: "لا طلبات بعد. ستظهر هنا طلباتك للاستلام.", points: "نقاطك", noPoints: "لا نقاط بعد. تُضاف النقاط عند استلام طلب مدفوع.",
+    ar: { usuals: "طلباتك المعتادة", usualTimes: "طلبته {n} مرات", usualOnce: "طلبته مرة واحدة", usualAdd: "أضف {dish} إلى طلبك", pointsDetails: "التفاصيل", again: "اطلب مرة أخرى", againBusy: "نضيفه…", againDone: "في طلبك", againFail: "تعذّرت إضافة هذا الطلب. حاول مرة أخرى.", againNone: "لا شيء من هذه الأطباق في منيو اليوم.", myOrders: "طلباتي", orders: "طلباتك", none: "لا طلبات بعد. ستظهر هنا طلباتك للاستلام.", points: "نقاطك", noPoints: "لا نقاط بعد. تُضاف النقاط عند استلام طلب مدفوع.",
       total: "الرصيد: {n} نقطة", code: "الرمز {code}", pickup: "الاستلام {time}", more: "و{n} أخرى",
       st_placed: "وصلنا طلبك", st_accepted: "قُبل", st_preparing: "قيد التحضير", st_ready: "جاهز للاستلام", st_handed_over: "تم الاستلام", st_cancelled: "أُلغي", notYet: "لم يحدث بعد", st_rejected: "اعتذر المطبخ عن الطلب", rejectionReason: "السبب: {reason}", rejectionPaid: "هذا الرفض لا يُعيد مبلغك تلقائياً؛ يُعالَج الاسترداد بشكل منفصل.", t_rejected: "اعتذر المطبخ عن الطلب",
       pay_unpaid: "غير مدفوع", pay_paid: "مدفوع", pay_refunded: "مُسترد", pay_voided: "مُلغى",
@@ -292,6 +292,37 @@
     const r = root.AZAL_REORDER(lines);
     again.set(id, r && r.added && r.added.length ? "done" : "none"); paint();
   }
+  // Desktop concept (docs/design-concepts/2026-11-30-desktop-member.png): the three dishes this member collects most,
+  // each with one tap to add it to the order. Today's menu decides name, price, photo and whether it can be added.
+  function usuals() {
+    const menu = (root.AZAL_MENU && Array.isArray(root.AZAL_MENU.items)) ? root.AZAL_MENU.items : [];
+    const seen = new Map();
+    const snap = new Map();
+    for (const r of data.orders) {
+      if (r.fulfilment_status !== "handed_over" || r.payment_status !== "paid") continue;
+      const ids = new Set();
+      for (const i of r.order_items || []) if (i.menu_item_id) { ids.add(String(i.menu_item_id)); if (!snap.has(String(i.menu_item_id))) snap.set(String(i.menu_item_id), i); }
+      for (const id of ids) seen.set(id, (seen.get(id) || 0) + 1);
+    }
+    // Until today's menu has loaded, the names come from the orders themselves; once it has, a dish no longer on it is left out.
+    const top = [...seen].map(([id, n]) => { const i = snap.get(id); return { id, n, dish: menu.find((m) => String(m.id) === id) || (menu.length ? null : { name: i.item_name_en_snapshot, i18n: { fr: { name: i.item_name_fr_snapshot || i.item_name_en_snapshot } } }) }; })
+      .filter((x) => x.dish && x.dish.available !== false).sort((a, b) => b.n - a.n).slice(0, 3);
+    if (!top.length) return null;
+    const wrap = el("section", "mh-block mj-usuals"); wrap.append(el("h2", null, L("usuals")));
+    const ul = el("ul", "mj-usual-list");
+    for (const { id, n, dish } of top) {
+      const name = (dish.i18n && dish.i18n[lang()] && dish.i18n[lang()].name) || dish.name;
+      const li = el("li", "mj-usual");
+      const ph = el("div", "mj-usual-ph");
+      if (dish.image) { const img = el("img"); img.src = dish.image; img.alt = ""; img.loading = "lazy"; ph.append(img); }
+      const tx = el("div", "mj-usual-tx"); tx.append(el("b", null, name), el("small", null, (n === 1 ? L("usualOnce") : L("usualTimes", { n })) + (Number.isInteger(dish.priceCents) ? " · " + money(dish.priceCents) : "")));
+      const add = el("button", "mj-usual-add", "+"); add.type = "button"; add.setAttribute("aria-label", L("usualAdd", { dish: name }));
+      add.addEventListener("click", () => { if (typeof root.AZAL_REORDER === "function") root.AZAL_REORDER([{ menu_item_id: id, quantity: 1, name_en: dish.name, name_fr: dish.i18n && dish.i18n.fr && dish.i18n.fr.name, name_ar: dish.i18n && dish.i18n.ar && dish.i18n.ar.name, options: [] }]); });
+      li.append(ph, tx, add); ul.append(li);
+    }
+    wrap.append(ul);
+    return wrap;
+  }
   function paint() {
     if (!data && !failed) { box.hidden = true; box.replaceChildren(); setLive(null); attach(); return; }
     box.hidden = false;
@@ -305,7 +336,7 @@
     else {
       const ul = el("ul", "mh-orders");
       for (const r of list) {
-        const li = el("li", "mh-order");
+        const li = el("li", "mh-order" + (r.fulfilment_status === "cancelled" || r.rejection_reason ? " is-void" : ""));
         const top = el("div", "mh-top");
         top.append(el("strong", "mh-code", L("code", { code: code(r) })), el("span", "mh-total", money(r.total_cents)));
         const items = (r.order_items || []).map((i) => i.quantity + "× " + (lang() === "fr" ? i.item_name_fr_snapshot || i.item_name_en_snapshot : i.item_name_en_snapshot));
@@ -342,6 +373,7 @@
       o.append(ul);
     }
     const parts = [o];
+    const u = !live && usuals(); if (u) parts.unshift(u);
     // No points card on the page (it needs a signed-in profile): the points stay in this section, as before.
     if (!cardHere) {
       const p = el("div", "mh-block"); p.append(el("h2", null, L("points")));
@@ -355,6 +387,8 @@
     if (focused) { const f = document.getElementById(focused); if (f) f.focus(); }
   }
   document.addEventListener("azal:card-painted", () => attach());
+  // The menu loads on its own clock; repaint once it has, so the usuals carry today's price and photo.
+  { let tries = 0; const wait = () => { if (root.AZAL_MENU && root.AZAL_MENU.items && root.AZAL_MENU.items.length) { if (data) paint(); return; } if (++tries < 40) setTimeout(wait, 250); }; setTimeout(wait, 250); }
   document.addEventListener("click", (e) => {
     if (!e.target || e.target.id !== "mjPtsToggle") return;
     ptsOpen = !ptsOpen; attach(); document.getElementById("mjPtsToggle")?.focus();
