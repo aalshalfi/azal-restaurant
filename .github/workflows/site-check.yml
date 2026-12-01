@@ -53,17 +53,20 @@ jobs:
                       raise SystemExit(f"{page_name}: missing shared site hook: {token}")
 
           menu = Path("menu.html").read_text(encoding="utf-8")
+          # Full menu (owner-approved concept 2026-12-01): search, the section bar the script fills from the menu, the dish list.
+          # The mood guide (Sufra compass) left the page with the sample menu's categories.
           required_menu = (
-              'id="sufraCompass"',
-              'id="sufraStatus"',
-              'data-sufra-category="Traditional"',
-              'data-sufra-category="Rice"',
-              'data-sufra-category="Sides"',
-              'data-i18n-aria-label="sufraGroup"',
+              'id="menuSearch"',
+              'id="categoryTabs"',
+              'data-i18n-aria-label="menuSectionsLabel"',
+              'id="productGrid"',
+              'id="menuHours"',
           )
           for token in required_menu:
               if token not in menu:
-                  raise SystemExit(f"Missing Menu Sufra hook: {token}")
+                  raise SystemExit(f"Missing Menu hook: {token}")
+          if 'id="sufraCompass"' in menu:
+              raise SystemExit("The retired mood guide is back on the menu page")
 
           member = Path("member.html").read_text(encoding="utf-8")
           # Owner 21:30/21:31: before sign-ups open the page shows one honest state, no points/membership shells, no dead buttons.
@@ -87,7 +90,7 @@ jobs:
               if js.count(token) < 2:
                   raise SystemExit(f"Expected EN and FR translations for {token}")
 
-          print("Four page IDs, shared navigation, Sufra controls, and bilingual member hooks passed.")
+          print("Four page IDs, shared navigation, menu hooks, and bilingual member hooks passed.")
           PY
 
   # Lead 22:05 (ChatGPT finding on #45): the tests/*.browser.mjs suites ran nowhere in CI, so browser evidence was only
