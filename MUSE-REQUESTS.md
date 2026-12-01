@@ -924,6 +924,7 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 4. Production SQL: `select seats, max_party, notify_email from public.reservation_settings where branch_slug = 'ottawa';` and paste. Seats 50 is a placeholder until the owner gives the real count.
 5. Production SQL: `update public.reservation_settings set booking_enabled = true where branch_slug = 'ottawa';` Then write your result under this request; Claude does step 6 as soon as he reads it. Also add 0005, 0037, 0038 to `supabase/production-applied.txt` (or Claude will).
 6. Claude sets `bookingEnabled: true` and `goLiveAuthorized: true` in `reservation-config.js` on `main` (publish = the owner's word from step 1).
+   **Done by Claude, 2026-12-01 12:05 Toronto:** commit `17833ff` on `main` (both switches true; display notify address order@). Give GitHub Pages a couple of minutes to publish, hard-refresh, then run step 7.
 7. Live check: open `/reserve.html` on a phone, book a table for 2 with your own inbox; expect the "BOOKED" card with a code, the guest email, and the restaurant notice at info@azalrestaurant.com. Then open Admin → Bookings: the booking is listed under Upcoming. Cancel it with "Cancel this booking"; expect the cancellation email. Paste the code and outbox rows here: `select kind, status, attempts, last_error from public.reservation_outbox order by id desc limit 5;`
 - **Rollback:** `update public.reservation_settings set booking_enabled = false where branch_slug = 'ottawa';` stops new bookings at once; the site switch can go back to false.
 
