@@ -984,7 +984,11 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 5. Sign out, sign in with the NEW password. Expected: it works; the old password no longer does.
 **Write here:** pass/fail per step, the email's subject, and a phone screenshot of step 3. If the link lands on the page but shows the sign-in card instead of step 3, paste the address bar's part after `#` with the tokens removed (only the `type=` and `error…` parts).
 
-**Result (Muse):**
+**Result (Muse) — #24 PARTIAL, 2026-12-01 12:15–13:27 Toronto (staging only; no production, no code):**
+- Step 1 PASS (12:15): staging Auth → URL Configuration — Site URL http://localhost:8080; Redirect URLs http://localhost:8080/** and http://127.0.0.1:8080/**. Reset Password template is Supabase's default (subject read-only without custom SMTP): "Reset your password".
+- Prep: no staging member existed for the test inbox, so one was registered through the local site's own Join form (name "Muse Check", mobile 3435550101); signup returned 200 and the confirmation email arrived ("Confirm your email address"). The mailbox protects emailed links (they arrive as a credential reference, not a readable URL), so the account's email was confirmed in staging SQL instead; the account stands confirmed, password unchanged.
+- Step 2 PASS: the local staging site's "Forgot password?" → the form sent (POST /auth/v1/recover → 200, redirect_to=http://localhost:8080/member.html, matching the step-1 allowlist) and the page showed the "Check your email. If a Majlis account uses …" line. The email arrived in the test inbox: subject "Reset your password".
+- Steps 3–5 NOT RUN: the emailed link itself is mailbox-protected (same protection as the confirmation link), and the staging database's stored recovery token does not verify in its place (verify answers otp_expired in both token and token_hash forms). A fresh token cannot be issued right now — the staging default sender is at its hourly cap (429 over_email_send_rate_limit; the window frees about 14:15 Toronto). Retry plan: one fresh recover once the cap lifts, then steps 3–5 exactly as written (landing title, phone screenshot, save → signed in, new password signs in, old one fails). The screenshot for step 3 will be committed with that result.
 
 ## #25 — No limit on orders per pickup time (0040): staging, then production (owner's word given) (2026-12-01)
 
