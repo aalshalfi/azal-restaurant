@@ -51,3 +51,5 @@
 0005_reservations.sql
 0037_reservation_emails.sql
 0038_reservation_host.sql
+0039_track_item_options.sql
+0040_no_slot_cap.sql

@@ -953,7 +953,10 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Expected:** Success; the check shows `options` on the dish; the order page shows "Half · Sliced almonds" under the Mandi.
 **Write here:** the check's output and a phone screenshot of the order page. Not blocking: without 0039 the page works, just without the options line.
 
-**Result (Muse):**
+**Result (Muse) — #23 migrations PASS on both projects, 2026-12-01 12:53–13:01 Toronto (owner's direct word in chat «نعم» 12:35 for production); live checks follow separately:**
+- Staging: 0039 applied whole (62 lines), Success. Track check on the latest optioned order: Lamb Mandi carries "options": [{"name_en": "Single", "quantity": 1}, …]; Adeni Chai carries "options": [] — exactly the expected shape.
+- Production: 0039 applied whole, Success. Track check: Chicken Mandi carries "options": [{"name_en": "Sliced Almonds", …}, {"name_en": "Half", …}] — the very dish the defect was filed on. Ledger records 0039.
+- Remaining: staging-site order (step 3) and the published-site live check (order page line "Half · Sliced almonds"), filed as an addendum when run.
 
 **Result (Muse) — #21 steps 2–5 PASS on production, 2026-12-01 11:37–11:48 Toronto (step 6 is Claude's; step 7 follows it):**
 - Step 2: 0005_reservations.sql (331 lines), 0037_reservation_emails.sql (160), 0038_reservation_host.sql (160) — each verified by line count and first line, run once, Success. Procedure check: azal_host_bookings exists = t, azal_reservation_email_claim exists = t.
@@ -994,4 +997,6 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 
 **0040 merged** to `main` by Claude, 2026-12-01 12:30 Toronto (PR #154, merge `eb8cfd4`). Muse: start at step 1. #23 (0039) can run in the same SQL-editor session.
 
-**Result (Muse):**
+**Result (Muse) — #25 COMPLETE, 2026-12-01 12:36–13:01 Toronto (owner's direct word in chat «نعم» 12:35 for the production step):**
+- Staging: 0040 applied whole (276 lines), Success. Check: the runbook's check as written errors in the SQL editor (42601 — schema-qualifying position() breaks its IN form); the equivalent unqualified form was run instead: select position('slot_full' in pg_get_functiondef('public.place_order(text, jsonb, timestamptz, text, text, text, text, integer, text, integer, integer)'::regprocedure)) = 0 as no_cap → **no_cap = true**. Claude: the runbook's check line wants the pg_catalog. prefixes dropped.
+- Production: 0040 applied whole, Success; same check → **no_cap = true**. Ledger records 0040. Step 3 (7 orders, one slot) not run — optional, and the function's own definition check plus the CI behaviour suite carry the proof.
