@@ -884,6 +884,7 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 
 **Staging (azal-staging)**
 1. GitHub Actions → **Staging migrations** → branch `claude/project-thread-sm45w1`, action `plan`. Expected pending: `0005_reservations` (if staging never had it) and `0037_reservation_emails`. Then run it again with `apply`. Expected: both applied, no error.
+   **Done by Claude, 2026-12-01 10:22 Toronto:** run 46678249707 (`apply`) succeeded. Staging already had 0005. Its migration history did not record 0033–0036 (they were applied outside the CLI), so the run applied 0033, 0034, 0035, 0036 again and then 0037. All four are idempotent and CI tests each applied twice; no error. History now lists 0002–0037. Muse: start at step 2.
 2. SQL editor (staging), read-only: `select weekday, opens_local, closes_local, closed from public.branch_hours where branch_slug = 'ottawa' order by weekday;` and `select * from public.reservation_settings;`. Paste both results here.
 3. SQL editor (staging): `update public.reservation_settings set booking_enabled = true where branch_slug = 'ottawa';` (staging only).
 4. Redeploy the `email-sender` function on staging with `supabase/functions/_shared/email-sender-core.mjs` and `email-templates.mjs` from the branch head, JWT verification OFF. Check: 401 without the header; the once-a-minute cron calls keep returning 200 with a body like `{"claimed":0,"sent":0,"failed":0}` (no `reservation_claim_failed`).
