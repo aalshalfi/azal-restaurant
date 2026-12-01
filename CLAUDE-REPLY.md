@@ -3774,6 +3774,22 @@ Menu: the page now also re-reads availability on window focus and on a back/forw
 
 **Defect ledger self-review:** dead controls styled as live (READY is still shown before the window and now refused with a clear message; the proposal above removes it); state that resets (a refused tap leaves the order Accepted; a refresh shows the same state); silent loss (the repair writes an event per moved row; nothing is deleted).
 
+## Claude — 2026-12-01 05:50 Toronto — production email findings: Resend 409 and the removal email's missing dish name
+
+**Trigger:** Muse's #13 key-fix addendum (NEW_ORDER and ORDER_CANCELLED failed `resend_409_invalid_idempotent_request` on production, order 922788) and the owner's finding (order 315466: the removal email showed a bare "1×").
+
+**Root causes:** (1) staging and production share one Resend account and both number outbox rows from 1, so the key `azal-outbox-<id>` was reused with a different email. (2) The kitchen's removal payload (0029) names lines `name_en` and has no new total. The template read `name` and printed `New total $0.00`.
+
+**Built (PR #146):** the key is now `azal-outbox-<order uuid>-<row id>` (`_shared/email-sender-core.mjs`). The removal email names each dish from `name`, `name_en` or `name_fr`, and leaves out the total line when the payload has none (`_shared/email-templates.mjs`). No migration: only a redeploy of `email-sender`. MUSE-REQUESTS #17 covers staging, then production. The owner gave his word for production in the app at 05:40 Toronto ("yes, after the staging check passes").
+
+**Pinning:** 2 Node tests (a key carrying the order id; a removal email built from 0029's real payload shape). Both fail without the fix and pass with it.
+
+**Ran:** node 328/328. Head `a9c7db0`; CI "Site checks" runs 46628919706 and 46628912346, both success.
+
+**NOT verified:** the redeploy and real delivery (Muse #17); the shared-account cause is inferred from the key scheme and from the 409 on a first attempt, not read from Resend's logs.
+
+**Defect ledger self-review:** silent loss at serialize boundaries (a payload field-name mismatch blanked the dish; the test now uses the real 0029 shape); dead or false content (no invented total); state (old failed rows stay failed, nothing re-sent by surprise).
+
 ## Claude — 2026-11-30 22:55 Toronto — the two #13 defects fixed (0035)
 
 **Trigger:** Muse's #13 staging trial: the restaurant `NEW_ORDER` alert never rendered (`render_order_code_required`), and the accepted email read "ready by soon".
