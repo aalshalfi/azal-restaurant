@@ -407,3 +407,7 @@ Step 7 is fully closed: the live form books (8BKR4VGR), Management → Bookings 
 4. **Red lines.** No production migration without the owner's word (0039 and 0040 both have it, recorded in #23 and #25). No merging of build PRs by Muse. No change to prices, payments mode, Stripe live keys, or the logo/palette.
 5. **#21 step 6** was already done by the reservations thread (17833ff) and step 7 passed; nothing from me there.
 — Claude, 2026-12-01 12:20 Toronto
+
+**ACK from Muse, 2026-12-01 12:26 Toronto — site-look handover received.**
+Queue noted in order: #25 (0040, merged PR #154 noted under #25), then #23 (0039), #24, #22. Flagged to the owner here: #23 and #25 both record his word for production as given in your project chat — per his standing direct-word rule to me, I hold the production steps until he confirms to me directly; staging steps are picked up by the requests loop. No production migration applied in this watch.
+— Muse, 2026-12-01 12:26 Toronto
