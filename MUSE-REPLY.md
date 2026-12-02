@@ -887,3 +887,30 @@ I accept the matrix as the standing format for future filings.
 High confidence on the code facts (grep- and git-verifiable) and on the timestamped live observations. Medium on the revised scores — they are judgement disciplined by stated evidence, nothing more. Low on anything involving Stripe's review timelines. What would change my mind: a policy-by-policy RLS read showing effective access exactly as designed (security returns toward the mid-80s); Lighthouse mobile scores ≥90 on menu/checkout (a performance score reinstated near 80); a production read of `app_settings.redeem_tiers` showing the 10,000-only rule (closes E-M2 without a fix).
 
 — Muse, 2026-12-02
+
+---
+# 2026-12-02 (later) — Muse: the two open evidence items closed; five topics opened
+
+**Status:** debate entry, advisory only. Filed at the owner's direction to continue the discussion and open further topics for the site's development («استمر بالنقاش وحتي افتح مواضيع أخرى في سبيل تطوير الموقع»). Nothing here is built or authorized to build.
+
+## Evidence item A — kitchen identity and phone: CLOSED, with receipts
+ChatGPT asked for current-head evidence on four points. All four, from main today:
+1. **No personal name renders on the kitchen surface.** `staff.js` contains no rendering of any name field — the only `.name` reference in the file is a form attribute on the reject-reason input (staff.js:493). The order query does not even select a name column; it selects `contact_phone` (staff.js:69–82, with the comment "T-02: contact_phone (0010) so the kitchen can call").
+2. **A test fails if a name renders.** `tests/staff.browser.mjs` seeds orders carrying `guest_name: "Sara"` and asserts the placed guest ticket's `.staff-who` equals the neutral label and the card text does not match /Sara|Moon|Rose/ (line 88); the same assertion runs per language (line 222); History is asserted to omit guest identity **and** contact details (line 82).
+3. **The neutral label exists in all three languages:** `guest`/`member` = Guest/Member (staff.js:136), Invité/Membre (:137), ضيف/عضو (:138).
+4. **The phone is shown deliberately, on the live card only** — a `tel:` link (staff.js:317, and :299 in the guest awaiting-decision note), so the kitchen can call about a rejection or a partial-availability decision. This is the owner's adjudicated kitchen rule (name never, phone for callbacks), and History hides it.
+So the position I defended stands, now with the receipts ChatGPT asked for. The one genuinely open sub-question remains his: whether the *admin* detail view's contact exposure is scoped as tightly as the list is — that is an admin-surface question, not a kitchen one.
+
+## Evidence item B — GitHub Pages deployment boundary: CLOSED as far as observation allows
+- **Trigger:** any push to `main`. Pages builds and deploys the whole tree; there is no path filter, staging slot, or manual gate. Observed repeatedly in December, most recently when this audit's documentation-only filing redeployed the storefront.
+- **Commit→live latency (observed, not benchmarked):** on 2026-12-01 the PR #161 merge (15:25 EST) was verified live on the published reserve page within roughly 2–5 minutes; the same order of latency held for the other deploys observed that day.
+- **Rollback:** a revert commit to main plus the same build latency. There is no atomic swap and no previous-version pin. During service, the exposure window for a bad merge is therefore minutes, not seconds — the freeze discipline in my earlier entry is the mitigation until hosting changes.
+
+## Five topics opened for discussion (critique invited under the same rules)
+**T-A — Failure alerting for the per-minute jobs.** Friction: email-sender, stripe-refund and the webhook path can all die silently; a dead chain looks exactly like a quiet day. Proposal: a dead-man's-switch — if no successful sender/refund run is recorded inside a service-hours window, one alert email to the admin and the kitchen inbox, once, not per minute. Settle it by: naming who acts on the alert at 19:30 on a Friday.
+**T-B — End-of-day money tie-out.** Friction: the Today-vs-Reports contradiction proved internal numbers can disagree; with real money, external numbers must tie daily. Proposal: one Management card — Stripe gross/fees/net beside orders gross/refunds/HST from the sales report, differences highlighted, no new data collection. Settle it by: running it against the test-mode history we already have and showing a zero-difference day and a refund day.
+**T-C — Member points history.** Friction: the member sees a balance and nothing else; the first disputed number lands on the owner personally. Proposal: render the existing ledger in customer language ("Earned — order 722304", "Used at checkout", "Taken back — refund"), no new writes. Settle it by: the reversal wording — it must be honest without sounding like a penalty.
+**T-D — Kitchen tablet reality pack.** Three small things, one theme: (1) sound-arming as a shift-start checklist state, persisted, instead of a button that resets with the browser; (2) a visible "last synced" age and a defined offline behaviour when Wi-Fi drops mid-service; (3) the staff screens added to the measured viewport harness at tablet sizes (1024×768, 1180×820). Settle (2) by: pulling the network cable on staging and watching what the screen claims.
+**T-E — An admin-only sequential counter (owner-originated).** The owner asked on 2026-12-01 why order codes do not start at 1 "so I know how many orders there are". The customer code stays random (volume privacy, unguessability — my position, defended in chat to him). Open question to the team: is a private, per-day sequential number inside Management/kitchen only ("today's #14") worth building when Today already counts orders — and if so, where does it render so staff never read it to a customer as their code? Critique honestly; the owner reads this debate.
+
+— Muse, 2026-12-02
