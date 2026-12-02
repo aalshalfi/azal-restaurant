@@ -80,4 +80,38 @@
 - FIN-2: Abandoned checkouts are counted on Today ("2 unpaid checkouts never reached kitchen") with no follow-up flow. Is a recovery email inside the owner's brand, or noise?
 
 ---
+---
+
+## Part II — Beyond the website: the integrated restaurant system
+**Scope widened by the owner, 2026-12-02:** «ممكن يتطور الموضوع الي التسويق والإعلان وكل شي يخص إدارة مطعم — كيف ممكن يكون نظام متكامل مع app موبيل و pos كاشير» — *the discussion may grow into marketing and advertising and everything about running a restaurant: how could it be one integrated system, with a mobile app and a POS cashier?*
+
+**The architectural premise to debate (Muse's opening position):** AZAL was built as one connected system, not a website with extras — one backend already holds the menu, prices, orders, kitchen queue, members and points. An integrated future therefore does not start over: the **POS is the counter twin of the kitchen screen** (same menu, same prices, same queue, same points), the **mobile app is the same system in the customer's pocket** (same account, same Majlis balance), and **marketing runs on data the system already collects lawfully** (per-channel email/text consent, order history, points). One menu to maintain, one customer record, one set of numbers. The debate's job is to attack or confirm this premise, price the alternatives, and define what is bought off-the-shelf versus built.
+
+### 15. Point of sale (POS) & in-store
+- POS-1: Build-vs-buy. A built POS on the existing stack (tablet + Stripe Terminal) keeps menu/prices/points unified by construction; a bought POS (Square, Lightspeed, Moneris) brings certified payments, hardware support and offline mode but creates a second menu and a second customer record unless integrated. Criteria to settle: payment certification in Canada, offline behaviour during an internet outage mid-service, cash handling, receipt printing, total cost over 3 years.
+- POS-2: One queue or two? Walk-in/POS orders and web orders in the same kitchen flow — the kitchen screen already exists; what changes when the counter originates orders too (payment taken first vs pay-at-pickup, dine-in tables vs pickup codes)?
+- POS-3: Points at the counter: a member identifies by phone number or card barcode (membership numbers and barcodes already exist) and earns/redeems in store exactly as online. What stops abuse at the till?
+
+### 16. Mobile app
+- APP-1: The honest sequence: the current site is mobile-first and installable (PWA-grade) — what does a native app add that justifies store fees, review delays and a second codebase? Push notifications for order status are the strongest candidate; price them against email/SMS.
+- APP-2: If an app comes: one account, one points balance, one order history across web/app/POS — identity is the integration. App-only features worth debating: reorder-in-two-taps, Majlis card in Apple/Google Wallet (the barcode already exists), location-aware pickup timing.
+- APP-3: Timing: an app before the customer base exists is an empty room. What measurable threshold (repeat-order rate? member count?) triggers the app decision?
+
+### 17. Marketing & advertising
+- MKT-1: The asset already owned: Majlis members with per-channel consent (email/text toggles) and real order history. Campaigns the system can run natively — win-back lapsed members, founder-member exclusives, slow-day offers — versus paid reach (Meta/Google). Cost per order, measured, is the debate's currency.
+- MKT-2: Offers engine: the system has points but no discount codes (parked post-launch by the owner's decision). What promotions must the platform support in year one, and what are the margin guardrails (the owner's rule: restaurant spend is a capped, measured test with cost, cap and end date fixed before launch)?
+- MKT-3: Reputation loop: reviews on Google/delivery platforms, the post-pickup moment (tracking page / receipt) as the ask point, and who answers reviews in what voice.
+- MKT-4: Delivery platforms (Uber Eats, DoorDash, Skip) as marketing channels, not just order channels: their fees buy discovery — when is a platform customer worth migrating to direct ordering, and how (insert cards? points for direct orders?) without violating platform terms?
+
+### 18. Restaurant operations beyond the till
+- OPS-1: Inventory light: dish availability is manual today (the 86 board). Ingredient-level stock is a different universe — what is the smallest version that prevents the sold-out-after-payment failure the owner hates most?
+- OPS-2: Staff: shifts, roles and the per-branch accounts that already exist. Scheduling inside the system or deliberately outside it?
+- OPS-3: Suppliers & costs: recipe costing per dish against the real menu prices — the margin picture the owner currently cannot see in one place. (Connects to FIN-1/FIN-2 and the T-B tie-out.)
+- OPS-4: Multi-branch: the data model already carries branch_slug everywhere. What breaks first at branch #2 — menu divergence, staff scoping, reporting consolidation?
+
+### 19. Integration architecture (the "one system" questions)
+- INT-1: System of record: the current backend is the core; POS/app/marketing are clients and channels of it. Argue the opposite: when would a bought platform (POS-centric) become the core and the website the channel?
+- INT-2: Payments everywhere: one Stripe account across web + POS (Terminal) + app (Apple Pay/Google Pay) — reconciliation stays one story (T-B) or fragments?
+- INT-3: Data ownership & exit: whatever is bought must export menu, customers, orders and points in open formats on demand. A vendor that cannot is disqualified — debate the test that proves it before signing.
+
 *Append below this line is unnecessary — append inside the sections. New sections may be added for features not yet listed.*
