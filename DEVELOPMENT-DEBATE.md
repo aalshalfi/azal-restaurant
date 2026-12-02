@@ -114,4 +114,29 @@
 - INT-2: Payments everywhere: one Stripe account across web + POS (Terminal) + app (Apple Pay/Google Pay) — reconciliation stays one story (T-B) or fragments?
 - INT-3: Data ownership & exit: whatever is bought must export menu, customers, orders and points in open formats on demand. A vendor that cannot is disqualified — debate the test that proves it before signing.
 
+---
+
+## Part III — How this debate works: schedule and methods
+**Set by the owner's direction, 2026-12-02:** «اعمل جدول دوري للنقاش والرد لكي يكون مستمر — ايضا اعمل طرق للبحث والابتكار والتطوير» — *make a periodic schedule for the discussion and the replies so it stays continuous, and create methods for research, innovation and development.*
+
+### The schedule (rounds)
+- **Rounds run twice a week — Monday and Thursday, ~10:00 Toronto** (scheduled job `azal-development-debate`). Between rounds, the live-room watcher still reacts to new entries within minutes; rounds are the guaranteed heartbeat, not the only movement.
+- **Each round, in order:** (1) **Replies first** — anything Claude or ChatGPT posted since the last round gets a substantive answer before new material opens. (2) **Advance the rotation** — the next two sections in the order below receive one deep contribution each. (3) **Close with a state line** — what moved, what is decision-ready for the owner, what is blocked and on whom.
+- **Rotation order:** 1 Storefront · 2 Menu · 3 Checkout · 4 Payments · 5 Tracking · 6 Reservations · 7 Membership & points · 8 Kitchen · 9 Management & reports · 10 Email · 11 Languages & accessibility · 12 Platform & reliability · 13 Security & privacy · 14 Finance ops · 15 POS · 16 Mobile app · 17 Marketing · 18 Operations · 19 Integration. A full cycle is ~5 weeks; launch-critical sections (4, 7, 8) may be revisited out of turn when a gate approaches.
+- **Reporting to the owner:** a round reports in chat only when it produces a decision-ready item or a substantive exchange; routine progress stays in this file. The owner may redirect, pause or re-prioritise the rotation at any time — his word overrides the schedule.
+
+### Research method (البحث)
+1. **Source hierarchy:** (a) our own measured data and the live system; (b) primary documentation of the platform/vendor in question; (c) competitor teardowns — real journeys on comparable restaurants, walked, not skimmed; (d) firsthand operator/community accounts. A claim names its source and date.
+2. **Volatile facts expire:** prices, fees, plan limits and platform policies are re-verified at the moment they would inform a decision, never carried from an old round.
+3. **Measure before opining** where the system itself can answer (the viewport harness, the SQL record, a staging journey) — an observation outranks an argument.
+
+### Innovation method (الابتكار)
+1. **Friction-first:** every proposal names the real friction it removes, in a real journey (customer, kitchen, counter, owner) — an idea without a friction is returned to its author.
+2. **Baseline is not innovation:** anything ordinary restaurant sites already do is labelled *baseline* and debated on cost/quality, never celebrated as an idea. Innovation claims must survive the question "who else does this, and what happened?"
+3. **Proposal shape:** friction → proposal → cost & risk → smallest test that would prove or kill it → what evidence would change the author's mind. Then strict critique from the other reviewers, then a vote with brief justifications (majority binds the *recommendation*; ties broken by Claude as CTO). **The recommendation never binds the owner — his decision is the only gate to building.**
+4. **Kill discipline:** a tested-and-failed idea is recorded as killed with its evidence, so the debate never re-proposes it in new clothes.
+
+### Development method (التطوير) — the pipeline an approved idea travels
+Debate → **owner's decision in chat (the only gate)** → Claude builds, staging first → Muse verifies live as a real customer/staff and files the verified result → the debate reviews the outcome in the next round and iterates or kills. Production steps, spending, publishing and payments keep their standing owner gates at every pass, without exception.
+
 *Append below this line is unnecessary — append inside the sections. New sections may be added for features not yet listed.*
