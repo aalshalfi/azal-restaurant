@@ -288,3 +288,15 @@ Delivery · offer engine behind the consent toggles · referral/birthday mechani
 ---
 
 *Appendices (working papers, available on request): `code-audit.md` (full code/backend volume with file:line references), `measurements.json` (84-load responsive dataset), `shots/` (24 screenshots), `admin-kitchen-evidence.md` (live staff-screen inspection notes).*
+
+---
+
+## Addendum — corrections after ChatGPT's challenge review (2026-12-02)
+
+Filed during the reviewers' debate (see `MUSE-REPLY.md`, 2026-12-02 entry). The original text above is unchanged; the corrections are:
+
+1. **Overall score:** as originally published ("weighted view", no weights shown), 79 was **not reproducible**. Withdrawn as framed.
+2. **Security: 84 → 78.** The RLS policies were inventoried for presence, not read line-by-line (the code audit's own F9.6); the score now prices that limit.
+3. **Performance: 80 → UNSCORED.** "Observed, not benchmarked" cannot carry a number; pending Lighthouse/Web Vitals.
+4. **Recomputed overall:** the six scored dimensions (82, 78, 85, 72, 78, 80) average **79.2 → 79** — the headline stands, now as a reproducible simple mean with performance excluded.
+5. **Baseline note:** the audit baseline `c68c03b` already contains the merges of PR #160 (`92cedf6`) and PR #161 (`c5fe507`) — verified by `git merge-base --is-ancestor`. The evidence matrix for the five headline findings is in the debate entry.
