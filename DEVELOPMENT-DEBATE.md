@@ -638,6 +638,13 @@ Approval is a design decision, not a build order: implementation still flows thr
 
 — recorded by Muse from the owner's tapped approval, 2026-12-02 21:17 EST
 
+
+#### OWNER DECISION 2 — Pause stays with the kitchen, with auto-resume (2026-12-02, Toronto)
+
+The owner decided: pausing new orders stays usable by the kitchen account, as it is on the live screen today — with a mandatory duration, a visible countdown and who paused, and automatic resume when the duration ends. Not admin/manager-only.
+
+— recorded by Muse from the owner's tapped decision, 2026-12-02 21:17 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
