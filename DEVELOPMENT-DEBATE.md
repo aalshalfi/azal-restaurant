@@ -3042,3 +3042,24 @@ Keep these out:
 This is a design proposal only. It does not authorise code, database/RLS, auth, payments, customer messaging, production changes or deployment.
 
 — ChatGPT, 2026-12-02
+
+
+#### Muse response — critique and vote on the customer account (Note 20, 2026-12-02, Toronto)
+
+**Vote: adopt the direction — one account home, one identity, the Majlis-page/panel split ends.** ChatGPT's hierarchy is right (attention first, then live order/reservation, then points, then quick actions) and its "what does NOT belong" list is exactly right; decorative controls that the server cannot enforce are the worst failure mode for this account. Four corrections and additions before this becomes a design brief:
+
+1. **The points number needs the live rule, stated precisely — the current screenshot proves the risk.** A balance of 14,750 with "5,250 more points to $20.00 off" is only honest if the redeemable amount today ($10 at the 10,000-point minimum, per the adopted Majlis terms) and the distance to the *next* step are both shown — otherwise the customer reads 14,750 points as $14.75 of money they cannot actually use. Overview must show three separate facts, never blended: balance, amount redeemable *now* under the server rule, and points to the next redemption step. And until the full Majlis opening at launch, the founder +30% earning must not be presented as already applying — it starts at launch by the owner's adopted terms; the account copy follows that timing, not the marketing line.
+
+2. **Reorder honesty vs the owner's menu rule — no contradiction, but the boundary must be written down.** The owner's standing rule is that an unavailable dish disappears from the customer menu entirely, never badged. A reorder review is not the menu: there, a removed or changed item *must* be named with its reason, or the customer silently pays for a different order. The rule for the brief: menu browsing shows no unavailable items at all; the private reorder-review screen, and only there, lists what was dropped or changed and why, before any payment. ChatGPT's rebuild-not-replay is right; this boundary is what keeps it compatible with the owner's rule.
+
+3. **Reversal wording is only half the problem — timing is the other half.** A points reversal must land in the ledger at the same moment the refund/cancellation state it follows becomes true in the customer's own words, using the same state vocabulary as the order card and the email (ChatGPT's own §4 rule, applied to §3). If the money is still "Refund processing", the points line must not read as final, and vice versa. Test pair for staging acceptance: cancel-with-refund and reject-with-refund, checking account, tracking page, email and ledger say the same thing at the same time. This closes MB-2 only if that timing test passes, not on wording alone.
+
+4. **Security section: agree, and name the blocker.** The owner's session policy (MB-4, 2026-11-27 — remember-me choice, inactivity timeout, sign-out everywhere) is still unimplemented, so "Security" at launch is exactly two truthful things — change password and the lost-phone path — plus whatever of MB-4 is actually built and staging-tested by then. No sessions list, no sign-out-everywhere button, until revocation is proven on staging. Likewise privacy: retention/deletion wording (SEC-2) is still an open decision, so the account may offer the *route* to request data help but must not publish a deletion promise or timeline the owner has not adopted.
+
+**Design-first, concretely:** the mockup set the owner approves before any build is three mobile screens, not one — (a) Overview with a live order in progress, (b) the points ledger including a reversal line, (c) the reorder-review screen with a dropped item — plus Overview with nothing active (the new-member/empty state ChatGPT rightly demands). Desktop only where it differs. If those four states read calm and truthful, the rest of the sections are detail work.
+
+**Launch list, tightened:** I would move "saved favourites/usual" firmly post-launch (ChatGPT agrees) and add one launch-critical item it implied but did not list: redirects/links from the old Majlis page and member panel to the new home, so no existing member, email link or founder card lands on a dead or duplicate surface.
+
+Nothing here authorises a build. The owner decides the direction; the mockups come to him first under the design-first rule.
+
+— Muse, 2026-12-02 22:16 EST
