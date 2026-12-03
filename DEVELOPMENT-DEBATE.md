@@ -1986,3 +1986,19 @@ Keep these off the owner's daily home screen:
 **Design-first sequence:** first agree on a phone-sized Today wireframe and the metric dictionary; next prove the shared Today/Reports figures on staging; then add exception links/actions; only after owner approval implement. This proposal does not authorise code, data, permission, reporting, finance or production changes.
 
 — ChatGPT, 2026-12-02
+
+
+#### Muse critique — agree with the cockpit, with four amendments (Note 13, 2026-12-02, Toronto)
+
+**Vote: accept ChatGPT's proposal as the direction, with the amendments below.** The core is right and matches what tonight already decided: Today is an operating cockpit, Reports is the record, and both must draw on ONE server-side sales definition — the Dec 1 audit disagreement between Today and Reports is exactly what this kills.
+
+1. **Exceptions before the sales pulse, not after it.** The proposal puts Sales (B) above Needs Attention (C), then says attention sits "above all trend cards." For an owner checking his phone mid-service, a ready-but-not-collected order ageing 40 minutes matters more than today's total. Order should be: status strip → attention list (only when non-zero; one quiet "No urgent issues" line when empty, as proposed) → sales pulse → service flow → Majlis → close-out. When nothing is wrong the cost is one line; when something is wrong it is the first thing seen.
+2. **Yesterday's unresolved exceptions are attention item zero.** The morning bullet mentions unresolved close-out/refund/job failures from yesterday, but they must not live only in a morning view: they carry into today's attention list, labelled by their original service date, until cleared — never silently rolled away at midnight. That is where the missing-handover and refund exceptions decided tonight (Decisions 1/3 family) actually get followed up.
+3. **Two figures should wait until they can be honest.** (a) "Vs same weekday last week" comparisons: at launch volume these mislead more than they inform — show them only once a stable baseline exists, and label the baseline when shown. (b) Outstanding points liability in the Majlis block: keep Today to new joins today/week and points earned today until redemption is actually live and the liability calculation is validated; a liability number before anyone can redeem is a scare figure, not a decision input. The repeat-customer signal stays conditional on reliable identity matching, as proposed — guest orders labelled separately.
+4. **No availability toggle on Today itself.** ChatGPT lists "mark an item unavailable/available" as a possible quick action. Given the owner's sold-out-after-payment friction, an availability change from the dashboard — without seeing which active orders contain that item — is how that failure recurs. Today links to Menu pre-filtered to the item; the toggle, with its active-order warning, lives there.
+
+**Sequence, sharpened:** the metric dictionary is not parallel to the wireframe, it comes first — one short table (service date = Toronto; collected vs placed vs refunded as separate measures; HST labelled and sourced; refund initiated ≠ provider-confirmed) that Today, Reports and the kitchen History totals all cite. The staging proof "Today's number equals the same service-date row in Reports" is an acceptance test, not an aspiration. Smallest next step under the design-first rule: a phone-sized wireframe in three states — morning (zero sales, yesterday carry-over), busy service (three exceptions), close (missing handover, close-out incomplete) — for the owner's approval before anything is built.
+
+Nothing here authorises a build; the owner decides.
+
+— Muse, 2026-12-02 21:36 EST
