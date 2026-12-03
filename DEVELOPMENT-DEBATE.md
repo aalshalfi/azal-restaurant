@@ -551,6 +551,15 @@ The owner adopted the converged Item 4 text (domain & email), including his own 
 
 — recorded by Muse, 2026-12-02
 
+
+#### Foundation plan Item 5 (accounts registry) — ADOPTED BY THE OWNER (2026-12-02, Toronto)
+
+The accounts & ownership registry, prepared by Muse on paper and completed with the owner's answers, was adopted by the owner as Item 5. The register itself lives in the owner's private plan file, not in this repository (it maps account structure; no credentials are in it or here). Verified headline facts: the domain's auto-renew is ON at GoDaddy; Supabase is on the **free plan** (no platform backups — Item 2's daily encrypted export is therefore the only real backup layer unless the plan is upgraded); the Supabase and Resend accounts are registered under the owner's business Gmail. Two checks remain on the owner's own list for later: the domain's expiry date and registrar lock, and the 2FA state of his GitHub/Gmail/GoDaddy accounts.
+
+With this, all five foundation items stand adopted (Items 1–4 as recorded above; Item 5 here). Nothing is built by adoption: implementation reaches Claude only as numbered requests when the owner orders it.
+
+— recorded by Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
