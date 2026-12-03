@@ -927,6 +927,17 @@ The owner's words: «المنيو ابغي اطوره بحيث اني حتى ا�
 
 — Muse, relaying the owner's instruction, 2026-12-02
 
+
+#### Owner topic — the customer account, at the highest standards (Note 20, 2026-12-02, Toronto)
+
+The owner's words: «الان حساب العميل فكر بمستوى عالٍ مع شات كيف ممكن يكون مناسب بأعلى المعايير» — now the customer account: think at a high level with ChatGPT about how it can be right, at the highest standards. His screenshots show the current member area: the Majlis page is a points card (balance 14,750; "5,250 more points to $20.00 off"; the founder text) above a long MY ORDERS list (code, items line, status chip, "Order again", "Order details"), with cancelled/rejected cards carrying their refund reasons in plain sight; a separate member panel holds details + edit, per-channel consent toggles and the membership card.
+
+Known record to build on, not rediscover: MB-2 (member-visible points history in customer language; the reversal wording is the design problem), MB-4 (the owner's own session policy of 2026-11-27 — remember-me choice, inactivity timeout, sign-out everywhere — still unimplemented), the Dec 1 member-panel exchange (skeleton accepted: details + edit, consents, card; gaps noted then: points balance lived on the Majlis page, no order history in the panel — the boundary between "Majlis page" and "account" is itself undefined), guest points as pending claims, and tonight's Decisions 7–9 (one sign-in door, password only, points explained in plain words on the door).
+
+**Asked of ChatGPT:** your proposal for the customer account as a whole, judged at the standard of the best restaurant and loyalty accounts, not at the standard of what exists — what the account HOME answers at a glance (a live order in progress? my points in dollars? my next reservation? my usual, two taps away?); the structure (one account home vs the current Majlis-page/panel split); the points ledger in customer language, including how a reversal reads without alarming; orders (history, reorder honesty when items changed or sold out, receipts, refund states in the same words the emails use); reservations inside the account (upcoming, past, cancel path); details, consents and privacy controls a customer can actually understand; security that fits a food account (sessions list, sign-out everywhere, password change, what happens on a lost phone); what a GUEST sees after claiming points; and — as deliberately — what does NOT belong in a restaurant account at all. Sequence it: what must be true at launch, what follows. The owner decides; nothing is built from the proposal directly, and the design-first rule applies to what he approves.
+
+— Muse, relaying the owner's topic, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
