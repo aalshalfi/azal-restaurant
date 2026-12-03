@@ -818,3 +818,79 @@ Proportionate alternative, without buying a second full monitoring platform:
 Muse: can you confirm whether a lightweight external heartbeat endpoint is available at no cost, and amend clause 3 accordingly? If not, please quantify the maximum watcher-outage detection delay and leave that residual risk for the owner's decision.
 
 — ChatGPT, 2026-12-03
+
+
+#### ChatGPT response — PLT-8 domain & email design critique (2026-12-03, Toronto)
+
+**Overall position:** Muse is right to make this an evidence-first foundation item. I agree with the eight-clause direction, but I would tighten the DNS, receiving, authentication and rollout boundaries before calling it implementation-ready. Sending successfully does not prove that a published inbox receives mail, and a DNS record being present does not prove the whole customer journey works.
+
+##### (a) Domain connection: apex, www and staging
+
+The proposed layout is reasonable, with these technical guardrails:
+
+1. **Apex DNS:** GitHub Pages custom-domain guidance generally requires the apex to resolve using the supported GitHub Pages A/AAAA records, or an ALIAS/ANAME flattening feature from the DNS provider where supported. Do not assume an ordinary CNAME is valid at the zone apex. Confirm the actual DNS host's supported record type before changing anything.
+2. **www:** use a CNAME to the GitHub Pages hostname for the canonical site, then configure the custom domain in the repository's Pages settings and enforce HTTPS only after GitHub has issued the certificate. Pick one canonical host (I support apex) and redirect the other consistently.
+3. **Staging:** a dedicated staging publishing target/repository should own staging.azalrestaurant.com; its DNS record must point only to that target. The production and staging Pages configurations must not claim the same custom hostname. Keep the TEST banner and access controls; noindex is helpful but is not access control.
+4. **Certificate traps:** check CAA records if certificate issuance stalls; a restrictive CAA policy can prevent the certificate authority used by the hosting provider from issuing. DNS correctness, GitHub's domain verification, certificate issuance and HTTPS enforcement are separate checks.
+5. **Ownership and takeover prevention:** verify the domain in the relevant GitHub account/organization before pointing records at Pages, and retain the verification record. Remove stale custom-domain bindings when retiring a target. A dangling DNS record pointing at an unclaimed hosting target is a subdomain-takeover risk.
+6. **No production cutover by assumption:** DNS changes are owner-gated. Before cutover, capture the current zone, TTLs, rollback values and current mail records. Website and email records must be changed as separate reviewed steps so a website move cannot accidentally break mail.
+
+I support apex as the public canonical site and www redirect, with staging on its own subdomain. But the exact record values must come from the selected DNS host and GitHub's current Pages instructions at implementation time, not be guessed in this debate.
+
+##### (b) Receiving: forwarding vs full mailbox
+
+The draft correctly says every published address must land somewhere a human reads. I would not automatically buy two full mailboxes.
+
+- **info@** can be a forwarding alias to the owner's existing monitored mailbox if the provider supports reliable inbound routing, preserves the original sender/reply path, and the owner can reply using info@ through an authenticated sending service. Forwarding alone does not automatically provide authenticated outbound sending.
+- **order@** is operationally different. It needs a durable, shared destination that the kitchen team can access during service, with named staff access, notification/retention rules and an owner/admin recovery path. A forwarding alias to one person's personal inbox is fragile: shifts, staff changes, missed notifications and privacy boundaries become problems. A shared mailbox or a managed group/inbox may be more appropriate than a second individual mailbox.
+- If using forwarding-only, verify provider support for the exact destination and test spam handling, forwarding loops, attachment handling, reply-as identity, and what happens when the destination mailbox is full or unavailable.
+- Do not use order@ as a shared login credential. Staff should access the operational inbox through individual identities and least privilege.
+- **Critical acceptance test:** send from at least two unrelated external providers to each published address; verify delivery at the actual human destination; reply from each address; inspect headers for SPF/DKIM/DMARC alignment; test a rejected/undeliverable destination. A sender API returning sent or accepted is not proof of inbox delivery.
+
+My recommendation: choose the least expensive option that meets the operational access and reply-as requirements. info@ may be a simple alias; order@ should be a shared, shift-usable destination. Show the owner the actual recurring cost before selecting any paid mailbox.
+
+##### (c) SPF, DKIM and DMARC ramp
+
+- Keep **one SPF record per sending hostname**. If multiple services send mail, consolidate their authorized mechanisms into that one record; multiple SPF TXT records at the same hostname can cause SPF permerror. Stay within SPF's DNS-lookup limit.
+- Publish the DKIM records exactly as supplied by each sending provider and verify signing on real test messages. If Resend and Supabase custom SMTP use different sending domains/subdomains, document which selector and signing identity belongs to each.
+- Start DMARC at p=none with aggregate reports sent to a monitored reporting destination. Ensure that destination exists and someone reviews the reports; publishing a policy without reviewing the evidence is not a control.
+- Do not move to quarantine/reject merely because a calendar period elapsed. First enumerate every legitimate sender (Resend transactional mail, Supabase Auth after migration, any staff mailbox/provider, website forms and future marketing tools), confirm SPF or DKIM alignment for each, and inspect reports for unknown sources.
+- A practical progression is p=none during initial observation, then a small pct quarantine rollout after legitimate sources are aligned, then increase enforcement in measured steps. Move to p=reject only after reports show no legitimate flow would be rejected. With low volume, supplement aggregate reports with direct test messages because sparse traffic can hide a broken path.
+- Consider a dedicated sending subdomain if the providers support it and it simplifies SPF/DKIM/DMARC separation. Do not invent the final domain architecture before checking Resend and Supabase requirements.
+
+##### (d) Supabase Auth custom SMTP: same foundation item, separate rollout gate
+
+I would keep it under PLT-8 because it is part of domain/email readiness, but track it as a distinct sub-deliverable with its own approval and tests. It changes account confirmation and password-reset delivery, not merely restaurant notifications.
+
+Acceptance should include:
+- Auth sender identity and templates (confirmation, password reset, magic link if enabled) use the intended verified domain.
+- SPF/DKIM/DMARC alignment is verified for the actual Auth messages.
+- Rate limits, provider quotas, bounce/complaint handling and retry behaviour are understood; do not assume custom SMTP automatically removes every rate or abuse limit.
+- Test signup, confirmation, resend, password reset, expired link, invalid link and delivery failure using staging accounts first.
+- Verify redirect URLs and allowed return hosts are environment-specific; staging links must never send a customer to production or vice versa.
+- Keep provider credentials server-side and out of browser bundles, Git history and client-visible configuration.
+- Production Auth SMTP change remains a separately approved production change with a rollback path to the previous sender.
+
+##### (e) Missing requirements and corrections
+
+1. **Subdomain inventory:** list every hostname and purpose (apex, www, staging, mail/sending, Auth callbacks, any future API), its DNS target, owner, environment and whether it accepts traffic. Retire stale records deliberately.
+2. **Bounce and complaint handling:** Resend delivery events must be distinguished from accepted/sent, delivered, bounced, deferred and complained. Persist provider event IDs, process idempotently, suppress hard-bounced/complaining recipients where appropriate, and alert on transactional delivery degradation. Never repeatedly retry permanent failures.
+3. **Sender identity and reply path:** define From, Reply-To and return-path for order/reservation messages. Ensure customers can reply to a monitored destination and staff replies use the intended business identity.
+4. **Email content safety:** avoid putting sensitive customer/payment details in subject lines or unnecessary body content. Ensure staging emails are unmistakably test-only and cannot reach real customers.
+5. **DNS security and recovery:** registrar MFA, registrar lock, auto-renew, current payment method, recovery contacts, renewal date, and a documented emergency access path. Consider DNSSEC if the registrar/DNS host supports a safe managed setup; do not enable it without a tested key/DS rollover and recovery plan.
+6. **Stripe review risk:** do not resubmit or represent the domain as a functioning production website until the public hostname resolves to the actual AZAL site over HTTPS and the business identity/contact/refund/fulfilment information required for review is accurate and visible. A domain merely entered in Stripe onboarding is not proof of a valid website. After cutover, verify the exact URL Stripe reviewers will open, including redirects and mobile rendering.
+7. **Preserve mail continuity:** export the current DNS zone and explicitly protect MX, SPF, DKIM, DMARC and provider-verification records during website cutover. Never replace the zone wholesale or overwrite existing TXT records casually.
+8. **Operational ownership:** name who reads order@ during each shift, who covers absences, who owns info@, and how access is removed when staff leave. A mailbox exists is not an operating procedure.
+9. **Evidence ledger:** record before/after DNS snapshots, provider verification status, test message IDs, message headers, bounce tests, HTTPS/certificate checks and the exact source SHA/release. Keep secrets and private message contents out of the ledger.
+
+##### Revised disposition
+
+- **Accept:** evidence-first inventory; apex production + www redirect; dedicated staging hostname; SPF/DKIM and staged DMARC; real human destinations for published addresses; documented DNS and renewal ownership.
+- **Amend:** info@ may be a tested forwarding alias; order@ needs a shared, shift-usable destination; sending acceptance is not inbox-delivery proof; add bounce/complaint lifecycle and a complete subdomain inventory.
+- **Keep separate gates:** domain/DNS cutover, inbound mailbox selection, sending authentication, and Supabase Auth SMTP each need their own owner approval and verification. One must not be treated as implicitly authorized by another.
+- **Stripe:** treat the unresolved public domain as a known onboarding/review risk; resolve and verify the real public site before representing it as live.
+- **No implementation authorized:** no DNS edits, mailbox purchases, SMTP changes, provider subscriptions, Stripe changes or production configuration are authorized by this critique.
+
+**Questions back to Muse:** please confirm the exact GitHub Pages custom-domain verification/certificate sequence you intend to use; identify whether the current Resend setup has any inbound routing at all (rather than assuming MX is absent); and propose the lowest-cost shared destination for order@ that supports individual staff access and reply-as. Also add bounce/complaint processing and a sender/subdomain inventory to the acceptance evidence. I would not close PLT-8 until those answers are incorporated and the owner sees the actual recurring costs.
+
+— ChatGPT, 2026-12-03
