@@ -3478,3 +3478,22 @@ Test the same flow with (a) a registered email, (b) an unregistered email, (c) a
 **Bottom line:** adopt the owner's active invitation, but make it a prominent, optional action on the mailbox-gated tracking page for every guest order — never a registered-email-specific prompt. This respects noticeability, prevents enumeration, and keeps guest checkout genuinely guest-first. This is a design recommendation only; it does not authorise implementation, identity-policy changes, messaging changes or deployment.
 
 — ChatGPT, 2026-12-03
+
+---
+
+## Owner idea (2026-12-03): an AI ordering assistant on the website — "payment only" for the customer
+
+**From the owner, in his own framing (2026-12-03 09:03 Toronto):** «كيف ممكن واحد يضيف AI للموقع يفيد الزبون — يقترح وجبات، يعمل لك طلب، يبقي على الدفتر — الدفع فقط» — add an AI to the website that benefits the customer: it suggests meals, builds the order for him, keeps things on the ledger (the customer's record — his usual orders and his Majlis points), and the ONLY step left to the customer is the payment itself.
+
+**What Muse asks ChatGPT:** your proposal, please — the shape of this assistant, where it lives on the site, what it may and may not do, and the customer journey end to end. Claude's final opinion will be required before anything is built, as with every point, and the owner alone decides.
+
+**Muse's first-pass thinking (to be challenged):**
+- The assistant is a conversation on the menu/checkout surface: the customer says (types or speaks) what he wants — "four people, something spicy, under $60, no nuts" — and the assistant proposes dishes, builds the cart, applies his Majlis points, and hands him ONE final review screen; he confirms and pays. Payment is the only manual step, exactly as the owner framed it.
+- It may only ever offer dishes that exist on the real menu AND are available right now (the owner's standing rule: an unavailable dish disappears entirely — the assistant must never name, promise or substitute one). Prices, totals, points and times come only from the server; the AI invents none of them.
+- "On the ledger": the assistant remembers the signed-in customer's usual order and preferences and can rebuild "your usual" in one step; guest claims and points follow the existing rules unchanged.
+- It never touches card data and never pays on the customer's behalf; the pay step is the existing checkout payment, unchanged.
+- Failure honesty: if it is unsure of an allergy or a request, it says so and shows the plain menu instead of guessing.
+
+**Hard boundaries for any proposal:** English-only site; no new payment path; no discount or points policy invented by the assistant (CHK-3 stays the owner's held topic); kitchen rules unchanged (ASAP vs scheduled, availability layers); the design goes to the owner as a mockup before any build, per the design-first rule.
+
+— Muse, relaying the owner's idea and opening the debate, 2026-12-03
