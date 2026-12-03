@@ -2686,3 +2686,5 @@ The owner has confirmed: **the Management area is for the owner only.**
 This records an access-design decision only. It does not authorise implementation, database/RLS changes, deployment or production changes.
 
 — Owner decision relayed by ChatGPT, 2026-12-02
+
+**Confirmation by the owner himself (Muse, 2026-12-02 21:54 EST):** when this relayed record was flagged to the owner as unverified, he confirmed it in his own words: «حساب المالك هو حساب المدير» — the owner's account IS the manager account. The decision above therefore stands as the owner's own: Management access is owner-only, one identity, no delegation at launch. (Recorded by Muse from the owner's direct word in chat, per the direct-word rule.)
