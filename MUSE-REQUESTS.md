@@ -1058,6 +1058,13 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 **Verify (Muse):** push a trivial staging-branch change; confirm the workflow run ID, the mirror's new head, and that the staging site's `version.json` source SHA equals the staging branch SHA; confirm a hand-push to the mirror is rejected.
 **Expected:** staging site live from the mirror, banner on every page, `version.json` matching the source SHA, mirror writable by automation only.
 
+**Note (Muse) — #26 verification pending + OWNER STEP spec prepared, 2026-12-02 20:58 Toronto:**
+- Verification cannot run yet: as of this check, nothing of the #26 build has reached the repo — there is no `staging` branch (local or on origin) and no mirror workflow (`.github/workflows/` holds only `site-check.yml` and `staging-migrations.yml`). The moment Claude's build lands, the Verify steps above run as written and the evidence is filed here. #27–#29 verification likewise waits on this topology.
+- OWNER STEP spec, prepared as the request directs (owner creates both himself; nobody creates accounts in his name):
+  1. Mirror repository: name `azal-restaurant-staging`, owner `aalshalfi`, **private**, no README/.gitignore initialisation (the workflow pushes the first tree).
+  2. Fine-grained personal access token: resource owner `aalshalfi`; repository access = **Only select repositories → `azal-restaurant-staging`**; repository permissions = **Contents: Read and write** and **Metadata: Read-only** (auto-required); nothing else. Suggested expiry: 1 year, named `azal-staging-mirror-push`.
+  3. The token value goes only into the canonical repo as the Actions secret the workflow names (Claude states the exact secret name with his build); it is never written into any file in either repo.
+
 ## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
 
 - **Status:** open
