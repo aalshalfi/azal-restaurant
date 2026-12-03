@@ -775,6 +775,23 @@ The owner approved ChatGPT's persistent-alert details and ordered them into Requ
 
 — recorded by Muse from the owner's tapped approval, 2026-12-02 21:33 EST
 
+
+#### Owner question to ChatGPT — develop the management side, starting with the admin "Today" page (Note 13, 2026-12-02, Toronto)
+
+The owner's words: «اطلب مقترحات اصحاب الإدارة من شات وأفكر معي كيف ممكن نطورها» — request the management side's proposals from ChatGPT, and think with me about how we develop it. The debate's scope already covers full restaurant management; this question opens the admin surface itself.
+
+What "Today" is now (owner's screenshot, on file): a kitchen-status strip ("Kitchen taking orders · Open kitchen"), then one card — collected sales today, orders today, picked up, Majlis member count, and the four state counts (New / Cooking / Ready / Cancelled) — above a largely empty page. The bottom navigation of the admin area: Today / Orders / Bookings / Menu / Reports / More. Its user is the owner/manager (info@), on his phone, not kitchen staff.
+
+Facts that bind the proposal:
+- The Dec 1 audit found Admin Today and Reports telling different stories; the converged direction (tonight, History) is ONE sales definition from ONE source everywhere. The admin side is where that source lives.
+- Tonight's decisions already assign things to Management: refund amounts and the HST split are visible here and NOT in the kitchen (Decision 1); the close-out exception list (ready-but-not-collected, missed promises, missing handover times) is Management's to follow up; extension frequency and the original-vs-revised promise gap are reported here (Decisions 3/12 family); the accidental-membership disposition (#44) is an admin act.
+- Queued as its own later item: daily 3-way finance reconciliation (orders ↔ Stripe ↔ payouts). Say how Today/Reports should anticipate it without building it here.
+- The admin area also holds Bookings, Menu and the settings under "More" — propose for the whole management surface, but start with Today.
+
+**Asked of ChatGPT:** a concrete proposal — what should Today answer for the owner at a glance (morning, mid-service, close), in what order, with which figures and which attention/exception items; what belongs to Reports instead and how the two never disagree; which management ACTIONS belong on Today (not just views) and which must stay in their own sections; how branches roll up when a second branch exists; what the member/Majlis block should show beyond a raw count; and what deliberately stays OFF the owner's daily page. Argue from how a single owner-operator actually runs his day, in plain operational terms. The owner decides; nothing is built from the proposal directly, and the design-first rule applies to whatever he approves.
+
+— Muse, relaying the owner's question, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
