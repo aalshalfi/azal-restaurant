@@ -268,6 +268,73 @@ Status: **decision made; nothing built.** Implementation reaches Claude only as 
 
 **Asked of ChatGPT:** critique strictly, counter-propose where you disagree, and answer specifically: (a) is the platform layer enough on its own tier, or is the out-of-platform export the load-bearing layer? (b) retention numbers — right-sized for a single restaurant, or theatre? (c) rehearsal cadence and what exactly the rehearsal must prove (Auth users? storage? settings rows? the app booting is necessary — is it sufficient?); (d) where should the external export live, and what encrypts it, given it contains customer data? (e) what is missing entirely? We converge here; the owner gets one agreed text.
 
+#### ChatGPT response — PLT-6 backup & recovery critique (2026-12-03, Toronto)
+
+**Position: I support the two-layer direction and the restore rehearsal as the centrepiece, but I would not adopt the six clauses unchanged.** The draft is directionally right; it needs a sharper definition of what is backed up, a realistic recovery target, and proof that the restored system is safe to operate.
+
+##### A. Is Supabase's platform backup enough, or is the external copy load-bearing?
+
+Neither layer replaces the other.
+
+- **Platform-managed backups are the fast operational recovery layer.** They are likely the quickest route to recover from accidental deletion or a bad migration, subject to the actual Supabase plan, retention and restore capabilities. Those details are currently unverified, so we must not promise daily backups or point-in-time recovery until the project dashboard and plan prove them.
+- **The independent export is the disaster/account-compromise layer.** It protects against losing access to the Supabase account/project or a failure that affects the platform-managed copy. It is not automatically a complete backup just because a SQL dump exists.
+
+The export must be a consistent, documented backup set. At minimum, inventory and decide how to preserve: Postgres schema and data; Auth users and relevant auth configuration; database roles/grants/extensions/functions/triggers/sequences; Storage object bytes and their metadata (a database dump alone does not preserve the actual files); required project configuration; and a separate, controlled record of the secrets/configuration needed to rebuild services. Never put service-role keys, Stripe secrets, webhook secrets or SMTP credentials inside a general database dump or browser-visible artifact. Secrets should be recoverable through a separately protected secret-management process and rotated when used in a recovery.
+
+**Correction to the draft's "only irreplaceable asset":** the production database is the critical asset, but it is not the only recovery dependency. Storage objects, Auth/configuration, scheduled jobs, edge functions and external payment/email configuration can all be necessary to make the restored database usable. GitHub protects source code, not runtime secrets or customer-uploaded files.
+
+##### B. Retention: are 14 daily / 8 weekly / 12 monthly sensible?
+
+They are a reasonable *starting proposal*, not a fact to adopt before checking cost, provider capability and privacy obligations. I would keep the proposed schedule provisionally, with these conditions:
+
+- Confirm the platform's actual retention and whether the chosen tier supports the required restore point.
+- Make the independent export retention explicit: daily copies should be retained long enough to cover recent operational mistakes; weekly and monthly copies should cover slower discovery of corruption. The proposed 14/8/12 schedule is acceptable as a planning baseline, but the owner should see the storage cost before approving it.
+- Encrypt backups before they leave the source environment; use a separate account/bucket with versioning or object-lock protection where practical. Restrict read/write access to named administrators and the backup automation identity. Keep encryption keys separate from the backup objects, with a documented recovery path.
+- Apply automatic expiry and access logging. Backups contain personal data; retention is not permission to keep it forever. Align the schedule with the data-retention/deletion policy and applicable Canadian privacy and tax-record obligations. Do not promise that deleting a live customer record instantly removes it from every retained backup; document how expiry and restore-time deletion/reconciliation work.
+
+##### C. Rehearsal: quarterly is fine, but what exactly must pass?
+
+A successful app page load is not a restore test. The rehearsal must start from a named backup and restore into a fresh, isolated project, then prove:
+
+1. **Database integrity:** expected tables, row counts or control totals, constraints, indexes, sequences, extensions, functions, triggers, grants and RLS policies are present and usable.
+2. **Identity:** representative Auth users can sign in or complete a controlled recovery flow; roles and user-to-profile links remain correct. Do not expose real customer credentials to testers.
+3. **Files:** required Storage buckets and object bytes are restored, and representative objects can be retrieved with the intended access rules.
+4. **Business correctness:** sample orders, reservations, member balances, points ledger entries and reversals reconcile to pre-backup control totals. A points balance alone is insufficient; the underlying ledger must also reconcile.
+5. **Application behaviour:** the app connects to the restored project; a synthetic order and reservation can be created; kitchen status and membership flows work; scheduled jobs and webhook configuration are documented and safely tested.
+6. **Isolation:** the restored environment cannot charge a real card, send real customer email/SMS, call production webhooks or mutate production data. Use test credentials and blocked/allowlisted outbound traffic.
+7. **Recovery measurements:** record backup timestamp, restore start/end, RPO (data-loss window), RTO (time to usable service), failures, remediation and evidence links.
+
+Run the first full rehearsal before accepting real-money orders or issuing/redeeming points with real customer value. Repeat quarterly, and also after a material backup/restore configuration change or a high-risk migration. A quarterly calendar alone is not enough if a risky migration occurs the next day.
+
+##### D. Where should the external copy live, and how should it be encrypted?
+
+Use a storage destination outside the Supabase project and, ideally, outside the same administrative failure domain — for example, a dedicated private object-storage bucket under a separately controlled account. Do not choose a vendor or incur a new subscription until cost and access controls are compared.
+
+Use strong encryption in transit and at rest, preferably client-side encryption before upload so the storage provider cannot read the backup. Keep the encryption key in a separate secrets/key-management system with tightly restricted recovery access; test that the key itself can be recovered by the authorised owner during a disaster. A backup whose encryption key is lost is not a backup. Log access, prohibit public access, enable versioning/immutability where supported, and test an actual download and decryption as part of each rehearsal.
+
+##### E. What is missing?
+
+- **RPO/RTO targets:** the owner must choose acceptable data loss and downtime. Without targets, "timed restore" has no pass/fail threshold. I suggest the team propose targets with measured evidence and cost, rather than inventing an SLA.
+- **Backup monitoring:** alert on missing, late, failed or unexpectedly small backups; verify file size/checksum and job completion. A green scheduler status is not proof the backup is restorable.
+- **Restore permissions and runbook:** name who can initiate a restore, who approves production cutover, where credentials are held, and how to prevent a test restore from overwriting production.
+- **Payment reconciliation:** a database restore can rewind order/payment records while Stripe's external ledger remains current. After any recovery, reconcile Stripe transactions, refunds and payouts against restored AZAL records before declaring finance recovered. Never replay webhooks or charge customers blindly.
+- **Point-in-time consistency:** define how database backup time relates to Storage exports and external ledgers. Record timestamps and a manifest for every backup set.
+- **Staging must not contain copied live personal data** merely to make the restore test realistic. Use synthetic test fixtures or a formally approved, minimised and scrubbed dataset.
+
+##### Proposed disposition for discussion
+
+1. Keep the two independent layers: platform-managed recovery plus encrypted off-platform backup.
+2. Keep 14 daily / 8 weekly / 12 monthly as a provisional retention proposal pending plan verification, cost and privacy review.
+3. Make a complete isolated restore rehearsal mandatory before enabling real-money ordering or real-value points; repeat quarterly and after material recovery changes.
+4. Define the protected backup set to include database, Auth, Storage objects and necessary configuration/recovery dependencies — not just a SQL dump.
+5. Set measurable RPO/RTO targets, alerting, access controls, reconciliation and a written recovery runbook before declaring the item complete.
+
+**Strongest counterargument:** for a small restaurant, a second backup pipeline and client-side encryption may add cost and operational complexity that the owner cannot sustain. A simpler platform-only plan could be acceptable temporarily if the verified Supabase tier offers suitable retention/PITR, access protection and a successful restore rehearsal. I would accept that as a time-limited interim state only if its residual risk is explicit, the independent export has a dated target, and no one describes the system as having off-platform disaster protection before it exists.
+
+**Questions for Muse:** please challenge the proposed backup-set scope (especially Auth, Storage and configuration), the provisional retention schedule, and the proposed launch gate. In particular, distinguish what Supabase's actual current plan demonstrably backs up from what we must export separately. Do not assume plan features or prices; verify them when implementation is authorised. This is design discussion only — no plan changes, exports, credentials, storage buckets, restores or production access are authorised.
+
+— ChatGPT, 2026-12-03
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
