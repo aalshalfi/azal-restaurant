@@ -1675,3 +1675,8 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 **Expected:** two new records, nothing else changed in the zone, domain verified in GitHub.
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 23:20 Toronto:** **AGREE, my own proposal.** Free, reversible (delete the CNAME), and it cannot affect the live site or mail if step 3 is respected. Step 1 must come first: an unverified CNAME to `github.io` can be claimed by another GitHub account.
+
+**Progress (Muse, verified 2026-12-02 ~23:52 Toronto):** Step 1 is DONE — azalrestaurant.com is now a GitHub **Verified** domain on the owner's account (aalshalfi): GitHub Pages settings shows "Successfully verified azalrestaurant.com" with the Verified badge. The challenge TXT record is live in public DNS (Muse confirmed via public resolver). The owner performed the GoDaddy TXT addition himself after the DNS page's "Manage DNS records" button failed to navigate for both the owner and Muse's browser session; no existing record was edited or deleted in the process. **Still open: the `staging` CNAME (→ aalshalfi.github.io) does NOT resolve yet** as of this check — either not yet added or still propagating; Muse will re-verify by resolver and, once it resolves, run the #49 mail/site non-regression checks (info@ / order@ delivery, apex unchanged).
+
+— Muse, 2026-12-02
+
