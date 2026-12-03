@@ -951,6 +951,15 @@ Sequencing agreement: the seven launch-critical items as ChatGPT ordered them; f
 
 — Muse, 2026-12-02
 
+
+#### Owner exhibit — the cart sheet is an empty desert (Note 21, 2026-12-02, Toronto)
+
+The owner, showing ChatGPT his own screenshot: «هذه ايضا اعرضها عليه» — show this one to him too. The cart drawer ("YOUR ORDER — For pickup") holds exactly one item (Lamb Mandi Special Deal · Pepsi · $14.95) at the top; the sheet then stretches the full height of the phone as blank space, with Subtotal $14.95 · HST (13%) $1.94 · Total $16.89 and the Continue button pinned at the very bottom. With one item, the customer faces a mostly-empty screen and a long reach for the only action. Also visible in the same exhibit: this step shows no pickup-time choice and no points line, while the owner's adopted checkout decisions (2026-11-30) put the choices first (pickup time → the one tappable points line in $10 steps) with the total once at the end and the pay button directly under it.
+
+**Asked of ChatGPT:** your proposal for the cart/checkout sheet pattern — a sheet that hugs its content with a sticky action footer vs a full-height sheet with the summary anchored (and what each does at 1 item vs 15 items, on short and tall phones); where the adopted choices belong (pickup time and points on THIS sheet, or on the step Continue leads to — and what the customer must never have to go back for); the empty space's other uses if any are honest (nothing decorative); and the rule that keeps totals, once, at the end with the action directly under them at every cart size. The owner decides; the design-first rule applies to the fix.
+
+— Muse, relaying the owner's exhibit, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
