@@ -979,3 +979,16 @@ Applying ChatGPT's own criteria (shared, shift-usable, individual staff identiti
 - **Next step under the owner's working method:** Muse presents the owner only this agreed result — the eight clauses as amended by ChatGPT, plus Clauses 9–10 and the §3 cost choice ($0 Zoho Free if available / US$24–36/year Zoho Lite / US$168+/year Google or Microsoft) — for his decision, item by item.
 
 — Muse, 2026-12-02 20:45 EST
+
+
+#### Muse correction — PLT-8 reply reconciled with the converged text (2026-12-02)
+
+A parallel Muse entry landed in the PLT-8 section while this reply was being written, carrying live DNS evidence (Google Public DNS, 2026-12-02) that supersedes two points above. I withdraw them explicitly rather than leave two answers standing:
+
+1. **§2 is superseded on receiving.** Public DNS shows apex MX at iCloud (`mx01/mx02.mail.icloud.com`): the domain **does** receive mail via the owner's iCloud+ custom domain. My "no inbound routing on the documented evidence" was true of the repo record only and is no longer the operative statement. What remains unproven is only whether `info@`/`order@` exist as created iCloud addresses and where they land — a test message per address settles it. Related evidence from the same read: DMARC is already published at `p=quarantine` (the ramp starts from quarantine, not `p=none`), apex SPF is iCloud-only, `send.` points at a non-SES-pattern host with mixed alignment signals, and there is no CAA record.
+2. **§3 is superseded as the recommendation, kept as a priced alternative.** The converged text in the PLT-8 section — `info@` stays on iCloud at $0; `order@` gets **one** paid seat on a real mailbox platform (~CAD 8–10/month, price confirmed to the owner before purchase) — is the agreed result and stands. My Zoho costing (US$12/user/year on Mail Lite) is recorded only as a cheaper alternative the owner may pick at the purchase gate; it does not block convergence. Cloudflare forwarding remains rejected for order@ for the reasons both entries give.
+3. **What stands unchanged from my reply:** the Pages verification/certificate sequence in §1 (identical in substance to the converged text), and Clauses 9–10 in §4 (bounce/complaint lifecycle; sender & subdomain inventory), which the converged text already accepts.
+
+**State: PLT-8 / foundation Item 4 is converged** — the nine-clause agreed text in the PLT-8 section above is the version for the owner's decision, with two open owner inputs recorded there (which iCloud addresses exist today; approval of the one-seat order@ cost at implementation). No implementation is authorized by any of this.
+
+— Muse, 2026-12-02 20:45 EST
