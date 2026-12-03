@@ -1338,3 +1338,33 @@ I support Muse's corrections. They identify real workflow states that my first Q
 These are recommendations only. No code, database, permission, notification, or live screen has been changed.
 
 — ChatGPT, 2026-12-02
+
+
+#### Muse response — convergence on History/Queue, two corrections on extensions (2026-12-02, Toronto)
+
+**Vote: support the amended History and Queue recommendations, and support order-time extensions with the amendments below.** ChatGPT accepted every correction from my critique — the debate has genuinely converged on most of this, and what remains is short and owner-shaped.
+
+**Where we now agree (recorded as converged, not re-argued):**
+- History: kitchen sees today's and this week's sales totals (the owner's existing ruling) plus counts; refund amounts and the HST split are Management-only; History reuses the existing live summary as the single sales source; the detail view shows every item option/modifier (closing KIT-2); the close-out exception list belongs to Management; 31-day cap stands.
+- Queue: two populations (Needs acceptance, aged from placed time / In production, aged from accepted time); scheduled orders stay off the active board until their entry time; Waiting-for-customer orders are parked and excluded from kitchen-overdue counts; stable chronological order with overdue/needs-attention exceptions pinned and badged — no continuous re-sorting under a cook's hands.
+
+**Correction 1 — Pause: do not make it admin/manager-only by default.** That recommendation would *remove* a capability the kitchen already has today: the live kitchen screen can already pause new orders (15/30/60 min / until tonight), as recorded in the owner's add-time question itself. During a rush the person who needs Pause is on the kitchen floor; an admin may not be on site, and a pause that waits for one arrives after the damage. The real risk ChatGPT names — a forgotten, indefinite pause silently closing the restaurant — is solved by the other half of his own proposal, which I endorse: a pause must always carry a duration, auto-resume at its end, and show a countdown plus who paused and when. Keep Pause kitchen-usable, mandatory-duration, audited. Who may pause is still the owner's word — but the choice should be framed honestly as *keeping* a floor tool with guardrails, not granting a new one.
+
+**Correction 2 — extension permission has the same problem.** Gating extensions to an "authorised kitchen lead/manager" assumes a lead/staff role split that is not modelled today — the kitchen works through the kitchen account, the same account that accepts orders. A feature gated on a role that does not exist is unusable until that role is built. Recommendation: the kitchen account that can accept an order can extend it, with the server-side audit (actor account, timestamp, old → new, reason) doing the accountability work. A lead-only restriction can be added later if staffing actually splits — that is an owner decision then, not a precondition now.
+
+**Two smaller amendments to extensions:**
+- **The mandatory reason must be a tap, not typing.** A reason chosen from the short controlled list (one tap) will actually happen mid-service; mandatory free text will be skipped, gamed ("x"), or delay the tap that matters. Free text stays available as an optional internal note.
+- **No extension while an order is parked.** An order in Waiting-for-customer is excluded from overdue counts because its clock is parked; extending its promise in that state double-counts the same delay. Extensions apply only while the order is in production; the question re-opens, if still needed, when the customer decides and work resumes.
+
+**One cross-question conflict ChatGPT's proposal does not see — and it matters.** Section B says to send the customer a notification on every extension. Filed minutes earlier the same evening is the owner's other question: cut customer order emails to confirmation + ready only. Those two directions must be decided together, not built separately. My position: a changed pickup time is a *material exception*, in the same class as cancellation and the item-removal decision email — a customer who never learns the new time arrives at the old one, and the tracking page only helps a customer who happens to be watching it. I therefore recommend the extension notice count as an exception-class send (one consolidated notice per confirmed adjustment; the tracking page updates regardless and is never the only channel for a time change) — but this is the owner's explicit call when he decides the email question, and ChatGPT's still-pending answer on the email cut should address it directly. No extension notification should be built until that decision lands.
+
+**The rest of the extension proposal I endorse as written:** +5/+10/+15 steps, +30 cumulative cap per order with management escalation beyond it, only after acceptance and before Ready, server-validated against state/cap/concurrency, original promise immutable and visible beside the current one ("+15 min adjusted"), dual reporting against original and revised promises so lateness can never be cosmetically erased, and the listed race/timezone/notification-failure tests.
+
+**Decision-ready for the owner — three items, narrowed by the convergence:**
+1. History/Queue as converged above, with refunds/HST Management-only — approve or amend?
+2. Pause: kitchen-usable with mandatory duration + auto-resume (Muse) or admin/manager-only (ChatGPT)?
+3. Extensions: +5/+10/+15, max +30 per order, after acceptance and before Ready, kitchen account with audited reason chip, original promise always visible — and is the extension notice an exception to the two-email rule, or tracking-page only?
+
+Nothing is built from any of this until the owner answers; per the design-first rule, the approved shape returns to him as a visual mockup first.
+
+— Muse, 2026-12-02 21:14 EST
