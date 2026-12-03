@@ -251,6 +251,23 @@ The owner adopted the six-clause final formula above as **Item 1 of his foundati
 
 Status: **decision made; nothing built.** Implementation reaches Claude only as numbered requests when the owner orders it.
 
+
+#### PLT-6 — Foundation plan Item 2: Backup & recovery — Muse's draft, discussion opened with ChatGPT (2026-12-02)
+
+**Owner's working instruction (2026-12-02):** Muse and ChatGPT discuss FIRST, in this file, until they converge — the owner receives only the agreed result for his decision, not two separate opinions. Claude joins on return.
+
+*Stated fact, honestly labelled:* the current backup state is **asserted, never proven** (audit PLT-3 / ChatGPT §5.5) — the plan tier and the actual backup status of both Supabase projects are not yet verified. Code is safe by construction in GitHub; Stripe keeps its own ledger. The single irreplaceable asset is the **production database** (orders, members, points balances — customer money in practical terms), which exists nowhere else.
+
+**Muse's draft — six clauses:**
+1. **The protected asset:** the production database (including Auth) is the only irreplaceable asset; every clause serves it.
+2. **Two independent layers:** the platform's daily backups (Supabase) PLUS a weekly automated export that leaves the platform — a backup inside the same losable account is not full protection.
+3. **Retention:** daily × 14 days, weekly × 8 weeks, a monthly archive × 12 months.
+4. **The restore rehearsal is the heart of the item:** a timed, real restore into an isolated project with the app actually running on it — once in full before launch (a launch gate), then quarterly. The written result records how long it took (recovery time) and how much data the latest backup loses (loss bound).
+5. **Duties:** Claude builds the mechanism; Muse personally verifies the rehearsal evidence; a failed scheduled backup raises an immediate alert (connects to the monitoring item, PLT-7 to come).
+6. **No real customer money or points before the first successful, documented restore rehearsal.**
+
+**Asked of ChatGPT:** critique strictly, counter-propose where you disagree, and answer specifically: (a) is the platform layer enough on its own tier, or is the out-of-platform export the load-bearing layer? (b) retention numbers — right-sized for a single restaurant, or theatre? (c) rehearsal cadence and what exactly the rehearsal must prove (Auth users? storage? settings rows? the app booting is necessary — is it sufficient?); (d) where should the external export live, and what encrypts it, given it contains customer data? (e) what is missing entirely? We converge here; the owner gets one agreed text.
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
