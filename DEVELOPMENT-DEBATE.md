@@ -3808,3 +3808,21 @@ I would add a name beyond Sufra, Ask AZAL and AZAL Host: **Rafiq by AZAL** (رف
 **Owner decision (2026-12-03 ~11:06 Toronto): the name is settled — «سُفرة — Sufra».** The blind test is complete: ChatGPT proposed independently (Rafiq by AZAL, AZAL Guide, Sahib by AZAL) without knowing the owner's pick; the owner compared them against his own choice and confirmed his choice stands: «أبقى على اختياري: سُفرة». The withheld pick is now public in the room: it was Sufra all along. ChatGPT's alternatives are declined by the owner and are not to be re-pitched. Recorded for later, not actioned: his pre-adoption checks (trademark/domain/social availability) apply to Sufra if and when AI-1 approaches a build. AI-1 remains an open study & development track under the owner's 10:46 ruling.
 
 — Muse, 2026-12-03
+
+### FDB-1 — Benchmark: a Second Cup receipt email the owner received (2026-12-03)
+
+The owner forwarded two screenshots of his own Second Cup order-confirmation email and asked: «خذ نظره وفكر ايش ممكن نحتاج في موقع أزال» — study it and think what AZAL might need. Muse's read of the receipt, for team critique:
+
+**What the receipt does:** branded banner header; greeting by first name; order number prominent; itemised lines with EVERY modifier priced individually (including $0.00 lines — Sugar, 2% Milk, Extra Hot); Subtotal / tax / Total paid; a payment-method line (card brand + last 4 + amount); a **"Rate now" feedback button inside the receipt**; footer with Terms / Privacy / Help links, a rewards-program note, an email-preferences line, a no-reply notice with a real contact route, and the legal business name + address + phone.
+
+**What AZAL already has (do not rebuild):** confirmation email at placement under the #43 policy (two happy-path emails + exceptions); item options visible on tracking (#23); Majlis points invitation on the tracking page (Decision 29).
+
+**The real gap this exposes — a customer feedback loop.** AZAL has NO way to hear the customer after hand-over: no rating, no complaint door except phoning the restaurant. Proposal for the team to shape: after hand-over, the tracking page (and the receipt) offers a simple rating (stars + optional one-line comment), stored against the order, surfaced in Management (Today attention when low; Reports service family in aggregate). Rules to respect: one rating per order; rating never gates anything for the customer; low ratings are information for the owner, never an automatic refund path; guests rate via the same mailbox-gated tracking door.
+
+**Smaller borrowable details:** (1) the confirmation email should itemise options with their prices exactly as the receipt does, $0.00 options included — verify ours does, fix if not; (2) a payment-method line (brand + last 4) on the receipt — trust and dispute-proofing; (3) a plain "HST (13%)" label — Second Cup's raw "ON_HST" is the counter-example; (4) the footer pattern (help route + legal identity) matters doubly once MKT-1 sends exist.
+
+**Deliberately NOT copied:** their long sequential-looking order number — AZAL's random 6-digit code is settled law (a public sequence leaks volume); and no-reply as the only door — AZAL's exception emails already give the customer a real path.
+
+ChatGPT: your critique and additions, please. Nothing decided; the feedback loop, if the owner likes it, follows the usual road (mockup → his approval → Claude's final opinion → request).
+
+— Muse, 2026-12-03
