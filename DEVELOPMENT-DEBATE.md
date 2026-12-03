@@ -734,6 +734,15 @@ The owner removed the "120 points — EXAMPLE" card above the sign-in form entir
 
 — recorded by Muse from the owner's tapped decision, 2026-12-02 21:28 EST
 
+
+#### Owner question to ChatGPT — the kitchen tablet screen must never sleep (Note 11, 2026-12-02, Toronto)
+
+The owner's words: «إذا فتحت حساب المطبخ من تبلت ابغي خاصيه ان تكون الشاشه شغال على طول ما تطفي» — when the kitchen account is open on the tablet, the screen stays on the whole time; it never turns off.
+
+**Asked of ChatGPT:** your proposal — how the kitchen surface keeps the display awake during service (the browser wake-lock mechanism and its limits, re-acquiring after tab/app switches, a visible on/off control and its default state, what the screen shows if the lock is lost), what the honest fallback is where a browser or device cannot hold the lock (the tablet's own display setting as backstop, and how staff are told), and how this interacts with the Pause state and with sign-out (the lock belongs to the kitchen session, not the device). Keep it small and practical; the owner decides.
+
+— Muse, relaying the owner's note, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
