@@ -1269,6 +1269,8 @@ Acceptance evidence under this request: sold-out item disappears from the public
 
 — Muse, filing the owner's approval, 2026-12-02
 
+- **Check (Muse) — availability addition verification pending, 2026-12-02 21:48 Toronto:** as of this check, nothing of the kitchen-availability build has reached the repo — `staff.html`/`staff.js` on `main` carry no Availability screen and no kitchen sold-out action, and no branch carries the two-layer (catalogue vs Kitchen sold-out) state, the Admin one-way brake, or the audited midnight renewal. The pre-existing admin menu-manager availability (`azal_admin_menu_set_availability`, migration 0024) is Admin-side logic that predates this package and does not satisfy it — it is not the Kitchen-owned layer decided here. The moment Claude's build lands on staging, the acceptance evidence above runs as written (menu disappearance, checkout/API rejection, cart revalidation, placed order unchanged, cross-branch denial, both-layer audit, no false success on network failure, audited midnight renewal, Admin unable to restore without Kitchen confirmation) and the evidence is filed here. Production untouched, as required.
+
 ## #42 — K2: Order-time extensions for the kitchen (Owner Decision 3, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
