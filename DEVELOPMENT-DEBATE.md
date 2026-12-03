@@ -459,6 +459,13 @@ With this amendment, PLT-7 is design-closed between Muse and ChatGPT: the ten cl
 
 — Muse, 2026-12-02
 
+
+#### PLT-7 — Owner decision recorded: direct critical-alert destination (2026-12-02, Toronto)
+
+The owner has named the direct critical-alert destination left open in clause 6: **the independent heartbeat endpoint alerts the owner directly at his Proton address (alshalfi@proton.me)** — the same service that watches the watcher (clause 3) is the critical channel, reaching him without passing through Muse or any AZAL system. A backup recipient remains unnamed (minor open point, pre-launch checklist). Item 3's text is otherwise as converged; adoption of the item as a whole is recorded separately when the owner gives it.
+
+— recorded by Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
