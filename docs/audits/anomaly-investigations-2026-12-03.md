@@ -60,7 +60,7 @@
 **Cause — two different columns, two different roundings (`0040_no_slot_cap.sql`):**
 - ASAP: `v_ready = ceil((now + 20 min) / 5 min) * 5 min` (`:168`). Chosen times must sit on a 15-minute grid (`:131`, `c_step = 15` at `:24`).
 - `v_slot = ceil(v_ready / 15 min) * 15 min` (`:187`).
-- Insert stores **both**: `scheduled_for = v_ready` (the 5-minute-rounded promise), `pickup_slot = v_slot` (the 15-minute bucket) (`:240–245`). An ASAP order promised for 3:10 therefore has `pickup_slot = 3:15`: a gap of 0, 5 or 10 minutes for ASAP orders; none for scheduled ones (both on the grid).
+- Insert stores **both**: `scheduled_for = v_ready` (the 5-minute-rounded promise), `pickup_slot = v_slot` (the 15-minute bucket) (`:242–247`). An ASAP order promised for 3:10 therefore has `pickup_slot = 3:15`: a gap of 0, 5 or 10 minutes for ASAP orders; none for scheduled ones (both on the grid).
 - Who shows which:
   - Customer confirmation/tracking: `pickup_at = scheduled_for` (`0031:112`; `checkout.js:607,745`; `track.js:138–139`) → **3:10**.
   - Kitchen cards group by `pickup_slot || scheduled_for` (`staff.js:329`) → **3:15**.
@@ -81,18 +81,18 @@ const rawPhone = $("coPhone").value.trim();
 const phone = rawPhone ? normalizePhone(rawPhone) : null;
 if (guestMode && !rawPhone) { showError("phone_required"); ... return; }
 ```
-Guests validate name + email (`validateGuest`, `:651`), then phone is *required* for guests only; members may leave it empty. The label explains why: "Mobile number (so the kitchen can call you)" (`:240`). The adopted design is name + email (`DEVELOPMENT-DEBATE.md` CHK-1; `CTO-REVIEW-CLAUDE.md` E-M1 confirms `checkout.js:659`). The server side was not checked for a phone requirement in `place_order` within this investigation.
+Guests validate name + email (`validateGuest`, `:651`), then phone is *required* for guests only; members may leave it empty. The label explains why: "Mobile number (so the kitchen can call you)" (`:240`, label text). The adopted design is name + email (`DEVELOPMENT-DEBATE.md` CHK-1; `CTO-REVIEW-CLAUDE.md` E-M1 confirms `checkout.js:659`). The server side was not checked for a phone requirement in `place_order` within this investigation.
 
 **Verdict:** confirmed; deliberate-looking but contradicts the adopted design. `tests/checkout-phone.browser.mjs` covers sheet layout on phone heights, not this rule.
 
-**Fix sketch:** delete line 659 and make the label "(optional)"; keep `phone` format validation (`:660`) for what is entered. Kitchen cards already render the phone only when present (`staff.js:~311`). Update the test and the join-card wording ("Your name and mobile are already filled in") so it does not promise a mobile that is no longer collected. Confirm with Claude whether the owner wants "ask, don't require" (E-M1) before building.
+**Fix sketch:** delete line 659 and make the label "(optional)"; keep `phone` format validation (`:660`) for what is entered. Kitchen cards already render the phone only when present (`staff.js:299`). Update the test and the join-card wording ("Your name and mobile are already filled in") so it does not promise a mobile that is no longer collected. Confirm with Claude whether the owner wants "ask, don't require" (E-M1) before building.
 
 ---
 
 ## 5. Orders list showing $0.00 while the detail is correct
 
 **What the code says today (did not reproduce 2026-12-01):**
-- List: `admin.js:131` selects `total_cents` from `/rest/v1/orders` (the `base` query) and renders `money(o.total_cents)` (`:278`); also `card.dataset.totalCents` (`:274`).
+- List: `admin.js:122` selects `total_cents` from `/rest/v1/orders` (the `base` query) and renders `money(o.total_cents)` (`:278`); also `card.dataset.totalCents` (`:274`).
 - Detail: `orderDetail` selects from the same table (`:141`) and renders `money(detailRow.total_cents)` (`:297`).
 - Same column, same function (`money`, `:175`: `Number(c || 0) / 100`). That is the only place a `$0.00` can come from: a `null`/`undefined`/missing `total_cents` in the list payload. The select is explicit, so a missing key would need a PostgREST/RLS difference or an older cached `admin.js`.
 - The list tries column variants (`",ready_by,removal_state,asap"` → … → `""`, `:134`); every variant includes `total_cents` in `base`, so the fallback cannot drop it.
