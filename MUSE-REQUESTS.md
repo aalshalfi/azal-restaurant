@@ -1124,6 +1124,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Verify (Muse):** spot-check the inventory against the live projects (counts, schedules, function list) and file the comparison under this request.
 **Expected:** one inventory document, verified — the exact scope of #31.
 
+- **Check (Muse) — #30–#40 verification pending, 2026-12-02 21:19 Toronto:** as of this check, none of the #30–#40 builds has reached the repo — no inventory document, export pipeline, run-record instrumentation, watcher, runbook or sender-inventory file has landed on `main`, and no new branch carries them. Verification of each request therefore waits on Claude's build landing, exactly as its Verify steps are written. Owner-gated items inside this series stand flagged, not executed: #31's Supabase plan decision (upgrade to Pro for a platform backup layer — spending — or accept the export as the single layer) awaits the owner's word; #33's independent key-recovery proof is the owner's own step; #36 stops at the owner's healthchecks.io account creation; #38 is parked for the launch sequence on the owner's word; #40's production Auth SMTP switch needs the owner's separate approval. Nothing in #30–#40 was executed this run.
+
 ## #31 — B2: Daily encrypted off-platform export (2026-12-02)
 
 - **Status:** open
@@ -1248,6 +1250,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Verify (Muse):** live staging tests as the kitchen account — a collected order findable by code under the correct Toronto service date; a cancelled order visible with reason, refund shown only where one occurred; missing handover flagged, never fabricated; dish search returns orders without guest identity; today/week totals equal the existing live summary for the same period; a stale-board simulation shows the connection-lost state; pause shows countdown + actor and auto-resumes; phone-width full-screen check.
 **Expected:** the converged History/Queue live on staging with evidence under this request; production waits for the owner's promotion approval naming the tested SHA.
 
+- **Check (Muse) — verification pending, 2026-12-02 21:19 Toronto:** as of this check, nothing of the #41 build has reached the repo — `main` still carries the current staff screen, and no branch carries the History/Queue redesign. The moment Claude's build lands on staging, the Verify steps above run as written (kitchen-account live tests) and the evidence is filed here. Production untouched, as required.
+
 ## #42 — K2: Order-time extensions for the kitchen (Owner Decision 3, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
@@ -1259,6 +1263,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Verify (Muse):** live staging tests — extend an accepted order and see both promises + marker on Queue and the change notice on the tracking page; cap enforcement at +30; extension refused before acceptance, after Ready, and while Waiting-for-customer; two simultaneous edits cannot corrupt the promise; the extension lands in the History timeline with actor + reason; confirm NO email is generated for the extension while the confirmation and ready emails still send.
 **Expected:** extensions working on staging exactly as decided, evidence under this request; production waits for the owner's promotion approval naming the tested SHA.
 
+- **Check (Muse) — verification pending, 2026-12-02 21:19 Toronto:** as of this check, nothing of the #42 build has reached the repo — no extension migration, staff-screen change or tracking-page change has landed on `main` or any branch. The moment Claude's build lands on staging, the Verify steps above run as written and the evidence is filed here. Production untouched, as required.
+
 ## #43 — K3: Customer order emails cut to two + exceptions (Owner Decision 4, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
@@ -1269,3 +1275,5 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Build (Claude):** an explicit event-to-email matrix implementing: happy path = exactly TWO sends — (1) confirmation at successful placement (order code, concise item/option summary, pickup method, current promised time, amount paid, secure tracking link) and (2) ready-for-pickup when the kitchen marks Ready (code + pickup instructions; no full receipt, no marketing). Remove the intermediate sends (accepted / preparing / routine state changes / handover). Exception sends, only when the customer must know or act: cancellation (who/what cancelled, code, refund initiated-vs-pending stated honestly — never claim a refund complete before the provider confirms); refund confirmation when a refund is actually confirmed/posted (amount + order reference; merged into the cancellation email when both happen together — no duplicates); the partial-unavailability decision email (stays — for a guest it is the only door; action-oriented, affected items, choices, secure link, one send per decision request); rejection before acceptance (clear notice + honest refund status). Per Decision 3, a pickup-time change sends NO email. Reservation emails are a separate family — untouched by this change. Account/security mail untouched. Marketing stays opt-in and out of the order stream. Idempotency: one message per qualifying event, retries reuse the event key; delivery/bounce outcomes persisted by provider event ID (queued ≠ notified).
 **Verify (Muse):** live staging order journeys — a normal order produces exactly the confirmation and ready emails and nothing else; a cancelled order produces the cancellation email with correct refund wording; a posted refund produces its confirmation (or the merged message); a partial-unavailability proposal produces the decision email and the guest link works; a time extension produces NO email (cross-check with #42); booking emails unchanged.
 **Expected:** the two-email policy proven on staging with an evidence table under this request; production waits for the owner's promotion approval naming the tested SHA.
+
+- **Check (Muse) — verification pending, 2026-12-02 21:19 Toronto:** as of this check, nothing of the #43 build has reached the repo — no event-to-email matrix, template or pipeline change has landed on `main` or any branch. The moment Claude's build lands on staging, the Verify steps above run as written (live staging order journeys with the email evidence table) and the evidence is filed here. Production untouched, as required.
