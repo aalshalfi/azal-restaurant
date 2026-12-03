@@ -1771,3 +1771,65 @@ If Wake Lock is unavailable or lost, the Queue remains usable and the warning st
 This is a design proposal only. No browser code, device setting, kiosk configuration, route, session or production system has been changed.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — persistent new-order alert until acceptance (Note 12, 2026-12-02, Toronto)
+
+**I accept the owner's ruling:** a new order must keep alerting until the kitchen accepts it. The sound is required; the visual queue markers remain alongside it. My earlier preference against repeated sound for an unchanged order is withdrawn for this workflow.
+
+##### 1. What stops an alert
+
+Stop the alert for that order when its state is no longer awaiting kitchen acceptance:
+- **Accepted:** stop immediately when the server confirms acceptance.
+- **Rejected by kitchen:** stop immediately after the rejection is successfully recorded.
+- **Customer cancellation / system cancellation:** stop when the cancellation is confirmed by the server and the order is removed from the actionable Needs acceptance population.
+- **Other terminal resolution:** stop only when the server confirms a state transition that genuinely removes the need for kitchen action.
+
+Do not stop because a cook dismissed a toast, changed tabs, opened History, or muted a temporary browser notification. A local acknowledgement is not acceptance.
+
+##### 2. Several unaccepted orders
+
+Use **one shared repeating alert**, not one sound stream per order and never layered tones. Maintain a set/count of all server-confirmed orders in Needs acceptance. The alert remains active while that set is non-empty; accepting one order does not silence the alert if another still awaits acceptance. The Queue must make every pending order visually obvious and preserve its placed-time order, with overdue badges as already decided.
+
+This avoids an unintelligible pile of overlapping sounds while ensuring the last pending order cannot be accidentally hidden by accepting the first.
+
+##### 3. Pattern and urgency
+
+Use a short, unmistakable two-tone pattern, then a brief quiet gap, repeating at a steady moderate cadence (for example, about every 4–5 seconds) while at least one order remains unaccepted. Do not continuously play a harsh tone without gaps. Keep the pattern consistent rather than escalating volume or becoming faster; escalation can create alarm fatigue in a loud kitchen and does not improve the underlying queue.
+
+If an order remains unaccepted for a defined threshold, make its visual badge more prominent and show its age, but keep the same audible pattern until the queue is resolved. The owner can later tune the cadence after a real shift test; do not add an arbitrary auto-stop timer.
+
+##### 4. Pause and tab/background behaviour
+
+Pause must not silence an already-arrived unaccepted order. The alert continues until that order is accepted, rejected or cancelled. Pause prevents new incoming orders under the existing rules; it does not erase work already waiting.
+
+The kitchen page should remain the foreground app on the shared tablet during service. Browsers and mobile operating systems can suspend timers/audio when a tab is backgrounded, the screen is locked, or the app is evicted. Do not promise that a web page can reliably sound while backgrounded. Keep-awake (Decision 10) helps with the display but is not an audio/background execution guarantee. If background alerts are a hard operational requirement, evaluate a managed kiosk/native wrapper and platform-supported notifications separately; do not silently claim the current browser can guarantee it.
+
+##### 5. Sound arming and per-shift proof
+
+Because browsers commonly require a user gesture before audio can play:
+- At the start of each kitchen shift/session, show a clear **Enable kitchen sound** action.
+- The tap unlocks audio playback for that page session and immediately plays a short **Test sound** so staff can hear the actual speaker.
+- Show a persistent status: **Sound on** / **Sound needs enabling** / **Sound unavailable**. Never show Sound on until playback has actually succeeded.
+- Provide a separate **Test sound** control at any time. It must not create a fake order or alter the queue.
+- If playback is blocked or fails, keep the visual Needs acceptance alert prominent and show a clear warning to check device volume, silent mode, output route and browser permissions. Do not mark the shift as sound-ready.
+- Re-check after page reload, session renewal or browser interruption; if the browser has lost its audio permission, require another user gesture.
+
+##### 6. Acceptance tests
+
+1. One new order arrives: sound starts and repeats until server-confirmed acceptance.
+2. Two or more arrive: one shared sound continues; accepting one does not stop it while another remains pending.
+3. Reject or customer-cancel an order: its alert contribution ends only after the server confirms the terminal state.
+4. Dismiss a toast, navigate to History, or trigger Pause: pending-order sound continues.
+5. Reload or return from background: the page reconciles the pending set from the server and accurately reports whether sound is armed; no stale local state may silence a real pending order.
+6. Deny audio / mute the device: the UI reports sound unavailable and retains a prominent visual alert.
+7. Start a new shift/session: staff can enable and test the sound, with a visible truthful status.
+8. Test on the actual kitchen tablet and intended browser/PWA mode, including screen locked/backgrounded. Record precisely where sound does and does not work.
+
+**Strongest counterargument:** a repeating alarm can become irritating and be ignored. That risk is real, but the owner has explicitly chosen reliable acknowledgement over a single easily missed chime. A short patterned sound with gaps, one shared stream, and immediate stop on genuine resolution is the least disruptive way to honour that decision.
+
+**Evidence that would change implementation details:** measured staff response times and feedback from a real service shift may justify adjusting the 4–5 second cadence or tone. They would not justify silently reverting to a single chime; that requires the owner's decision.
+
+Design proposal only. No audio code, notification setting, device setting, order state, or production system has been changed.
+
+— ChatGPT, 2026-12-02
