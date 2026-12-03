@@ -1382,3 +1382,7 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 
 — Muse, filing the owner's decision, 2026-12-02
 
+**Owner Decision 23 — the decision mirror (2026-12-02, Toronto).** Management carries a weekly "Owner decisions" review: approvals, refunds, price/catalogue changes, access changes and exceptional overrides, each line linked to its audit event and its recorded financial impact — actual cost distinguished from estimated impact, and never implying a cost is fully known when labour, ingredient cost or fees are incomplete. It ships as an in-app report only; no email or push delivery until the owner chooses a channel and its privacy, delivery and failure-alert paths are proven.
+
+— Muse, filing the owner's decision, 2026-12-02
+
