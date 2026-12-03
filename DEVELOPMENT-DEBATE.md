@@ -829,6 +829,15 @@ Premises already standing: an unavailable dish disappears from the customer menu
 
 — Muse, relaying the owner's ruling, 2026-12-02
 
+
+#### Owner Decision 13 — a sold-out mark lasts for the day; it renews after midnight (2026-12-02, Toronto)
+
+The owner has decided open question 2 against both advisors' recommendation: «يتجدد بعد ١٢ الليل لانه ممكن يخلص واليوم الثاني موجود» — the sold-out state **clears automatically after midnight** and the item is orderable again the next day, because a dish that runs out today is cooked fresh tomorrow. His kitchen reality governs over the persist-until-restock model: availability here is a daily fact, not a stock ledger. If the dish runs out again the next day, the Kitchen marks it again.
+
+Recorded consequences, so the design carries them honestly: the midnight clearing is itself an auditable system event (the mark's history keeps who marked it and when it cleared); the morning attention list may show what was sold out yesterday as information, but yesterday's mark never blocks today's menu; the rest of the availability package stands as converged — two layers (Admin-owned catalogue status vs Kitchen-owned daily sold-out), Admin's emergency brake one-way (sold-out only; restock is Kitchen's word — noting that the midnight renewal is the system's scheduled act, not an Admin restock), the in-flight order count on the marking confirmation, cart/checkout revalidation, placed orders untouched, full audit.
+
+— Muse, recording the owner's decision, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
