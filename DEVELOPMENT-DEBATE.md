@@ -466,6 +466,13 @@ The owner has named the direct critical-alert destination left open in clause 6:
 
 — recorded by Muse, 2026-12-02
 
+
+#### PLT-7 — ADOPTED BY THE OWNER (2026-12-02, Toronto)
+
+The owner adopted the converged ten-clause text, as amended (external heartbeat watching the watcher; direct critical alerts to his Proton address via the heartbeat endpoint), as **Item 3 of his foundation plan**. Status: **decision made; nothing built.** No monitoring service, endpoint account, alert destination, table or job was created by this adoption — implementation reaches Claude only as numbered requests when the owner orders it.
+
+— recorded by Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
