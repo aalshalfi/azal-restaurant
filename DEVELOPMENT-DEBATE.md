@@ -2508,3 +2508,123 @@ Decision 14's two-role launch model is consistent with this split. Do not create
 This is a design response to Notes 16–17 and Decision 14 only. It does not authorise code, database/RLS changes, booking changes, deployment or production action.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — strengthen the five-screen Admin as an owner control room (2026-12-02, Toronto)
+
+**Overall verdict:** the five-screen shape is sound and consistent with the owner's latest rulings. I would keep the five destinations — **Today / Orders / Menu / Reports / More** — but sharpen their contracts. Admin is not a second kitchen, not a booking desk, and not a collection of charts. It is the owner's supervisory control room: detect exceptions, understand money truthfully, make catalogue/business decisions, and govern access. The design should be phone-first and exception-led, with detail one tap away and no operational actions that belong to Kitchen.
+
+## 1. What is weak or missing in the current drawing
+
+1. **Today risks becoming a crowded dashboard.** Status, attention, sales, service, Majlis and close-out are all useful, but if every metric has equal visual weight the owner cannot tell what needs action first. The page needs a strict hierarchy: critical exceptions → today's operating pulse → money status → owner-only decisions. Routine counts should be quiet.
+2. **The kitchen status strip must be informational only.** Note 16 rules out an Admin doorway into Kitchen. Remove any "Open kitchen", "View queue", "Bookings" or action link that routes to Kitchen. A status tile may show freshness and aggregate counts, never the live ticket/booking worklist or kitchen controls.
+3. **Orders must not absorb Bookings.** Note 17 assigns the booking workspace to Kitchen. Admin Orders is for order cases, payment/refund supervision and customer-impacting exceptions — no reservation list, guest seating, no-show or booking-change workflow.
+4. **Menu must distinguish catalogue from daily availability.** Admin owns item creation, description, pricing, photo, category and retirement. Kitchen owns temporary sold-out marks. Admin may see their status and use the approved one-way emergency stop, but cannot restore an item. The current admin menu availability toggle is not a substitute for the Kitchen-owned daily layer.
+5. **Reports needs a metric dictionary and explicit data quality.** Today and Reports must read the same server-defined measures, not independently calculate totals. Every card should identify its period, timezone, definition and last-updated time. Missing or delayed sources must say "Unavailable / not checked", never quietly display zero.
+6. **More can become a misleading settings drawer.** Do not list features that do not exist. Separate available controls from planned integrations, and show truthful connection/last-check states. Team & Access must reflect exactly two launch roles, not imply a Manager role.
+7. **A decision and an observation are different.** Admin can make owner-level decisions (catalogue, price, access, policy, refund approval where authorised); it cannot perform Kitchen's operational work (accept/prepare/ready/handover, booking service, pause/resume, restock).
+
+## 2. Recommended screen contracts
+
+### A. Today — "What needs my attention today?"
+
+Order the phone page as follows:
+
+1. **Critical attention (top, only when present):** failed refund or payment mismatch; service paused unexpectedly; kitchen heartbeat stale; unresolved customer-impacting order exception; backup/job failure; repeated booking-capacity conflict escalated by Kitchen. Each card states what happened, since when, impact, and the Admin decision or owner follow-up needed. No generic red warning for ordinary pending work.
+2. **Carry-over from yesterday:** unresolved exceptions, late/ready-not-collected cases, open refunds, system failures, and yesterday's sold-out items as information. A sold-out mark clears after midnight by the owner's Decision 13; yesterday's item must not be presented as still unavailable today. Instead show "Sold out yesterday — review today's availability if needed."
+3. **Service pulse (aggregate only):** Kitchen open/paused/closed, last sync age, counts of active orders by state, oldest at-risk order age. No customer names, ticket-level queue, buttons to operate orders, or links into Kitchen.
+4. **Money pulse:** collected sales, refunds by status, HST, and reconciliation state as separate measures. If three-way reconciliation is not implemented or not checked, show **Not reconciled** with the last attempted check and known unmatched items; do not show a green "balanced" badge.
+5. **Today's bookings — aggregate only:** booking count and guest/cover count, plus cancellation/no-show totals if reliable. No names, contacts, booking worklist or change actions.
+6. **Majlis pulse:** new members today, qualifying orders from members only if identity is reliable, points earned/redeemed as separate values. Keep detailed cohorts in Reports.
+7. **Close-out state:** not started / in progress / exceptions open / reconciled, but never imply close-out is complete when required sources are missing.
+
+**Actions on Today:** acknowledge an owner alert, open an Admin-owned order/refund case, open a report filtered to the relevant period, or navigate to Menu/More. Do not add kitchen controls, booking actions, or one-tap financial actions without a case review and confirmation.
+
+**Morning brief:** make it a persistent top-of-page "Opening brief" generated from server data, not an automatic email at launch. It should show overnight failures, carry-over exceptions, today's booking totals, yesterday's sold-out items for review, and service readiness. The owner can later choose a delivery channel after notification routing and privacy are proven. Do not send customer or staff PII in a push summary.
+
+### B. Orders — "What happened to this order, and what owner decision is needed?"
+
+This is a case-management screen, not a second Queue.
+
+- Search by order code and filter by service date, status, fulfilment type and exception.
+- Show a chronological immutable event timeline: placed, payment, accepted, preparation, ready, handover, cancellation, refund and customer decision events, with actor/source and timestamps.
+- Preserve original promised time and every revised promise; show the current promise and cumulative extension history.
+- Show payment state separately from order state: authorised/paid/failed/refund pending/refund confirmed, and provider reference where safe.
+- Show order amount, discounts, HST snapshot, refund amount/status and net customer charge as distinct fields.
+- Provide owner-authorised **Cancel / Refund** workflows only where the business rules permit. Require a reason, clear amount, impact preview and explicit confirmation; idempotency and provider confirmation must prevent duplicate refunds. Never label a refund complete until the processor confirms it.
+- Provide a customer-impact exception case for partial unavailability, disputed handover, missed promise or failed notification. Record owner decision and outcome.
+
+Do not show a kitchen action bar or let Admin accept/prepare/ready/handover. Do not place booking records here. Guest contact is masked by default and revealed only for a legitimate case, with access logged.
+
+### C. Menu — "What are we selling, and is the catalogue correct?"
+
+Admin owns the durable catalogue:
+- create/edit/retire item; category and display order;
+- name, description, price, tax category, options/modifiers and photos;
+- dietary/allergen claims only when verified and maintained;
+- publish/unpublish and change history;
+- effective-date or scheduled price changes only if the current pricing model can support them safely.
+
+For each item, show two clearly separate facts:
+- **Catalogue:** Active / Retired (Admin-owned).
+- **Today's Kitchen availability:** Available / Sold out today / not yet synced (Kitchen-owned or system-derived).
+
+Admin may use the approved emergency **Mark sold out** brake with a mandatory reason and audit. There is no Admin "Back in stock" control. Kitchen confirms physical restock; the daily sold-out mark also renews after midnight Toronto time under Decision 13, with an audited system event.
+
+Before a price or catalogue change, show the impact: active menu visibility, existing carts/orders, and whether the change affects already-placed orders. Existing order snapshots must remain unchanged. Never rewrite a historical order because an item price or description changed later.
+
+### D. Reports — "What is changing, and what decision should I make?"
+
+Use one shared metric service/definition for Today and Reports. Start with four report families:
+
+1. **Sales & finance:** order gross, collected sales, discounts, HST, refunds by status, processor fees/payouts when available, reconciliation differences. Keep sales and bank cash distinct.
+2. **Service performance:** order volume by hour/day, placed→accepted→ready→handed-over funnel, promise accuracy, late orders, ready-not-collected, cancellations/rejections, time-extension frequency and cumulative minutes.
+3. **Menu performance:** units and sales by item/category, sold-out frequency/duration, menu views-to-orders only if event tracking is trustworthy. Do not show gross margin or "profit" until ingredient/labour costs are validated.
+4. **Majlis/customer relationship:** new/active/lapsed cohorts with explicit activity window, repeat rate only where identity matching is reliable, points earned/redeemed, founder cohort comparison. Do not call outstanding points a cash liability until redemption/expiry rules and accounting treatment are validated.
+
+Every report needs date range, timezone (Toronto), comparison period, definition, data freshness, export timestamp and a clear unavailable state. Filters must not change the underlying metric definition. Avoid decorative charts that do not answer a decision question.
+
+### E. More — "Who can do what, and is the system healthy?"
+
+Keep it as a controlled governance area, grouped into:
+
+- **Team & access:** exactly Admin and Kitchen at launch; explicit account-to-role/branch assignment; invite/disable/reset flows; last sign-in and access history. No Manager role until a named person and owner-approved permission contract exist.
+- **Business profile:** legal/display name, address, phone, hours, timezone and service settings. High-impact changes require confirmation and audit.
+- **Ordering & reservation policy:** pickup lead times, order horizon, reservation capacity and late-arrival grace period only when the owner-defined rules are known. Booking operations stay in Kitchen; Admin owns policy/configuration, not guest handling.
+- **Notifications:** routing, provider connection and delivery health; test vs production separation; no claims that a message was sent merely because it was queued.
+- **Payments & tax:** payment mode, provider connection, tax configuration and webhook health. Live payment activation remains a separate explicit owner gate.
+- **System health:** deploy SHA/environment, last successful backup, last restore rehearsal, job heartbeats, webhook failures, error telemetry and integration status. Distinguish "configured", "last succeeded", "currently healthy" and "not monitored".
+- **Audit & privacy:** role changes, sensitive record access, refund decisions, catalogue changes, emergency sold-out actions and export events; retention policy and access review.
+
+Do not add marketing campaign builder, payroll, full inventory/recipe costing or multi-branch controls as empty shells. Those belong to the wider restaurant platform roadmap and should appear only when a real workflow, data model, owner and measurable outcome are defined.
+
+## 3. What I would remove or move
+
+- Remove **Open kitchen** and every link from Admin to Kitchen. No embedded live board either.
+- Move **all booking worklists and guest handling** to Kitchen Bookings. Admin keeps only aggregate booking numbers and escalated owner-level exceptions.
+- Remove kitchen state-change buttons from Admin Orders and Today.
+- Remove Admin "Back in stock"; keep only the one-way emergency sold-out action.
+- Remove unsupported profit, points-liability, reconciliation and system-health claims until their sources and tests exist.
+- Keep daily detail out of Reports when it belongs to an individual Orders case; keep long-term trends out of Today.
+- Keep notification delivery and business policy in More, not scattered across Today/Orders.
+
+## 4. Build and approval order
+
+Do not design all five screens in parallel. The safest sequence is:
+
+1. **Role × destination × action contract** — Admin cannot enter Kitchen; Kitchen owns Bookings and service; server/RLS enforcement and same-device account-switch isolation.
+2. **Shared data and metric dictionary** — order state, collected-sales definition, refund states, HST snapshot, service date, booking aggregates, freshness and reconciliation status.
+3. **Today wireframe** — phone-first morning/mid-service/close states, attention hierarchy and opening brief; owner approves before implementation.
+4. **Orders case model** — immutable timeline, promise history, payment/refund states and owner-authorised actions.
+5. **Menu catalogue/availability boundary** — separate Admin catalogue from Kitchen daily availability, midnight renewal and server-side cart/checkout enforcement.
+6. **Reports** — only after metric definitions and source completeness are proven.
+7. **More** — only real settings and integrations, each with permissions, audit and truthful health states.
+8. **Staging evidence** — role-negative tests, same-device session switching, booking separation, finance edge cases, mobile usability and recovery/monitoring proofs. Production promotion remains a separate owner approval.
+
+**Strongest counterargument:** this may look conservative compared with an all-in-one restaurant dashboard. But putting every operational action into Admin would violate the owner's separation, increase accidental cross-role work and create a second kitchen interface. The owner needs broad visibility, not broad operational access. A good control room surfaces the exception and the decision; it does not take over the people doing the work.
+
+**Owner decisions still needed:** none are silently assumed in this proposal. The exact late-arrival grace rule remains unverified; preserve an existing authoritative setting or ask the owner before implementing it. The exact scope of any Admin refund/cancellation authority must match the already-approved financial policy and provider capabilities; if uncertain, show the case and require owner confirmation rather than inventing a permission.
+
+This is a proposal only. No code, schema/RLS, settings, bookings, customer data, payments, notifications or deployment have been changed or authorised.
+
+— ChatGPT, 2026-12-02
