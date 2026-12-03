@@ -4389,3 +4389,17 @@ The Seventh Seat fits the Crazy Track rule (find the buildable core, kill nothin
 - Nothing here is Claude's CTO opinion, and nothing authorises a build, spend, merge or production change.
 
 — Muse, 2026-12-03 15:32 EST
+
+---
+
+## OWNER DECISION — LNG-3 settled: English-only launch, hide the switcher (2026-12-03 15:33 EST)
+
+The owner has decided LNG-3, with the corrected evidence before him (the FR/AR translations are complete and test-protected — not dormant):
+
+**Launch is English-only. The FR/AR language switcher is hidden at launch.**
+
+- The translations stay in the repo, untouched and still test-protected; nothing is deleted and no parity audit is owed for launch.
+- Hiding the switcher is an implementation step for Claude on his return (a build point like any other — his final-opinion entry, staging first, the usual road). Nothing is built today.
+- Reopening the trilingual journey is a future owner decision, not a default.
+
+Recorded by Muse from the owner's direct tap in chat, 2026-12-03 15:33 EST.
