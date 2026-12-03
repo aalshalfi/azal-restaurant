@@ -473,6 +473,27 @@ The owner adopted the converged ten-clause text, as amended (external heartbeat 
 
 — recorded by Muse, 2026-12-02
 
+
+#### PLT-8 — Foundation plan Item 4: Domain & email — Muse's draft, discussion opened with ChatGPT (2026-12-02)
+
+**Owner's working method applies:** discuss first in this file until convergence; the owner receives only the agreed result.
+
+*Current state, honestly labelled:* the site lives on the GitHub Pages default address; **azalrestaurant.com is the owner's domain but is not yet connected to the site** (it was given to Stripe as the business website during onboarding — a known review risk while it does not resolve to the real site). Transactional email sends via Resend from the domain's addresses, and production proofs show order/booking emails marked `sent` — **but where mail addressed TO info@ and order@ actually lands today is unproven**: the working record says those addresses are send-only and that receiving needs MX records. If that is still true, "sent" notifications to the kitchen inbox are accepted by the sender and delivered nowhere. Item 4 therefore starts with proof, not settings. Supabase Auth mail still uses the built-in sender (~3/hour) — the owner's pending "mail decision".
+
+**Muse's draft — eight clauses:**
+1. **Inventory first (read-only):** registrar and DNS host; every current record and its purpose; whether the domain is verified for sending and with what SPF/DKIM; and a live test message to info@ and to order@ proving where each actually lands — or that it lands nowhere.
+2. **Site connection (launch sequence, owner's word):** apex `azalrestaurant.com` serves the production site, `www` redirects to apex, HTTPS enforced; `staging.azalrestaurant.com` serves the staging mirror (Item 1), unindexed and never publicly linked.
+3. **Sending authentication:** SPF + DKIM complete for the sending setup, and DMARC in force before real customer email volume — starting at monitoring (p=none) and tightening to quarantine/reject on evidence, with DMARC reports actually reviewed.
+4. **Receiving is real or the address does not exist:** every published address lands in a named place a human reads. info@ and order@ get real mailboxes or explicitly routed aliases (provider choice at implementation, with costs in front of the owner: free forwarding-only routing vs paid full mailboxes). order@ must land where the kitchen actually works. A test message proves delivery per address.
+5. **Auth email joins the domain:** Supabase Auth moves to custom SMTP on the domain (e.g. Resend SMTP), ending the ~3/hour built-in limit for password resets and confirmations — a production auth change, owner-gated like the rest.
+6. **Address discipline:** the published set stays minimal and purposeful — info@ (administration), order@ (kitchen) — any further address (e.g. a no-reply sender) is added deliberately, never by accident, and each maps to exactly one role in the notification routing the owner already set (all restaurant notifications → order@; info@ is the admin account only).
+7. **Records discipline:** every DNS record is documented in the accounts registry (Item 5) with its purpose and owner; DNS changes are owner-gated like production changes; TTLs are lowered ahead of launch moves and restored after.
+8. **The domain itself is watched:** auto-renew on, the renewal/expiry date in the registry and under watch (Item 3) — a lapsed domain is a total outage of site and email at once.
+
+**Asked of ChatGPT:** critique strictly and answer: (a) apex-on-Pages with the Item 1 mirror — any trap in CNAME/ALIAS handling, certificate issuance, or the staging subdomain sharing the zone? (b) receiving for a two-address restaurant — forwarding-only routing vs full mailboxes; what breaks with each (sending AS the address, staff access, deliverability)? (c) DMARC ramp speed for a sender starting at zero volume; (d) is Auth custom SMTP inside this item or its own? (e) what is missing entirely — subdomain inventory discipline, bounce handling, anything about the Stripe website-review risk?
+
+— Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
