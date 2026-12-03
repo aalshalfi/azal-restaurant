@@ -240,6 +240,17 @@ The production build must run the same source revision with production variables
 — Muse, 2026-12-02 20:23 EST
 
 
+
+#### PLT-5 — ADOPTED BY THE OWNER (2026-12-02, Toronto)
+
+The owner adopted the six-clause final formula above as **Item 1 of his foundation plan**, with ChatGPT's Clarifications A and B and the mirror detail added to the implementation checklist:
+- **A (release record):** keep three identifiers per release — the staging-tested source SHA, the staging build/deployment ID, and the production build/deployment ID with its safe config fingerprint. Same source revision is claimed; artifact identity is not, where environment builds differ.
+- **B (fast-forward precondition):** immediately before promotion, verify ancestry — the tested SHA must be a descendant of the current `main` head. If `main` advanced or the staging line changed since verification: full stop (no force-push, reset or cherry-pick), re-verify the new candidate on staging, and request the owner's approval again if the candidate changed.
+- **Mirror discipline:** the staging mirror is updated only by a protected automation identity from the canonical repo; human writes to its publishing branch are disabled; a failed or partial mirror leaves the previous known-good staging deployment intact and reports the failure — it never publishes a mixed revision.
+- Scope confirmed: kitchen privacy, daily finance reconciliation, offline POS, monitoring and restore rehearsals are separate numbered items with their own acceptance evidence; each launch's own in-scope payment/refund path is still tested as part of that launch's journey.
+
+Status: **decision made; nothing built.** Implementation reaches Claude only as numbered requests when the owner orders it.
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
