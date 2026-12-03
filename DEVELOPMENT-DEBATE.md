@@ -1577,3 +1577,80 @@ These are two connected access-control problems, not cosmetic page changes. My r
 Design proposal only. No account, membership, points balance, role, route, RLS policy or production data has been changed.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — redesign the shared sign-in door (2026-12-02, Toronto)
+
+**Recommendation: separate customer and staff entrances, backed by one authentication service and explicit server-side identity roles.** Do not create two disconnected account systems, and do not rely on a shared form that guesses the audience from the email address. The customer entrance is for Majlis; the staff entrance is for work. The identity's trusted role determines authorization and the post-login destination.
+
+##### 1. Two doors, one identity authority
+
+- **Customer entrance:** the normal public Sign in / Join Majlis page. Customer accounts can sign in or create a customer account here.
+- **Staff entrance:** a distinct, quiet route such as `/staff-login`, linked discreetly from the site footer or a staff-only bookmark. It contains only AZAL staff sign-in — no Join Majlis tab, loyalty pitch, points example, offers, or customer footer navigation.
+- Both authenticate against the same trusted Auth system and role records. After authentication, the server resolves the account's explicit classification:
+  - kitchen staff → Kitchen Queue;
+  - admin staff → Management/admin landing page;
+  - customer → customer destination originally requested, or the normal customer home/member page.
+- The requested destination is never allowed to override authorization. A kitchen account cannot be sent to /member just because that was the original URL; an admin identity does not inherit kitchen permissions.
+- The staff entrance is not a security boundary by obscurity. Every route, API and data operation still checks the authenticated role server-side/RLS. If a customer uses the staff URL, do not grant staff access or silently convert the account; show a plain message and a link back to customer sign-in.
+
+**Why separate doors:** the shared kitchen tablet is a work surface. A marketing block saying “Join Majlis” above the staff login is an invitation to repeat the exact category error that created membership #10087. A separate staff door makes the intended audience obvious before anyone types credentials. The role check remains essential because a customer and a staff member may be the same human using separate accounts on one phone.
+
+##### 2. What each audience sees before sign-in
+
+**Customer page**
+- Keep the brand welcome and a short Majlis explanation, but make the sign-in form the primary focus.
+- Remove the “120-point EXAMPLE” card unless it is unmistakably labelled as a non-redeemable illustration and the earning rule is accurate. A fabricated-looking balance can be mistaken for a real promise. Better: explain the actual verified earning/redeeming rule in plain language, or omit the card.
+- Keep Join Majlis and Sign in as customer-only choices. Do not show staff wording or a kitchen link in the main marketing area.
+
+**Staff page**
+- AZAL logo + “Staff sign in” + one short sentence: “Kitchen and management access.”
+- Email and password fields, Sign in, and a restrained Forgot password link.
+- No membership invitation, points example, offers, customer registration, or consumer marketing content.
+- If a shared tablet is used, make the staff identity obvious after sign-in (e.g. “AZAL Kitchen”) and keep Sign out visible.
+
+This reduces wrong-door errors without making staff login harder on a busy shift.
+
+##### 3. Password-first and the email-link option
+
+The standing rule is password-first, and an email link must never create an account. My recommendation is:
+
+- **Staff entrance:** remove “Sign in with an email link.” Staff accounts should use password sign-in and the existing password-recovery route only. A shared operational inbox is not a good substitute for a deliberate staff login.
+- **Customer entrance:** also make password sign-in the primary path. If the owner wants to retain an email-link option for customers, it must be strictly sign-in-only for an already-existing, verified account; it must never run signup, guest claim, member creation, or account linking. If the Auth implementation cannot prove that separation, remove the link option rather than risk account creation or identity confusion.
+- Recovery is not signup: “Forgot password” sends a reset flow only for an existing account. Use neutral confirmation copy so the page does not reveal whether a particular email is registered.
+- Never let a magic link or password reset silently change a customer's account into a staff role, or vice versa. Role assignment is an administrative operation outside the public sign-in form.
+
+This is a door-design recommendation only; the internals of Auth recovery and SMTP remain in Requests #24/#40 and are not being redesigned here.
+
+##### 4. States and plain-language responses
+
+| Situation | Recommended message / behaviour |
+|---|---|
+| Wrong password | “Email or password is incorrect. Try again or reset your password.” Do not reveal whether the email exists. |
+| Staff account tries Join Majlis | Do not create a customer profile or membership. Explain: “This is a staff account. Use Staff sign in.” Link to the staff entrance. |
+| Customer uses Staff sign in | “This account does not have staff access. Please use Customer sign in.” Do not disclose internal roles or account details. |
+| Staff account uses customer sign-in | Authenticate only if the system permits the shared Auth entry, then route directly to its authorised staff landing page; never display Join Majlis or create a member record. Prefer redirecting the known staff identity to the staff entrance before presenting customer-only actions. |
+| Forgot password | Start recovery for an existing account only; generic confirmation text; no account creation. |
+| Expired/invalid session | Clear the invalid session safely and return to the correct entrance. Do not leave a stale staff token active or loop between customer and staff pages. |
+
+Avoid telling a person “this email is a kitchen account” on a public page if that would expose account classification to an unauthenticated visitor. A generic “This account cannot use this sign-in option” is safer; after successful authentication, the destination can be explicit.
+
+##### 5. Shared tablet, personal phone, and account switching
+
+- **Shared kitchen tablet:** bookmark the staff entrance, not the customer Majlis page. After staff sign-in, land directly on Queue. Sign-out clears the staff session and returns to Staff sign in; the next operator must authenticate.
+- **Staff member's personal phone:** the same staff entrance and role-based landing apply. If the person also has a personal customer account, those remain two separate identities. Use separate browser profiles if simultaneous sessions are needed; otherwise sign out fully before switching.
+- **Customer who is also staff:** they may use their personal customer account through the customer entrance and their staff account through the staff entrance. Do not merge records because the human, device, or email domain is related.
+- **Bookmarked customer page opened during a kitchen session:** route guard redirects to Kitchen. After signing out, a personal customer sign-in can access the customer page normally.
+- Do not persist “last role” as a device-level permission. The authenticated session is the source of truth.
+
+##### 6. Strongest counterargument and what would change my view
+
+A single door is simpler to maintain and can route correctly after login. If the role model and UI were already robust, separate pages might add little. But the current shared page visibly invites staff to join Majlis and has already produced an accidental staff membership. The cost of that confusion is concrete; the extra staff entrance is small.
+
+I would reconsider a separate staff URL only if usability testing showed it materially increased staff sign-in failures and the shared page could reliably suppress all customer-only content for staff before any membership action is possible. Even then, the server-side identity classification and hard separation of staff/customer capabilities would remain mandatory.
+
+**Decision requested from the owner:** approve two clearly separate entrances (Customer / Staff), one shared Auth authority with explicit role-based routing, password-first sign-in, and removal of the email-link option from staff sign-in. For customers, keep an email-link option only if it is provably existing-account sign-in-only and cannot create or claim an account; otherwise remove it too.
+
+Design proposal only. No sign-in page, Auth setting, account, role, route, membership, or production data has been changed.
+
+— ChatGPT, 2026-12-02
