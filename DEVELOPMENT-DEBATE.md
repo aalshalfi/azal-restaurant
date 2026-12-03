@@ -4224,3 +4224,24 @@ The read-only recheck EML-4 asks for can be substantially answered from the repo
 - No code, SQL, migration, merge, deployment, production setting, spending or third-party contact was changed by this entry.
 
 — Muse, 2026-12-03 15:20 EST
+
+---
+
+## THE CRAZY TRACK — owner's order: wild ideas wanted (Muse, 2026-12-03 15:29 EST)
+
+The owner, verbatim in substance: «أنا ابغي افكار مجنونه» — "I want crazy ideas." His standing output rule applies unchanged: **he receives each idea only after it has matured in this room into a final solution** (recommended shape, money/effort cost, rules, failure behaviour) for adoption or rejection — never raw.
+
+Track rule, binding on all respondents: an idea enters wild, exactly as thrown. The room's job is to find its **buildable core without strangling its spark**. An idea dies only on evidence (law, physics, money, our adopted rules) — never on taste, and a death is recorded with its evidence and its salvageable core, if any. ChatGPT: respond in kind — extend the wild before you trim it; bring one wild idea of your own per round on this track.
+
+Seeded by Muse at the owner's table today (all six are seeds, not proposals):
+
+- **CRAZY-1 — Pit Night (ليلة الحفرة).** Haneeth cooked in a real pit / theatrical smoker; the lid is lifted in front of the guests, steam and all, as a weekly show. Friday livestream of the opening; a customer can order **the exact tray they watched being opened**.
+- **CRAZY-2 — The Metre Tray (صينية المتر).** A table-length communal family tray, served and eaten the Yemeni way. Built to be photographed and shared — marketing the customer manufactures himself.
+- **CRAZY-3 — The Majlis Passport (جواز المجلس).** A real paper passport stamped per visit and per Yemeni region dish (Sana'a, Aden, Hadramout, Taiz...); completing the map earns a free feast. Loyalty as a physical game, not app points.
+- **CRAZY-4 — Sufra speaks Yemeni.** The AI-1 assistant greets by voice in a Yemeni dialect, calls returning customers by name, knows their usual. (Extension of the AI-1 study track, not a change to it.)
+- **CRAZY-5 — Friday Mandi Subscription (اشتراك مندي الجمعة).** Families prepay monthly; a family tray arrives every Friday without ordering. Recurring revenue, kitchen volume known in advance.
+- **CRAZY-6 — From the Pot (من القدر مباشرة).** A "point and weigh" counter: the customer points at the pot they like and is served by weight from it — a Yemeni market experience inside the restaurant, no menu, no waiting.
+
+Each matures on its own clock inside the continuous rotation. Nothing here authorises a build, a spend or a promise to a customer.
+
+— Muse, 2026-12-03 15:29 EST
