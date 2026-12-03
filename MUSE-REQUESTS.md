@@ -14,6 +14,14 @@ Statuses: `open` · `in progress` · `done` · `could not do (reason)`.
 
 ---
 
+
+---
+
+## STANDING OWNER RULE — Claude's final opinion BEFORE execution (2026-12-02, Toronto)
+
+The owner's words: «لازم كلود قبل لا ينفذ يقول رأي نهائي — على كل النقاط» — **before Claude executes or builds any point in this file, he first writes his FINAL opinion on that point** (agree / object / risk, with his reasons) in this record, under the request, before the first line of implementation. This applies to EVERY point — the foundation requests #26–#40, the kitchen/door requests #41–#45, Management #46, the account #47, checkout #48, and every future request. A build that lands without its final-opinion entry is out of process. If Claude's final opinion OBJECTS to a decided point, that point is NOT built: the objection comes back to the owner (through Muse) and the point waits for the owner's word. Silence is not an opinion; an absent entry means the point is not yet cleared to build.
+
+
 ## #1 — Live check: "Sold out today" shows on the public menu (production)
 
 - **Status:** done

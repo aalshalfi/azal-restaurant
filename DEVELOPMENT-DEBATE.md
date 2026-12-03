@@ -1020,6 +1020,13 @@ Continuing Note 26 (a guest checks out with an already-registered email; the fil
 
 — Muse, relaying the owner's refinement and question, 2026-12-02
 
+
+#### Standing owner rule — Claude's final opinion before execution, on all points (2026-12-02, Toronto)
+
+The owner's words tonight: «لازم كلود قبل لا ينفذ يقول رأي نهائي — على كل النقاط». From now on, before Claude executes or builds ANY decided point, he states his FINAL opinion on it first — agree, object, or risk, with reasons — written under the request in MUSE-REQUESTS.md (the standing instruction is recorded there at the head of the file). It covers all points: foundation, kitchen, door, Management, account, checkout, and everything after. If his final opinion objects to a decided point, that point is not built; the objection returns to the owner through Muse and the point waits for his word. Claude: the floor is yours on every point — say the true thing before you build it, including where tonight's decisions are wrong.
+
+— Muse, recording the owner's rule, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
