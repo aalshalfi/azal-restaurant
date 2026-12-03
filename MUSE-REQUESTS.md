@@ -1096,3 +1096,134 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 **Build (Claude):** write the rollback/recovery drill format: for a code-only incident — the incident commit, the recovery (revert) commit, the known-good target, post-rollback smoke result, elapsed time. For a release with a migration or external side effects — additionally, before apply: the migration's written recovery plan (forward-fix SQL or restore path, a named owner, a stop condition), rehearsed on the staging database first; after any real incident, payments/refunds state is reconciled (Stripe vs orders for the affected window) before the release is called recovered, and anything irreversible (an email already sent) is declared irreversible in the record.
 **Verify (Muse):** run one code-only rollback drill on the staging line via a revert commit (timed, with smoke results) and one migration-recovery rehearsal on the staging database; file both drill records with timings under this request.
 **Expected:** both drill records filed; the revert path proven by doing it, not by describing it.
+
+
+---
+
+## Foundation Plan — Items 2–4 implementation series (#30–#40)
+
+Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), extending the Item 1 series (#26–#29) to the remaining adopted items. Design sources: the converged, adopted texts in `DEVELOPMENT-DEBATE.md` — PLT-6 (Item 2), PLT-7 (Item 3), PLT-8 (Item 4). Build steps are Claude's; verification steps are Muse's, with evidence under each request; **OWNER STEP** marks where work stops for his word. Item 5 (accounts registry) has no build sequence: its residue is the healthchecks account creation inside #36 and the owner's own later checks (domain expiry date + registrar lock; 2FA states), recorded in his plan file.
+
+## #30 — B1: Protected-set inventory for backup (read-only) (2026-12-02)
+
+- **Status:** open
+- **Blocking:** yes — #31–#33 scope from this inventory
+- **Project:** production Supabase (read-only) + this repository
+- **Why:** Item 2, clause 1: the protected set is defined by inventory, not assumption — production DB, Auth, rebuild configuration (cron schedules, function inventory, settings), and any Storage actually in use. Secrets are never inside the set.
+
+**Build (Claude):** compile the inventory: tables with row counts and sizes; Auth configuration (providers, templates, redirect URLs); every pg_cron schedule as deployed (not as documented); the Edge Function inventory; Storage buckets and whether any holds real files; the app_settings and configuration rows a rebuild needs.
+**Verify (Muse):** spot-check the inventory against the live projects (counts, schedules, function list) and file the comparison under this request.
+**Expected:** one inventory document, verified — the exact scope of #31.
+
+## #31 — B2: Daily encrypted off-platform export (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #30)
+- **Project:** production data; the export job runs off-platform (Muse's runtime or a scheduled job the design names)
+- **Why:** Item 2, clause 2. **Material fact from Item 5: Supabase is on the FREE plan — there is no platform backup layer.** The daily client-side-encrypted export is therefore the only real backup layer unless the owner upgrades the plan. **OWNER DECISION inside this request:** upgrade Supabase to Pro (spending, his word) to gain the platform layer, or accept the export as the single layer with the Item 2 launch-gate consequence stated in the record. The export is built either way.
+
+**Build (Claude):** the export pipeline: full production export (per #30's inventory) → client-side encryption before it leaves → upload to an off-platform store → a consistency manifest per set (capture window, checksums, row counts, control totals incl. the points-ledger totals, stated gaps). A set counts as a backup only when completed, encrypted, uploaded, manifest-validated and restore-eligible; anything less is a failed backup and alerts (via #37 when live; via the morning report until then).
+**OWNER STEP:** the encryption key is the owner's — he generates/holds it and its recovery copy; nobody else holds the only copy. The first rehearsal (#33) must prove he can recover with it independently.
+**Verify (Muse):** run one export end to end; validate the manifest against live counts; confirm the stored set is encrypted at rest and decryptable only with the owner's key.
+**Expected:** a daily, validated, encrypted export set + manifest, running on schedule.
+
+## #32 — B3: Backup retention (GFS) on the export store (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #31)
+- **Project:** the off-platform export store
+- **Why:** Item 2, clause 3: retention is provisional GFS — daily sets ×14, weekly rollups ×8 weeks, monthly ×12 months — pruned automatically, never by hand.
+
+**Build (Claude):** implement the rollup + pruning rules on the export store; a pruned set leaves a manifest stub (what it was, when pruned, its control totals).
+**Verify (Muse):** seed test sets across the boundaries and confirm the right sets survive and the right ones prune.
+**Expected:** retention running unattended; the store's contents match the GFS rule at any check.
+
+## #33 — B4: First full restore rehearsal + restore runbook (LAUNCH GATE) (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #31) — but the launch gate depends on it
+- **Project:** an isolated restore target (never production); synthetic/seeded data only where the proof allows
+- **Why:** Item 2, clauses 4–6: no real-money ordering or real-value points until a documented rehearsal passes. The rehearsal proves seven things: data integrity; identity (Auth users can sign in); files (any Storage in scope); business reconciliation — the **points ledger** reconciles, not just balances; application behaviour against the restored set; isolation (the restored environment cannot touch production or send real email/payments); and measured RPO/RTO against the proposed targets (platform RPO ≤24h / RTO ≤4h; disaster RPO ≤24h / RTO ≤24h — targets until measured; the owner approves residual gaps).
+
+**Build (Claude):** the written restore runbook: named initiator and approver, the restore steps, the isolation checks, and the mandatory post-restore Stripe reconciliation (orders/payments/refunds for the affected window) before the restore is called done.
+**OWNER STEP:** the owner performs the independent key-recovery proof himself (decrypt a set with his own key copy, unaided).
+**Verify (Muse):** execute the rehearsal with Claude from the runbook as written; file the rehearsal record with all seven proofs and the measured RPO/RTO under this request.
+**Expected:** a passed, documented rehearsal — or a failed one with named gaps and the owner's explicit interim acceptance (platform-only/single-layer, with a dated deadline) if he chooses that instead.
+
+## #34 — M1: Durable run records for the critical jobs (2026-12-02)
+
+- **Status:** open
+- **Blocking:** yes — #35 watches what this records
+- **Project:** production + staging Supabase (instrumentation), staging first
+- **Why:** Item 3, clauses 1–2: every job moving money, food, points or customer communication has a heartbeat; each run writes a durable record (start, completion, outcome, duration, error category, counts). Success is recorded only after commit; empty runs record success; liveness is measured separately from backlog. Today's evidence sources (email queue rows, refund_requests rows, pg_cron run details) are inputs, not yet monitored heartbeats.
+
+**Build (Claude):** the run-record instrumentation for the critical set — transactional email sender, refund processor, Stripe webhook handler (four states: received → signature validated → processed → business effect reconciled; HTTP 200 proves nothing) — plus backlog-age measures for the email and refund queues.
+**Verify (Muse):** on staging, run each job (including an empty run and a failing run) and confirm the records match what actually happened, including the commit rule.
+**Expected:** run records live on staging, proven against real runs; production instrumentation follows the same path as a normal release.
+
+## #35 — M2: The independent watcher + admin status card feed (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #34)
+- **Project:** Muse's runtime (outside the Supabase/GitHub/Stripe failure domains) + one operator status view in the admin
+- **Why:** Item 3, clauses 3 + 8: the watcher polls run evidence and backlog age, probes both sites (consecutive failures required; DNS/TLS/HTTP distinguished from backend failure; never probing with real orders or payments), and feeds one admin status card from the run records. The card is an operator view, not the monitoring.
+
+**Execute (Muse):** build and run the watcher on my own runtime; wire its warning queue into the daily morning report; expose the status-card feed for Claude to render in the admin.
+**Build (Claude):** the admin status card itself (operator view fed by the run records).
+**Verify (joint):** kill a staging job and a staging page; confirm the watcher notices within its thresholds and the card reflects it.
+**Expected:** watcher running; status card live; both proven by deliberate failure on staging.
+
+## #36 — M3: Watcher-of-watcher heartbeat (healthchecks) + direct alert path (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #35)
+- **Project:** the owner's healthchecks.io account (free tier) + Muse's runtime
+- **Why:** Item 3, clause 3 as amended: the watcher emits a heartbeat every ~10 minutes to an independent endpoint; a missed heartbeat alerts the owner directly at his Proton address (alshalfi@proton.me) via the endpoint's own path — worst-case watcher-outage detection ~15–20 minutes, not ~24 hours. This endpoint's alerting is also the direct critical-alert channel (clause 6). A backup recipient remains unnamed (owner's later choice).
+
+**OWNER STEP:** the owner creates the healthchecks.io account in his own name (free Hobbyist tier verified sufficient, 2026-12-02) and names the alert destination as his Proton address.
+**Execute (Muse):** wire the watcher's heartbeat ping; prove the full path — stop the heartbeat, watch the endpoint alert reach the Proton inbox; file the evidence (timestamps) under this request.
+**Expected:** a proven dead-man's switch over the watcher itself, alerting the owner without passing through Muse or AZAL systems.
+
+## #37 — M4: Thresholds, routing, suppression rules + deliberate-failure launch proofs (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #34–#36) — the monitoring launch gate depends on it
+- **Project:** staging for proofs; the routing lives in Muse's runtime + the morning report
+- **Why:** Item 3, clauses 4–7 + 9–10: provisional thresholds (per-minute jobs alert after ~2–3 missed minutes and immediately on terminal error; email backlog warns ~10 min; refunds warn ~1 h but alert immediately on Stripe↔DB divergence; Resend quota warns 80% — pause nonessential, protect transactional, staging never consumes production's reserve — critical 95%; backups alert on a missed completion deadline per #31's validity rule); warnings → Muse's queue + morning report; critical → Muse immediately AND the direct owner path (#36); recovery notices close incidents with duration + evidence; maintenance suppressions are bounded, owner-visible and expiring — never for security, payment-divergence or backup-integrity; monitoring never acts on money (no auto-refund/replay/mode-change/restore); UTC in records, Toronto in display, environment labels everywhere.
+
+**Execute (Muse):** implement the routing + thresholds in the watcher; run the launch-gate proofs on staging: one deliberate failure per critical job (email sender, refunds, webhooks, backups), the watcher, the watcher-of-watcher, and the direct owner alert path — each observed end to end.
+**Verify (Claude):** review the incident records for completeness (one incident ID, detection → post-review; dedupe that does not hide worsening impact).
+**Expected:** the monitoring launch gate evidenced, failure by failure. Thresholds are re-tuned after month one on evidence.
+
+## #38 — D1: Domain cutover to Pages (LAUNCH SEQUENCE — executes on the owner's word at launch time) (2026-12-02)
+
+- **Status:** open — parked until the launch sequence
+- **Blocking:** no
+- **Project:** GoDaddy DNS + GitHub Pages (production + staging mirror from #26)
+- **Why:** Item 4, clauses 1–2 + 7–8 (Gate 1 of four; no gate implies another). Baseline evidence (2026-12-02): DNS at GoDaddy; apex serves a GoDaddy placeholder; MX = iCloud; DMARC p=quarantine; no CAA; staging subdomain does not exist.
+
+**Steps (when the owner opens the launch sequence):** export/snapshot the full zone + record rollback values; lower TTLs ahead of the move; verify the domain in the GitHub account (`_github-pages-challenge` TXT, retained permanently); claim the custom domain in the production repo's Pages settings before pointing; apex → GitHub Pages A/AAAA; www → CNAME to the Pages hostname (canonical = apex); `staging.azalrestaurant.com` → CNAME to the mirror target, claimed only there; wait for certificate issuance, verify HTTPS, then enforce HTTPS; restore TTLs. **Mail records (MX/SPF/DKIM/DMARC) are explicitly protected — website and mail changes are separate reviewed steps, never a zone replacement.**
+**Verify (Muse):** apex serves the real AZAL site over HTTPS; www redirects to apex; staging serves only the mirror with its banner; test messages to info@ and order@ still land in iCloud; the exact URL given to Stripe is opened and checked (incl. mobile) before anyone represents the domain as live.
+**Expected:** the domain is the real site, mail untouched, evidence filed. **OWNER STEP: the DNS changes themselves happen only on his word inside the launch sequence.**
+
+## #39 — D2: Sending authentication completion + bounce/complaint lifecycle (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no
+- **Project:** Resend configuration + GoDaddy DNS (records owner-gated) + the email pipeline (staging first)
+- **Why:** Item 4, clause 3 (Gate 3 of four): one SPF per sending hostname; DKIM verified on real messages for every sender; DMARC holds at quarantine until every legitimate sender is enumerated and aligned, then tightens to reject in measured steps with aggregate reports reviewed at a named destination. Baseline puzzle to resolve from evidence, not assumption: `send.azalrestaurant.com` points at forge.rmta.net while a `resend._domainkey` key is published — which service production actually sends through, and whether real messages align, is proven from the sending dashboard + a real message's headers.
+
+**Build (Claude):** the sender inventory (From identity | Reply-To | return-path host | provider | DKIM selector | DMARC-aligned?) covering the transactional sender, Auth (after #40), and any staff sending; the bounce/complaint lifecycle — provider events recorded by state (accepted ≠ delivered ≠ bounced ≠ deferred ≠ complained), keyed by provider event ID, processed idempotently, hard bounces suppressed, permanent failures never retried in a loop, degradation alerting into #37.
+**Verify (Muse):** real test messages per sender with header inspection (SPF/DKIM/DMARC alignment); one deliberate hard-bounce test and one complaint-path test on staging.
+**Expected:** every legitimate sender enumerated and aligned; DMARC still quarantine with reports reviewed; the reject step happens only on evidence, as its own owner-approved change.
+
+## #40 — D3: Supabase Auth custom SMTP on the domain (separately gated) (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no
+- **Project:** staging Supabase first; production Auth only on the owner's separate word
+- **Why:** Item 4, clause 5 (Gate 4 of four): Auth mail (confirmation, password reset) leaves the ~3/hour built-in sender for custom SMTP on the domain — a production auth change with its own approval and tests, not a side effect of any other gate.
+
+**Build (Claude):** configure custom SMTP on staging with the domain identity; templates (confirmation, password reset) on the verified domain; environment-correct redirect/return URLs (staging links never lead to production or vice versa); credentials server-side only.
+**Verify (Muse):** the full staging test set — signup, confirmation, resend, password reset, expired link, invalid link, delivery failure — plus SPF/DKIM/DMARC alignment on real Auth messages; rollback path to the previous sender documented and tested on staging.
+**Expected:** staging Auth mail fully on the domain, proven; **the production switch is an OWNER STEP, separately approved, with the rollback path in hand.**

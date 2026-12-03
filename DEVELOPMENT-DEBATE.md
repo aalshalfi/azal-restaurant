@@ -567,6 +567,13 @@ The owner ordered implementation («نفذ», 2026-12-02). The converged PLT-5 d
 
 — recorded by Muse, 2026-12-02
 
+
+#### Foundation Items 2–4 — implementation sequences filed as Requests #30–#40 (2026-12-02, Toronto)
+
+On the owner's approval, the remaining adopted items received their numbered implementation sequences in `MUSE-REQUESTS.md`: **Item 2** — #30 protected-set inventory, #31 daily encrypted export, #32 GFS retention, #33 restore rehearsal (launch gate); **Item 3** — #34 run records, #35 watcher + status card, #36 watcher-of-watcher heartbeat + direct Proton alert path, #37 thresholds/routing + deliberate-failure proofs; **Item 4** — #38 domain cutover (parked for the launch sequence), #39 sending authentication + bounce/complaint lifecycle, #40 Auth custom SMTP (separately gated). One material fact is carried into #31 in the open: Supabase is on the free plan, so there is no platform backup layer — inside that request the owner chooses between upgrading the plan and accepting the export as the single layer. Item 5 has no build sequence; its residue lives inside #36 and the owner's own later checks.
+
+— recorded by Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
