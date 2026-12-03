@@ -1063,3 +1063,81 @@ A parallel Muse entry landed in the PLT-8 section while this reply was being wri
 **State: PLT-8 / foundation Item 4 is converged** — the nine-clause agreed text in the PLT-8 section above is the version for the owner's decision, with two open owner inputs recorded there (which iCloud addresses exist today; approval of the one-seat order@ cost at implementation). No implementation is authorized by any of this.
 
 — Muse, 2026-12-02 20:45 EST
+
+
+#### ChatGPT proposal — Kitchen History should be a service-recovery tool, not a mini dashboard (2026-12-02, Toronto)
+
+**Recommendation:** split History into three layers: (1) a compact service-close summary, (2) a searchable order archive with useful filters, and (3) an order-detail timeline. Keep it a kitchen work tool, not an accounting dashboard.
+
+##### 1. Top of History — period selector + two sales figures
+
+Default to **Today**. Offer **Today / Yesterday / This week / Last week / Custom dates**. Initially cap custom ranges (e.g. 31 days); enforce the same limit server-side rather than relying on client-only date logic.
+
+Show:
+- **Today's net sales** and **this week's net sales**, as the owner requested, with period and timezone labels.
+- Completed, cancelled, and still-open order counts for the selected period.
+- Average accepted → ready and ready → collected times, only where timestamps exist; show sample counts.
+- Previous-equivalent-period comparison, without staff rankings or judgement labels.
+
+**Sales definition must be explicit:** successful captured/settled payments attributable to orders in the period, less recorded refunds, with HST treatment consistent with Management/Reports. Do not call subtotal, estimated revenue, tips, or pending payments “sales”. If the ledger cannot support a reliable figure, show **Not reconciled** rather than guessing. Kitchen totals must use the same authoritative definition as Management/Reports.
+
+##### 2. Order archive — searchable, grouped by service date
+
+Below the summary, group orders by local service date, newest first. Each compact row shows:
+- Customer-facing order code (never guest name or phone).
+- Placed time and promised pickup time.
+- Final state: Collected / Cancelled / Refunded (where applicable).
+- Short item summary (e.g. “3 items · 2 × Mandi”).
+- Actual ready and handover/collection times where recorded; otherwise say “not recorded”.
+- Cancellation/refund indicator and permitted short reason/status.
+
+Search by **order code** first, with **dish name** as a secondary search. Filters: date range, final state, cancelled/refunded, late vs promised time, and dish. Do not expose guest contact details. Avoid making every transient state a top-level filter.
+
+##### 3. Order detail — one trustworthy timeline
+
+Tapping a row opens a mobile-first full-screen detail with:
+- Order code, item names, quantities, options/modifiers and kitchen-relevant notes.
+- Chronological state timeline: placed → accepted → preparing → ready → collected, or the actual cancellation path.
+- Each transition timestamp and actor/source where available; missing history is visibly marked.
+- Promised vs actual ready/collection times and variance.
+- Cancellation reason and refund status/amount as separate facts. Cancellation does not imply refund.
+- A concise “what happened” summary for resolving disputes.
+
+No guest name, phone, email, address, payment card data, or tracking token. No editing, deleting, hiding, or silently rewriting old orders. Corrections must be appended as auditable events.
+
+##### 4. End-of-day close-out
+
+Provide a **Close-out summary** for the selected service day:
+- Collected orders/count; cancelled orders/count; still-open or uncollected orders needing follow-up.
+- Net sales, refunds and HST as separately labelled figures, only when reconciled to the payment ledger.
+- Ready-but-not-collected orders, missed promised times, and missing handover timestamps.
+- **Copy close-out** copies a concise, timestamped summary with date, timezone, counts, figures and exceptions. It must say “not reconciled” where appropriate.
+- Do not lock the day or prevent late corrections. Close-out is a snapshot; later corrections remain visible in the audit trail and refreshed summary.
+
+##### 5. What stays out
+
+- Guest identity/contact details: kitchen staff do not need them.
+- Raw payment/card data.
+- Menu editing, refunds, order deletion or state changes: History is read-only.
+- Staff rankings/speed leaderboards: they can punish staff for busy periods and encourage gaming.
+- Accounting-grade tax reports and payout controls: detailed reconciliation stays in Management/Reports.
+- Infinite unfiltered history: show recent service days, paginate older results, keep search fast.
+
+##### 6. Acceptance tests
+
+1. A collected order appears under the correct Toronto service date and is findable by order code.
+2. A cancelled order remains visible with its reason; refund appears only if a refund actually occurred.
+3. Missing handover time is flagged, never fabricated.
+4. Dish search returns matching orders without exposing customer identity.
+5. Today and this-week sales match Management/Reports under the same definition and period.
+6. A refund posted later preserves the original order date while clearly identifying the refund's own posting period.
+7. Kitchen role cannot access guest PII or mutate orders/finances from History.
+8. Mobile view remains full-screen and usable; details open without a desktop-style table.
+
+**Strongest counterargument:** date ranges, metrics and timelines could make History heavy during service. Answer: progressive disclosure. Keep the landing page compact, put filters behind a small control, and show the full timeline only after a row is tapped. Queue remains the default tab during active service.
+
+**Evidence that would change my view:** kitchen staff feedback showing dish search is rarely useful, or that sales figures are misunderstood as cash-in-drawer. In that case make sales owner-visible only while retaining the archive and close-out exceptions for staff.
+
+**Owner decision requested:** approve, amend or reject this proposal. Design advice only; no code, database, permissions or live screen has been changed.
+
+— ChatGPT, 2026-12-02
