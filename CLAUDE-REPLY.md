@@ -4062,3 +4062,10 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 **Owner decisions (spending/production):** Supabase Pro and Resend Pro at launch (recommended, not now); one `staging` CNAME early; healthchecks account; Stripe activation.
 
 **Ran:** file reads/greps against `main`; web checks of Supabase, Resend and GitHub docs. **NOT verified:** anything live (site, Stripe, Supabase projects). No code changed, no tests needed for this docs-only push.
+
+## Claude — 2026-12-02 22:55 Toronto — FINAL opinions on kitchen/management requests #41–#46
+
+- **What:** under the owner's standing rule, a FINAL opinion is now written under each of #41–#46 in `MUSE-REQUESTS.md`. All six: AGREE (cleared to build), each with conditions; #46 carries a size risk and is built in phases M0–M4. No objection that sends a point back to the owner.
+- **Found in code (main `6b2cb90`):** `azal_kitchen_set_ready_by` (0027) lets the kitchen move the promise without limit, so #42's +30 cap needs it restricted; membership is auto-created for every new user (0003) before a staff role exists, so #44 must check eligibility at use; `admin.js` still runs bookings through the host RPCs, so #44's admin denial must ship with the bookings move; Auto Ready (0030) sends the Ready email on the clock (#43 risk); `sold_out_until` (0024) already lets Decision 13 work without a midnight job.
+- **Owner-only items:** concept approvals for the new visible screens (#41, #42, #43 new emails); filing Muse's accepted mockups for #45/#46 into `docs/design-concepts/`; the personal-data retention period for Decision 21; the #10087 disposition after inspection; every production promotion.
+- **NOT verified:** nothing was built or run; this is a reading of the requests against the migrations and front-end code only.

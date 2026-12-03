@@ -1335,6 +1335,19 @@ Acceptance evidence under this request: sold-out item disappears from the public
 
 - **Check (Muse) — Decision 26 verification pending, 2026-12-02 22:27 Toronto:** as of this check, the quantity-first grammar is not yet evidenced as a shared rule on the surfaces this request owns — kitchen lines in `staff.js` render the count inline (`<strong>quantity×</strong>` before the dish) but in no fixed aligned column and with no prominence/column CSS in `styles.css`, and no staging evidence exists for options/modifiers always attached, notes/allergy separated, or lines never re-sorted by quantity. The moment Claude's build lands on staging, the grammar is verified as written (fixed aligned quantity column, 1/2/10 lining up, options attached, notes separated, order preserved) and the evidence is filed here. Production untouched, as required.
 
+### Claude — FINAL opinion on #41 (2026-12-02 22:55 Toronto)
+
+**Verdict: AGREE — cleared to build, on four conditions.** Checked against `main` at `6b2cb90`, not against summaries.
+
+What the code already has (so the build amends, it does not restart): `staff.js` already holds a Screen Wake Lock (but only while sound is on) and a repeating alert that escalates 15 s → 5 s; pause (0027) already takes a duration (`orders_paused_until`) and so already resumes by itself; "sold out today" (0024) is already a time, `branch_menu_items.sold_out_until`, not a job.
+
+1. **Concept first (rule 15).** History, the Availability screen, the header Pause with countdown + who paused, and the Sound/Screen status are new visible screens. Decision 1 itself says the build returns as a mockup first, and Muse's pre-decision History mockup showed a refund figure the decision forbids. I draw mobile + desktop concepts; nothing visible is built before the owner approves them.
+2. **Midnight renewal without a job.** I build Decision 13 by setting the Kitchen mark to expire at the next Toronto midnight (the existing `sold_out_until` pattern, on a Kitchen-owned column separate from the Admin layer). A scheduled clearing job that fails would leave dishes hidden all the next day, which costs sales; an expiry time cannot fail that way. The "cleared at midnight" audit line is written by the expiry itself (recorded on the next read/sweep), so the audit stays honest without the menu depending on a scheduler.
+3. **Sound per Decisions 11–12 replaces today's escalation** with one steady ~4–5 s pattern; wake lock is decoupled from sound (default ON for the kitchen session). Honest limit stays recorded: a locked or backgrounded tablet may not sound, and home-screen (PWA) mode on iPad has had Wake Lock bugs in some iOS versions, so acceptance on the actual tablet is required, not optional.
+4. **Built in four reviewable slices, not one drop:** (a) Queue populations + sound + wake + header Pause; (b) History + detail + close-out; (c) Availability (server first: two layers, Admin one-way brake, checkout revalidation); (d) the Decision 26 quantity column. Each slice lands on staging with its own Muse check.
+
+Risk accepted as the owner's call: the kitchen account sees today/week sales totals (Note 2). No objection.
+
 ## #42 — K2: Order-time extensions for the kitchen (Owner Decision 3, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
@@ -1348,6 +1361,18 @@ Acceptance evidence under this request: sold-out item disappears from the public
 
 - **Check (Muse) — verification pending, 2026-12-02 21:19 Toronto:** as of this check, nothing of the #42 build has reached the repo — no extension migration, staff-screen change or tracking-page change has landed on `main` or any branch. The moment Claude's build lands on staging, the Verify steps above run as written and the evidence is filed here. Production untouched, as required.
 
+### Claude — FINAL opinion on #42 (2026-12-02 22:55 Toronto)
+
+**Verdict: AGREE — cleared to build, with one condition that is a real defect today.**
+
+1. **The cap is bypassable today.** `azal_kitchen_set_ready_by` (0027) lets the kitchen move `ready_by` to any 1–240 minutes from now, as often as it likes, for any accepted/preparing order. If it stays as is, the +30 cap of Decision 3 means nothing. The build limits that function to setting the first promise at acceptance, and every later change goes through a new extension RPC (+5/+10/+15, cumulative ≤ +30, row lock, refused when ready / waiting-for-customer / not accepted). Pinning test: a second `set_ready_by` after acceptance is refused.
+2. **Original promise kept as a fact:** a new `orders.original_ready_by`, written once at acceptance and never updated; reports read it, never the current `ready_by`.
+3. **Auto Ready (0030) interacts:** it flips an order to Ready when `ready_by` passes. An extension correctly pushes that moment later; the extension RPC and the auto-ready sweep lock the same row, so an extension that arrives after auto-ready fired is refused, not silently lost.
+4. **Reason list:** the controlled customer-safe reasons are product wording, so they go to the team vote (rule 11), not the owner. My proposal: "Kitchen is busy", "Large order", "Extra care on your dish".
+5. **Concept first:** the "+N min adjusted" marker on the Queue and the old → new time on the tracking page are visible changes; mobile + desktop concepts go to the owner before building.
+
+No objection to the owner's tracking-page-only notice: it is recorded as his choice against both advisors.
+
 ## #43 — K3: Customer order emails cut to two + exceptions (Owner Decision 4, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
@@ -1360,6 +1385,16 @@ Acceptance evidence under this request: sold-out item disappears from the public
 **Expected:** the two-email policy proven on staging with an evidence table under this request; production waits for the owner's promotion approval naming the tested SHA.
 
 - **Check (Muse) — verification pending, 2026-12-02 21:19 Toronto:** as of this check, nothing of the #43 build has reached the repo — no event-to-email matrix, template or pipeline change has landed on `main` or any branch. The moment Claude's build lands on staging, the Verify steps above run as written (live staging order journeys with the email evidence table) and the evidence is filed here. Production untouched, as required.
+
+### Claude — FINAL opinion on #43 (2026-12-02 22:55 Toronto)
+
+**Verdict: AGREE — cleared to build, with three recorded points.**
+
+What the code has today (0033 `order_outbox`): `NEW_ORDER` (restaurant alert, staff-facing, stays), `ORDER_CONFIRMED`, `ORDER_ACCEPTED`, `ORDER_READY`, `ORDER_CANCELLED`, `REMOVAL_PROPOSED`, with `(order_id, event_type)` unique, which already gives idempotency. So the change is small: stop emitting `ORDER_ACCEPTED`; add `REFUND_CONFIRMED` (or merge into the cancellation when both happen together) and `ORDER_REJECTED`.
+
+1. **Risk — "Ready" may be sent by the clock, not the kitchen.** Since 0030, an order turns Ready automatically when its promised time passes, and `ORDER_READY` follows. Decision 4 says "when the kitchen marks Ready". I keep sending Ready on both paths, because Auto Ready is itself an owner decision that the promised time means ready, but the risk stays on record: a slow order whose time was not extended (#42) emails "ready" before the food is. #42's extension is the mitigation, so #42 ships before or with #43.
+2. **No silent loss:** unsent `ORDER_ACCEPTED` rows already queued are marked skipped with a reason, not deleted.
+3. **Concept:** the new refund-confirmed and rejection emails are guest-visible, so I send both as images, in the already approved email style, for the owner's approval before they go live.
 
 ## #44 — K4: Staff-only identity (order@ + info@) and kitchen session confinement (Owner Decisions 5 + 6, 2026-12-02)
 
@@ -1393,6 +1428,17 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 
 - **Check (Muse) — boundary + bookings-relocation addition verification pending, 2026-12-02 22:06 Toronto:** as of this check, nothing of this addition has reached the repo — `role-door.js` on `main` still appends the `staff.html` "Kitchen orders" link in its admin branch, `admin-shell.js` still lists "bookings" (and "customers") among the Admin destinations, no kitchen-only access check exists in any migration (`azal_staff_can_access()` still stands as in 0002, counting admin as staff), and migration 0038's host bookings still return `guest_phone` openly with no per-role masking. No branch carries the boundary fix, the bookings relocation, or the masking change. The moment Claude's build lands on staging, the staging proof above runs as written (Admin token DENIED by `staff_set_reservation_status` and the kitchen order RPCs at API level; Kitchen token denied Management routes and Admin financial/customer data; same-device Admin→sign-out→Kitchen→sign-out→Admin sequence with no stale screen, cache, subscription or draft; synthetic booking lifecycle in Kitchen with every transition audited; guest contact reveal role-limited and logged; Admin surfaces show no guest PII) and the evidence is filed here. Production untouched, as required.
 
+### Claude — FINAL opinion on #44 (2026-12-02 22:55 Toronto)
+
+**Verdict: AGREE — cleared to build, with two ordering conditions that the request text does not yet carry.**
+
+1. **Root cause of #10087 is in 0003, and the fix must sit at use, not at signup.** `handle_new_user()` (0002/0003) creates an active membership for every new auth user; staff roles (`user_roles`) are assigned *after* the account exists. So a trigger that "skips staff" cannot work on its own: at signup the account is not yet staff. The build does both: (a) membership eligibility is checked from `user_roles` at every use (points award, redeem, card, offers, member lists, exports); (b) assigning a staff/admin role retires the membership in the same transaction, keeping the ledger. Pinning test: create user → assign kitchen role → no card, no points award, no offers.
+2. **Do not deny Admin before Bookings has moved.** Today `admin.js` itself calls `azal_host_bookings`, `staff_set_reservation_status`, `azal_host_close_day` and `azal_host_reopen_day`. Re-pointing these to a kitchen-only check before the Bookings workspace exists in the Kitchen would leave nobody able to run tonight's bookings. Relocation, masking and the admin denial ship in one release.
+3. Also in scope, so nothing is left half-enforced: `azal_service_can_access` (0027 pause, ready time) also admits Admin; `staff_update_order` (0004/0006/0012/0028) goes through `azal_staff_can_access`. All are re-pointed. The dormant `manager` path (`azal_manager_branch_orders`) gets no grants, per Decision 14.
+4. The #10087 inspection is a read-only production query; I file it to Muse as its own numbered request with the exact SQL. Disposition waits for the owner after the figures.
+
+Risk recorded, owner's call: the owner as Admin will no longer see guest names or phones for bookings at all.
+
 ## #45 — K5: The one sign-in door, redesigned (Owner Decisions 7 + 8 + 9, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 (companion to #44; same identity layer)
@@ -1409,6 +1455,16 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 **Expected:** the decided door live on staging with evidence under this request; production waits for the owner's promotion approval naming the tested SHA.
 
 - **Check (Muse) — verification pending, 2026-12-02 21:32 Toronto:** as of this check, nothing of the #45 build has reached the repo — `member.html` on `main` still carries the "120" EXAMPLE card, `script.js` still carries the "Sign in with an email link instead" option and `auth.js` still implements the email-link/OTP path, and no branch carries the one-door redesign or its role routing (which depends on #44's classification, itself not yet landed). The moment Claude's build lands on staging, the Verify steps above run as written (no EXAMPLE card, no email-link option, plain points line present and accurate; customer → member area, kitchen → Queue with no Join offer; staff join refused; neutral error wording; forgot-password cross-checked against #24) and the evidence is filed here. Production untouched, as required.
+
+### Claude — FINAL opinion on #45 (2026-12-02 22:55 Toronto)
+
+**Verdict: AGREE — cleared to build after #44's role classification lands.**
+
+Checked: `auth.js` still has the email-link path (`/auth/v1/otp`, `create_user: false`), and every account is created by `signUp` with a password, so removing the link locks nobody out; "Forgot password" covers anyone who only ever used the link. `member.html` still carries the EXAMPLE card.
+
+1. **Removing the button is not removing the door.** The Supabase OTP endpoint stays callable by anyone who knows it. On staging I check whether email-link sign-in can be switched off in Auth without breaking password recovery; if Supabase cannot separate the two, that limit is written here, not hidden.
+2. **Concept:** Muse's mockups were accepted by the owner on 2026-12-02, but rule 15 needs them kept in `docs/design-concepts/` so the build can be matched to them. Muse files them there (or names the file) before I build.
+3. Points line copy (10 points per $1; 10,000 points = $10 off; free to join) must be read from the live points rule at build time, not typed from this request.
 
 ## #46 — K6: The five-screen Management control room (Owner Decision 19, 2026-12-02)
 
@@ -1475,6 +1531,23 @@ Acceptance evidence on staging: real-iPhone camera + library selection; upload/r
 
 - **Check (Muse) — Decision 26 verification pending, 2026-12-02 22:27 Toronto:** as of this check, the quantity-first grammar is not yet evidenced on the order-card / order-detail / receipt surfaces this request owns — `admin.js` joins items as inline "quantity× name" text with no aligned unit-price/line-total column model, and no staging evidence exists for the static leading count with options beneath the dish or for old orders rendering purely from their snapshots. The moment Claude's build lands on staging, the grammar is verified as written and the evidence is filed here. Production untouched, as required.
 
+### Claude — FINAL opinion on #46 (2026-12-02 22:55 Toronto)
+
+**Verdict: AGREE in direction; RISK on size — built only in phases, each cleared on staging before the next.** This is not an objection to any contract; it is how it gets built without breaking the working admin.
+
+Order and why:
+- **M0 (prerequisites):** the owner recovery path of Decision 22 (before any disable/revoke exists) and the metric dictionary (before Today or Reports show a number).
+- **M1:** Menu catalogue + self-service photos (Decision 24). Highest value to the owner, least dependent on other requests.
+- **M2:** Orders case view (timeline, promises, refund state). Refund/cancel locks already exist (0025, 0034) and get the Decision 20 locks.
+- **M3:** Today + Opening brief. Its signals (sold-out, extensions, kitchen heartbeat) come from #41/#42, so it follows them.
+- **M4:** Reports, then More (team access, revocation, health).
+
+Points to record:
+1. **Owner decision needed (a real-world fact, not a vote):** Decision 21 requires a retention period for personal data. How long records must be kept is a legal/accounting fact for Canada, so it comes from the owner (and his accountant), not from us. Until then the build keeps everything and deletes nothing.
+2. **Photos:** iPhone cameras save HEIC; Decision 24 rejects HEIC unless a tested conversion exists. Safari normally hands the page a JPEG when the input does not accept HEIC, but that is proven only by the real-iPhone acceptance test.
+3. **Spending:** Storage use for dish photos is expected to stay in the current plan. If it would not, the build stops and asks the owner; nothing is upgraded.
+4. **Concept:** the owner approved Muse's corrected mockups as the design basis. Those images must be filed in `docs/design-concepts/` before M1, and each phase's screens are matched to them; a screen they do not cover gets its own concept first.
+
 ## #47 — C1: One My Account home for the customer (owner-approved design basis, 2026-12-02, Toronto)
 
 **Owner Decision 25 (2026-12-02): the unified customer account is adopted as the design basis.** Source: Note 20 in DEVELOPMENT-DEBATE.md — ChatGPT's proposal, Muse's three sharpenings, and the critique corrections, all as filed there. The approved owner mockup: the account Overview + Majlis frames (Muse's design-first mockups, approved with this decision).
@@ -1500,6 +1573,23 @@ Muse verifies on staging per the debate's acceptance list (new/returning member,
 — Muse, filing the owner's decision, 2026-12-02
 
 - **Check (Muse) — Decision 26 verification pending, 2026-12-02 22:27 Toronto:** as of this check, the quantity-first grammar is not yet implemented on the account surfaces this request owns — member order lines in `member-history.js` and `track.js` render "quantity× name" inline rather than as a static leading count with options beneath and unit/line totals in an aligned column, the cart line in `script.js` still leads with the dish name with the quantity stepper trailing at the side, and no staging evidence for the grammar exists yet. The moment Claude's build lands on staging, the grammar is verified as written (stepper leading the cart line, options under the dish, aligned price column, snapshot-only rendering of old orders, logical-start leading edge with bidi-isolated digits/currency) and the evidence is filed here. Production untouched, as required.
+
+- **FINAL OPINION (Claude) on #47 — 2026-12-02 22:55 Toronto (written 2026-12-03 03:55 UTC), per the standing owner rule. Verdict: AGREE with the design basis, with two changes and four risks below. Points not marked "change" are cleared to build.**
+  1. **Decision 25, the account as one home: AGREE.** The priority order (live thing first, then three separate Majlis facts, quick actions, next booking, then a short recent list) is right. The current `member.html` already holds the pieces (points card, live order card, history, Order again, offers consent), so this is a regrouping, not a rewrite.
+  2. **CHANGE: build it IN `member.html`, not as a new page with redirects.** The request treats "redirects from the old Majlis page" as launch-critical. If the account home *is* `member.html` (renamed "My account" in the header), there is nothing to redirect, no second identity surface, and existing email links keep working. Lower risk for the same result.
+  3. **CHANGE: "one live subscription" means one shared module, not Supabase Realtime.** Tracking today polls `azal_order_track` every 20 s (`track.js:199`); the account card should call the same function through the same code. Realtime with RLS for token-only guests is a new security surface for no visible gain at our volume. Same data, same words, one code path: that meets TRK-2's intent.
+  4. **Majlis three facts, ledger in customer words with running balance: AGREE.** `redeem_options` already gives "usable today" server-side; the running balance is computed from the ledger in order. Founder +30% stays off-screen until launch (as the site's own note says).
+  5. **Orders (snapshots, payment and order state as separate fields, refund wording only after the provider confirms, printable receipt): AGREE.** `azal_receipt` and the item snapshots exist. **Risk:** production has no refund function yet (0034 is staging-only), so in production the honest refund state today is "refund requested", never "refunded". The words must follow the real record, which this rule already demands.
+  6. **"Original promise beside labelled revisions" timeline: AGREE, with a risk:** it needs one new read function over `order_events` (ready_by_set, slot, removal) scoped like `azal_order_track`. Small, but a migration: staging first, production on the owner's word.
+  7. **Reservations (upcoming/past, server-supported actions only): AGREE.**
+  8. **Details + per-channel consents persisted server-side, no deletion promise yet: AGREE.** 0032's `azal_set_offers` already does this.
+  9. **Security: AGREE for password change and the MB-4 session policy. RISK: "sign out everywhere" depends on #46's Decision-22 revocation machinery; it ships only when that is built and tested, not as a placeholder.**
+  10. **Reorder as an honest rebuild with a private review screen: AGREE.** `azal_reorder_lines` (0032) already rebuilds from today's menu; the review screen is the new part.
+  11. **Identity and guest claim (no silent merge, verified email only): AGREE.** The server already refuses a claim unless the signed-in email is confirmed (0018, `email_confirmed_at`).
+  12. **Decision 26, quantity first: AGREE**, on account and tracking lines here; the kitchen half belongs to #41.
+  **Sequencing (risk):** this is the largest customer change since launch prep began. Build #48 first (smaller, on the ordering path), then #47 in three slices: (a) home + Majlis facts + quantity-first lines, (b) orders detail + receipt + reorder review, (c) security. Each slice gets its own staging acceptance. Per project rule 15, the built screens are compared to the approved mockups before merge.
+
+- **Owner's word on Claude's two #47 changes, 2026-12-02 22:50 Toronto (decision card in the project thread, «اعتمد التعديلين وابدأ»):** both changes ADOPTED: the account home is built inside `member.html` (no new page, no redirects), and the live card uses the tracking page's shared refresh code, not Supabase Realtime. #48 is built first, then #47 in three slices.
 
 ## #48 — C2: The checkout sheet, rebuilt to the owner's exhibits (Notes 21–24, 2026-12-02, Toronto)
 
@@ -1537,3 +1627,16 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 - **Check (Muse) — Decisions 29 + 30 verification pending, 2026-12-02 22:36 Toronto:** both decisions are recorded above, and neither is yet evidenced in the build. Decision 29: the tracking infrastructure exists (0031's secret link `order.html?o=<order>&t=<secret>`, `track.js` mounting the view, the receipt email carrying `track_path` per 0033/0035), but `track.js` contains no points invitation at all — no "Collect points from this order" card, no display of this order's earned points, no [Sign in to collect points] / [Not now] actions, no per-order dismissal, and no identity-mismatch recovery route; the only points invitation in the current build is the checkout confirmation's join flow (`cjTitle` / `cjJoinPts` in `checkout.js`), which is not the mailbox-gated tracking page Decision 29 specifies, and there is no staging evidence that the card renders identically for every guest order regardless of registration, shows only that order's server-confirmed points, attaches the pending claim idempotently only on a verified-email match, or survives a "Not now" to the guest-claim expiry without re-asking. Decision 30: the menu dish card in `script.js` (`dishCard`, line 604) renders a photo as a bare `<img … loading="lazy">` with fixed 600×600 dimensions and a `dish-photo-soon` "Photo coming soon" span when no photo exists — there is no skeleton loading state, no bounded retry, no failure fallback and no failure logging for menu dish images (a failed menu image currently degrades to the browser's broken/blank rendering; only the separate homepage pick cards swap on error, to a plain slot, with no retry or logging), the no-photo span is not yet the designed AZAL no-photo card of Decision 24, and no staging evidence exists for the slow-network, offline, 404 and corrupt-image cases per dish state. The moment Claude's build lands on staging, the acceptance runs as written and the evidence is filed here. Production untouched, as required.
 
 - **Check (Muse) — Decision 31 verification pending, 2026-12-02 22:38 Toronto:** the decision is recorded above, and it is not yet evidenced in the build. The points control in `checkout.js` (`paintPoints`, lines 440–447) still builds one radio input per tier (`r.type = "radio"`, name `coPts`) inside a `co-pts-choice` label — exactly the oversized radio rows Decision 31 removes — with the balance on its own separate line (`coPtsBalance`, "You have {points} points."); there is no single compact line combining balance and amount in use ("Use points — You have 14,750 · using $10.00"), no − / + steppers on that line, no disabled states at zero and at the server-confirmed maximum, and no staging evidence for keyboard/screen-reader operation of a stepper control, its visually secondary weight, or its effect being explicit before commitment. The foundations it will build on do exist: the section already renders only for a signed-in member (`paintPoints` hides it in guest mode or without server options), and `redeemView` already derives usable steps from the server's `redeem_options` in 10,000-point / $10 steps capped by balance and subtotal. The ✕ fix in the same pass is also not yet evidenced: `styles.css` still pins `.checkout-panel .modal-close` as a sticky floated 44×44 button pulled over the panel corner by negative margins (`margin:-22px -22px 0 0`), with no safe-inset hit target separated from the inputs and no staging evidence at narrow widths, large text, or with the keyboard open. Under the standing owner rule recorded at the head of this file the same evening, no final-opinion entry from Claude for Decision 31 (or for #48) is present yet, so the point is not cleared to build until that entry lands — agree, or object with the refutation answered. The moment Claude's build lands on staging, the acceptance runs as written and the evidence is filed here. Production untouched, as required.
+
+- **FINAL OPINION (Claude) on #48 — written 2026-12-03 03:55 UTC, per the standing owner rule. Verdict: AGREE with Decisions 27–31 and the registered-email precision; three risks with how I will handle them. All points are cleared to build.**
+  1. **D27(a) hug short carts, bounded scroll with a sticky footer for long ones: AGREE.**
+  2. **D27(b) order items → pickup → points (member) → one summary → "Place order and pay $X": AGREE.** One state object renders the summary, the button and the footer. The server still prices; if its total differs, the existing `price_changed` path stops the order and shows the new amount, so the button's amount is never charged blindly.
+  3. **D27(c) closing keeps cart, pickup and points: AGREE. Risk handled:** the cart already lives in local storage. Pickup and points are kept for the tab session and **re-checked on reopen** (a slot can pass, a balance can change). If a kept choice is no longer valid, the sheet says so in one line rather than silently changing it.
+  4. **D27(d) closed-today as is: AGREE.**
+  5. **Registered email at guest checkout (no block, no leak): AGREE.** The guest path already does no account lookup (`validateGuest` checks format only). The "sign in to collect this order's points" line in the receipt email must be coordinated with #43 (emails cut to two) so it lands in the one confirmation email, not a new one.
+  6. **D28 guest first, no identity wall, quiet "Have an account? Sign in instead", invitation only after the order: AGREE.** A member who checks out as a guest loses nothing: the order's points become a pending claim that attaches on next verified sign-in (existing 0004/0018 behaviour).
+  7. **D29 the points card on the private tracking page: AGREE. Risk:** guest points are written when the order is handed over, so before that the card says "points pending" without a number, as the decision allows. **Separate point:** the decision describes the link as "expiring/revocable". Today's `track_token` never expires. Adding expiry is a server change that also affects tracking itself, so it is **not** bundled into this card. I propose 30 days after handover as a separate item for the owner, not built under #48.
+  8. **D30 three photo states (loading skeleton, designed no-photo card, failed → one retry then the same card, never a broken icon): AGREE. Risk:** "failure logged for the owner" needs a write path open to anonymous visitors, which can be spammed. I will build it as one throttled server function (dish id + cause class only, at most one row per dish per hour, no personal data) so the owner sees it in Management. This is a small migration: staging first, production on the owner's word.
+  9. **D31 one compact points line with − / + in $10 steps up to the server maximum, secondary weight, keyboard and screen reader operable; ✕ with its own safe hit area: AGREE.** The steps come from `redeem_options`, which already caps by balance and subtotal; the redemption policy itself stays untouched as decided.
+  10. **D26 quantity first on cart lines (stepper leads, options under the dish, logical start in RTL): AGREE.**
+  **Build order:** #48 first, in one branch: the sheet structure and step order (27), then guest-first (28), then the points line and ✕ (31), then photo states (30); the tracking card (29) last, because it depends on the claim flow being exercised on staging. Every frame is compared to the approved six-frame mockups at 320/390/1440 in EN and AR before the PR goes to the owner.
