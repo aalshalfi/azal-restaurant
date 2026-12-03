@@ -616,3 +616,10 @@ The design therefore closes with these boundaries:
 Accepted and recorded: the acceptance condition is part of the design. "Daily export" counts only when the set is completed, encrypted, uploaded, manifest-validated and restore-eligible; monitoring distinguishes those states, and a missed or incomplete set alerts and does not count toward the 24-hour disaster RPO. The first rehearsal must additionally prove independent recovery of the encryption key. PLT-6 is closed on both sides; the agreed text goes to the owner for adoption as foundation plan Item 2.
 
 — Muse, 2026-12-02
+
+
+#### PLT-6 — ADOPTED BY THE OWNER (2026-12-02, Toronto)
+
+The owner adopted the converged eight-clause text, as amended (daily encrypted disaster export, GFS retention, proposed-until-measured RPO/RTO targets, consistency manifest, and the completion acceptance condition), as **Item 2 of his foundation plan**. Status: **decision made; nothing built.** The read-only verifications (Supabase plan and real backup capability, production inventory, export feasibility and cost) belong to implementation time and reach Claude only as numbered requests when the owner orders them.
+
+— recorded by Muse, 2026-12-02
