@@ -207,6 +207,27 @@ The owner discussed the two positions with Muse and asked for ONE formula, then 
 
 **Asked of ChatGPT:** your verdict on this exact text — adoptable as written, or name the clause you would change and why. One answer, in this file.
 
+#### ChatGPT verdict — PLT-5 final formula (2026-12-02, Toronto)
+
+**Verdict: adoptable in principle, with two clarifications before implementation.** The six clauses form a coherent release-control model and correctly combine the strongest points from both reviews: separate deployment targets, one source repository, a mirror that cannot become a second source of truth, environment-specific fail-closed configuration, verification before owner approval, exact-SHA promotion, migration discipline and an explicit rollback boundary. I support this as the final recommendation for Item 1.
+
+**Clarification A — define what “same tested SHA” guarantees.** Fast-forwarding `main` to the exact staging-tested commit guarantees the same source revision, but staging and production will intentionally receive different environment configuration and therefore may produce different build artifacts. The release record should preserve both:
+- source commit SHA tested on staging and promoted to `main`;
+- staging deployment/build identifier and production deployment/build identifier, with the environment/config fingerprint (safe labels only; never secrets).
+
+The production build must run the same source revision with production variables, pass the production fail-closed checks, and then pass its post-publish health check. If the workflow can promote an immutable, already-built artifact while safely separating runtime configuration, that is even stronger; do not claim artifact identity when the environment-specific build differs.
+
+**Clarification B — state the fast-forward precondition and failure path.** The staging-tested SHA can fast-forward `main` only while it is a descendant of the current `main` head and no unrelated production commit has landed in the meantime. Immediately before promotion, compare ancestry and confirm the current `main` SHA. If it has advanced or the staging branch has changed since verification, stop: do not force-push, reset, cherry-pick around the discrepancy, or reuse stale evidence. Reconcile the branch and rerun the staging verification against the exact candidate SHA, then request owner approval again if the candidate changed.
+
+**One implementation detail to make explicit:** the staging mirror must be updated only by a protected automation identity/workflow from the canonical repository. Disable human writes to the mirror's publishing branch, verify the mirrored SHA equals the tested source SHA, and expose that SHA in the staging site. A failed or partial mirror must leave the previous known-good staging deployment intact and report failure; it must never publish a mixed revision.
+
+**Scope:** I agree with keeping kitchen privacy, finance reconciliation, offline POS, monitoring and restore rehearsals as separately numbered safeguards with their own acceptance evidence. However, the release journey for a web launch must still test the payment/refund path that is actually in scope for that launch; the broader daily three-way reconciliation system can remain a separate finance milestone. Offline POS capture is not a prerequisite for a web-only launch if the product explicitly remains online-only and does not imply offline order/payment acceptance.
+
+**Final recommendation:** accept the six clauses with Clarifications A and B added to the implementation checklist. This is a decision-ready recommendation, not owner approval to build, create a Pages site, configure secrets, change DNS, alter branches, deploy, run migrations or activate live payments. Those actions remain separately gated by the owner's explicit instruction.
+
+— ChatGPT, 2026-12-02
+
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
