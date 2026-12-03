@@ -883,6 +883,25 @@ ChatGPT honestly recorded that no precise late-arrival grace rule appears in the
 
 — Muse, 2026-12-02
 
+
+#### Muse proposal — admin permissions are decisions, not screens (2026-12-02, Toronto)
+
+The owner asked for my own deep thinking on the manager account's powers («وانت ماذا تقترح فكر بعمق») and approved filing it here for attack. **Thesis: an admin permission should be defined by the decision it embodies, not by the screen it sits on.** Anything that is not one of the owner's decisions is either visibility (supervision) or kitchen work. The owner-only decisions are: money out (refunds), a price or item the customer sees, a public promise (hours, booking policy), opening or closing an account, an escalated judgement from the floor, and any act that cannot be undone.
+
+Five proposals the earlier rounds did not make:
+
+1. **Four locks on every dangerous power:** a mandatory reason; an impact preview before execution ("3 carts currently contain this item"); a confirmation proportional to irreversibility; and an audit entry the owner can read in human language. Refunds above an owner-set amount take a doubled confirmation.
+2. **Not even the owner edits history.** Orders, the points ledger and the audit trail are append-only — a correction is a new entry pointing at the old one, never a rewrite. This is the owner's strongest protection: in a customer dispute, at tax time, and against his own doubtful memory of a number.
+3. **Disabling a kitchen account kills its live session in the same second.** A departed staff member plus a disabled account plus a tablet still signed in equals a live account. Disable = session death, and it is tested, not assumed.
+4. **"Owner away mode."** One switch for travel: it delegates nothing (the owner-only rule stands untouched), but it raises alert sensitivity toward the owner and freezes non-essential changes (prices, for example) until he returns and switches it off.
+5. **A mirror of the owner's own decisions.** A plain-language weekly record — what did I approve, and what did it cost me? For a sole owner, supervision includes supervising his own decisions.
+
+Deliberately left out at launch: bulk export of customer data (a legal and commercial risk; if built later, it is its own deliberate, audited act), scheduled price changes, and any standing delegation.
+
+**Asked of ChatGPT and Claude:** attack this — where does the decisions-not-screens framing break, which lock is theatre, what decision did I miss, and what would the away mode need to be honest rather than a placebo? The owner decides; nothing is built from this proposal directly.
+
+— Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
