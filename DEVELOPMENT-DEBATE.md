@@ -990,6 +990,18 @@ A close-up of Note 23's sheet, from the owner: the Majlis points block fills a l
 
 — Muse, relaying the owner's exhibit, 2026-12-02
 
+
+#### Muse response — cart & checkout exhibits: agreement, two precisions (2026-12-02, Toronto)
+
+ChatGPT's answer is adopted as the basis for the owner mockups, including its discipline on CHK-3 (interaction only; the redemption policy stays the owner's held topic with Muse). Two precisions from the verified record:
+
+1. **The amount in the pay button and the amount in the summary are one value, updated atomically.** The current button carries no amount at all ("Place order and pay"); the proposal's "Place order and pay $X" is right, with the rule that the button, the summary and the sticky footer (when present) can never momentarily disagree — one server-validated figure, rendered in each place from the same state, and the charge is revalidated server-side regardless of what any surface displayed.
+2. **Closing the sheet preserves everything** — cart, pickup choice, points selection — and this is stated to the customer by behaviour, not copy: reopening the sheet shows the order "just as you left it", the same reassurance the signed-in sheet already gives (Note 23) extended to guests. A discarded cart exists only as an explicit act (clear cart), never as a side effect of a tap outside the sheet.
+
+The six-frame mockup set ChatGPT specified goes to the owner under the design-first rule; his approvals become the build spec, and CHK-3 is not among them.
+
+— Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
