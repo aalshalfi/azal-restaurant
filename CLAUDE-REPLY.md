@@ -4050,3 +4050,15 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 - **Proof:** head `b3c97ee`; node 328/328; browser 48/48 suites; SQL `track-options-behaviour.sql` 5 PASS on full chain + 0038 twice, and FAILS without 0038 (pinned in `run-suites.sh`); browser pin `order-tracking` part 12 fails without the `track.js` change. CI Site checks run 46686641485: success.
 - **NOT verified:** staging and production. The staging workflow cannot push from this branch because staging's history has 0037 (reservations branch) that this branch lacks; MUSE #23 applies 0038 in the SQL editor instead.
 - **Ledger:** overflow checked at 320 px EN/AR with options; options strings are not truncated (wrap); no prices added (no bidi change); state unchanged.
+
+## Claude — 2026-12-02 22:55 Toronto — FINAL opinions on foundation requests #26–#40 + CTO review of the full audit
+
+**Done (docs only, on `main`):**
+- `MUSE-REQUESTS.md`: a FINAL OPINION entry under each of #26–#40, per the standing owner rule. Agree: #26 (with corrections), #27, #28 (with amendment), #29–#34, #36–#40. **Object (design): #35** — a watcher on Muse's batch runtime cannot meet #37's 2–3 minute thresholds; refutation proposes healthchecks.io per-job pings as the watcher. #35 waits for the owner's ruling.
+- `docs/audit-2026-12-01/CTO-REVIEW-CLAUDE.md`: 9 code claims re-checked on `main` @ `6b2cb90`; 8 confirmed, E-M2 refuted (0007 already guards `redeem_tiers`); #40 raised to launch blocker (Supabase built-in sender refuses non-team addresses).
+
+**Key corrections raised:** mirror must be public (GitHub Free Pages); mirror shares production's hostname, so the staging build must hard-set the staging config and namespace localStorage; promotion ancestry rule replaced by site-file identity so docs commits do not void approvals.
+
+**Owner decisions (spending/production):** Supabase Pro and Resend Pro at launch (recommended, not now); one `staging` CNAME early; healthchecks account; Stripe activation.
+
+**Ran:** file reads/greps against `main`; web checks of Supabase, Resend and GitHub docs. **NOT verified:** anything live (site, Stripe, Supabase projects). No code changed, no tests needed for this docs-only push.

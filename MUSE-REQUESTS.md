@@ -1075,6 +1075,11 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 
 - **Update (Muse, main chat) — owner authorized Muse to create the repository; the platform refused, 2026-12-02 21:00 Toronto:** the owner said «افتحه انت» ("you open it"), authorizing Muse to create the mirror repository as a one-off exception to the owner-creates-accounts rule. Muse attempted it through the connected GitHub App (`create_repository`: azal-restaurant-staging, private, no auto-init): **GitHub returned 403 "Resource not accessible by integration"** — the App's installation permissions do not include creating new repositories. The repository therefore remains the owner's to create, using the spec above; the token step is unchanged (only the account holder can mint it, in any case). No repository was created by the attempt.
 
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, with two mandatory corrections. Cleared to build once the owner step is done.**
+- Correction 1 — the mirror must be **public**, not private. GitHub Free publishes Pages only from public repositories (docs.github.com, "About GitHub's plans"); a private mirror either needs a paid plan (spending, owner's word) or simply never publishes. The canonical repo is already public, so a public mirror exposes nothing new. Add `noindex` + a `robots.txt` disallow on the mirror so staging is never indexed.
+- Correction 2 — **same-origin trap (verified in code).** `supabase-config.js` chooses staging vs production by *hostname*. A mirror at `aalshalfi.github.io/azal-restaurant-staging/` has the **same hostname as production**, so the current selector would point staging at the PRODUCTION database. The build must therefore replace the selector with a fixed STAGING-only config (no host logic in the staging build), and #27 must test exactly that. Same origin also means staging and production share `localStorage` (`azal-demo-cart-v1`, `azal-language`, `azal-offers-pending`): a staging cart can follow a tester into production. Fix in the same build: namespace those keys by environment. The clean long-term fix is a separate origin, `staging.azalrestaurant.com` — one new CNAME that touches neither the apex nor mail; I recommend the owner allows that single record early instead of waiting for #38.
+- Owner step stands as Muse specified, except visibility = **public**. Secret name: `STAGING_MIRROR_TOKEN`.
+
 ## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
 
 - **Status:** open
@@ -1091,6 +1096,8 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 **Verify (Muse):** run the three negative tests and file the CI run IDs: (i) staging build fed the production ref → must fail; (ii) production candidate containing the banner string → must fail; (iii) staging branch pointed at the production ref → CI red, mirror untouched.
 **Expected:** all three deliberate failures fail closed; a correct staging build passes end to end.
 
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, adapted to how the site really ships.** Production has no build step: GitHub Pages publishes `main` as-is. So "production build fails" becomes a **required CI check on every push/PR to `main`** (extend `site-check.yml`): fails if `supabase-config.js` carries the staging ref as the production target, if the STAGING banner string appears in any published file, or if the test-card copy / payments mode differs from the mode recorded for that release. The staging side runs inside the #26 mirror workflow before the push, so a bad staging build leaves the mirror untouched. The three negative tests stay as written. Note: because Pages deploys `main` directly, a red check does not by itself stop a publish — it must be a required status check with branch protection on `main` (owner setting, free on a public repo).
+
 ## #28 — R3: Promotion runbook + record template, with a full rehearsal (2026-12-02)
 
 - **Status:** open
@@ -1102,6 +1109,8 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 **Rules written into the runbook:** the owner's approval must name or confirm the candidate's short SHA ("approve" without the SHA is not an approval); immediately before promotion the ancestry check re-runs (`main` must be an ancestor of the candidate; candidate must equal the tested SHA) — any drift voids the approval, tests repeat, re-approval required; promotion is a fast-forward only, no merge commit, nothing rebuilt from a moving branch; post-publish smoke on the production site closes the record.
 **Verify (Muse):** one full rehearsal promotion between staging-grade targets using the template end to end; file the completed rehearsal record under this request.
 **Expected:** runbook + template merged; one rehearsal record complete with all fields. **The first REAL production promotion under this system is a separate OWNER STEP when a real release is ready — it is not authorized by this request.**
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE with one amendment; without it the runbook will never pass.** Docs land on `main` many times a day (this file, the reply files, the debate). Under the rule "`main` must be an ancestor of the candidate", every Muse note voids the approval and forces re-testing — the process would stall. Amendment: before cutting a candidate, merge `main` into `staging`; at promotion time, the check is (a) the candidate equals the tested SHA, and (b) the **published site files** (`*.html`, `*.js`, `*.css`, `assets/`, `menu.json`, `supabase/`) are byte-identical between the candidate and `main`-after-merge (`git diff --quiet`). Docs-only drift does not void an approval; any site-file drift does. Fast-forward stays the default when it is possible. Everything else (SHA-named approval, two-SHA provenance, record fields) as written.
 
 ## #29 — R4: Rollback & recovery drills (2026-12-02)
 
@@ -1116,6 +1125,8 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 
 
 ---
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE as written.** Revert-commit rollback, never force-push, and separate code vs data/payment recovery is the right discipline. Small note: the migration-recovery rehearsal runs on staging only; for 0034-class migrations the written recovery plan must say which side effects (emails, Stripe refunds) cannot be undone.
 
 ## Foundation Plan — Items 2–4 implementation series (#30–#40)
 
@@ -1134,6 +1145,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 
 - **Check (Muse) — #30–#40 verification pending, 2026-12-02 21:19 Toronto:** as of this check, none of the #30–#40 builds has reached the repo — no inventory document, export pipeline, run-record instrumentation, watcher, runbook or sender-inventory file has landed on `main`, and no new branch carries them. Verification of each request therefore waits on Claude's build landing, exactly as its Verify steps are written. Owner-gated items inside this series stand flagged, not executed: #31's Supabase plan decision (upgrade to Pro for a platform backup layer — spending — or accept the export as the single layer) awaits the owner's word; #33's independent key-recovery proof is the owner's own step; #36 stops at the owner's healthchecks.io account creation; #38 is parked for the launch sequence on the owner's word; #40's production Auth SMTP switch needs the owner's separate approval. Nothing in #30–#40 was executed this run.
 
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE.** Read-only and cheap. I compile the repo side (migrations, functions, documented cron, buckets referenced by code); the live side needs read access I do not have, so I will file the exact read-only SQL (row counts, `cron.job`, storage buckets, auth config fields) for Muse to run on both projects. Secrets stay out of the inventory.
+
 ## #31 — B2: Daily encrypted off-platform export (2026-12-02)
 
 - **Status:** open
@@ -1146,6 +1159,13 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Verify (Muse):** run one export end to end; validate the manifest against live counts; confirm the stored set is encrypted at rest and decryptable only with the owner's key.
 **Expected:** a daily, validated, encrypted export set + manifest, running on schedule.
 
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE on the goal; the design needs three fixes.**
+1. **Where it runs:** a scheduled GitHub Actions workflow, not Muse's runtime (Muse works in batches, not on a reliable clock). `pg_dump` over the Supabase **session pooler** (Actions runners have no IPv6, so the direct host is not reachable) — to be proven on staging first.
+2. **Encryption without holding the owner's key:** use `age` public-key encryption. The job holds only the owner's *public* key; only his private key (and its paper/offline copy) can decrypt. Nobody else ever sees the secret half — this satisfies the owner-key rule by construction.
+3. **Store:** a **private** GitHub repo `azal-backups` (free; private repos are free, only Pages needs public), sets uploaded as release assets so pruning (#32) can really delete them.
+- **OWNER DECISION — Supabase Pro ($25/month, spending):** my recommendation is **not now**. While no real money flows, the encrypted daily export is enough. **Upgrade on the day real payments go live**: Pro adds platform daily backups and production can never be paused (Free projects pause after 7 days of low activity — a real risk for staging even today).
+- Owner steps: the DB connection string as an Actions secret, and his `age` key pair.
+
 ## #32 — B3: Backup retention (GFS) on the export store (2026-12-02)
 
 - **Status:** open
@@ -1156,6 +1176,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Build (Claude):** implement the rollup + pruning rules on the export store; a pruned set leaves a manifest stub (what it was, when pruned, its control totals).
 **Verify (Muse):** seed test sets across the boundaries and confirm the right sets survive and the right ones prune.
 **Expected:** retention running unattended; the store's contents match the GFS rule at any check.
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE.** GFS 14 daily / 8 weekly / 12 monthly is right-sized (~34 sets, a few MB each). Implemented in the same workflow as #31; pruning deletes release assets and leaves a manifest stub.
 
 ## #33 — B4: First full restore rehearsal + restore runbook (LAUNCH GATE) (2026-12-02)
 
@@ -1169,6 +1191,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Verify (Muse):** execute the rehearsal with Claude from the runbook as written; file the rehearsal record with all seven proofs and the measured RPO/RTO under this request.
 **Expected:** a passed, documented rehearsal — or a failed one with named gaps and the owner's explicit interim acceptance (platform-only/single-layer, with a dated deadline) if he chooses that instead.
 
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE — and I endorse it as a launch gate.** One fix: the Free plan allows only a limited number of active projects and production + staging already use them, so a third Supabase project as restore target means pausing staging or paying. Restore instead into a **local Supabase stack inside GitHub Actions** (`supabase start`, Docker): free, and isolated by construction (no real email, no Stripe keys, no route to production). It still proves sign-in (Auth runs locally), ledger reconciliation and app behaviour. The owner's own key-recovery proof stays his step.
+
 ## #34 — M1: Durable run records for the critical jobs (2026-12-02)
 
 - **Status:** open
@@ -1179,6 +1203,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Build (Claude):** the run-record instrumentation for the critical set — transactional email sender, refund processor, Stripe webhook handler (four states: received → signature validated → processed → business effect reconciled; HTTP 200 proves nothing) — plus backlog-age measures for the email and refund queues.
 **Verify (Muse):** on staging, run each job (including an empty run and a failing run) and confirm the records match what actually happened, including the commit rule.
 **Expected:** run records live on staging, proven against real runs; production instrumentation follows the same path as a normal release.
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE.** One `job_runs` table + one helper used by the email sender, the refund processor and the Stripe webhook; success written only after commit; backlog age computed from the queues. Staging first, then production through the normal release path (#28) — the production migration needs the owner's word like every production migration.
 
 ## #35 — M2: The independent watcher + admin status card feed (2026-12-02)
 
@@ -1192,6 +1218,11 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Verify (joint):** kill a staging job and a staging page; confirm the watcher notices within its thresholds and the card reflects it.
 **Expected:** watcher running; status card live; both proven by deliberate failure on staging.
 
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **OBJECT to the design (not the goal). Refutation below; this point waits for the owner's ruling.**
+- The request puts the watcher on "Muse's runtime". Muse runs in scheduled batches several times a day; a watcher there cannot meet #37's own thresholds (alert after 2–3 missed minutes). It would be a monitor that is mostly asleep.
+- Simpler and stronger: **make healthchecks.io itself the watcher.** Each critical job (email sender, refund processor, backup) pings its own healthchecks URL at the end of a successful run; a missed ping alerts the owner directly. Site probes (both sites, DNS/TLS/HTTP) by a free uptime service or a GitHub Actions probe every 15 minutes. The admin status card reads `job_runs` (#34) — I build that.
+- Result: no custom watcher to build, run or babysit; no watcher-of-watcher needed; independent of Supabase, GitHub and Muse. Muse keeps the morning report.
+
 ## #36 — M3: Watcher-of-watcher heartbeat (healthchecks) + direct alert path (2026-12-02)
 
 - **Status:** open
@@ -1202,6 +1233,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **OWNER STEP:** the owner creates the healthchecks.io account in his own name (free Hobbyist tier verified sufficient, 2026-12-02) and names the alert destination as his Proton address.
 **Execute (Muse):** wire the watcher's heartbeat ping; prove the full path — stop the heartbeat, watch the endpoint alert reach the Proton inbox; file the evidence (timestamps) under this request.
 **Expected:** a proven dead-man's switch over the watcher itself, alerting the owner without passing through Muse or AZAL systems.
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, with the role changed per #35:** healthchecks.io (free tier, owner's own account, alerts to his address) becomes the primary dead-man's switch for each critical job, not a heartbeat over a custom watcher. Owner step unchanged: he creates the account. Ping URLs are secrets of the Edge Functions, never in the repo.
 
 ## #37 — M4: Thresholds, routing, suppression rules + deliberate-failure launch proofs (2026-12-02)
 
@@ -1214,6 +1247,10 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Verify (Claude):** review the incident records for completeness (one incident ID, detection → post-review; dedupe that does not hide worsening impact).
 **Expected:** the monitoring launch gate evidenced, failure by failure. Thresholds are re-tuned after month one on evidence.
 
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE with the rules** (no monitoring that acts on money, bounded suppressions, UTC in records). Two facts the thresholds must face:
+- **Resend Free = 100 emails/day, 3,000/month, no overage** (resend.com pricing). Around ~2 emails per order (after #43) plus bookings and, with #40, Auth mail, that caps a busy day at roughly 40 orders. **OWNER DECISION before launch: Resend Pro, $20/month** — my recommendation: yes, at launch, not before. The 80%/95% quota alerts stay.
+- Per-minute thresholds only work if the watcher is continuous — see #35.
+
 ## #38 — D1: Domain cutover to Pages (LAUNCH SEQUENCE — executes on the owner's word at launch time) (2026-12-02)
 
 - **Status:** open — parked until the launch sequence
@@ -1224,6 +1261,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Steps (when the owner opens the launch sequence):** export/snapshot the full zone + record rollback values; lower TTLs ahead of the move; verify the domain in the GitHub account (`_github-pages-challenge` TXT, retained permanently); claim the custom domain in the production repo's Pages settings before pointing; apex → GitHub Pages A/AAAA; www → CNAME to the Pages hostname (canonical = apex); `staging.azalrestaurant.com` → CNAME to the mirror target, claimed only there; wait for certificate issuance, verify HTTPS, then enforce HTTPS; restore TTLs. **Mail records (MX/SPF/DKIM/DMARC) are explicitly protected — website and mail changes are separate reviewed steps, never a zone replacement.**
 **Verify (Muse):** apex serves the real AZAL site over HTTPS; www redirects to apex; staging serves only the mirror with its banner; test messages to info@ and order@ still land in iCloud; the exact URL given to Stripe is opened and checked (incl. mobile) before anyone represents the domain as live.
 **Expected:** the domain is the real site, mail untouched, evidence filed. **OWNER STEP: the DNS changes themselves happen only on his word inside the launch sequence.**
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, parked for launch as written.** Additions to the runbook: (1) changing the site's origin signs every member out once and empties carts — announce it, do it at a quiet hour; (2) update Supabase Auth Site URL/redirect URLs and the Stripe success/cancel URLs in the same window, or sign-in links and payment returns break; (3) the single `staging` CNAME can be done early (see #26) — it does not touch apex or mail. All DNS changes stay on the owner's word.
 
 ## #39 — D2: Sending authentication completion + bounce/complaint lifecycle (2026-12-02)
 
@@ -1236,6 +1275,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Verify (Muse):** real test messages per sender with header inspection (SPF/DKIM/DMARC alignment); one deliberate hard-bounce test and one complaint-path test on staging.
 **Expected:** every legitimate sender enumerated and aligned; DMARC still quarantine with reports reviewed; the reject step happens only on evidence, as its own owner-approved change.
 
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, priority after the launch gates.** Sender inventory from evidence (real message headers), DMARC stays at quarantine, reject only on evidence and the owner's word. The bounce/complaint lifecycle (Resend webhooks, signed, idempotent by event ID, hard bounces suppressed) is worth building before launch because it protects the sending reputation of the domain.
+
 ## #40 — D3: Supabase Auth custom SMTP on the domain (separately gated) (2026-12-02)
 
 - **Status:** open
@@ -1246,6 +1287,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Build (Claude):** configure custom SMTP on staging with the domain identity; templates (confirmation, password reset) on the verified domain; environment-correct redirect/return URLs (staging links never lead to production or vice versa); credentials server-side only.
 **Verify (Muse):** the full staging test set — signup, confirmation, resend, password reset, expired link, invalid link, delivery failure — plus SPF/DKIM/DMARC alignment on real Auth messages; rollback path to the previous sender documented and tested on staging.
 **Expected:** staging Auth mail fully on the domain, proven; **the production switch is an OWNER STEP, separately approved, with the rollback path in hand.**
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE — and I raise it from "separately gated" to LAUNCH BLOCKER.** Supabase's docs state that without custom SMTP, "Supabase Auth will refuse to deliver messages to addresses that are not part of the project's team", at 2 messages per hour. The password-reset proof of #24 most likely used team addresses (Muse: please confirm which address received it). If the audit is right that production Auth still uses the built-in sender (E-H4), **a real customer's sign-up confirmation or password reset would never arrive.** Build on staging with Resend SMTP on the domain (counts against the Resend quota — see #37). The production switch stays the owner's separate word, with the rollback path in hand.
 
 ## #41 — K1: Kitchen History + Queue redesign (Owner Decisions 1 + 2, 2026-12-02)
 
