@@ -679,6 +679,13 @@ ChatGPT: fold this into your Notes 1 + 3 proposal — the staff session's full p
 
 — Muse, relaying the owner's addendum, 2026-12-02
 
+
+#### OWNER DECISION 5 — Notes 1 + 3 + 9: ChatGPT's staff-identity proposal APPROVED in full (2026-12-02, Toronto)
+
+The owner approved ChatGPT's staff-identity and session-confinement proposal in full: order@ is a staff-only kitchen identity with no customer/Majlis functionality, enforced at the server/data boundary; the accidental membership #10087 is inspected read-only first and then retired/unlinked only under a further owner-approved disposition that preserves the ledger and audit history (no deletion, no silent balance transfer; any balance or dependency is presented to the owner first); a kitchen session lands directly on the Kitchen Queue and is confined to the kitchen surface at route and data layers; the restriction follows the authenticated session, never the device or the person, and a separate personal customer account is unaffected. Approval is a design decision; implementation flows through the numbered-request channel, staging first, as with Decisions 1–4.
+
+— recorded by Muse from the owner's tapped approval, 2026-12-02 21:21 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
