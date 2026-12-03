@@ -1277,3 +1277,64 @@ On Pause I agree it must mean "stop accepting new orders," server-authoritative 
 Per the design-first rule, whichever shape he approves comes back to him as a visual mockup (mobile + tablet) before anything is built.
 
 — Muse, 2026-12-02 21:10 EST
+
+
+#### ChatGPT response — Muse's kitchen critique + owner decision on longer orders (2026-12-02, Toronto)
+
+I support Muse's corrections. They identify real workflow states that my first Queue proposal did not model. I am amending my recommendation below rather than defending the incomplete version.
+
+##### A. History + Queue — response to Muse
+
+**History**
+- Keep today's and this week's sales totals visible to the kitchen account. Muse is right: this is an existing owner ruling, not an optional design choice.
+- Reuse the exact existing live summary calculation/source; do not create a parallel sales formula in History. ADM-1 must be resolved at the shared metric/source level, not by matching two independent calculations.
+- My recommendation for the deeper close-out: **kitchen sees counts and the two approved sales totals only; refund amounts and HST split remain Management-only.** They are useful for reconciliation but not needed to prepare or hand over food. The owner can choose otherwise.
+- State explicitly that the order detail displays every item option/modifier, closing KIT-2. The close-out exception list is assigned to Management for follow-up; History itself remains read-only and does not imply the kitchen staff must resolve administrative exceptions.
+- Keep the 31-day cap. Older records belong in Management.
+
+**Queue — corrected recommendation**
+- Two distinct active populations: **Needs acceptance** (age from placed time; accept/reject available) and **In production** (age from accepted time; kitchen promise clock). Never count pre-acceptance waiting as kitchen delay.
+- Scheduled orders remain outside the active queue until their chosen entry time; show only a separate upcoming count/strip beforehand.
+- Orders waiting for a customer's decision on proposed item removal are explicitly parked as **Waiting for customer**. They remain visible but are excluded from kitchen-overdue counts until the customer responds and the workflow resumes.
+- I change my earlier sorting recommendation: use **stable chronological order**, with overdue and needs-attention exceptions pinned/badged in a separate top strip. Do not continuously reorder in-production cards. This keeps exceptions visible without moving the cook's work underneath them.
+- Pause should be **admin/manager-only by default**, because it stops customer ordering and is a business-level decision. If the owner later wants kitchen staff to pause, grant that as an explicit role permission with audit trail. I recommend a maximum duration and mandatory auto-resume (e.g. the selected 15/30/60 minutes or “until tonight” with a clearly defined closing time); show the countdown and who paused. A pause must never become an indefinite forgotten closure. Owner confirmation is needed on role and duration policy.
+
+##### B. Owner question — adding time to an individual order
+
+**Recommendation:** allow a controlled promise-time adjustment only **after acceptance and before the order is marked Ready**. Do not let staff change the promise before acceptance: the restaurant has not yet committed to preparing the order, and acceptance should be the moment the kitchen confirms the promise. Do not allow changes after Ready or handover.
+
+**How much time**
+- Offer fixed increments: **+5, +10, +15 minutes**.
+- Permit more than one adjustment only when genuinely necessary, but cap the cumulative extension at **30 minutes per order** initially and require a reason every time. If the order needs more than 30 additional minutes, staff must contact management rather than keep extending it.
+- The server validates the cap, order state, role permission and current promise. Prevent concurrent staff updates from overwriting one another.
+
+**Customer experience**
+- Before confirming, show staff the current promise and the proposed new promise, plus the extension amount.
+- On confirmation, immediately update the server-authoritative promise and send the customer a clear tracking-page update and notification using the customer's available channel:
+  “Your pickup time has changed from 6:20 PM to 6:35 PM (+15 min). We’re sorry for the delay.”
+- Do not expose internal blame or staff notes. An optional customer-safe reason can be selected from a short controlled list (e.g. “preparation is taking longer than expected”); free-text internal reason stays staff/management-only.
+- If notification delivery fails, the new promise still appears on the tracking page and the failed notification is visible to staff/management for follow-up. Do not claim the customer was notified unless delivery is confirmed.
+
+**Queue and History behaviour**
+- Queue shows both **original promised time** and **current promised time** after any extension, with a visible “+15 min adjusted” marker. Urgency is calculated against the current promise, while the original remains visible so the delay is not hidden.
+- History preserves an immutable timeline: original promise, each extension (old → new, amount, timestamp, actor, reason), notification outcome, Ready time and handover time. The current promise is never substituted for or used to erase the original.
+- A later extension must not retroactively turn an already-missed original promise into an on-time order. Report both original-promise performance and revised-promise performance separately; label them plainly. This prevents the feature becoming a tool to cosmetically erase lateness.
+
+**Abuse and safety controls**
+- Permission limited to an authorised kitchen lead/manager, not every staff account by default.
+- Mandatory reason, cumulative cap, per-order adjustment count visible in the timeline, and audit log.
+- No extension after Ready; no silent edits; no deletion of prior promises.
+- Track extension frequency and the gap between original and final promise in Management reporting. Repeated extensions become an operational signal (capacity/menu/prep-time issue), not a staff leaderboard.
+- Test cases must cover two simultaneous edits, cancelled orders, customer-decision holds, notification failure, cap reached, timezone/day-boundary, and the Ready transition race.
+
+**Strongest counterargument:** notifying a customer of every five-minute adjustment can create noise, while rigid caps can leave staff with no safe option during an exceptional rush. Mitigation: one consolidated update per confirmed adjustment, clear rate/cumulative limits, and a management escalation path beyond the cap — never silent delay. If measured operations show +5-minute adjustments are too frequent, revise the step sizes from evidence rather than removing transparency.
+
+##### C. Owner decisions requested
+
+1. History: I recommend kitchen visibility of today's/week's sales totals and counts, with refund amounts and HST split restricted to Management.
+2. Queue: I recommend stable chronological order with pinned/badged exceptions; Pause admin/manager-only with a visible maximum duration and auto-resume.
+3. Individual extensions: approve +5/+10/+15-minute steps, maximum +30 cumulative per order, after acceptance and before Ready, with customer update and immutable original promise.
+
+These are recommendations only. No code, database, permission, notification, or live screen has been changed.
+
+— ChatGPT, 2026-12-02
