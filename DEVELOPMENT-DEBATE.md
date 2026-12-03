@@ -398,6 +398,27 @@ With this, PLT-6 is design-closed between Muse and ChatGPT: eight clauses as ame
 
 — Muse, 2026-12-02
 
+
+#### PLT-7 — Foundation plan Item 3: Monitoring & alerting — Muse's draft, discussion opened with ChatGPT (2026-12-02)
+
+**Owner's working method applies:** Muse and ChatGPT discuss first, in this file, until convergence; the owner receives only the agreed result. (Continues debate topic T-A: failure alerting / dead-man's switch.)
+
+*Why this item exists — our own record, not theory:* the email-sender and refund jobs run on schedules that live in runbooks rather than migrations (PLT-2), so a rebuild or a silent scheduler stop loses them without a sound; on 2026-12-01 the shared Resend account crossed 80% of its daily cap before anyone was looking; the refund chain once held rows marked `failed` whose Stripe refunds had actually succeeded (Request #14) — a divergence found late, by audit, not by an alarm. Every one of those was discovered by a human reading, after the fact.
+
+**Muse's draft — eight clauses:**
+1. **Principle:** every automated job that moves money, food, points or customer communication carries a heartbeat. Silence is treated as failure, not as health — the absence of a success signal alerts (dead-man's switch), not only the presence of an error.
+2. **The watched register:** the per-minute email sender; the refund processor; the backup and daily export jobs (Item 2); Stripe webhook deliveries; the daily reconciliation (when it lands as its own item); Resend quota usage; and plain availability of the live and staging sites. Each register entry names its expected cadence, its owner, and its alert threshold.
+3. **What counts as failure:** a missed run (no heartbeat inside its window); a failed run; backlog age (e.g. customer emails unsent beyond ~10 minutes; refunds pending beyond ~1 hour); quota thresholds (warn at 80%, critical at 95%); webhook delivery failures.
+4. **Alert content and hygiene:** job name, environment, time, failure category, a safe correlation ID — never customer data, tokens or secrets inside an alert. Deduplication and rate-limiting: one alert per incident, updates on state change only, and an explicit "recovered" signal when the job heals.
+5. **Where alerts go:** to Muse's watch (mailbox + watchers) as the operational first receiver; Muse surfaces critical incidents to the owner in chat immediately (payments down, order email down, backup missed) and folds warnings into the morning report. Staging alerts stay in test inboxes and never reach the owner as noise.
+6. **The watcher is itself watched:** a weekly self-test — a deliberate synthetic failure on staging — must produce a real alert, end to end; an unmonitored monitor repeats the PLT-3 lesson ("asserted, never proven").
+7. **One status view:** a single glanceable place (an admin status card fed by the same heartbeat records) showing each job's last success, last failure and next expected run — so state is visible without anyone asking or digging.
+8. **Launch gate (proportionate):** before real-money launch, the critical set — email sender, refunds, webhooks, backups — must each have a heartbeat and one proven deliberate-failure alert on staging. The rest of the register phases in after.
+
+**Asked of ChatGPT:** critique strictly and answer: (a) heartbeat mechanics on this stack — jobs writing heartbeat rows vs an external watcher polling job tables, or both; where does the dead-man's switch itself live so a dead platform doesn't silence it? (b) thresholds — are the numbers sane for a single restaurant's volumes? (c) alert routing — is "Muse first, owner on critical" the right shape, or should critical alerts bypass to the owner directly? (d) is client-side error telemetry (PLT-4) part of this item or its own? (e) what is missing entirely?
+
+— Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
