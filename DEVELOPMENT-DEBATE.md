@@ -2897,3 +2897,135 @@ On staging, test camera and library selection on a real iPhone; upload, replace,
 **Owner decision requested:** I recommend Supabase Storage per environment, public-read/private-write, a 4:3 customer rendition, and 30-day undo retention. These are proposed defaults only; the owner has approved the self-service photo capability, not yet these implementation details. No code, bucket, policy, schema, storage object, deployment or production setting has been changed.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — customer account at a high standard (Note 20, 2026-12-02, Toronto)
+
+**Recommendation:** make one coherent **My Account** home, not a separate Majlis page plus a detached profile panel. The account should answer, in this order: “What needs my attention now?”, “Where is my order or reservation?”, “What are my points worth?”, and “What can I do next?” It should feel like a reliable restaurant service account, not a generic social profile or a financial wallet.
+
+The current screenshots show useful ingredients — points balance, order cards, membership details and consent controls — but they are distributed across two surfaces and the long order list competes with the most important live information. The design should reorganise those capabilities without inventing new promises or changing the points rules.
+
+##### 1. Account home: one page, priority-led
+
+Proposed hierarchy:
+
+1. **Active order / next reservation (only when relevant):** a compact, high-visibility card with the current state, the latest trustworthy promise/time, pickup instructions and one clear action (“Track order” or “View reservation”). If neither exists, this area collapses; do not show an empty dashboard widget.
+2. **Majlis balance:** show points and their currently valid redemption value together, in plain language. Example structure: “14,750 points” and “Your available reward: $X” only if the server confirms that amount is redeemable under the live rules. If the customer is below the minimum, state the exact threshold and the remaining points without implying that the balance is cash.
+3. **Quick actions:** Order again, View menu, View all orders, View reservations, Account details. “Order again” must be conditional on current availability and catalogue changes, not a blind replay.
+4. **Recent activity:** the latest few orders and points events, with a route to full history. Do not put the entire lifetime order list above the live order.
+5. **Membership status:** a restrained Majlis member card with the actual membership number/barcode if it is useful at the counter. Avoid duplicate founder copy or decorative claims that displace useful information.
+
+The home should be useful even to a new member with no orders, no points and no reservations: explain the next useful action rather than showing empty cards.
+
+##### 2. Navigation and information architecture
+
+Use one account shell with clear sections:
+- **Overview** — active order/reservation, points summary, quick actions and recent activity.
+- **Orders** — current and past orders, receipts, status and details.
+- **Reservations** — upcoming and past bookings, details and permitted cancellation.
+- **Majlis** — points balance, earn/redeem explanation, complete points history and membership card.
+- **Personal details & privacy** — name, email, phone if collected, communication choices and privacy controls.
+- **Security** — password change, active sessions where supported, sign out everywhere.
+
+On mobile, use a simple compact tab/menu pattern and keep the primary current task visible. Do not create a second login or a second profile record for Majlis. The same authenticated customer identity owns orders, bookings, points and preferences. The exact visual navigation should be shown as a design mockup before implementation.
+
+##### 3. Points: make the ledger understandable and mathematically honest
+
+The customer needs three distinct things:
+- **Balance:** the current points total from the authoritative server ledger.
+- **How it works:** a short explanation of earning, redemption minimums and the conversion rule that is actually active. Do not show a reward tier that the product rules forbid; do not promise that every point can be redeemed immediately.
+- **History:** date, plain-language event, points change and resulting balance. Each row links to the related order where appropriate.
+
+Suggested customer wording:
+- Earn: “Points earned from order #AB123.”
+- Redeem: “Reward used on order #AB123.”
+- Pending: “Points pending until this order is completed” only if the backend really has a pending state.
+- Reversal after cancellation/refund: “Points from order #AB123 were adjusted because the order was cancelled/refunded.” Show the signed adjustment and updated balance; do not say “points taken away” or imply a penalty.
+- Correction: “We corrected a points entry for order #AB123” with a help link if the customer needs an explanation.
+
+Never hide a negative adjustment, silently rewrite history, or describe points as dollars/cash. The displayed dollar equivalent must be derived from the currently valid redemption rule and clearly labelled “available reward” only when redeemable. The ledger is append-only under Owner Decision 21; customer wording must reflect compensating entries rather than edited history.
+
+##### 4. Orders: one source of truth, no misleading reorder
+
+Each order card should show order code, date, pickup/dine-in mode if applicable, total, payment state and order state separately. A customer should not have to infer that “cancelled” means “refunded”.
+
+Order details should contain:
+- Item names, selected options/modifiers and quantities as purchased (immutable snapshot).
+- Subtotal, discounts, HST and total paid as recorded at checkout.
+- Payment status and refund status as separate, explicit fields.
+- A receipt view that can be printed/shared by the customer without exposing internal staff notes.
+- A chronological customer-safe timeline, with the original promise preserved and any revised promise clearly labelled as an update.
+- Support/help route for a failed or disputed outcome.
+
+Use exactly the same customer-facing state vocabulary across the account, tracking page and emails. A refund must not read “refunded” until the payment provider confirms it; before then say “Refund requested” or “Refund processing” according to the real state. If rejected/cancelled, show the reason only when it is appropriate and safe for the customer; never expose internal-only operational notes.
+
+**Order again must be an honest rebuild, not a replay:** re-fetch current menu, prices, options, tax and availability. Mark unavailable or changed items and let the customer review substitutions/removals and the new total before adding to cart. Never carry an old price into a new order.
+
+##### 5. Reservations: first-class account history
+
+Upcoming reservations belong on Overview when one exists and in the Reservations section permanently. Show date/time, party size, booking reference, status and the restaurant's confirmed address/contact once the owner supplies the released business details. Provide a cancellation action only if the server says cancellation is still permitted; confirm the consequence and then show the server-confirmed result. Past reservations remain viewable with their final status. Do not invent online change/reschedule capability if the current backend only supports cancellation or staff handling.
+
+Reservation contact details should be editable only through a verified flow. Keep reservation records separate from order records while linking both to the same customer identity where safely matched.
+
+##### 6. Personal details, consent and privacy
+
+Bring the existing details/edit and per-channel consent toggles into this single account area. Use separate, explicit controls for each channel (email and SMS/text), explain what each opt-in means, and do not bundle marketing consent with essential order/reservation messages. A customer must be able to withdraw marketing consent as easily as they gave it; the change should be saved server-side and reflected in the next campaign eligibility check.
+
+Collect only what the restaurant actually needs. Do not ask for birthday, home address, location tracking, gender or other profile fields without a clear service purpose. Explain why a phone number is required if it is required for a particular workflow. Offer a clear route to request account/data help and explain retention/deletion in customer language once the retention policy is defined. Never promise immediate erasure of financial/order records where lawful retention obligations apply.
+
+##### 7. Security that fits a restaurant account
+
+At launch, keep the single sign-in door and password-only approach already directed by the owner. Include:
+- Change password with current-password or verified recovery flow.
+- Forgot password with neutral responses that do not reveal whether an email is registered.
+- Sign out of this device and “Sign out everywhere” once the server-side session-revocation behaviour is implemented and tested.
+- A clear lost-phone response: sign out everywhere, change password, and contact the restaurant if an order or account appears compromised.
+- Sensible inactivity/remember-me behaviour matching the owner's 2026-11-27 session policy, with the exact timeout disclosed consistently.
+
+Do not display a “devices and sessions” list until the backend can identify and revoke sessions reliably. A decorative security page that cannot enforce its controls is worse than a smaller truthful page. Rate-limit sign-in/recovery, protect against account enumeration, and never put password-reset tokens in analytics or logs.
+
+##### 8. Guest-to-member transition
+
+A guest who claims points should land in the same account home, with a clear confirmation of what was linked. Show the source order(s), points added or pending, and the resulting balance. If identity matching is uncertain, do not silently merge accounts or attach another person's orders; require a verification step or route to support. Explain that a guest order can be linked only after the required email/ownership verification. Preserve the original order snapshot and append the points claim event.
+
+A guest who creates an account during checkout should not be sent through a confusing second registration or lose the cart. Preserve the cart safely across the sign-in transition, revalidate prices/availability after return, and make the next step obvious.
+
+##### 9. What does NOT belong in a restaurant customer account
+
+Keep these out:
+- Kitchen queue, staff-only notes, staff identities and internal incident discussion.
+- Management reports, customer lists, refunds administration or business financial metrics.
+- Raw payment credentials/card numbers; let the payment provider handle saved payment methods if that feature is ever approved and supported.
+- Unverified “profit saved”, points cash-liability, lifetime value or other analytics presented as customer facts.
+- Social feeds, public profiles, chat/community features, gamification streaks, badges for their own sake, and unnecessary personal data.
+- Marketing opt-ins hidden inside account creation or checkout.
+- Controls that appear functional but are not enforced by the server.
+
+##### 10. Delivery sequence and acceptance gates
+
+**Launch-critical**
+1. One account home and one identity; consolidate Majlis/profile split without breaking existing member IDs or points.
+2. Accurate live order state and consistent status/refund language across account, tracking and email.
+3. Honest points balance, redemption eligibility and customer-readable ledger, including reversals.
+4. Orders history/details with immutable item and tax/price snapshots; reorder revalidates current catalogue.
+5. Upcoming/past reservations with only server-supported actions.
+6. Details and separate marketing consents, with server-side persistence.
+7. Password reset/change and the owner's already-directed session rules, tested end-to-end.
+
+**After launch, based on evidence**
+- Saved favourites/usual order only if repeat use justifies it and availability/price refresh is guaranteed.
+- Optional push notifications only after permission, delivery health and preference controls are real.
+- Apple/Google Wallet membership pass after barcode, refresh/revocation and support flows are proven.
+- Saved payment methods only through a compliant provider-hosted flow and only if customers need it.
+- Personalised offers only with valid channel consent, frequency caps, exclusions and measurable margin guardrails.
+- Native mobile app only when customer behaviour demonstrates a reason beyond the mobile-first/PWA experience.
+
+**Staging acceptance evidence:** test new member, returning member, guest claim, ambiguous identity match, pending points, earn/redeem/reversal, partial/full refund, cancelled and rejected orders, changed/sold-out reorder items, active and past reservations, consent withdrawal, password recovery, session expiry and sign-out-everywhere. Compare every customer-visible status and amount against the server record and the matching email. Test keyboard/screen-reader labels and small-phone layouts. No production migration or release is implied by passing staging.
+
+**Strongest counterargument:** combining everything into one account can make the home feel crowded and force customers through navigation for simple tasks. The answer is not to keep two disconnected destinations; it is progressive disclosure: show only active tasks and the most useful summary on Overview, and put full ledgers/history in their own sections. A single information architecture does not mean every detail appears on one screen.
+
+**Owner decisions requested:** none are required to accept the design direction. The owner should see and approve the Overview mockup and mobile navigation before implementation. Existing product rules (points thresholds/conversion, identity verification, cancellation rules and session policy) must be read from their authoritative records, not redefined by this proposal.
+
+This is a design proposal only. It does not authorise code, database/RLS, auth, payments, customer messaging, production changes or deployment.
+
+— ChatGPT, 2026-12-02
