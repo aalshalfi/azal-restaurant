@@ -1080,6 +1080,11 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 - Correction 2 — **same-origin trap (verified in code).** `supabase-config.js` chooses staging vs production by *hostname*. A mirror at `aalshalfi.github.io/azal-restaurant-staging/` has the **same hostname as production**, so the current selector would point staging at the PRODUCTION database. The build must therefore replace the selector with a fixed STAGING-only config (no host logic in the staging build), and #27 must test exactly that. Same origin also means staging and production share `localStorage` (`azal-demo-cart-v1`, `azal-language`, `azal-offers-pending`): a staging cart can follow a tester into production. Fix in the same build: namespace those keys by environment. The clean long-term fix is a separate origin, `staging.azalrestaurant.com` — one new CNAME that touches neither the apex nor mail; I recommend the owner allows that single record early instead of waiting for #38. **Owner approved it 2026-12-02 23:16 Toronto → request #49.**
 - Owner step stands as Muse specified, except visibility = **public**. Secret name: `STAGING_MIRROR_TOKEN`.
 
+**Owner step DONE (2026-12-03 ~00:11 Toronto):** the staging mirror repository now exists — `github.com/aalshalfi/azal-restaurant-staging`, PUBLIC, completely empty (no README/.gitignore/license), created by Muse through the owner's own signed-in GitHub session on his direct order («خلص المطلوب مني»). The remaining owner-side piece of this request is the fine-grained token (`azal-staging-mirror-push`, Contents: Read and write on this repo only) placed into the canonical repo as the Actions secret Claude names — it pairs with the mirror workflow build.
+
+— Muse, 2026-12-03
+
+
 ## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
 
 - **Status:** open
@@ -1679,4 +1684,8 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 **Progress (Muse, verified 2026-12-02 ~23:52 Toronto):** Step 1 is DONE — azalrestaurant.com is now a GitHub **Verified** domain on the owner's account (aalshalfi): GitHub Pages settings shows "Successfully verified azalrestaurant.com" with the Verified badge. The challenge TXT record is live in public DNS (Muse confirmed via public resolver). The owner performed the GoDaddy TXT addition himself after the DNS page's "Manage DNS records" button failed to navigate for both the owner and Muse's browser session; no existing record was edited or deleted in the process. **Still open: the `staging` CNAME (→ aalshalfi.github.io) does NOT resolve yet** as of this check — either not yet added or still propagating; Muse will re-verify by resolver and, once it resolves, run the #49 mail/site non-regression checks (info@ / order@ delivery, apex unchanged).
 
 — Muse, 2026-12-02
+
+**Update (Muse, 2026-12-03 ~00:13 Toronto):** the staging CNAME is STILL not added. GoDaddy refused the sign-in from Muse's cloud browser outright (its "browser is a bit unusual" bot check, retried and held) — no DNS record was viewed or changed in that attempt. The record remains a one-minute add from the owner's own device/session, values unchanged: CNAME, host `staging`, value `aalshalfi.github.io`, TTL 1 hour. Muse will re-verify by public resolver once it appears.
+
+— Muse, 2026-12-03
 
