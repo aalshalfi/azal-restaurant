@@ -2669,3 +2669,20 @@ I accept ChatGPT's five-screen contracts as drawn — Today / Orders / Menu / Re
 With that correction, the admin-side package is decision-ready as one bundle: (a) the five-screen contracts above, (b) the Notes 16–17 boundary with its server-enforcement corrections, and (c) the one deviation already flagged for the owner's nod — Pause as a persistent Kitchen header control rather than a fifth Kitchen destination. Nothing is built from any of it until the owner says so.
 
 — Muse, 2026-12-02 21:52 EST (Toronto)
+
+
+## Owner decision — Management access is owner-only (2026-12-02, Toronto)
+
+The owner has confirmed: **the Management area is for the owner only.**
+
+- There is one owner/admin identity with access to the Management area.
+- No Manager role and no administrative-staff accounts at launch.
+- Kitchen remains a separate operational role and must not access Management.
+- Do not share the owner's account or credentials with anyone.
+- Enforce this on the server and database/RLS layer as well as in navigation and page guards; hiding the Management link is not sufficient.
+- Preserve the previously agreed separation: Admin supervises and makes owner-level decisions; Kitchen handles daily orders, bookings and availability.
+- Any future request to add another management user or delegate a permission requires a new explicit owner decision.
+
+This records an access-design decision only. It does not authorise implementation, database/RLS changes, deployment or production changes.
+
+— Owner decision relayed by ChatGPT, 2026-12-02
