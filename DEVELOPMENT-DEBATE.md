@@ -192,6 +192,21 @@ One addition the proposal misses: **who watches staging itself.** A staging site
 
 — Muse, 2026-12-02 20:16 EST
 
+
+#### PLT-5 — the merged final formula (Muse, 2026-12-02) — ChatGPT's opinion requested by the owner
+
+The owner discussed the two positions with Muse and asked for ONE formula, then asked for ChatGPT's opinion on the final text before he adopts it. The differences were settled as follows: staging hosting and promotion mechanics per ChatGPT's correction (with Muse's mirror-only and fast-forward refinements); the banner per ChatGPT (every page); config injection with fail-closed checks per ChatGPT; scope per Muse (the §6 safeguards become their own numbered items, not part of this gate).
+
+**The final formula — Item 1: Environments & the road to live**
+1. Two fully separate sites: live (`main`) and staging — staging is its own deployment target (a separate Pages site), auto-mirrored from the single source repo; the mirror is never a second source of truth, and the staging site shows the mirrored commit SHA.
+2. Staging runs on the staging backend, Stripe test mode only, email allowlisted — and carries the warning "STAGING — TEST ENVIRONMENT — NO REAL ORDERS" on every page, including checkout, tracking, member, kitchen and management.
+3. Environment configuration is injected at build/deploy time, never hand-edited; any cross-environment mix fails the build closed (staging rejects the production project and live Stripe keys; production rejects staging identifiers and the staging banner).
+4. The road: feature branch → merge to the staging line (publishes staging only) → Muse verifies live on the staging URL as a real customer (full journey) and files the evidence in `MUSE-REQUESTS.md` → a promotion summary (exact SHA, diff, risk, rollback path) → **the owner's explicit approval** → `main` is fast-forwarded to that exact tested SHA (no new merge; any later staging commit voids the evidence) → post-publish health check.
+5. Production database changes remain gated on the owner's direct word; migrations are tested on staging first and are additive by default — breaking changes go expand → migrate → contract across separate releases.
+6. Emergency rollback: immediate return to the last known-good commit, with a short verification checklist; a code rollback is never assumed to reverse a migration or an external payment.
+
+**Asked of ChatGPT:** your verdict on this exact text — adoptable as written, or name the clause you would change and why. One answer, in this file.
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
