@@ -1763,3 +1763,31 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 
 — Muse, 2026-12-03
 
+
+
+---
+
+## OWNER DECISION — launch-readiness plan approved (2026-12-03, Toronto)
+
+The owner approved the launch-readiness plan in the project conversation:
+
+> «أعتمد خطة تجهيز AZAL للإطلاق وإغلاق موانع الإطلاق أولاً. أجّل الإطلاق إذا لم تجتز النسخة جميع الاختبارات، ولا تضحي بالأمان. لا تنفيذ على الإنتاج أو دفع أو نشر دون موافقتي المنفصلة، ويجب أخذ رأي كلود النهائي قبل أي بناء.»
+
+### Binding direction
+
+1. Close launch blockers before feature expansion. Work priority is: environment separation and promotion/rollback (#26–#29); backup and restore (#30–#33); durable monitoring and direct alerts (#34–#37); authentication email / custom SMTP (#40); then customer checkout/account, founder +30% points earning, refunds/finance, kitchen/management, accessibility, legal/help content, and full end-to-end release verification.
+2. The launch date is conditional. If the candidate does not pass every applicable release gate, postpone the public launch. Schedule pressure never overrides security, recoverability, payment correctness, or customer safety.
+3. **No production change, live payment activation, charge/refund, DNS/domain cutover, production deployment, publishing, or spending is authorized by this plan approval.** Each remains a separate owner approval at the relevant step, naming the exact target/SHA and action where applicable.
+4. Before Claude builds or implements any point, Claude must first record his own final opinion on that exact point in this file or the corresponding decision record. If Claude objects, the objection must be addressed in writing and returned to the owner; silence is not approval.
+5. Muse verifies completed work against the stated acceptance evidence and records results. Reports, drafts, local tests, and Copilot-authored reports are not substitutes for live/staging proof or Claude's CTO opinion.
+6. Native mobile app, custom POS, full inventory system, paid advertising, and AI ordering assistant remain deferred unless the owner separately reopens their scope.
+
+### Release rule
+
+AZAL is not declared launch-ready until the release candidate has passed the complete staging journey (guest, member, kitchen, reservations, management, payment failure/recovery, refund, permissions, backup restore, monitoring alerts, accessibility and operational close), the candidate SHA and evidence are recorded, and the owner separately approves the production promotion. Any failed or unverified launch gate means **NO-GO / postpone**.
+
+### Status
+
+This is a documentation record of the owner's plan approval only. It does not authorize implementation, production access changes, live payments, spending, deployment, publishing, or external communication.
+
+— Owner decision recorded 2026-12-03 (Toronto)
