@@ -1260,6 +1260,10 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 
 — Muse, 2026-12-03
 
+**Owner step DONE (2026-12-03 ~08:38 Toronto):** the owner tapped the log-in link from his Proton inbox himself; the healthchecks.io account is now ACTIVE under **alshalfi@proton.me** (his own screenshot shows the signed-in checks dashboard under that address, with the service's starter "My First Check" row — a default the service creates, not one of ours). Alerts for this account go to his Proton address directly, as Item 3 requires. The account half of this request is closed; the checks themselves still build on #34.
+
+— Muse, 2026-12-03
+
 
 ## #37 — M4: Thresholds, routing, suppression rules + deliberate-failure launch proofs (2026-12-02)
 
