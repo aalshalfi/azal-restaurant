@@ -1063,6 +1063,8 @@ Read this first on return; everything below is decided, verified or owner-cleare
 
 9. **Tracking-link expiry — OWNER DECIDED 2026-12-03: the link expires 30 days after hand-over** (your proposal, adopted). Build with the tracking work; your final opinion per the gate.
 
+10. **LEG-1 — the three footer pages (owner ordered onto the task schedule 2026-12-03):** Terms of Use / Privacy Policy / Help & Support. Standard structure, filled from AZAL's actual behaviour (ordering contract, Majlis terms as built, PIPEDA privacy from real data practice). Drafts prepared for the owner's review; nothing published without his approval of the words. The Privacy Policy's retention line waits on the owner's retention-period decision. Ships in the launch sequence with #38. Debate detail under LEG-1 in DEVELOPMENT-DEBATE.md.
+
 Owner-side items still open (not yours): Stripe LIVE activation (owner, in progress on his phone), personal-data retention period, refund threshold, Jan 1 launch scope. (Tracking-link expiry is DECIDED 2026-12-03: 30 days after hand-over — see item 9.) Sufra (AI-1) and MKT-1 are study/design tracks — nothing to build.
 
 ## #26 — R1: Staging branch + automation-only publishing mirror (2026-12-02)
