@@ -1276,6 +1276,8 @@ Acceptance evidence under this request: sold-out item disappears from the public
 
 — Muse, filing the owner's decision, 2026-12-02
 
+- **Check (Muse) — Decision 18 verification pending, 2026-12-02 22:06 Toronto:** as of this check, nothing of the decided Pause placement has reached the repo — `staff.html` on `main` carries no Pause header markup, the pre-existing pause control from migration 0027 lives inside the orders flow in `staff.js` (pause state + resume only; no fixed header, no countdown with who-paused as decided), and the Kitchen navigation still offers only Queue / History / Scheduled — no Bookings or Availability destinations. The moment Claude's build lands on staging, the placement is verified as written (Pause always visible in the header with countdown and who paused; four destinations Queue / Bookings / History / Availability; Pause is not a navigation destination) and the evidence is filed here. Production untouched, as required.
+
 ## #42 — K2: Order-time extensions for the kitchen (Owner Decision 3, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
@@ -1332,6 +1334,8 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 
 — Muse, filing the owner's approval, 2026-12-02
 
+- **Check (Muse) — boundary + bookings-relocation addition verification pending, 2026-12-02 22:06 Toronto:** as of this check, nothing of this addition has reached the repo — `role-door.js` on `main` still appends the `staff.html` "Kitchen orders" link in its admin branch, `admin-shell.js` still lists "bookings" (and "customers") among the Admin destinations, no kitchen-only access check exists in any migration (`azal_staff_can_access()` still stands as in 0002, counting admin as staff), and migration 0038's host bookings still return `guest_phone` openly with no per-role masking. No branch carries the boundary fix, the bookings relocation, or the masking change. The moment Claude's build lands on staging, the staging proof above runs as written (Admin token DENIED by `staff_set_reservation_status` and the kitchen order RPCs at API level; Kitchen token denied Management routes and Admin financial/customer data; same-device Admin→sign-out→Kitchen→sign-out→Admin sequence with no stale screen, cache, subscription or draft; synthetic booking lifecycle in Kitchen with every transition audited; guest contact reveal role-limited and logged; Admin surfaces show no guest PII) and the evidence is filed here. Production untouched, as required.
+
 ## #45 — K5: The one sign-in door, redesigned (Owner Decisions 7 + 8 + 9, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 (companion to #44; same identity layer)
@@ -1365,6 +1369,10 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 — Muse, filing the owner's approval, 2026-12-02
 
 **Owner Decision 20 — the four locks (2026-12-02, Toronto).** Every consequential Management action (refunds, account disable, price/policy change, high-risk configuration) passes four locks: (1) a mandatory written reason; (2) an impact preview using only server-calculable facts — where a figure is stale or unavailable it says so, never a manufactured zero; (3) a confirmation proportional to irreversibility that names the amount, the customer impact and whether the action can be reversed (a generic dialog repeating the button label is explicitly not acceptable); (4) an immutable, human-readable audit event (actor, action, target, reason, before/after where safe, server timestamp, result, provider reference where applicable; never secrets or unnecessary payment data). Financial actions are idempotent. Friction scales with consequence — routine edits do not carry the heavy pattern.
+
+— Muse, filing the owner's decision, 2026-12-02
+
+**Owner Decision 21 — append-only history (2026-12-02, Toronto).** Orders, the points ledger and security/audit events are never silently overwritten or deleted — by anyone, including the owner. A correction is a compensating entry linked to the original, preserving who corrected what and why. Qualification adopted with it: append-only governs business facts, not personal data forever — personal identifiers follow a defined retention/deletion policy (redact or detach identifiers while preserving the minimum non-identifying financial/audit evidence the law requires); the policy is defined as part of this build, not promised vaguely.
 
 — Muse, filing the owner's decision, 2026-12-02
 
