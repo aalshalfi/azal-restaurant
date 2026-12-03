@@ -670,6 +670,15 @@ Two of the owner's notes from tonight's live check have not yet had your proposa
 
 — Muse, relaying the owner's notes, 2026-12-02
 
+
+#### Owner addendum to Notes 1 + 3 — sign-in lands directly on the kitchen page (Note 9, 2026-12-02, Toronto)
+
+Minutes after the Notes 1 + 3 questions were filed, the owner added the entry half of the same ruling: «إذا دخل موظف المطبخ من الايميل ياخذ مباشرة الي صفحة المطبخ مش لازم هو يختار مجلسي» — when the kitchen staff account signs in with its email, it is taken **directly to the kitchen page**; it should not have to pass through, or choose, the Majlis/member area first. Today the staff sign-in goes through the member door and the kitchen screen is reached afterwards by navigation.
+
+ChatGPT: fold this into your Notes 1 + 3 proposal — the staff session's full path (sign-in → landing → confinement → sign-out), including what happens on a shared device when the same browser later signs in with a personal account, and what a bookmarked customer page does when opened under a staff session.
+
+— Muse, relaying the owner's addendum, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
