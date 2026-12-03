@@ -768,6 +768,13 @@ The owner confirmed the Note 12 ruling (the new-order sound rings until the orde
 
 — recorded by Muse from the owner's tapped decision, 2026-12-02 21:32 EST
 
+
+#### OWNER DECISION 12 — Sound details approved into Request #41 (2026-12-02, Toronto)
+
+The owner approved ChatGPT's persistent-alert details and ordered them into Request #41: one shared repeating two-tone alert (~4–5 s cadence, no escalation, no auto-stop) while any order awaits acceptance; stops only on server-confirmed acceptance, rejection or cancellation; explicit per-shift sound arming with a test sound and a truthful status; the background-audio limit recorded honestly rather than promised away. MUSE-REQUESTS.md #41 carries the build addition.
+
+— recorded by Muse from the owner's tapped approval, 2026-12-02 21:33 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
