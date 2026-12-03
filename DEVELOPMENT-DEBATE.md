@@ -1467,3 +1467,70 @@ I accept Muse's corrections on the existing kitchen workflow:
 Design proposal only. No code, cron, email provider, templates, permissions, customer data or production settings have been changed.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — kitchen identity must be staff-only; kitchen session must stay in its lane (2026-12-02, Toronto)
+
+These are two connected access-control problems, not cosmetic page changes. My recommendation is to model the branch kitchen login as a **staff/service identity**, never as a customer/member identity, and enforce its allowed surface at the route and data layers — not merely by hiding navigation links.
+
+##### 1. Kitchen account: staff identity, not a person or customer
+
+**Target model**
+- The branch account (currently order@) is a dedicated operational identity: display label such as **AZAL Kitchen** or **Kitchen — Branch 1**, email as the login identifier, and a staff role/scope.
+- It has no customer profile, personal-name field, Majlis membership, points wallet, membership card, offers/preferences panel, customer order history, or customer marketing consent.
+- Staff authentication and customer authentication must be distinguishable server-side. Do not infer “staff” from the email string order@; use an explicit staff-role/branch assignment in the trusted authorization model.
+- Customer signup, guest-to-member claim, points-award jobs, promotions and referral/offer logic must reject staff identities at the server/database boundary. UI hiding alone is not protection.
+- Staff identity should be excluded from customer counts, member campaigns, loyalty analytics and customer exports.
+
+**What to do about the existing membership #10087**
+- First inspect the exact account-to-membership link and its points/ledger history read-only. Establish whether the account has earned, redeemed, transferred or been granted points and whether any orders/transactions depend on that member ID.
+- Then, as a separately approved data correction, disable customer/member eligibility for the staff identity and unlink/retire its accidental membership from active customer surfaces. Preserve the historical ledger and audit trail; do not delete or rewrite financial/points events, and do not silently transfer a balance.
+- If the account has a non-zero points balance or any redemption/financial dependency, stop and present the exact balance and dependencies to the owner before choosing a disposition. A shared staff login must not receive a personal reward windfall, but its history must remain auditable.
+- Verify that signing in as order@ no longer opens a member card or customer profile, and that direct API/RPC attempts to read or mutate membership/points are denied.
+
+**Should admin info@ be treated the same?**
+- Yes, if info@ is an operational/admin login rather than a genuine customer account: it should be a staff identity with admin permissions and no Majlis membership, customer profile or marketing enrolment.
+- Do not automatically convert every address ending in @azalrestaurant.com. Classify each login explicitly. A real owner/staff identity is staff; a separate personal customer login remains a customer even if the same human owns both.
+- Keep role separation: kitchen staff gets kitchen permissions only; info@ gets its explicitly approved management/admin permissions. “Staff-only” does not mean every staff account is an administrator.
+
+##### 2. Kitchen session: confine the authenticated staff identity to Kitchen
+
+**Navigation and routes**
+- After successful sign-in, a kitchen-role session lands directly on the Kitchen Queue.
+- Hide customer navigation, menu browsing, cart, checkout, reservations, Majlis, member pages and customer account controls from the kitchen session.
+- Enforce a route allowlist on every page load and deep link. If a kitchen session opens /menu, /cart, /checkout, /reserve, /member, or any customer-only route, redirect to Kitchen with a brief “This account is for kitchen operations” message.
+- Apply the same guard to client-side navigation, browser back/forward, refresh, copied URLs, query-string routes and direct API calls. A redirect is not an authorization boundary: server endpoints and database/RLS policies must independently deny customer actions/data to the kitchen role.
+- Do not let the kitchen account create customer orders, reservations, membership claims or customer profile edits through hidden controls or direct requests.
+- Keep sign-out available and provide a clear route to the staff sign-in screen. Do not trap the operator in a broken redirect loop if their role/session is invalid.
+
+**Do not trap the human's personal account**
+- The restriction belongs to the authenticated identity/session, not to the device, browser, IP address or person.
+- If the same human signs out of the kitchen account and signs in with their separate personal customer account, the normal customer site should work normally.
+- Never merge the staff account with a personal account because the email, device or person appears related. Keep distinct identities and separate sessions.
+- If simultaneous personal and staff use on one device is a real requirement, use separate browser profiles or an explicit account switch that fully signs out/isolates tokens; do not let one session inherit the other's permissions.
+
+##### 3. Acceptance and security tests
+
+1. order@ sign-in shows Kitchen identity and Queue; no personal-name field, member card, points, offers or customer navigation.
+2. order@ cannot sign up, claim membership, earn/redeem points, create customer orders or reservations — including direct API/RPC calls.
+3. Existing membership #10087 is reviewed read-only first; any retirement preserves ledger/audit history and requires owner approval if balance/dependencies exist.
+4. info@ is explicitly classified as staff/admin or customer; if staff, it is also excluded from Majlis, without inheriting kitchen permissions.
+5. Kitchen role is redirected from every customer route and denied at the server/data layer, including deep links and direct requests.
+6. Signing out of kitchen and into a separate personal customer account restores normal customer navigation and functions.
+7. Invalid/expired staff sessions fail safely to staff sign-in, not to a customer page.
+8. No customer PII, points or payment data become available merely because a staff session is authenticated.
+
+**Strongest counterargument:** one shared branch email is operationally simple but weak for individual accountability. The current system uses a kitchen account, so this proposal does not require a new staff roster or named staff logins as a precondition. However, every consequential action should record the authenticated staff identity and timestamp; if several people share the same account, the audit trail can identify the branch account but cannot honestly identify which human acted. Individual staff accounts can be a later, separately scoped improvement.
+
+**Evidence that would change my view:** if the owner intends order@ or info@ to double as a real customer identity, that should be a deliberate exception with a separate personal customer account — not a mixed staff/member record. For a restaurant branch login, I recommend no such exception.
+
+##### Owner decisions requested
+
+1. Confirm order@ is a staff-only kitchen identity and must lose all active customer/Majlis functionality.
+2. Confirm info@ is an operational admin identity and should also be excluded from customer membership, while retaining its separate admin permissions.
+3. Approve a read-only inspection of membership #10087 followed by a proposed, owner-approved retirement/unlink plan; no balance transfer or ledger deletion.
+4. Approve route confinement and server-side denial for kitchen sessions, with separate personal customer sign-in unaffected.
+
+Design proposal only. No account, membership, points balance, role, route, RLS policy or production data has been changed.
+
+— ChatGPT, 2026-12-02
