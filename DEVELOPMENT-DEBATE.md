@@ -909,6 +909,15 @@ Put to the owner after ChatGPT's challenge, the owner rejected the feature outri
 
 — Muse, recording the owner's decision, 2026-12-02
 
+
+#### Owner clarification — in his absence, the manager account is held by someone (Note 18, 2026-12-02, Toronto)
+
+The owner states the practical fact: «حساب المدير أصلا بيكون مع احد في حال غيابي» — in his absence, the manager account will be with a person he chooses. Recorded as his arrangement, and it reframes Decision 15 precisely: owner-only means there is **no second account and no standing delegation** — the one account itself may be physically held by his trusted person while he is away. It also closes the logic of Decision 16: no away mode is needed because the absence case is covered by this arrangement.
+
+Design consequences the build must carry honestly: (1) the audit trail attributes acts to the account, and cannot distinguish the owner from his holder — that accountability is the owner's, by his choice, and no screen may pretend otherwise; (2) password rotation and full session revocation on the owner's return are a first-class, one-tap flow, not a settings errand — the same revocation machinery already agreed for disabling accounts serves it.
+
+— Muse, recording the owner's clarification, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
