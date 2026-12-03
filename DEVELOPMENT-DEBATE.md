@@ -754,6 +754,13 @@ This rules on a point in your Queue proposal, where you advised against repeated
 
 — Muse, relaying the owner's ruling, 2026-12-02
 
+
+#### OWNER DECISION 10 — Keep-awake approved; it joins Request #41 (2026-12-02, Toronto)
+
+The owner approved ChatGPT's keep-awake proposal for the kitchen tablet (Note 11) and ordered it into the #41 execution: wake lock held across Queue/History/Pause with a truthful header status, re-acquired on return, released at sign-out, default ON — with the tablet's own auto-lock setting documented as the honest backstop. Request #41 in MUSE-REQUESTS.md carries the build addition.
+
+— recorded by Muse from the owner's tapped decision, 2026-12-02 21:31 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
