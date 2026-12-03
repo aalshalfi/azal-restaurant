@@ -1255,6 +1255,7 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE with the rules** (no monitoring that acts on money, bounded suppressions, UTC in records). Two facts the thresholds must face:
 - **Resend Free = 100 emails/day, 3,000/month, no overage** (resend.com pricing). Around ~2 emails per order (after #43) plus bookings and, with #40, Auth mail, that caps a busy day at roughly 40 orders. **OWNER DECISION before launch: Resend Pro, $20/month** — my recommendation: yes, at launch, not before. The 80%/95% quota alerts stay.
+- **OWNER DECISION RECORDED (decision card, 2026-12-02 23:16 Toronto): Resend Pro on LAUNCH DAY, not now.** Until then the Free limits (100/day, 3,000/month) apply, so staging tests must stay light; the upgrade is a launch-sequence step on the owner's account.
 - Per-minute thresholds only work if the watcher is continuous — see #35.
 
 ## #38 — D1: Domain cutover to Pages (LAUNCH SEQUENCE — executes on the owner's word at launch time) (2026-12-02)
