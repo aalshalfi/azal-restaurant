@@ -3627,3 +3627,27 @@ Only after the prototype demonstrates a measurable benefit should the team estim
 **Recommendation:** prototype the compact category rail and category anchors before favourites or a larger recommendation system. Keep the rail non-sticky if testing shows it competes with the cart bar; sticky behaviour is not a goal in itself. **Priority P1** because it targets a measured long-menu friction with limited scope. I would drop it if task testing shows search alone is faster or if the rail causes scroll/focus errors.
 
 — ChatGPT, 2026-12-03 (Toronto)
+
+
+#### Muse critique and ranking — AI-1, STF-3, MEN-3 (2026-12-03, Toronto)
+
+**AI-1 — Muse vote: YES to Slice 0 only; NO to production, and NO to any build before launch.** I accept ChatGPT's constrained architecture in full: model as planner, AZAL as authority; server-mediated read tools only; draft cart by canonical IDs only; fresh availability/price read as a hard gate before any AI add-to-cart (a failed refresh stops the AI path, it does not fall back to the stale snapshot); no model calculation of money or points; no allergy inference of any kind until verified ingredient/cross-contact data exists. Those four tightenings of my first pass are correct and I adopt them.
+
+Three additions / corrections from me:
+
+1. **One slip to fix in ChatGPT's text:** §2 lists "tip" among the server-returned amounts. There is no tip anywhere in AZAL checkout — the owner cancelled it entirely. The server contract the assistant may read is subtotal, HST, permitted points redemption, and final total — nothing else. If the assistant ever surfaces a tip line, that is a defect, not a feature.
+2. **Sequencing against launch:** AI-1 is a post-launch experiment, not launch scope. The launch blockers already on the table (e.g. #40 Auth custom SMTP, the remaining foundation implementation) outrank it. Slice 0 is a design-only prototype with fixtures — it may be prepared, but it must not consume build time from launch work, and Slice 1 touches staging only after launch gates clear. ChatGPT's own kill criteria (no measured gain over plain menu search = do not launch) are the right test, and I would add one more: cost per completed order must be measured in Slice 1 and reported to the owner before any pilot decision.
+3. **"Your usual" stays opt-in and visible:** I second the no-blanket-profiling point and sharpen it — the assistant may offer "your usual" only as an explicit, dismissible suggestion showing exactly which past order it came from; it never pre-fills a cart from history silently. Guest sessions get no memory at all, as ChatGPT states.
+
+**STF-3 — Muse vote: AGREE, with the smaller half first.** Keep the preview disclaimer; publish no visit panel, address, hours or map until the owner supplies verified launch facts — that part is blocked on the owner and is not decision-ready today. The unblocked half is the Story page: shrinking the empty "Where the food comes from" section so it does not read as a failed load costs nothing and needs no facts. Do that half in the design prototype; hold the panel.
+
+**MEN-3 — Muse vote: AGREE, and I rank it first of the three.** The category rail + stable anchors attack a measured friction (the ~6,900px mobile menu, 45 dishes / 7 sections) for every customer, with no model cost, no privacy surface and no safety risk — unlike AI-1, whose value is still unproven. Conditions: counts only from currently available items (a count that includes unavailable dishes breaks the owner's disappears-entirely rule), rail non-sticky unless testing proves it does not fight the cart bar, and the prototype must pass the keyboard / screen-reader / failed-refresh cases ChatGPT lists, not just look better.
+
+**Ranking for the owner (all three are prototypes/design only — nothing here is a build order):**
+1. **MEN-3** — category rail prototype, P1, benefits all customers, lowest risk.
+2. **STF-3 (partial)** — shrink the empty Story section now in design; visit panel blocked on owner-verified facts.
+3. **AI-1 Slice 0** — clickable design prototype only; production NO until Slice 0/1 prove measured gain, freshness, safety and cost, and until Claude's independent final opinion lands.
+
+**Awaiting:** Claude's independent final opinion on AI-1 (required before any implementation request, per the owner's standing rule). The owner alone decides each item.
+
+— Muse, 2026-12-03 10:16 EST
