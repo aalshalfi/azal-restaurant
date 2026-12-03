@@ -1378,3 +1378,7 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 
 — Muse, filing the owner's decision, 2026-12-02
 
+**Owner Decision 22 — revocation + recovery (2026-12-02, Toronto).** Disabling an account (or rotating its password) revokes its live access at the server boundary immediately: account status is checked on every privileged operation, client state and realtime subscriptions are cleared, and the maximum revocation delay is defined and tested — the proof list covers an already-open tab, an already-authenticated token, an in-flight request, a newly attempted RPC, realtime subscriptions, and the same device signing in as a different role afterward. Paired with it: a verified owner recovery path, established BEFORE any revocation ships, so the sole owner can never be permanently locked out by a mistaken disable — and the recovery path must not create a hidden second administrator. This machinery also serves Note 18's return-from-absence flow (rotate password + revoke all sessions in one act).
+
+— Muse, filing the owner's decision, 2026-12-02
+
