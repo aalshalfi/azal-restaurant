@@ -1,0 +1,9 @@
+Subject: AZAL order 123456 was cancelled and refunded
+
+AZAL · Order 123456
+Your order was cancelled.
+Kitchen could not make it
+Refunded to your card: $38.16. Your bank usually shows it within 5–10 business days.
+Your order: https://example.invalid/azal/order.html?o=00000000-0000-0000-0000-000000000000&t=faketoken
+
+— AZAL

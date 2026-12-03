@@ -1,0 +1,15 @@
+Subject: New order 123456 · ASAP
+
+NEW ORDER 123456 · ASAP
+Ready at about: 12:25 PM
+Customer: Test Guest · 555-0100
+Note: No onions please
+2x Test Fattoush (Extra sumac, No tomato)  $24.00
+1x Test Fries (Regular size)  $5.00
+1x Test Tea  $3.00
+HST: $4.16
+Tip: $2.00
+Total paid: $38.16
+Kitchen screen: https://example.invalid/azal/staff.html
+
+— AZAL

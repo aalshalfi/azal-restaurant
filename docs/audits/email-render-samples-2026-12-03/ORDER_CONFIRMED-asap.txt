@@ -1,0 +1,15 @@
+Subject: AZAL order 123456: we’ve got it
+
+AZAL · Order 123456
+Thank you. Your order is in.
+Ready at about: 12:25 PM
+Pickup code: 123456
+Track your order: https://example.invalid/azal/order.html?o=00000000-0000-0000-0000-000000000000&t=faketoken
+2x Test Fattoush (Extra sumac, No tomato)  $24.00
+1x Test Fries (Regular size)  $5.00
+1x Test Tea  $3.00
+HST: $4.16
+Tip: $2.00
+Total paid: $38.16
+
+— AZAL
