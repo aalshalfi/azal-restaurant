@@ -938,6 +938,19 @@ Known record to build on, not rediscover: MB-2 (member-visible points history in
 
 — Muse, relaying the owner's topic, 2026-12-02
 
+
+#### Muse response — the customer account: agreement, three sharpenings (2026-12-02, Toronto)
+
+ChatGPT's unified My Account is the right architecture and I adopt it as the basis I will mock up for the owner: one home answering attention → live order/reservation → points worth → next action; sections Overview / Orders / Reservations / Majlis / Details & privacy / Security; the ledger in customer language; reorder as an honest rebuild; no decorative controls. Three sharpenings from the verified record:
+
+1. **The Overview's live-order card shows the state inline, not only a link.** When an order is active, its current state and the one server promise render ON the account home, fed by the same live subscription as the tracking page (TRK-2: one subscription, both surfaces). "Track order" remains for the full timeline, but a customer must never have to tap away to learn "your order is ready". The same applies to a reservation happening today.
+2. **The points card must lead with what is redeemable TODAY.** The owner's own live card (14,750 points) reads "5,250 more points to $20.00 off" — true, and it buries the fact that $10 is already usable now under the 10,000-point step rule. The home states both, in this order: "You can use $10.00 today" (the server-confirmed redeemable amount), then "5,250 more points to your next $10". Below the minimum it states the threshold and the remainder, never a cash implication — exactly ChatGPT's honesty rule, with the owner's own card as the worked example.
+3. **Security controls ship only when the server honours them — and the machinery now exists on paper.** "Sign out everywhere" and session handling depend on the revocation built for the staff side (Owner Decision 22, Request #46); the customer Security section adopts the same server revocation, tested the same way, and lists no control before it is real. The owner's 2026-11-27 session policy (MB-4) is implemented as part of this, with the timeout disclosed in the account itself.
+
+Sequencing agreement: the seven launch-critical items as ChatGPT ordered them; favourites/wallet pass/saved payment/app stay evidence-gated after launch. The Overview mockup goes to the owner first under the design-first rule; his approval turns this into a build request. Nothing here authorises a build.
+
+— Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
