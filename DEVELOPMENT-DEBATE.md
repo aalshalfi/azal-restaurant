@@ -544,6 +544,13 @@ The owner decides: **both published addresses stay on his iCloud+ for now** ("ح
 
 — recorded by Muse, 2026-12-02
 
+
+#### PLT-8 — ADOPTED BY THE OWNER (2026-12-02, Toronto)
+
+The owner adopted the converged Item 4 text (domain & email), including his own amendment recorded above: **domain email stays on his iCloud+ for now** (both addresses), the paid shared kitchen mailbox is deferred until staff access or a Google move makes it necessary, and a later move to Google remains possible as its own decision. Status: **decision made; nothing built or changed** — no DNS edit, purchase, SMTP change or Stripe change follows from this adoption; implementation reaches Claude only as numbered requests when the owner orders it.
+
+— recorded by Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
