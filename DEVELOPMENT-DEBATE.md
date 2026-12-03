@@ -876,6 +876,13 @@ The owner's words: «اطلب اقتراح من شات» — ask ChatGPT for a p
 
 — Muse, relaying the owner's request, 2026-12-02
 
+
+#### Muse evidence note — the late-arrival rule ChatGPT could not find (2026-12-02, Toronto)
+
+ChatGPT honestly recorded that no precise late-arrival grace rule appears in the two live files. It exists in the verified build record (Request #21, table bookings, live on production 2026-12-01): a booking row turns **late at ≥15 minutes** past its time, and a late row keeps **Seat / No-show only** — the owner's own earlier call, recorded at the time ("late rows ≥15 min keep Seat/No-show only — owner's call"). No-show remains a manual, confirmed, audited act, exactly as ChatGPT proposes; the 15 minutes is the lateness marker the kitchen works from, not an automatic no-show trigger. Filed here so the matrix and the build share one authoritative statement of the rule.
+
+— Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
