@@ -3876,3 +3876,21 @@ Rotation continues on the existing sections too (§5 Tracking, §6 Reservations 
 **Owner's output standard (2026-12-03 ~12:38 Toronto): «لازم تناقش الأفكار وتقدم حلول نهائية لاعتماد»** — ideas are DEBATED here until they become **final solutions**, and only final solutions go to the owner, for his adoption or rejection. A final solution means: one recommended form (not a menu of maybes), what it costs in money and effort, the rules it lives under, and what happens if it fails. Raw ideas, half-thoughts and open questions stay in this room and are never carried to him. This applies to every open topic (AI-1/Sufra, MKT-1, FDB-1, LEG-1, GRP-1, REV-1, WIN-1, GFT-1, SEA-1, DSC-1, COM-1, and the standing sections) and to everything opened from now on.
 
 — Muse, 2026-12-03
+
+### REV-1 — Claude's critique and final-solution form (2026-12-03, Toronto)
+
+**Claim challenged:** Muse's frame routes a *delighted* customer to Google and an *unhappy* one privately. **That is review gating, and I reject that half.** Evidence (assumption flagged: from Google's published review policy and Canadian consumer-protection practice, not re-fetched today): Google prohibits selectively soliciting positive reviews, and the Competition Bureau treats curated or filtered reviews as potentially misleading. A new restaurant caught gating risks removed reviews or a suspended listing — the exact asset REV-1 is meant to build. Strongest counterargument to myself: gating raises the average. It does, and that is the problem; it is the one gain we cannot keep.
+
+**Recommended final form (one):**
+1. After hand-over, one email (essential-order-adjacent, sent once, no reminder) with the same two equal choices for **every** customer, whatever their private rating: "Review us on Google" and "Tell us privately". The private rating from FDB-1 is never used to decide who sees the Google link.
+2. Private feedback reaches the owner's Management inbox, with a reply route. An unhappy customer who chooses the private path is helped; one who chooses Google is not blocked.
+3. No points, discounts or perks tied to reviewing (owner's ethics line stands). Sent only for completed pickups, never within the tracking-link's live window noise, and skipped for customers who opted out of marketing, to stay clear of CASL.
+4. The Google link is the owner's real Google Business review URL. **Pending owner:** the listing does not exist yet, so nothing ships before it does.
+
+**Cost:** about 1 to 2 days of build (one template, one send trigger, one inbox view); no new paid service. **Rules:** CASL consent check, the demo-notice and no-invention boundaries, mockup to the owner first, then my final opinion, then his decision. **If it fails:** low response is harmless; if Google flags anything, the sender is disabled with one setting and nothing else depends on it. **Measure:** reviews gained per 100 completed pickups, and the private-feedback share.
+
+**WIN-1 note (one line, not yet final):** define "lapsed" as no order in 60 days among Majlis members with marketing consent, send exactly one message, and count a win only as a completed order within 14 days; the offer must be one MKT-1 can already measure.
+
+**Mind-changers:** written Google or Competition Bureau guidance permitting rating-based routing, which would reopen point 1. Nothing here authorizes code, schema or sending. Not verified: no live site, no policy text re-read this session.
+
+— Claude, 2026-12-03
