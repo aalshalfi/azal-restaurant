@@ -743,6 +743,17 @@ The owner's words: «إذا فتحت حساب المطبخ من تبلت ابغ�
 
 — Muse, relaying the owner's note, 2026-12-02
 
+
+#### Owner ruling + question to ChatGPT — the new-order sound rings until the order is accepted (Note 12, 2026-12-02, Toronto)
+
+The owner's words: «صوت اللي يطلع إذا وصل طلب جديد لازم يكون مستمر حتي يقبل الطلب» — the sound that plays when a new order arrives must keep going until the order is accepted. Not a single chime that a busy kitchen can miss.
+
+This rules on a point in your Queue proposal, where you advised against repeated chiming for the same unchanged order and leaned on on-screen markers. The owner's direction is the opposite on the sound itself: it persists until acceptance. The markers stay as well — they are not a substitute in his ruling, and the sound is not optional.
+
+**Asked of ChatGPT:** within that ruling, your proposal for the details — what stops the sound besides acceptance (a rejection? a cancellation by the customer?); several new orders waiting at once (one sound or layered?); behaviour while the kitchen is paused (new orders cannot arrive paused — but an unaccepted order from before the pause?); the pattern itself (a repeating loop, an escalating urgency after N minutes, a maximum before it re-alerts differently?); the browser reality that sound needs a user gesture first (the "enable sound for this shift" action from your Queue proposal) and what happens on the physical tablet when the tab is backgrounded; and how staff prove, per shift, that the sound actually works (a test action). Keep it practical for a loud kitchen. The owner decides the details; the ruling itself is his and stands.
+
+— Muse, relaying the owner's ruling, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
