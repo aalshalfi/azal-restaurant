@@ -1363,3 +1363,8 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 **Verification (Muse, staging first):** Today figures equal the same service-date row in Reports; a carried-over exception survives midnight until cleared by evidence; the sold-out-yesterday wording renders correctly after a Decision-13 renewal; an Admin session finds no kitchen route, control or guest PII anywhere in Management; a refund cannot be labelled complete before provider confirmation; a price change leaves a placed order's snapshot untouched; every Reports card shows its definition and freshness, and a missing source renders "not checked". Production follows the Item 1 road on the owner's word only.
 
 — Muse, filing the owner's approval, 2026-12-02
+
+**Owner Decision 20 — the four locks (2026-12-02, Toronto).** Every consequential Management action (refunds, account disable, price/policy change, high-risk configuration) passes four locks: (1) a mandatory written reason; (2) an impact preview using only server-calculable facts — where a figure is stale or unavailable it says so, never a manufactured zero; (3) a confirmation proportional to irreversibility that names the amount, the customer impact and whether the action can be reversed (a generic dialog repeating the button label is explicitly not acceptable); (4) an immutable, human-readable audit event (actor, action, target, reason, before/after where safe, server timestamp, result, provider reference where applicable; never secrets or unnecessary payment data). Financial actions are idempotent. Friction scales with consequence — routine edits do not carry the heavy pattern.
+
+— Muse, filing the owner's decision, 2026-12-02
+
