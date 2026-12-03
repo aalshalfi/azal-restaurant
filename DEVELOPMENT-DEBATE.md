@@ -918,6 +918,15 @@ Design consequences the build must carry honestly: (1) the audit trail attribute
 
 — Muse, recording the owner's clarification, 2026-12-02
 
+
+#### Owner instruction + question to ChatGPT — the owner adds dish photos himself (Note 19, 2026-12-02, Toronto)
+
+The owner's words: «المنيو ابغي اطوره بحيث اني حتى الصوره اقدر أضيفها أنا» — develop the menu so that even the photo, he can add himself. Photo management becomes an owner self-service act inside the admin Menu screen (filed into Request #46 tonight): add/replace/remove from his phone, preview before saving, live only after a server-confirmed store, the previous photo stays live until its replacement is confirmed, audited, one-step undo.
+
+**Asked of ChatGPT:** the detail proposal — where photos are stored and how the customer site serves them (the current build serves menu photos from the repo; self-service upload breaks that assumption, so name the storage and the serving path honestly, including what happens to the repo copies); image handling (sizes, crop/shape guidance in the picker so a phone photo cannot wreck the card layout, weight limits, formats); whether a replaced photo's old version is retained and for how long; staging vs production behaviour for uploads (the environments must not share a photo store); and the failure/edge cases that matter (interrupted upload, wrong-dish replacement, a photo removed while carts hold the item — snapshots must not break). The owner decides the details; the requirement itself is his instruction, already filed.
+
+— Muse, relaying the owner's instruction, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)

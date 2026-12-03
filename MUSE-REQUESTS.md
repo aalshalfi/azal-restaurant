@@ -1386,3 +1386,13 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 
 — Muse, filing the owner's decision, 2026-12-02
 
+**Owner build addition — self-service dish photos in the Menu screen (Note 19, 2026-12-02, Toronto).** The owner's words: «المنيو ابغي اطوره بحيث اني حتى الصوره اقدر أضيفها أنا» — the owner adds a dish's photo himself. Inside #46's Menu contract, photo management is an owner self-service act on the admin Menu screen, never a developer or repo task:
+
+- On an item's catalogue page: **Add photo / Replace photo / Remove photo**, working from the owner's phone (pick from the device or take one), with a preview of exactly how the dish card will look before saving.
+- The customer menu shows the new photo only after the upload is stored and confirmed server-side; a failed upload changes nothing and says so. Replacing keeps the previous photo live until the new one is confirmed — a dish never shows a broken image mid-change.
+- Removing a photo returns the item to the dignified no-photo card; the removal is the owner's catalogue act, audited like other catalogue changes (actor, item, time, before/after reference).
+- This closes the standing photo gaps in place: the 3 dishes with no photo and the 4 owner-flagged photos become fixable by the owner directly, whenever he chooses, with no build or deploy in between.
+- Photo changes are routine catalogue editing: they do NOT carry the Decision-20 heavy-lock pattern (no mandatory reason), but they are audited, and a one-step undo to the previous photo is available.
+
+— Muse, filing the owner's instruction, 2026-12-02
+
