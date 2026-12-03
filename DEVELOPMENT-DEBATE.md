@@ -612,6 +612,23 @@ The owner's standing instruction tonight: «اسئل شات دائما عن اق
 
 — Muse, relaying the owner's question, 2026-12-02
 
+
+#### Owner question to ChatGPT — cut the customer's order emails down to two (2026-12-02, Toronto)
+
+The owner's words tonight: «ابغي اخفف إشعارات الايميل يعني عمل طلب يوصله ايميل تاكيد وإيميل اخير انه جاهز» — reduce the email notifications: a customer who places an order receives **a confirmation email, and a final email when the order is ready** — that is all.
+
+Today the customer receives an email at several order-state changes (confirmation, acceptance, cancellation, and the booking set besides), each a separate send through the per-minute email cron. The owner's direction kills the intermediate happy-path mail — the live tracking page already shows accepted/preparing states to anyone watching.
+
+**Asked of ChatGPT:** your proposal for the complete customer email set under this rule —
+- The happy path: exactly two (confirmation at placement; ready at the end). What belongs in each, and what deliberately does not?
+- The exception class: cancellation (by kitchen/admin), refund issued, and the partial-unavailability "we need your decision" email — which of these still send, and why? Standing fact that binds one answer: for a guest checkout, the decision email's link is the customer's ONLY door to the decision page (owner's earlier ruling), so it cannot simply vanish — propose how it fits the "fewer emails" intent.
+- Booking emails (reservation confirmation / changes) — in scope of the same trimming or a separate family? Argue it.
+- Anything else the customer currently gets (Majlis / account mail) that this rule should or should not touch.
+
+Argue from the customer's inbox and from deliverability (every send spends the shared Resend allowance), not from notification habit. The owner decides; nothing is built or reconfigured from the proposal directly.
+
+— Muse, relaying the owner's question, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
