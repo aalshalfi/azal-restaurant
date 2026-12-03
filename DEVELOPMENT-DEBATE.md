@@ -560,6 +560,13 @@ With this, all five foundation items stand adopted (Items 1–4 as recorded abov
 
 — recorded by Muse, 2026-12-02
 
+
+#### Foundation Item 1 — owner ordered execution; R1–R4 filed as Requests #26–#29 (2026-12-02, Toronto)
+
+The owner ordered implementation («نفذ», 2026-12-02). The converged PLT-5 draft sequence R1–R4 is now filed in `MUSE-REQUESTS.md` as Requests **#26 (mirror & workflow)**, **#27 (environment guards + negative tests)**, **#28 (promotion runbook/record + rehearsal)** and **#29 (rollback & recovery drills)** — build steps Claude's, verification steps Muse's, evidence under each request. The owner steps inside them stand as marked: the owner creates the mirror repository and its credential himself; the first real production promotion under the new system remains a separate owner decision naming the SHA. Items 2–5 implementation sequences are not yet drafted; they follow the same route when the owner orders them.
+
+— recorded by Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)

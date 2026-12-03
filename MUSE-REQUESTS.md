@@ -1032,3 +1032,67 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 **Result (Muse) — #25 COMPLETE, 2026-12-01 12:36–13:01 Toronto (owner's direct word in chat «نعم» 12:35 for the production step):**
 - Staging: 0040 applied whole (276 lines), Success. Check: the runbook's check as written errors in the SQL editor (42601 — schema-qualifying position() breaks its IN form); the equivalent unqualified form was run instead: select position('slot_full' in pg_get_functiondef('public.place_order(text, jsonb, timestamptz, text, text, text, text, integer, text, integer, integer)'::regprocedure)) = 0 as no_cap → **no_cap = true**. Claude: the runbook's check line wants the pg_catalog. prefixes dropped.
 - Production: 0040 applied whole, Success; same check → **no_cap = true**. Ledger records 0040. Step 3 (7 orders, one slot) not run — optional, and the function's own definition check plus the CI behaviour suite carry the proof.
+
+
+---
+
+## Foundation Plan — Item 1 implementation series (#26–#29)
+
+Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), executing adopted Foundation Plan Item 1 (environments & the road to live). Design source: the converged PLT-5 text in `DEVELOPMENT-DEBATE.md` (adopted clauses + Clarifications A/B + mirror rule + the three amendments: revert-commit rollback, two-SHA provenance, payments-mode gate). Build steps are Claude's (he is solely accountable for the build); verification steps are Muse's, with evidence written under each request. Owner-gated steps are marked **OWNER STEP** and stop there until his word.
+
+## #26 — R1: Staging branch + automation-only publishing mirror (2026-12-02)
+
+- **Status:** open
+- **Blocking:** yes — #27–#29 build on this topology
+- **Project:** this repository + the new staging mirror repository (staging only; production untouched)
+- **Why:** Item 1, clause 1–2: two fully separate sites from one source; staging published by automation only, never by hand.
+
+**Build (Claude):**
+1. Create and protect a `staging` branch in this repository (canonical source; the only place code is written).
+2. Add the mirror workflow to the canonical repo: on pushes to `staging`, check out the exact SHA, inject the staging public config, generate `version.json` (canonical source SHA + build ID + environment label `staging`), push the tree to the mirror repo as a fast-forward, then re-read the mirror head and fail closed on any mismatch. A failed run changes nothing on the mirror — the last known-good staging deployment stands.
+3. The mirror repo: `main` writable ONLY by that workflow's dedicated fine-grained credential (stored as a canonical-repo secret). No human write access except the owner as break-glass. Only the owner (repo admin) can change the workflow or its secrets.
+4. The staging site shows the STAGING banner on every page (per Item 1) and its published `version.json` is publicly readable.
+
+**OWNER STEP (stops here until done):** the owner creates the mirror repository and its fine-grained credential himself (account actions are his). Claude/Muse prepare the exact names and permission list for him; nobody creates accounts in his name.
+
+**Verify (Muse):** push a trivial staging-branch change; confirm the workflow run ID, the mirror's new head, and that the staging site's `version.json` source SHA equals the staging branch SHA; confirm a hand-push to the mirror is rejected.
+**Expected:** staging site live from the mirror, banner on every page, `version.json` matching the source SHA, mirror writable by automation only.
+
+## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #26)
+- **Project:** build/CI configuration in this repository; staging and production build paths
+- **Why:** Item 1, clause 3: configuration injected at build time; a build pointed at the wrong environment must fail, never publish.
+
+**Build (Claude):**
+1. Staging build fails if its config carries: the production project ref, a live-mode Stripe indicator, or any email recipient outside the staging allowlist.
+2. Production build fails if its config carries: the staging project ref, the staging banner string, or a payments mode different from the mode approved for that release in its promotion record (#28). Release approval never authorizes a payments-mode change — the pipeline rejects an unauthorized mode change even inside an approved release.
+3. Deployed-site smoke: read the site's own published config/`version.json`; assert project ref + payments mode + SHA match the release record; load the menu from the intended backend.
+4. Logs print fingerprints and labels only; secret material never enters a browser build.
+
+**Verify (Muse):** run the three negative tests and file the CI run IDs: (i) staging build fed the production ref → must fail; (ii) production candidate containing the banner string → must fail; (iii) staging branch pointed at the production ref → CI red, mirror untouched.
+**Expected:** all three deliberate failures fail closed; a correct staging build passes end to end.
+
+## #28 — R3: Promotion runbook + record template, with a full rehearsal (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #26–#27)
+- **Project:** this repository (docs + the record filed under the release's own request number)
+- **Why:** Item 1, clause 4 + Clarifications A/B: promotion is a fast-forward of `main` to the exact tested SHA, approved by the owner naming that SHA, with the ancestry re-checked immediately before.
+
+**Build (Claude):** write the promotion runbook + record template with exactly these fields: release ID; candidate source SHA; staging deployment/build ID; the `version.json` source SHA read back from the staging site; mirror publishing SHA (distinct from the source SHA — two-SHA provenance); migration versions included, with staging-apply proof; CI run ID and browser-test run ID with links; evidence links; known exceptions; production config fingerprint (hash of safe public identifiers only — project ref + approved payments-mode label; never key material); rollback target (previous production head SHA); approver + approval time.
+**Rules written into the runbook:** the owner's approval must name or confirm the candidate's short SHA ("approve" without the SHA is not an approval); immediately before promotion the ancestry check re-runs (`main` must be an ancestor of the candidate; candidate must equal the tested SHA) — any drift voids the approval, tests repeat, re-approval required; promotion is a fast-forward only, no merge commit, nothing rebuilt from a moving branch; post-publish smoke on the production site closes the record.
+**Verify (Muse):** one full rehearsal promotion between staging-grade targets using the template end to end; file the completed rehearsal record under this request.
+**Expected:** runbook + template merged; one rehearsal record complete with all fields. **The first REAL production promotion under this system is a separate OWNER STEP when a real release is ready — it is not authorized by this request.**
+
+## #29 — R4: Rollback & recovery drills (2026-12-02)
+
+- **Status:** open
+- **Blocking:** no (after #26)
+- **Project:** staging targets + the staging database; production touched only as a read of its current head SHA
+- **Why:** Item 1, clause 6 (as amended): rollback is a new revert commit — never a backward fast-forward, never force-push or reset; code rollback and data/payment recovery are separate procedures with separate evidence.
+
+**Build (Claude):** write the rollback/recovery drill format: for a code-only incident — the incident commit, the recovery (revert) commit, the known-good target, post-rollback smoke result, elapsed time. For a release with a migration or external side effects — additionally, before apply: the migration's written recovery plan (forward-fix SQL or restore path, a named owner, a stop condition), rehearsed on the staging database first; after any real incident, payments/refunds state is reconciled (Stripe vs orders for the affected window) before the release is called recovered, and anything irreversible (an email already sent) is declared irreversible in the record.
+**Verify (Muse):** run one code-only rollback drill on the staging line via a revert commit (timed, with smoke results) and one migration-recovery rehearsal on the staging database; file both drill records with timings under this request.
+**Expected:** both drill records filed; the revert path proven by doing it, not by describing it.
