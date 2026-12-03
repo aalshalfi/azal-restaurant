@@ -1,0 +1,21 @@
+Subject: New AZAL order #123456
+
+AZAL — NEW ORDER #123456
+A newly paid order is waiting for the kitchen.
+Branch: Ottawa
+Placed: Jan 15, 2030, 12:00 p.m.
+Pickup: Jan 15, 2030, 12:25 p.m.
+
+Item | Qty | Unit price | Line total
+Test Fattoush | 2 | $12.00 | $24.00
+Test Fries | 1 | $5.00 | $5.00
+Test Tea | 1 | $3.00 | $3.00
+
+Subtotal: $32.00
+Tax: $4.16
+Total paid: $38.16
+
+Kitchen note: No onions please
+
+Open kitchen queue: https://example.invalid/azal/staff.html
+AZAL · info@azalrestaurant.com. Automated notification; the authenticated kitchen queue is the source of truth.

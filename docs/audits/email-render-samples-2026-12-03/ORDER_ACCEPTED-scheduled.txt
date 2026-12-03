@@ -1,0 +1,9 @@
+Subject: AZAL order 123456: pickup Wednesday, January 16, 1:00 PM
+
+AZAL · Order 123456
+The kitchen accepted your order.
+Pickup: Wednesday, January 16, 1:00 PM
+Pickup code: 123456
+Track your order: https://example.invalid/azal/order.html?o=00000000-0000-0000-0000-000000000000&t=faketoken
+
+— AZAL

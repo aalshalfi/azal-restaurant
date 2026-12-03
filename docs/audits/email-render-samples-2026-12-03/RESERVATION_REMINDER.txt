@@ -1,0 +1,10 @@
+Subject: Reminder: your AZAL table at 7:30 PM
+
+AZAL · See you today at 7:30 PM.
+Date: Thursday, January 17
+Time: 7:30 PM
+Guests: 4
+Booking code: AB12CD
+Can’t make it? Cancel here: https://example.invalid/azal/reserve.html#reserveCancel
+
+— AZAL

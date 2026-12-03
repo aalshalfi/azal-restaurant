@@ -1,0 +1,9 @@
+Subject: AZAL order 123456 is ready
+
+AZAL · Order 123456
+Ready for pickup.
+Show this code at the counter: 123456
+4 ITEMS · $38.16 PAID
+Your order: https://example.invalid/azal/order.html?o=00000000-0000-0000-0000-000000000000&t=faketoken
+
+— AZAL

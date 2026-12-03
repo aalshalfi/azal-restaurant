@@ -1,0 +1,7 @@
+Subject: AZAL order 123456 was cancelled
+
+AZAL · Order 123456
+Your order was cancelled.
+Your order: https://example.invalid/azal/order.html?o=00000000-0000-0000-0000-000000000000&t=faketoken
+
+— AZAL

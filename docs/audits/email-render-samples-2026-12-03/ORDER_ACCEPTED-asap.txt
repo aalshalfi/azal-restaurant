@@ -1,0 +1,9 @@
+Subject: AZAL order 123456: ready by 12:30 PM
+
+AZAL · Order 123456
+The kitchen is preparing your order.
+Ready by: 12:30 PM
+Pickup code: 123456
+Track your order: https://example.invalid/azal/order.html?o=00000000-0000-0000-0000-000000000000&t=faketoken
+
+— AZAL

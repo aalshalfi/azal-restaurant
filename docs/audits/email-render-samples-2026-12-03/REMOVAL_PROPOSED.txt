@@ -1,0 +1,10 @@
+Subject: AZAL order 123456: please choose by 12:12 PM
+
+AZAL · Order 123456
+One item isn’t available.
+- 1x Test Fries
+If you continue, we refund $5.65. New total $32.51.
+Choose by 12:12 PM: https://example.invalid/azal/order.html?o=00000000-0000-0000-0000-000000000000&t=faketoken
+No answer by 12:12 PM? We cancel the whole order and refund it in full.
+
+— AZAL

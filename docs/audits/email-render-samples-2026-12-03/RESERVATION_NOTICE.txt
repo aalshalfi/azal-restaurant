@@ -1,0 +1,9 @@
+Subject: New booking AB12CD: 4 · Thursday, January 17, 7:30 PM
+
+AZAL · New booking: 4 guests.
+Date: Thursday, January 17
+Time: 7:30 PM
+Guests: 4
+Booking code: AB12CD
+
+— AZAL
