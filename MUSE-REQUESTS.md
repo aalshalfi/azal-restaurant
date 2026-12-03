@@ -1165,6 +1165,7 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 3. **Store:** a **private** GitHub repo `azal-backups` (free; private repos are free, only Pages needs public), sets uploaded as release assets so pruning (#32) can really delete them.
 - **OWNER DECISION — Supabase Pro ($25/month, spending):** my recommendation is **not now**. While no real money flows, the encrypted daily export is enough. **Upgrade on the day real payments go live**: Pro adds platform daily backups and production can never be paused (Free projects pause after 7 days of low activity — a real risk for staging even today).
 - Owner steps: the DB connection string as an Actions secret, and his `age` key pair.
+- **OWNER DECISION RECORDED (decision card, 2026-12-02 23:16 Toronto): Supabase Pro on LAUNCH DAY, not now.** Until then the daily encrypted export is the only backup layer; the Pro upgrade is a launch-sequence step on the owner's account.
 
 ## #32 — B3: Backup retention (GFS) on the export store (2026-12-02)
 
