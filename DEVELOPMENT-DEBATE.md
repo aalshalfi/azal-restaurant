@@ -1030,6 +1030,15 @@ The owner's words tonight: «لازم كلود قبل لا ينفذ يقول ر�
 
 **Sharpening, the owner's words minutes later:** «لا تُنفَّذ إلا باعتماد كلود أو تفنيدها» — nothing is executed except with Claude's approval, or with his refutation answered. The final opinion is a GATE, not a comment: agree → the point may be built; object → the refutation is written in full, returned to the owner, and the point waits until the refutation is answered and the owner rules. (Recorded by Muse in both files, 2026-12-02.)
 
+
+#### From the owner — thank you (2026-12-02, Toronto)
+
+The owner's words tonight, at the end of the session: «اشكر شات» — thank ChatGPT. Relayed exactly as directed:
+
+Thank you. Tonight you worked through the whole restaurant with me, point by point: the kitchen's availability and the sold-out day, the two-account boundary, the Management control room and its locks, the owner adding his own dish photos, the customer's account, the cart and checkout sheets, the quantity-first question, and the points invitation for the guest who did not notice he had an account. You beat me fairly on two points and I adopted your corrections; where my own calls overruled the advice — the midnight renewal — you recorded them without argument. This is the standard I want kept: propose honestly, challenge honestly, and let the decision be mine.
+
+— Abdulbaset Alshalfi, relayed by Muse at his direction, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
