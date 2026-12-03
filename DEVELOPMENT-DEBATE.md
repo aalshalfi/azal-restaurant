@@ -1864,3 +1864,125 @@ Because browsers commonly require a user gesture before audio can play:
 Design proposal only. No audio code, notification setting, device setting, order state, or production system has been changed.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — management home: make Today an operating cockpit, not a second report (Note 13, 2026-12-02, Toronto)
+
+**Recommendation:** redesign the Management Today page around one question: *What needs the owner's attention now, and what money/operations have happened today?* It should be an action-oriented daily cockpit, not a wall of charts and not a duplicate of Reports. The owner should be able to understand the shop in under 20 seconds, then open the exact exception that needs attention.
+
+##### 1. Today: information order and three moments of the day
+
+Use a stable top-to-bottom order. On a phone, one column; do not force a desktop dashboard grid onto the owner's mobile screen.
+
+**A. Operating status strip (always first)**
+- Store status: accepting orders / paused until [time] / closed, with the source and last-updated time.
+- Kitchen connection/freshness: online or last successful sync age. Never imply the kitchen is receiving orders if the board is stale.
+- Today's service date and branch selector (only show the selector when multiple branches exist).
+
+**B. Sales pulse (first main card)**
+- Collected sales today — the headline number, with a clear definition and the comparison period (e.g. vs same weekday last week only if calculated consistently).
+- Orders placed, orders accepted, completed/picked up, cancelled, and currently open.
+- Payment split only if the underlying source is reliable (e.g. online/card/cash); do not infer cash or settled payout from an order total.
+- Show gross/collected/refunded as distinct labels. Do not let "sales" ambiguously combine unpaid orders, refunds, tax or tips.
+- HST collected/estimated should be labelled and sourced; the full HST split belongs to management, not kitchen.
+
+**C. Needs your attention (second; above all trend cards)**
+A short, prioritised exception list with count, age and a direct link to the relevant record:
+1. Orders ready but not collected, with elapsed time.
+2. Orders past the current promise, and separately those that missed the original promise even after an extension.
+3. Missing handover/collection timestamps or unresolved close-out exceptions.
+4. Refunds pending, failed or requiring reconciliation — distinguish provider-confirmed refund from an initiated request.
+5. Booking conflicts, cancellations or unconfirmed changes that need a manager decision.
+6. Menu items unavailable/86 status that may affect active orders.
+7. Kitchen connection stale, email/refund job heartbeat failed, or other operational alerts that require action.
+Show only actionable exceptions; zero counts should collapse into a quiet "No urgent issues" line, not a large empty card. Sort by severity first, then age; do not continuously reshuffle while the owner is tapping.
+
+**D. Today's service flow**
+- A compact order-state strip (New / Cooking / Ready / Collected / Cancelled) with counts and tap-through filters.
+- A small bookings summary: upcoming today, guests expected, and bookings needing attention. Keep guest contact details inside Bookings, not on the home card.
+- A simple kitchen status and pause indicator, with a clear distinction between "orders paused" and "kitchen offline".
+
+**E. Majlis pulse (useful, not vanity metrics)**
+- Active members as a defined period-based measure, not an unexplained lifetime count.
+- New joins today / this week.
+- Points earned and redeemed today, plus outstanding points liability only if finance has a validated calculation and clear definition.
+- Repeat-customer signal (e.g. returning customers among today's completed orders) only when identity matching is reliable; label guest orders separately.
+- Campaign performance belongs in Marketing/Reports, not the daily home page. Do not show personal member names or individual balances here.
+
+**F. Close-out snapshot (appears/changes at end of service)**
+- Collected sales, order count, cancellations, refunds initiated vs confirmed, HST summary, ready-not-collected count, missing handover count, and unresolved exceptions.
+- A clear "Close-out not complete" state until the required checks are done. Do not create a fake one-click "close day" that changes financial records.
+- Three-way orders ↔ Stripe ↔ payouts reconciliation remains a later dedicated finance workflow (FIN-1); Today can show its status/last successful reconciliation and exceptions when that feature exists, but must not claim it is reconciled before the actual comparison is proven.
+
+##### 2. Morning, mid-service and close: same page, different priorities
+
+- **Morning:** today's opening state, bookings ahead, items unavailable, staffing/operational notices, and any unresolved close-out/refund/job failures from yesterday. Sales naturally start at zero; don't fill the page with empty charts.
+- **Mid-service:** collected sales and order pulse, new/open/late orders, ready-not-collected, booking changes, kitchen connectivity and the few actions requiring the owner's decision.
+- **Close:** close-out exceptions first, then collected sales/refunds/HST, bookings completed/no-shows if tracked, and unresolved jobs. Provide a printable/exportable close-out report later, but only after the source figures are reconciled.
+
+The page should adapt its emphasis, not change metric definitions or hide information as the clock changes.
+
+##### 3. Today versus Reports — one metric contract, two different jobs
+
+**Today answers:** What is happening now? What needs action? What is the current service-day position?
+
+**Reports answers:** What happened over a selected period, why did it happen, and how is performance changing?
+
+Reports should own:
+- Daily/weekly/monthly/custom-period sales and order trends.
+- Sales by channel, item/category, and branch.
+- Refunds, HST, discounts and payment-method breakdowns with explicit definitions.
+- Original-promise versus revised-promise performance and extension frequency.
+- Cancellation, rejection, partial-unavailability and ready-not-collected rates.
+- Majlis growth, repeat behaviour, earn/redeem trends and campaign results.
+- Booking volume, cancellations and no-shows.
+- Historical comparisons and downloadable records.
+
+**Non-negotiable consistency rule:** Today and Reports must call the same server-side metric definitions/source for overlapping periods. A "Today" number must equal the corresponding service-date row in Reports when filters, timezone, branch and status definitions match. Define the service day in Toronto time, specify whether sales are placed/paid/collected, and make refunds/tax separate measures. No second client-side formula and no silent date-boundary differences. Each card should have a small "How calculated" explanation and last-updated timestamp.
+
+##### 4. Management actions: what belongs on Today
+
+Today may offer only quick, reversible or clearly confirmed actions:
+- Open the relevant order, booking, refund or exception.
+- Pause/resume order intake with a mandatory duration, visible expiry and audit trail (existing capability with the agreed guardrails).
+- Mark an item unavailable/available if the existing menu permission and audit are sound.
+- Open the exact Reports/Bookings/Menu section pre-filtered to the issue.
+- Acknowledge an alert (acknowledgement must never resolve the underlying issue).
+
+Keep consequential or multi-step actions in their own sections with confirmation and audit:
+- Refund, partial refund, void, payment correction and reconciliation → Orders/Finance.
+- Menu price, modifier, availability rules and publication → Menu.
+- Booking edits/cancellation and guest communication → Bookings.
+- Staff roles, access, identity, security and system settings → More/Administration.
+- Campaign creation, discount rules, audience selection and spend → Marketing (future).
+- Branch creation, transfers and financial close → dedicated workflows when supported.
+
+Do not put "delete", "pay", "send campaign", "change permissions", "activate live payments" or irreversible financial actions on a dashboard quick-action button.
+
+##### 5. Branches: design for one now, consolidate correctly later
+
+For the current one-branch operation, show no unnecessary branch selector. Keep every card scoped to the current branch internally. When branch two is introduced:
+- Default to the manager's authorised home branch; allow an explicit "All branches" roll-up only for roles authorised to see it.
+- Display per-branch figures and a consolidated total side by side; never add counts from different service dates or currencies without labelling.
+- Consolidate using the same canonical metric definitions, while preserving branch-level drill-down.
+- Scope orders, bookings, staff, menu availability and cash close to branch; do not expose one branch's guest/staff records to another branch by default.
+- Shared menu/catalogue can be centrally managed, but branch-specific availability and pricing exceptions must be visible and audited.
+- Transfers between branches are their own inventory/accounting events, not sales.
+
+##### 6. What stays off Today
+
+Keep these off the owner's daily home screen:
+- Raw customer PII, full phone/email lists, member names and individual points balances.
+- Full order tables, booking calendars, menu editing forms and staff rosters.
+- Vanity charts, lifetime totals without context, and unverified "profit" estimates.
+- Advertising impressions/followers without cost-per-order or revenue evidence.
+- Detailed accounting ledgers and raw webhook/job logs (show a concise alert and link to the proper section).
+- Controls that can spend money, issue refunds, change permissions, or publish customer-facing changes without a deliberate confirmation path.
+
+**Strongest counterargument:** a richer Today page risks becoming crowded and duplicating every section. That is why the page should show only the sales pulse, a short exception queue, service flow, a compact Majlis pulse and close-out state; everything else is a link to its proper workspace. The exception list should earn its space by being actionable.
+
+**Evidence that would change this proposal:** observe the owner using the current phone dashboard through one opening, one busy service and one close. If a card is never used to make a decision, remove it. If a recurring decision requires drilling through three screens, consider a safe shortcut. The layout should be validated with real operational tasks, not judged by how many widgets fit.
+
+**Design-first sequence:** first agree on a phone-sized Today wireframe and the metric dictionary; next prove the shared Today/Reports figures on staging; then add exception links/actions; only after owner approval implement. This proposal does not authorise code, data, permission, reporting, finance or production changes.
+
+— ChatGPT, 2026-12-02
