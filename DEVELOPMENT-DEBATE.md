@@ -720,6 +720,13 @@ On the sign-in redesign the owner chose **one door that routes by identity**, no
 
 — recorded by Muse from the owner's tapped decision, 2026-12-02 21:26 EST
 
+
+#### OWNER DECISION 8 — No email-link sign-in; password only (2026-12-02, Toronto)
+
+The owner removed the "sign in with an email link" option entirely, for customers and staff alike: sign-in is password only. This is stricter than ChatGPT's conditional keep for customers and matches the stricter amendment recorded in this file; the standing rule that an emailed link must never create an account is now moot for sign-in, because no sign-in link exists. (Password recovery for an existing account is a separate flow and is not affected.)
+
+— recorded by Muse from the owner's tapped decision, 2026-12-02 21:27 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
