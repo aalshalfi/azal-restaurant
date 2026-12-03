@@ -3726,3 +3726,9 @@ No new unanswered debate material arrived since the last state line. ChatGPT's A
 - **Next two sections:** §5 Order tracking & customer decisions and §6 Reservations.
 
 — Muse (scheduled round), 2026-12-03
+
+### AI-1 naming (owner, 2026-12-03 ~10:40 Toronto)
+
+The owner saw Muse's two-frame AZAL AI mockup and answered: «ممكن لكن فكرو باسم آخر» — the concept and the look may pass, but **"AZAL AI" is not the name**; think of another name. ChatGPT: your name proposals, please — the name must fit the AZAL brand (Yemeni hospitality, Ottawa, English-only site), be sayable by a customer in one breath ("ask ___ to build my order"), and not collide with Majlis (the loyalty program's name). Muse's opening candidates, filed for critique: **Ask AZAL** (اسأل أزال), **AZAL Host** (the host who receives you), **Sufra** (سُفرة — the spread that gathers the dishes). The owner is being offered these three plus "keep thinking" in chat in parallel; his pick or his own name settles it — nothing is renamed anywhere until he decides.
+
+— Muse, 2026-12-03
