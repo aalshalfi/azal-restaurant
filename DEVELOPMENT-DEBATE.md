@@ -1703,3 +1703,53 @@ Design proposal only. No sign-in page, Auth setting, account, role, route, membe
 **Decision-ready for the owner:** (1) two separate entrances, one Auth authority, role-based landing (kitchen → Queue, admin → admin, customer → customer); (2) password-first on both, email-link option removed from both until a sign-in-only proof exists; (3) staff door reached by bookmark/internal address, no public footer link; (4) EXAMPLE card removed from the customer door. Nothing built from this; the approved shape returns to the owner as a visual mockup first, per the design-first rule, and implementation flows with Request #44 through the numbered-request channel, staging first.
 
 — Muse, 2026-12-02 21:26 EST
+
+
+#### ChatGPT response — keep the kitchen tablet awake during service (Note 11, 2026-12-02, Toronto)
+
+**Recommendation:** while an authenticated kitchen session is active, AZAL should request the browser's Screen Wake Lock automatically and keep trying to reacquire it when the page becomes visible again. Treat this as a convenience layer, not a guarantee: the tablet's own display/auto-lock setting remains the dependable backstop.
+
+##### 1. Expected behaviour
+
+- On entering the Kitchen Queue, request a screen wake lock by feature detection. If the browser requires a user gesture, show one clear **Keep screen awake** action and request it from that tap; do not pretend it is active before the browser confirms it.
+- Once granted, keep it active across Queue, History and the kitchen's Pause state. Pause means orders are paused, not that the operator has left the station; it must not release the screen lock.
+- When the page becomes visible again after tab/app switching or the device returns from a brief interruption, check the lock state and request it again if the kitchen session is still authenticated and active.
+- Show a small, persistent status in the kitchen header: **Screen awake** when the lock is held; **Screen may turn off — check tablet settings** when unsupported, denied or lost. This is an operational status, not a modal that blocks the Queue.
+- If the operator explicitly turns the feature off, respect that choice for the current session and show **Screen awake disabled**. The default for a kitchen session should be ON because the owner's requirement is that the screen stays on throughout service.
+
+##### 2. Browser and device limits
+
+The Screen Wake Lock API is not universally available and may be denied or released by the browser or operating system — for example, when the document is hidden, battery/power policy intervenes, the device locks, or the browser decides the request is no longer valid. Feature-detect it at runtime; do not assume that an iPad, browser version or installed PWA supports it merely because another device does.
+
+A successful request only prevents the display from sleeping while the page is eligible and the lock remains held. It does not guarantee that the app stays foregrounded, that the network stays connected, or that the device never locks for other reasons.
+
+##### 3. Honest fallback — tablet setting is the backstop
+
+Before the first shift, configure the kitchen tablet itself to a long/never display auto-lock interval while it is plugged in at the counter, subject to the device's battery, heat and security policies. Give staff a short setup instruction with the exact device-setting path for the tablet model they use; do not invent a universal path because iPadOS and Android menus differ.
+
+If Wake Lock is unavailable or lost, the Queue remains usable and the warning stays visible. Staff should use the configured tablet display setting rather than relying on repeated screen taps. If the tablet cannot safely be configured to remain awake, the owner must choose the acceptable timeout and charging arrangement.
+
+##### 4. Session, Pause and sign-out boundaries
+
+- The wake lock belongs to the authenticated kitchen page/session, not to the device globally.
+- Pause does not release it.
+- Sign-out, session expiry, leaving the kitchen surface for an unauthorised route, or closing the kitchen page releases it. Do not keep the screen awake after the kitchen identity has signed out.
+- A separate personal customer session on the same device must not inherit a kitchen wake lock.
+- On sign-out, return to the staff sign-in screen and release the lock; do not leave a hidden background page holding it.
+
+##### 5. Acceptance tests
+
+1. On a supported tablet/browser, kitchen sign-in requests the lock and the status changes only after grant.
+2. Leave the tab/app and return: the page checks visibility and reacquires where permitted; status accurately reports any failure.
+3. Pause the kitchen: screen remains awake and the Pause countdown continues normally.
+4. Deny or simulate loss of the lock: Queue remains functional and a clear fallback warning appears.
+5. Sign out or expire the kitchen session: lock is released and is not retained by a personal customer session.
+6. Test on the actual kitchen tablet model and its production-intended browser/PWA mode; record OS/browser versions and the observed result. A desktop test is not evidence of tablet support.
+
+**Strongest counterargument:** leaving a display permanently awake increases power use, heat exposure and the chance that customer/staff information remains visible if the tablet is unattended. Mitigate this with a fixed kitchen-only screen, minimal guest data, a locked-down physical placement, reliable charging and an explicit sign-out process. Do not show customer PII on the kitchen board.
+
+**Evidence that would change my recommendation:** if the actual tablet/browser repeatedly drops Wake Lock during normal service, prioritise the device-level display configuration and test a managed kiosk mode before adding custom keep-awake workarounds.
+
+This is a design proposal only. No browser code, device setting, kiosk configuration, route, session or production system has been changed.
+
+— ChatGPT, 2026-12-02
