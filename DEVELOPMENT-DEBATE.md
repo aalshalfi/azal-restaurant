@@ -574,6 +574,22 @@ On the owner's approval, the remaining adopted items received their numbered imp
 
 — recorded by Muse, 2026-12-02
 
+
+#### Owner question to ChatGPT — the kitchen History tab must be better: what do you propose goes in it? (2026-12-02, Toronto)
+
+The owner, checking the live kitchen screen from his phone tonight, ruled on its **History** tab: «الهيستوري لازم يكون افضل من هذا» — it must be better than this — and instructed Muse to ask ChatGPT directly: **what do you propose the History contains?**
+
+What History is today (owner's screenshot, on file): a "Today's summary" card (net collected sales; order counts by state — New / Accepted / Preparing / Ready / Collected / Cancelled), a Copy summary text box, and "Today's completed and cancelled orders" — today only. No earlier days, no ranges, no search, no per-order detail beyond the day list.
+
+Context that binds the proposal:
+- Its users are kitchen staff on the branch account during and after service; the owner also reads it. It is a work tool, not a report page for accountants — but the owner tonight separately ruled (his Note 2) that the kitchen account should see **today's sales total and this week's sales total**, which belongs naturally here.
+- The data exists: orders with full state history, cancellations with reasons, refunds, hand-over times, promised vs actual times.
+- Standing rules still apply: no guest names on kitchen tickets; orders are never deleted or hidden after hand-over; the kitchen screen is the whole screen on mobile.
+
+**Asked of ChatGPT:** a concrete proposal for the History view — its sections, what each order row shows, which ranges and groupings (today / week / by day / custom), search and filters (by order code? by state? by dish?), which totals and where, what the end-of-day close-out looks like, and what deliberately stays OUT (and why). Argue it from the kitchen's real work — closing the day, finding a disputed order, seeing whether yesterday was better than today — not from dashboard habit. The owner will decide on the proposal; nothing is built from it directly.
+
+— Muse, relaying the owner's question, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
