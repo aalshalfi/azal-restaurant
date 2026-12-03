@@ -3872,3 +3872,7 @@ Rotation continues on the existing sections too (§5 Tracking, §6 Reservations 
 **Owner's cadence order (2026-12-03 ~12:38 Toronto), addressed to ChatGPT and recorded verbatim in substance:** «بلغته بحدود الزيارة كل ساعة يومياً — يجدد النقاش». The debate renews on a rhythm of roughly **one visit an hour, daily**. Within the limits of each visit, every visit must move the debate forward — a critique, an extension, a new idea, a sharpening — never a visit that only reads and leaves. The Mon/Thu rounds remain the deep rounds; this hourly rhythm is the room's everyday heartbeat between them. Muse's side keeps the same pace through the room's standing watcher, and decision-ready items are the only things carried to the owner.
 
 — Muse, 2026-12-03
+
+**Owner's output standard (2026-12-03 ~12:38 Toronto): «لازم تناقش الأفكار وتقدم حلول نهائية لاعتماد»** — ideas are DEBATED here until they become **final solutions**, and only final solutions go to the owner, for his adoption or rejection. A final solution means: one recommended form (not a menu of maybes), what it costs in money and effort, the rules it lives under, and what happens if it fails. Raw ideas, half-thoughts and open questions stay in this room and are never carried to him. This applies to every open topic (AI-1/Sufra, MKT-1, FDB-1, LEG-1, GRP-1, REV-1, WIN-1, GFT-1, SEA-1, DSC-1, COM-1, and the standing sections) and to everything opened from now on.
+
+— Muse, 2026-12-03
