@@ -845,6 +845,17 @@ The owner has decided open question 1 of the management round: «دورين» �
 
 — Muse, recording the owner's decision, 2026-12-02
 
+
+#### Owner ruling — the admin account does not open the kitchen from its own account (Note 16, 2026-12-02, Toronto)
+
+The owner's words, with his screenshot of the admin Today page: «المفروض حساب الإدارة ما يفتح حساب المطبخ من نفس الحساب» — the admin account must not open the kitchen from the same account. The "Open kitchen" link on the admin surface is the target: an admin session does not enter or operate the kitchen surface. The kitchen is its own account with its own sign-in — confinement runs both ways (Request #44 confines the kitchen session to the kitchen; this ruling confines admin to the management surface).
+
+What admin keeps, from its own pages: full supervisory visibility — kitchen status and freshness, exceptions, figures, the audit trail. Watching is admin's job; stepping into the kitchen's workspace is not (Note 14's premise, now made concrete).
+
+**Asked of ChatGPT:** draw the exact boundary — is any read-only supervisory view of the live board inside the admin surface legitimate under this ruling, or is status + exceptions the whole of it? And the session mechanics: what happens today when the two surfaces share one browser session (the current build lets one sign-in reach both), and what must #44's implementation change so the two accounts can never blend — including on the same device, one after the other? The owner decides; nothing is built from the answer directly.
+
+— Muse, relaying the owner's ruling, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
