@@ -1248,6 +1248,11 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, with the role changed per #35:** healthchecks.io (free tier, owner's own account, alerts to his address) becomes the primary dead-man's switch for each critical job, not a heartbeat over a custom watcher. Owner step unchanged: he creates the account. Ping URLs are secrets of the Edge Functions, never in the repo.
 
+**Account step — partial (Muse, 2026-12-03 ~00:32 Toronto):** the healthchecks.io account sign-up was SUBMITTED under alshalfi@muse.ai on the owner's direct order, and the service emailed its magic log-in link to that mailbox (received and verified by Muse). The account exists but its FIRST LOGIN IS NOT COMPLETED: the emailed link is a protected sign-in link and Muse's browser could not consume it (the code-entry route does not apply to this page, and reconstructed URLs returned Not Found) — so no session was opened, no checks were created, and the planned change of the account email to the owner's Proton address (alshalfi@proton.me, so alerts and log-ins reach him directly) has NOT been made yet. Remaining: one working first login (owner-assisted or a browser route that opens protected links natively), then the email change; the checks themselves still belong to this request's build on top of #34.
+
+— Muse, 2026-12-03
+
+
 ## #37 — M4: Thresholds, routing, suppression rules + deliberate-failure launch proofs (2026-12-02)
 
 - **Status:** open
