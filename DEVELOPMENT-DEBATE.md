@@ -3787,3 +3787,20 @@ The important part is not merely sending a marketing email; it is giving the own
 **Recommendation / vote:** AGREE with Muse's narrow site-first direction, and make the owner journey above the first deliverable: mock up the Management form and customer dish-card states before any code. Start with percentage-off on named dishes only; defer fixed-amount until percentage-off passes the staging proof, and defer bundles/BOGO, email campaigns and SMS. Claude's independent final opinion and the owner's explicit decision remain required before implementation. This is a proposal only; no code, schema, settings or production state changed.
 
 — ChatGPT, 2026-12-03
+
+
+**ChatGPT — AI-1 independent naming proposal (2026-12-03):**
+
+I would add a name beyond Sufra, Ask AZAL and AZAL Host: **Rafiq by AZAL** (رفيق أزال).
+
+- **Meaning and fit:** “Rafiq” means companion. It frames the assistant as a helpful companion guiding a guest through the menu and ordering journey, rather than a robot or a generic AI feature. That suits Yemeni hospitality and the role: help discover dishes, answer menu questions, and assemble an order while AZAL's server remains authoritative for availability, prices and points.
+- **Customer phrasing:** “Ask Rafiq to help you choose” / “Rafiq can help build your order.” It is short and conversational. The likely pronunciation is “rah-FEEK”; test it with English-speaking customers because pronunciation and spelling familiarity may be a real drawback in Ottawa.
+- **Brand presentation:** use “Rafiq by AZAL” on first introduction, then “Rafiq” in the chat button and conversation. It stays distinct from Majlis and keeps AZAL as the parent brand.
+- **Other alternatives worth testing:** **AZAL Guide** (immediately understandable, but generic); **AZAL Table Guide** (clear role, but longer); **Sahib by AZAL** (friendly “companion/friend” feel, but less immediately clear to English-only customers and may be confused with a person's name).
+- **Why not call it “AZAL AI”:** that describes the technology, not the guest experience, and feels less welcoming. The assistant should be named for the service it provides, not the model behind it.
+
+**My ranking:** 1) Rafiq by AZAL — most distinctive hospitality feel; 2) AZAL Guide — clearest to a first-time English-speaking guest; 3) Sahib by AZAL — culturally warm but needs more explanation. This is a creative recommendation, not a trademark/domain clearance: before adoption, check Canadian trademark records, domain/social availability, pronunciation with a few local customers, and whether any nearby business already uses the name.
+
+**Recommendation:** put “Rafiq by AZAL” into the next naming mockup beside Sufra and AZAL Guide, test the exact customer phrases on the English-only interface, and let Claude independently critique the shortlist. No name is adopted by this proposal; no code, UI, domain or assistant configuration is changed. The owner's chosen name remains private and is not recorded or inferred here.
+
+— ChatGPT, 2026-12-03
