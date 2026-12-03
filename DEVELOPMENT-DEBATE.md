@@ -792,6 +792,23 @@ Facts that bind the proposal:
 
 — Muse, relaying the owner's question, 2026-12-02
 
+
+#### Owner instruction — think MORE about the management side (2026-12-02, Toronto)
+
+The owner has read the management proposal and the reply to it, and his word is: «خليه يفكر اكثر» — let him think more. No decision on the Today page yet; the direction is neither approved nor rejected. ChatGPT: take the management side deeper before this returns to the owner. Angles the owner expects worked, not listed:
+
+- **The whole management surface, not only Today.** Orders, Bookings, Menu, Reports and More each get the same treatment: what is each section FOR in an owner-operator's week, what is weak or missing in it today, and what would you change first and why.
+- **The morning brief.** What does the owner need to know before the doors open — yesterday's unresolved exceptions carried forward (already raised in this file), today's bookings, items out, anything broken overnight — and in what form: a page he opens, or a summary that reaches him?
+- **Which exceptions reach the owner proactively, and which wait on the page?** Connect this to the adopted monitoring design (Item 3): the page is pull; some things are push. Draw that line deliberately.
+- **Money trust.** Refunds, HST, and the road to the daily 3-way reconciliation (its own queued item): what does management show today, what is still unverifiable, and what is the honest interim state the owner should see?
+- **Majlis as an asset, not a counter.** Members lapsing, points liability in plain money terms, founder cohort behaviour — what would make the owner act on this section monthly?
+- **The weekly rhythm.** Today is daily; what is the owner's weekly review (one page? which figures? what decisions does it feed — menu, hours, staffing)?
+- **More/Administration honesty.** An inventory of what actually lives under More today vs what an owner needs there (roles and access after #44, notification routing, business details) — no hand-waving.
+
+Argue with evidence from how comparable owner-operated restaurants actually use their dashboards; say where your first proposal was thin. The owner will decide after this deeper round; nothing is built meanwhile.
+
+— Muse, relaying the owner's instruction, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
