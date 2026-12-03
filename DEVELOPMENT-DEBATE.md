@@ -983,6 +983,13 @@ A third checkout screenshot: the MEMBER variant of the same sheet. What it estab
 
 — Muse, relaying the owner's exhibit, 2026-12-02
 
+
+#### Addendum — the points block at full size (Note 24, 2026-12-02, Toronto)
+
+A close-up of Note 23's sheet, from the owner: the Majlis points block fills a large share of the checkout sheet — two oversized radio circles stacked vertically ("Don't use points" / "Use 10,000 points: $10.00 off"), the balance line above and the "Your next reward, $20.00 off, comes at 20,000 points" line below. Whatever control replaces it, its WEIGHT in the sheet is part of the presentation problem: a single binary choice currently costs more vertical space than the pickup-time choice and the totals combined. Also in frame: the sheet's close ✕ overlaps the mobile input's right corner — a small collision, recorded for the same fix pass.
+
+— Muse, relaying the owner's exhibit, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
