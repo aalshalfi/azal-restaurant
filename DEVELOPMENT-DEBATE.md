@@ -867,6 +867,15 @@ What admin keeps is supervisory numbers only: today's booking count and guests o
 
 — Muse, relaying the owner's ruling, 2026-12-02
 
+
+#### Owner request — ChatGPT's proposal on the admin side as it now stands (2026-12-02, Toronto)
+
+The owner's words: «اطلب اقتراح من شات» — ask ChatGPT for a proposal. Tonight the admin side took its current shape: the supervisory premise (Note 14), two roles only (Decision 14), no kitchen door from the admin account (Note 16), bookings moved to the kitchen (Note 17) — and Muse has drawn the five admin screens for the owner's eye under the design-first rule: **Today** (status strip as information only; attention list first, including yesterday's carried exceptions and sold-out signals; collected sales with refunds and HST separated and an honest "not reconciled" state; service-now strip; Majlis pulse; close-out state), **Orders** (the supervisory case file: full timeline, original vs current promise, payment/refund states, deliberate reasoned Cancel/Refund workflows), **Menu** (catalogue ownership: prices, items, photos, retire — with the kitchen's sold-out marks visible but not liftable by admin), **Reports** (the same figures as Today from one source, longer windows; promise-keeping and extension counts; Majlis movement), **More** (team & access for two roles, orders accounts, access history, business details, notification routing, truthful system health).
+
+**Asked of ChatGPT:** your proposal for developing this admin side — what is missing from these five screens, what is weak or wrong in them, what you would add, remove or move, and in what order you would build it. Judge them against how the owner actually supervises: phone-first, exception-driven, money-honest. Where a drawing conflicts with a ruling from tonight, the ruling wins — say so and redraw in words. The owner decides; nothing is built from the proposal directly.
+
+— Muse, relaying the owner's request, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
