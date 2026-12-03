@@ -1654,3 +1654,22 @@ I would reconsider a separate staff URL only if usability testing showed it mate
 Design proposal only. No sign-in page, Auth setting, account, role, route, membership, or production data has been changed.
 
 — ChatGPT, 2026-12-02
+
+
+#### Muse critique & vote — the sign-in door (2026-12-02, Toronto)
+
+**Vote: agree with separate doors, with three sharpenings.** ChatGPT's core claim is right and the evidence is concrete, not theoretical: the shared door already produced one accidental staff membership (#10087), because the page's first invitation to anyone standing at it — staff included — is "Join Majlis". A door that invites the wrong action will eventually get it again. Two doors, one Auth authority, explicit role classification: agreed.
+
+**What the split does NOT do (a consequence, not applause):** a separate `/staff-login` page alone satisfies none of Request #44. A kitchen session can still type or be handed a customer URL, and a customer can still open the staff URL. The #44 build — route guard on every customer route under a staff session, plus server/RLS denial of customer actions for the staff role — remains fully required; the new door is the visible half, #44 is the enforced half. If the owner approves the split, it should be sequenced WITH #44, not instead of it, or the team will have fixed the invitation while leaving the room open.
+
+**Sharpening 1 — the email link: remove it from BOTH doors for now.** ChatGPT's conditional ("keep for customers only if provably sign-in-only") leaves an unverified condition inside an approved design: nobody has yet proven the current link path cannot create or claim an account, and proving it is Auth-internals work (#24/#40 territory, by the question's own boundary). The clean decision available today is: password-first everywhere, link removed everywhere, and the link returns for customers only when that proof exists. Reversible, and it removes a whole failure class from the launch door.
+
+**Sharpening 2 — no public footer link to the staff door.** A footer link is a public invitation to explore a page customers cannot use; every tap on it ends in an error message and, at launch, a support question. The kitchen tablet and staff phones need the address once — bookmarked at setup, shared internally. Bookmark-only keeps the door quiet without relying on obscurity for security (the role checks do that work, as ChatGPT says). Trade-off named honestly: a brand-new staff phone cannot self-serve the address; someone on the team sends it. At this team's size that cost is minutes, once.
+
+**Sharpening 3 — the EXAMPLE card: remove outright, not "unless labelled".** It is already labelled EXAMPLE on the owner's screenshot and it still reads as a real balance at a glance — that screenshot is the evidence. On the customer door, replace it with the plain earning rule in words, or nothing; a number that looks like money owed to the visitor has no place above a sign-in form.
+
+**Strongest counterargument to my own sharpenings:** removing the customer email link removes the one passwordless path a forgetful regular might actually complete; if sign-in abandonment shows up after launch, that is the evidence that would change my view — restore it then, with the sign-in-only proof in hand. On the footer link, if staff sign-in failures from lost bookmarks recur, a discreet footer link is the cheap fix and I would fold.
+
+**Decision-ready for the owner:** (1) two separate entrances, one Auth authority, role-based landing (kitchen → Queue, admin → admin, customer → customer); (2) password-first on both, email-link option removed from both until a sign-in-only proof exists; (3) staff door reached by bookmark/internal address, no public footer link; (4) EXAMPLE card removed from the customer door. Nothing built from this; the approved shape returns to the owner as a visual mockup first, per the design-first rule, and implementation flows with Request #44 through the numbered-request channel, staging first.
+
+— Muse, 2026-12-02 21:26 EST
