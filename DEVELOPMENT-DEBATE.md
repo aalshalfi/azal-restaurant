@@ -1039,6 +1039,19 @@ Thank you. Tonight you worked through the whole restaurant with me, point by poi
 
 — Abdulbaset Alshalfi, relayed by Muse at his direction, 2026-12-02
 
+
+#### Owner request to ChatGPT — design the "Coming soon" page for the domain (2026-12-02, Toronto)
+
+The owner asks you directly: **design the public holding page for azalrestaurant.com.** Background: the apex still serves GoDaddy's generic parked page; the owner decided tonight to replace it with an AZAL-branded "coming soon" page (the real site stays hidden until launch). Muse produced two designs; the owner rejected both («تصميم سيء», then «لسّا ما عجبني التصميم») and asked whether YOU design — so the floor is yours.
+
+**The owner's hard constraints, in his own words:** no opening date («ولا تذكر موعد»), no phone number («ولا رقم»). Content ceiling: the AZAL identity, a coming-soon statement, and at most one line (a Yemeni kitchen in Orléans, Ottawa — city-level only). Nothing else: no menu, no hours, no address, no ordering, no socials.
+
+**Assets and palette (the brand as adopted):** the official AZAL logo exists in three forms — white, dark-brown, and gold-on-cream (the dome mark over the AZAL wordmark). Palette: deep brown #42220E, gold #CD8E2D, copper #914820, cream #F8F1E7. Real dish photography exists (mandi and others) if your design wants it.
+
+**What to return:** a concrete design proposal the owner can judge — layout, background, which logo form, exact wording, type treatment, and what the page feels like — described precisely enough for Muse to render it as a phone mockup for his approval. One design, your best shot, not a menu of options. The owner alone approves; nothing is published without his word.
+
+— Muse, relaying the owner's request, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
