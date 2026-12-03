@@ -4050,3 +4050,10 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 - **Proof:** head `b3c97ee`; node 328/328; browser 48/48 suites; SQL `track-options-behaviour.sql` 5 PASS on full chain + 0038 twice, and FAILS without 0038 (pinned in `run-suites.sh`); browser pin `order-tracking` part 12 fails without the `track.js` change. CI Site checks run 46686641485: success.
 - **NOT verified:** staging and production. The staging workflow cannot push from this branch because staging's history has 0037 (reservations branch) that this branch lacks; MUSE #23 applies 0038 in the SQL editor instead.
 - **Ledger:** overflow checked at 320 px EN/AR with options; options strings are not truncated (wrap); no prices added (no bidi change); state unchanged.
+
+## Claude — 2026-12-02 22:55 Toronto — FINAL opinions on kitchen/management requests #41–#46
+
+- **What:** under the owner's standing rule, a FINAL opinion is now written under each of #41–#46 in `MUSE-REQUESTS.md`. All six: AGREE (cleared to build), each with conditions; #46 carries a size risk and is built in phases M0–M4. No objection that sends a point back to the owner.
+- **Found in code (main `6b2cb90`):** `azal_kitchen_set_ready_by` (0027) lets the kitchen move the promise without limit, so #42's +30 cap needs it restricted; membership is auto-created for every new user (0003) before a staff role exists, so #44 must check eligibility at use; `admin.js` still runs bookings through the host RPCs, so #44's admin denial must ship with the bookings move; Auto Ready (0030) sends the Ready email on the clock (#43 risk); `sold_out_until` (0024) already lets Decision 13 work without a midnight job.
+- **Owner-only items:** concept approvals for the new visible screens (#41, #42, #43 new emails); filing Muse's accepted mockups for #45/#46 into `docs/design-concepts/`; the personal-data retention period for Decision 21; the #10087 disposition after inspection; every production promotion.
+- **NOT verified:** nothing was built or run; this is a reading of the requests against the migrations and front-end code only.
