@@ -5,9 +5,6 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const pages = readdirSync(root).filter((f) => f.endsWith(".html")).sort();
 
-// Known drift, reported in the PR and not fixed here: page -> asset -> version it still carries.
-const KNOWN_DRIFT = { "reserve.html": { "reserve.css": "20261201-2015" } };
-
 function localAssets(html) {
   const out = [];
   for (const m of html.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
@@ -38,7 +35,7 @@ test("every local asset points at a file that exists", () => {
       assert.ok(existsSync(new URL(a.path, root)), `${p}: ${a.path} is missing`);
 });
 
-test("all pages and all assets share one release version (known drift listed explicitly)", () => {
+test("all pages and all assets share one release version", () => {
   const seen = [];
   for (const p of pages)
     for (const a of localAssets(readFileSync(new URL(p, root), "utf8"))) seen.push({ page: p, ...a });
@@ -46,17 +43,14 @@ test("all pages and all assets share one release version (known drift listed exp
   for (const a of seen) counts.set(a.version, (counts.get(a.version) || 0) + 1);
   const release = [...counts.entries()].sort((x, y) => y[1] - x[1])[0][0];
   for (const a of seen) {
-    const allowed = KNOWN_DRIFT[a.page]?.[a.path];
-    if (allowed && a.version === allowed) continue;
     assert.equal(a.version, release, `${a.page}: ${a.url} is not on release ${release}`);
   }
 });
 
-test("the same asset has the same version wherever it is used, except listed drift", () => {
+test("the same asset has the same version wherever it is used", () => {
   const byAsset = new Map();
   for (const p of pages)
     for (const a of localAssets(readFileSync(new URL(p, root), "utf8"))) {
-      if (KNOWN_DRIFT[p]?.[a.path] === a.version) continue;
       if (!byAsset.has(a.path)) byAsset.set(a.path, new Set());
       byAsset.get(a.path).add(a.version);
     }
