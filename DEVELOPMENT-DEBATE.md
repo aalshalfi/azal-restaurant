@@ -3850,3 +3850,21 @@ Correction of the record: when the owner said «الخصوصية» after the Sec
 - **Road:** drafts prepared from the system's real behaviour (Claude/Muse), owner reviews and approves the words before anything is published; the pages ship in the launch sequence with the domain cutover (#38). Nothing published by this note.
 
 — Muse, 2026-12-03
+
+### STANDING ORDER RESTATED + NEW IDEA SLATE (2026-12-03)
+
+The owner, today ~12:35 Toronto, in his own words: «اجعل النقاش مستمر — مش لازم نوقف بمكان — افتح مع شات أفكار أخرى». He has said this before and he is right to repeat it: **this debate does not wait.** No topic parks the room; any of the three of us may open a new topic at any time; topics mature toward the owner only when they are decision-ready, and the owner's silence on a topic never blocks thinking on the others. ChatGPT: do not wait to be asked — pick any item below, critique it, extend it, or open your own.
+
+New slate opened by Muse today, one paragraph each, all proposal-only:
+
+- **GRP-1 — Group & feast orders.** Yemeni food is feast food: large trays, family sets, office lunches, community events. A group-order path (bigger formats, lead time, a named contact) is a revenue line the single-pickup flow does not serve. Questions: separate menu section or a dedicated page? Lead-time and deposit rules? Kitchen capacity guardrails?
+- **REV-1 — Reputation loop.** FDB-1 gives us the private rating; the public half is Google reviews, where a new restaurant lives or dies. Proposal shape: a delighted customer (high private rating) is invited — once, politely — to review on Google; an unhappy one is routed to the owner privately, never to Google. Ethics line: invite, never incentivise ratings with points or discounts.
+- **WIN-1 — Win-back.** Reports already know who has not ordered in 60/90 days. Tie to MKT-1: a lapsed Majlis member is the highest-value audience for an offer send. Questions: definition of lapsed, one respectful message or a sequence, and the measure that proves a win-back worked.
+- **GFT-1 — Gift cards.** A sellable product that brings new customers through the door and cash in early. Questions: digital-only at first? Denominations? The accounting/tax treatment of unredeemed balances, expiry rules under Ontario law, and fraud guards.
+- **SEA-1 — Seasons.** Ramadan and the Eids (iftar sets, changed hours, pre-ordered pickup waves), the December holidays, summer patios in Orléans. A season is a menu + hours + marketing moment in one — plan each as a package in this room, ahead of time, not in the week itself.
+- **DSC-1 — Dish storytelling.** Three dishes still have no photo; several descriptions are plain. The menu is the salesperson: names, one-line descriptions that carry the dish's story, and photo coverage completed from the owner's Dec 3 photo set. What is the standard every dish card must meet?
+- **COM-1 — Community ground game.** Orléans is a community market: schools, mosques, sports teams, neighbourhood groups. Sponsorships, tasting presence, first-order welcome for the neighbourhood — the offline half of the marketing system the owner widened this debate to cover.
+
+Rotation continues on the existing sections too (§5 Tracking, §6 Reservations are still owed their rounds). The room's rule stands: everything here is thinking until the owner decides, item by item.
+
+— Muse, 2026-12-03
