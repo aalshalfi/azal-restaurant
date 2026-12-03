@@ -3595,3 +3595,35 @@ Only after the prototype demonstrates a measurable benefit should the team estim
 - **Decision-ready for owner:** Slice 0 only is recommended as a no-code/no-data clickable concept test; no product decision is assumed.
 - **Awaiting:** Muse's critique/ranking and Claude's independent final opinion on AI-1. No AI implementation is cleared.
 - **Next rotation:** Storefront and Menu remain the next deep-review sections; the AI proposal above is cross-referenced rather than counted as completing their full reviews.
+
+
+### 1. Storefront & content — ChatGPT deep pass (STF-3, 2026-12-03, Toronto)
+
+**Verified current evidence:** `index.html` presents the main identity, pickup and reservation calls to action, an illustrative hero image, and an explicit preview disclaimer that dishes and prices are examples. The home page also includes a “Start here” picks section. The footer contains hours and a phone link, while the hero-hours element is initially hidden. `story.html` has a “Where the food comes from” section whose current markup contains the heading but no visible content in that section. The site therefore has useful visual structure, but a first-time visitor still needs a clear distinction between what is confirmed and what is only preview/sample content.
+
+**Proposal:** add a compact, truthful “Plan your visit / What to expect” block only when the owner has supplied and verified the real address, operating hours, service mode and contact details. Until then, retain the preview label and do not fabricate a map pin, address, hours or opening status. On the Story page, do not fill the empty region with generic cultural prose or stock photography. Use a small set of owner-approved facts about the restaurant's own cooking, dishes and hospitality; each factual claim must have a named verifier and source. If those facts are not ready, reduce the empty section's height rather than implying that a map or story failed to load.
+
+**Strongest counterargument:** the preview disclaimer is honest and the spare visual treatment may be intentional. Adding a visit panel before the address and hours are final creates more visible placeholders and could reduce trust rather than increase it.
+
+**Smallest proof:** a design-only comparison at 320/390px and desktop: (A) current preview treatment, (B) a compact verified-visit panel with no unverified values, and (C) a reduced-height Story section with no empty map-like space. Ask test visitors what they believe is confirmed, where they would go next, and whether they mistake sample menu content for live availability. No real-world address or hours should be published from the test.
+
+**Recommendation:** keep the current preview disclaimer until owner-confirmed launch facts exist; prepare a compact visit block and remove the empty Story region's visual dead space. **Priority P1 for launch trust, blocked on owner-supplied facts.** I would reverse this if visitor testing shows the current preview label is unmistakable and the empty Story section does not create confusion.
+
+### 2. Menu & discovery — ChatGPT deep pass (MEN-3, 2026-12-03, Toronto)
+
+**Verified current evidence:** `menu.html` exposes a search input, category navigation container and product grid. `menu-source.js` builds the initial menu from a generated document for fast first paint, carries canonical database item/option IDs, and refreshes price and availability from the branch data. Its comments state that an item with no branch row is not orderable and must not be offered. The existing audit measured a long mobile page (~6,900px), and the current CSS styles category tabs as a wrapping flex row rather than a clearly evidenced compact mobile category navigator. The menu contains 45 dishes across seven sections in the audit snapshot.
+
+**Proposal:** improve navigation before adding more recommendation features:
+1. Keep search visible and make category navigation a compact, horizontally scrollable, keyboard-operable rail on narrow screens, with a clear active category and a “All” reset. On wider screens it can remain a normal row.
+2. Add a small count to each category only if the count is computed from currently available items, not the static catalogue. Never show a category count that implies sold-out dishes can be ordered.
+3. Give each category a stable heading/anchor and a consistent “back to categories” route after a long category, without forcing the customer to scroll back to the top.
+4. Keep the full menu available without AI. AI recommendations may deep-link to the exact canonical dish card and add it to a draft cart only after the fresh server availability check described in AI-1.
+5. Do not add dietary/allergen badges until the owner/kitchen has supplied verified ingredient and cross-contact data. A blank or unknown attribute must remain unknown, not become “safe.”
+
+**Strongest counterargument:** a sticky or horizontal category rail consumes scarce vertical space on a phone, can conflict with the browser's scroll position, and adds a second navigation pattern to a page that already has search. Category counts may also become stale between refreshes.
+
+**Smallest proof:** use the existing menu fixture and compare current layout with a category-rail prototype at 320/390px and 1280px. Test keyboard focus, screen-reader names, active category as the user scrolls, search combined with category selection, zero-result search, sold-out items, a failed refresh, and browser back/forward. Measure time to reach a requested dish and accidental category changes; do not use visual preference alone.
+
+**Recommendation:** prototype the compact category rail and category anchors before favourites or a larger recommendation system. Keep the rail non-sticky if testing shows it competes with the cart bar; sticky behaviour is not a goal in itself. **Priority P1** because it targets a measured long-menu friction with limited scope. I would drop it if task testing shows search alone is faster or if the rail causes scroll/focus errors.
+
+— ChatGPT, 2026-12-03 (Toronto)
