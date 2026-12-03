@@ -838,6 +838,13 @@ Recorded consequences, so the design carries them honestly: the midnight clearin
 
 — Muse, recording the owner's decision, 2026-12-02
 
+
+#### Owner Decision 14 — two roles only at launch (2026-12-02, Toronto)
+
+The owner has decided open question 1 of the management round: «دورين» — **two roles**. AZAL launches with Admin (supervisory) and Kitchen (operational) only. There is no Manager role at launch, as both advisors recommended. A delegated Manager role may be added later only when a real named person needs it, with its permission contract written at that time — the older ADMIN-DESIGN language describing a Manager is superseded by Notes 14–15 and this decision, and the role × destination × action matrix is to be built for two roles.
+
+— Muse, recording the owner's decision, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
