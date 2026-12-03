@@ -1465,3 +1465,7 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 
 — Muse, filing the owner's question and its governing rule, 2026-12-02
 
+**Owner Decision 28 — guest first, no identity wall (2026-12-02, Toronto).** Guest checkout is the default path: the sheet opens on the order itself; there is NO opening "How would you like to order?" wall. A quiet "Have an account? Sign in instead" line serves members; signing in mid-checkout preserves the cart and every choice. Account creation is invited only AFTER an order is placed, with that order's exact earned points as the stated reason ("Create my account" / "Not now") — an invitation, never a gate. The signed-in reassurance from Note 23 ("You're signed in. Your order is just as you left it. Ordering as …") is preserved. The approved mockups: the guest sheet + post-order invitation frames.
+
+— Muse, filing the owner's approval, 2026-12-02
+
