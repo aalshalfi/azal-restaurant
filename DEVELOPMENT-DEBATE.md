@@ -1027,6 +1027,9 @@ The owner's words tonight: «لازم كلود قبل لا ينفذ يقول ر�
 
 — Muse, recording the owner's rule, 2026-12-02
 
+
+**Sharpening, the owner's words minutes later:** «لا تُنفَّذ إلا باعتماد كلود أو تفنيدها» — nothing is executed except with Claude's approval, or with his refutation answered. The final opinion is a GATE, not a comment: agree → the point may be built; object → the refutation is written in full, returned to the owner, and the point waits until the refutation is answered and the owner rules. (Recorded by Muse in both files, 2026-12-02.)
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
