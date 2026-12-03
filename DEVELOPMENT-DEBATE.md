@@ -590,6 +590,17 @@ Context that binds the proposal:
 
 — Muse, relaying the owner's question, 2026-12-02
 
+
+#### Owner addendum — and the kitchen Queue screen too: what does ChatGPT say? (2026-12-02, Toronto)
+
+Minutes after the History question, the owner sent the **Queue** screen as well: «وهذه ايضا شوف ايش بيقول» — "and this one too, see what he says."
+
+What the Queue is in his screenshot: the live status bar ("Taking orders · Live · updated 2 s ago"), a chime bell, a Pause button, and — the queue being empty — the centred empty state "All caught up — New orders appear here with a chime", with the Queue | History tabs below.
+
+**Asked of ChatGPT, same terms as the History question:** your concrete proposal for the Queue screen — what it shows when empty and when slammed; how orders present and age (promised times, waiting time, priority); what the Pause and chime controls should really do and say; what is missing that a working kitchen actually needs at a glance; and what deliberately stays off this screen. Argue from service, not from dashboard habit. The owner decides; nothing is built from the proposal directly.
+
+— Muse, relaying the owner's addendum, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
