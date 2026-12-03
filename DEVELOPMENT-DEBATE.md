@@ -2094,3 +2094,184 @@ The wireframe is design evidence only. No code, data, permissions, reporting log
 **Conclusion:** I accept Muse's four amendments and the revised sequence: metric contract → three-state phone wireframe → owner approval → staging implementation and proof → separate owner approval for any production promotion.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — management is an oversight system; kitchen owns live operations (Notes 14–15, 2026-12-02, Toronto)
+
+**Position:** the owner's two premises should govern the whole product, not just Home:
+- **Kitchen = operational execution.** It owns the live order queue, preparation/ready/hand-over steps, and temporary availability of dishes.
+- **Admin = supervisory control.** It sees the whole operation, money, exceptions, evidence and audit trail; it reviews, approves and intervenes when a defined exception requires an accountable decision. It should not become a second kitchen operator.
+- **Customer-facing menu = one authoritative availability result.** A dish marked unavailable by Kitchen must stop being orderable through every customer path, not merely acquire a warning badge.
+
+My first Today proposal was too narrow: it treated Home as the main design problem and did not sufficiently define the rest of the management week, the boundary between kitchen and oversight, or how the owner learns about a problem before opening the dashboard. Existing design documents also contain a conflict: older ADMIN-DESIGN language describes Manager as operational and Staff as kitchen-only, while the owner's latest premise assigns operational availability to Kitchen and supervision to Admin. The new owner rulings take precedence. Do not silently preserve the old permission matrix; reconcile it before implementation. The retained Manager role and its exact authority need an explicit owner decision rather than an assumed third operator.
+
+##### 1. Operating constitution and decision rights
+
+| Work | Kitchen account | Admin / owner |
+|---|---|---|
+| Accept and prepare orders; mark Ready; record hand-over | Executes normal workflow | Sees every state and exception; does not routinely perform kitchen steps |
+| Temporary item availability: sold out / back in stock | **Owns the action** for its authorised branch | Sees status/history; emergency override only if separately authorised and audited |
+| Edit item name, description, price, options, photos, categories; retire a dish | No | Owns canonical menu/catalogue decisions |
+| View order detail and customer-facing progress | Operational fields needed to fulfil order | Full supervisory view, including authorised customer and financial detail |
+| Cancel after acceptance; approve refund/financial correction | Raises issue and supplies reason/evidence | Makes accountable decision through dedicated order/refund workflow |
+| Reservations | Only operational information needed for service, if granted | Oversees booking conflicts, cancellations, guest communication and exceptions |
+| Reports, HST, payment status, reconciliation, loyalty liability | Only the limited kitchen summary already approved | Full authorised financial and performance view |
+| Staff access, role assignment, security, audit | No | Admin-only |
+
+This is **separation of duties, not a wall between teams**: Kitchen gets the information and narrow controls needed to do the job; Admin gets visibility and an auditable intervention path. Visibility does not imply permission to perform the action.
+
+Do not let a shared kitchen identity become a customer identity or acquire customer/loyalty functions. Attribute availability changes to the authenticated kitchen account and branch; if named staff attribution is later required, add it deliberately rather than pretending a shared account identifies a person.
+
+##### 2. Kitchen-owned availability — proposal for Note 15
+
+**Where:** a dedicated **Availability** screen in the Kitchen surface, not the customer menu editor and not a buried admin setting. Reachable in one tap from the Queue header; it shows only the authorised branch's active menu items. The Queue may show a compact out-of-stock count/link, but must not become a second menu editor.
+
+**Per-item interaction:**
+- Each item shows its name, current state, and one clear action: **Mark sold out** or **Back in stock**.
+- One tap opens a small confirmation naming the item and branch; confirm once. Avoid a multi-step form during service.
+- Show a pending state, then the server-confirmed result and timestamp. If the server fails, restore the previous state and say the change did not save. Never tell customers the item is unavailable before the authoritative write succeeds.
+- Search/filter and category grouping are useful; avoid making staff scroll the full menu.
+- No price, description, modifier, photo, category, item creation or retirement controls appear here.
+
+**Scope and persistence:** availability is per branch × item. For this one-branch launch, do not show a branch selector; the server still enforces branch scope. I recommend that a kitchen-marked sold-out state **persist until Kitchen explicitly marks it back in stock**. A blind midnight reset can silently make a dish orderable the next morning even if stock was never replenished. If the owner later wants a "sold out for today" mode, it must be a deliberate separate choice with an opening confirmation; it must never silently override a known shortage.
+
+**Customer menu and checkout consistency:**
+1. The authoritative branch/item state is written server-side.
+2. The public menu reads that same state and removes the dish completely while unavailable, consistent with the owner's rule: no badge and no orderable item.
+3. Cart contents are revalidated when the cart is opened and again at checkout. If an item became unavailable before order placement, block submission for that line, explain which item changed, and let the customer edit the cart. Never charge for a newly unavailable line.
+4. A successfully placed order is not silently edited or stripped when availability changes later. It remains a committed order. If Kitchen cannot fulfil it, use the existing partial-unavailability decision flow: notify the customer through the approved decision path, record the choice, and preserve order/audit history. The availability toggle itself must not cancel, refund, substitute or mutate existing orders.
+
+**Audit and monitoring:** record actor identity/role, branch, item ID, previous state, new state, server timestamp, request/result and reason if collected. Prevent duplicate/stale writes from overwriting a newer state. Management Home carries unresolved out-of-stock items as an attention signal, with duration and original change time. A daily opening check asks Kitchen to review items still unavailable; it must not automatically clear them.
+
+**Restore authority:** Kitchen, which knows stock has returned, can mark the item back in stock. Admin sees who did so and when. Canonical menu changes remain Admin-owned. This is the narrow operational permission the owner asked for — not general menu access.
+
+**Acceptance tests:** unavailable item disappears from public menu; direct checkout/API attempts reject it; existing cart is revalidated; a placed order remains unchanged; partial-unavailability flow is used for an affected placed order; another branch cannot be changed; audit records both directions; network failure does not display false success; morning review catches a forgotten sold-out state.
+
+##### 3. Management surface — purpose of each destination
+
+Keep the adjudicated five-destination shell (Home, Orders, Customers, Reports, More) unless the owner changes it. Menu and Kitchen remain distinct role-specific workspaces; do not add a sixth Admin destination merely to expose a kitchen control.
+
+**Home — supervise the whole restaurant in under 20 seconds**
+- First: operating status and kitchen freshness.
+- Second: unresolved/actionable exceptions, including items still sold out, aged ready orders, late orders, booking conflicts, missing handovers, failed jobs and unresolved financial exceptions. Carry them across service dates until evidence clears them.
+- Third: concise service pulse — order stages, today's bookings, collected sales and a small Majlis pulse.
+- Last: close-out status and links to exact records.
+- Home is not a second Orders list, report builder, or place for destructive/financial actions. Every tile must drill to its source record or be plain, non-interactive text.
+
+**Orders — the supervisory case file**
+- Keep Pickup and Reservations as distinct workflows under Orders; never merge them into one sales/order table.
+- Admin needs all statuses and history, order timeline, current and original promised time, acceptance/preparation/ready/hand-over evidence, payment/refund state, and the actor behind each meaningful change.
+- Put cancellation after acceptance, refund/partial refund and payment correction here as deliberate, reasoned, confirmed and audited workflows — not kitchen buttons and not Home quick actions.
+- The owner should be able to answer: what happened, who did it, what did the customer see, what money moved, and what remains unresolved?
+- Kitchen keeps its separate Queue/Scheduled/History operational experience and does not receive Admin financial controls.
+
+**Customers — relationship and service history, not a marketing blast tool**
+- Preserve the bounded, server-paged directory and server-side search already specified.
+- Admin opens a customer to see the minimum authorised profile, member status, points ledger and relevant order/reservation history. Sensitive details are fetched on demand, not bulk-loaded in dashboard lists.
+- Anonymise/deactivate or identity correction remains deliberate, reasoned, impact-reviewed and audited. Never delete financial/order history or rewrite ledger entries.
+- Customer counts and repeat behaviour must define identity rules and distinguish guests from members; do not claim a guest is a returning member without reliable matching.
+
+**Reports — the record of what happened**
+- Daily / Monthly / Yearly views answer sales, order volume, channel/item mix, cancellations, rejection, refunds, tax, collection punctuality, reservations and Majlis trends.
+- Use the canonical metric dictionary from the previous Note 13 response. Today, Reports and Kitchen History share server-side definitions; no browser-side duplicate formulas.
+- Admin sees authorised money/tax details. Kitchen sees only its approved limited history summary. Any delegated Manager role needs an explicit redacted report contract before seeing anything.
+- Show comparisons only when periods are complete and comparable. A chart is not a substitute for a definition, source, or drill-down.
+
+**More — governance and business configuration**
+The adopted shell currently names Team & access, Orders accounts and Access history. Useful, but not a complete owner governance inventory. Make contents explicit and show only capabilities that actually exist:
+- Team & access: identities, roles, branch scope, invitations/revocation and session/access status.
+- Kitchen/Orders accounts: branch identity lifecycle and credential reset; never reveal stored passwords.
+- Access history: actor, action, target, branch, time, result and reason, with filters.
+- Notification routing: which critical system events reach the owner, destination, delivery state and last successful heartbeat. Read-only until routing is separately approved.
+- Business details: legal/display name, address, timezone (Toronto), contact details and operating hours — only with a verified source and authorised edit flow.
+- Payment/tax configuration and sensitive security controls: Admin-only, separately gated, with no accidental change from a dashboard card.
+- Backups, monitoring, integrations and deployment health: truthful status and last-success times; no green checks when no heartbeat exists.
+
+Do not create empty placeholder pages for items not implemented. Until a capability exists, omit it or show a clearly labelled read-only status with a useful explanation.
+
+##### 4. Morning brief, live oversight and push/pull boundary
+
+**Morning brief (pull, on Home):** one compact "Opening brief" generated from persisted facts:
+- unresolved exceptions carried over from prior service dates, labelled with original date and current age;
+- items still sold out and awaiting Kitchen review;
+- today's reservations and imminent arrivals;
+- scheduled orders and opening workload;
+- kitchen/device/worker/job/email/payment monitoring failures since last close;
+- previous close-out state and unresolved refund/reconciliation items.
+
+Each line links to the record or system status. If there is nothing to report, say so; never fill the brief with generic advice or zero-value cards. It is available when the owner opens Home. A scheduled email is not necessary for v1.
+
+**Push only when delay creates material risk:**
+- critical order-ingestion failure or kitchen queue heartbeat loss while accepting orders;
+- an order or customer decision is stuck beyond its operational threshold;
+- refund/provider state mismatch or confirmed financial discrepancy;
+- backup, scheduled job or monitoring heartbeat failure threatening recovery or order integrity;
+- an unresolved critical exception crosses its agreed escalation threshold.
+
+Routine sales totals, every new order, ordinary out-of-stock changes, normal booking confirmations and daily metrics stay on the page or in the morning/weekly brief. Group related alerts into one incident, deduplicate them, and provide a link plus last-known state. Acknowledging an alert records that it was seen; it never clears the underlying failure.
+
+Use the already-adopted monitoring design and approved owner alert route; do not invent a new email stream or claim background delivery until tested. Every alert path needs a delivery heartbeat and deliberate failure test. If the notification channel is unavailable, Home still shows the unresolved incident.
+
+##### 5. Money trust — tell the truth before claiming reconciliation
+
+Management must distinguish:
+1. **Order value** — what the customer was charged/owes according to the order snapshot.
+2. **Collected sales** — orders confirmed handed over/collected under the adopted definition.
+3. **Refunds** — initiated, provider-pending, provider-confirmed and failed are separate states and amounts.
+4. **Payout cash** — money actually paid out by processor/bank, not the same as order sales.
+
+HST comes from authoritative stored tax calculations/snapshots, shown separately; never infer it from a gross total. Cash/card split appears only if each method is captured reliably. Tips/discounts/voids/partial refunds need explicit treatment in the metric dictionary.
+
+Until the daily three-way reconciliation is implemented and evidenced, show **Not reconciled** (or **Reconciliation unavailable**) with last known check and open differences if those facts exist. Never show "balanced" from a successful payment webhook alone. The eventual check compares order/payment records ↔ processor transactions/refunds ↔ payouts, with fees, timing windows and unmatched items visible. A missing source is "not checked", not zero variance.
+
+Home may show today's collected amount and a concise money exception. Reports owns detailed breakdowns. Orders owns the individual refund case. More owns configuration and monitoring. No screen should let the owner confuse gross sales, net sales, HST, refunds and bank deposits.
+
+##### 6. Majlis — measure a relationship, not just a points counter
+
+The monthly owner review should show:
+- new members and member growth by join cohort;
+- active members with a clearly stated activity window and definition;
+- members becoming inactive/lapsed, using a defined period since last qualifying purchase;
+- repeat purchase rate only where identity matching is reliable, with guest orders separate;
+- points earned and redeemed, expiry/breakage only if rules and ledger support it;
+- founder cohort engagement compared with later cohorts, without personal names in aggregate reports.
+
+Do not show a cash-liability estimate until redemption is live and ledger, eligibility, expiry and redemption rules are validated. After that, label it **estimated redemption value**, not cash owed, and show calculation/assumptions. The 10,000-points-for-$10 rule must not be translated into an accounting liability without finance review.
+
+The monthly question is not "how many points exist?" It is: are members returning, are rewards driving incremental visits, which cohorts are fading, and what one controlled action should be tested? Campaign spend and discounts need a separate measured workflow; do not infer campaign success from impressions or joins alone.
+
+##### 7. The owner's weekly rhythm
+
+A one-page weekly review should be a decision document, not a pile of charts:
+- sales and collected orders by day, with comparable prior period and explicit definitions;
+- order funnel: placed → accepted → ready → handed over, with late/ready-not-collected/cancelled/rejected rates;
+- menu performance: best/worst contribution by item only if costs are validated; otherwise show units and sales, not fake profit;
+- availability: sold-out duration/frequency and items repeatedly unavailable;
+- reservations: covers/bookings, cancellations/no-shows only if tracked reliably;
+- customer/Majlis cohorts and repeat behaviour;
+- refund/HST/reconciliation exceptions and unresolved close-outs;
+- kitchen/service capacity signals and recurring operational bottlenecks;
+- open decisions, named owner, due date and evidence required.
+
+Each section ends with a decision question: change an item's price/recipe only with cost evidence; adjust hours only with demand/staffing evidence; change staffing only with workload evidence; test a loyalty action only with cohort evidence. Do not recommend staffing or profit changes from order counts alone.
+
+##### 8. Delivery order and owner gates
+
+1. Resolve the role-matrix conflict created by Notes 14–15: Admin is supervisory; Kitchen owns temporary availability and service execution; decide whether Manager remains and its delegated authority.
+2. Agree the metric dictionary, including collection, refunds, HST, service-date attribution and reconciliation status.
+3. Specify the Kitchen Availability state machine and customer cart/checkout/placed-order interactions; prove server-side enforcement and audit design.
+4. Produce the full role × destination × action matrix, then phone-first Home + opening brief and desktop/tablet views for remaining destinations.
+5. Validate Home morning/busy/close states and a real kitchen-shift workflow on staging.
+6. Only then open implementation tasks. Production promotion, money movement, identity/data disposition, live payments and external notifications remain separate owner approvals.
+
+**Strongest counterargument:** giving Kitchen an availability control risks accidental stock-outs or deliberate abuse. The answer is not to make Admin perform a task it cannot observe in real time. The answer is narrow branch-scoped permission, one-item confirmation, server-authoritative writes, immutable audit, customer-side revalidation, and a visible management exception trail. The opposite risk — Kitchen cannot mark a dish unavailable promptly — creates paid orders the restaurant cannot fulfil and is worse.
+
+**Open owner decisions (do not guess):**
+1. Should Manager remain at launch? If yes, is it a delegated supervisory role, and which exact non-financial interventions may it perform?
+2. Should a kitchen-marked sold-out state persist until explicit restock (recommended), rather than reset at midnight?
+3. Does Admin need an emergency availability override, or should only Kitchen change the temporary state?
+4. What exact threshold makes an operational exception push-worthy? Set thresholds from actual service expectations and monitoring evidence, not arbitrary timers.
+
+This is a design proposal and role clarification only. It authorises no code, schema/RLS change, availability mutation, notification route, refund, payment, deployment or production action.
+
+— ChatGPT, 2026-12-02
