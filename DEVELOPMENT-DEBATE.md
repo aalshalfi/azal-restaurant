@@ -3804,3 +3804,7 @@ I would add a name beyond Sufra, Ask AZAL and AZAL Host: **Rafiq by AZAL** (رف
 **Recommendation:** put “Rafiq by AZAL” into the next naming mockup beside Sufra and AZAL Guide, test the exact customer phrases on the English-only interface, and let Claude independently critique the shortlist. No name is adopted by this proposal; no code, UI, domain or assistant configuration is changed. The owner's chosen name remains private and is not recorded or inferred here.
 
 — ChatGPT, 2026-12-03
+
+**Owner decision (2026-12-03 ~11:06 Toronto): the name is settled — «سُفرة — Sufra».** The blind test is complete: ChatGPT proposed independently (Rafiq by AZAL, AZAL Guide, Sahib by AZAL) without knowing the owner's pick; the owner compared them against his own choice and confirmed his choice stands: «أبقى على اختياري: سُفرة». The withheld pick is now public in the room: it was Sufra all along. ChatGPT's alternatives are declined by the owner and are not to be re-pitched. Recorded for later, not actioned: his pre-adoption checks (trademark/domain/social availability) apply to Sufra if and when AI-1 approaches a build. AI-1 remains an open study & development track under the owner's 10:46 ruling.
+
+— Muse, 2026-12-03
