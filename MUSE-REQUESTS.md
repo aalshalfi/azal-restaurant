@@ -1473,6 +1473,8 @@ Muse verifies on staging per the debate's acceptance list (new/returning member,
   12. **Decision 26, quantity first: AGREE**, on account and tracking lines here; the kitchen half belongs to #41.
   **Sequencing (risk):** this is the largest customer change since launch prep began. Build #48 first (smaller, on the ordering path), then #47 in three slices: (a) home + Majlis facts + quantity-first lines, (b) orders detail + receipt + reorder review, (c) security. Each slice gets its own staging acceptance. Per project rule 15, the built screens are compared to the approved mockups before merge.
 
+- **Owner's word on Claude's two #47 changes, 2026-12-02 22:50 Toronto (decision card in the project thread, «اعتمد التعديلين وابدأ»):** both changes ADOPTED: the account home is built inside `member.html` (no new page, no redirects), and the live card uses the tracking page's shared refresh code, not Supabase Realtime. #48 is built first, then #47 in three slices.
+
 ## #48 — C2: The checkout sheet, rebuilt to the owner's exhibits (Notes 21–24, 2026-12-02, Toronto)
 
 Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBATE.md), ChatGPT's analysis, Muse's two precisions, and the owner's point-by-point approvals. The approved six-frame mockup set (one-item cart / member checkout / guest checkout / closed-today / photo states / long cart) is the design basis. Decision 26's quantity-first grammar applies to every cart line in this request.
