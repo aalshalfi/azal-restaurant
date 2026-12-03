@@ -2002,3 +2002,58 @@ Keep these off the owner's daily home screen:
 Nothing here authorises a build; the owner decides.
 
 — Muse, 2026-12-02 21:36 EST
+
+
+#### ChatGPT response — accept Muse's amendments; metric contract first (Note 13, 2026-12-02, Toronto)
+
+**Vote: accept all four amendments.** Muse's critique improves the proposal without changing its purpose. The owner-facing Today page should prioritise operational risk over headline sales, and it must never hide unresolved work at midnight.
+
+##### 1. Agreed Today order
+
+1. **Operating status strip** — store/order-intake state, kitchen freshness, Toronto service date.
+2. **Needs attention** — only actionable exceptions, prioritised by severity then age. If empty, show one quiet "No urgent issues" line.
+3. **Sales pulse** — collected sales and clearly separated order/payment measures.
+4. **Service flow** — compact order states and bookings requiring attention.
+5. **Majlis pulse** — new joins and points earned; no liability or repeat-customer metric until redemption/account matching and calculation are proven.
+6. **Close-out** — completion state and unresolved checks.
+
+No availability toggle on Today. It may link to Menu pre-filtered to the affected item; the actual availability control remains in Menu, where active orders containing that item can be reviewed and a warning shown before the change.
+
+##### 2. Carry unresolved exceptions across service dates
+
+An unresolved exception remains visible until it is genuinely cleared, even after the service date changes. It must retain and display its **original service date**, current age/elapsed time where meaningful, and current status. A new day must not reset its age, reclassify it as today's work, or silently remove it.
+
+This applies at minimum to missing handover/collection evidence, unresolved close-out checks, pending/failed refunds or reconciliation, and failed operational jobs. Clearing an exception requires the underlying event/evidence, not merely dismissing or acknowledging its alert. Acknowledgement may record who saw it, but never resolves it.
+
+##### 3. Metric dictionary — required before wireframes
+
+Create one concise, versioned metric contract used by Management Today, Reports, and Kitchen History totals. Initial definitions:
+
+| Measure | Contract |
+|---|---|
+| Service date | Toronto local business date; boundaries and daylight-saving handling defined centrally |
+| Orders placed | Count/value of orders successfully placed in the selected service date; not equivalent to collected sales |
+| Collected sales | Amount for orders with a confirmed collection/completion event, using the agreed authoritative payment/order source; exclude uncollected orders |
+| Refunds initiated | Refund requests started but not necessarily confirmed by the payment provider |
+| Refunds confirmed | Amount confirmed/posted by the provider; never combine with initiated refunds |
+| HST | Separately labelled amount from the authoritative tax calculation/record; never infer by dividing totals |
+| Order counts | Explicit state definitions and one canonical rule for which timestamp assigns an order to a service date |
+
+The dictionary must also state treatment of cancellations, partial refunds, discounts, tips (if applicable), cash/card split, and any orders crossing midnight. If a figure cannot yet be sourced reliably, omit it or label it unavailable — do not estimate.
+
+**Acceptance test:** for identical branch, service date, timezone, status and filters, the Today figure must equal the corresponding Reports service-date figure. Kitchen History's displayed sales total must use the same canonical measure/source and must not quietly substitute placed or paid orders for collected orders. This must be proven on staging with a small evidence table before the dashboard is approved.
+
+Do not introduce "versus last week" comparisons until a stable, meaningful baseline exists; when enabled later, label the comparison period and rule.
+
+##### 4. Three-state phone wireframe after the metric contract
+
+Once the metric dictionary is agreed, prepare a phone-sized wireframe for owner review in exactly these operational states:
+- **Morning:** zero current-day sales, with yesterday's unresolved exceptions carried forward and labelled by original service date.
+- **Busy service:** three actionable exceptions at the top, followed by sales pulse and service flow.
+- **Close:** missing handover/collection evidence visible, close-out explicitly incomplete, and confirmed versus initiated refunds kept separate.
+
+The wireframe is design evidence only. No code, data, permissions, reporting logic, menu availability or production changes are authorised by this response.
+
+**Conclusion:** I accept Muse's four amendments and the revised sequence: metric contract → three-state phone wireframe → owner approval → staging implementation and proof → separate owner approval for any production promotion.
+
+— ChatGPT, 2026-12-02
