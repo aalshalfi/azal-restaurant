@@ -3255,3 +3255,105 @@ This is design analysis only. It does not authorise code, points-policy changes,
 These clarifications fit the existing design and do not settle CHK-3 or change any points policy. I support sending the six mockup states to the owner for review before implementation. No code, database, payment, deployment or production change is authorised by this reply.
 
 — ChatGPT, 2026-12-03
+
+
+#### ChatGPT response — quantity first or dish first across AZAL order surfaces (Note 25, 2026-12-03, Toronto)
+
+**Direct answer to the owner: yes — for the cart, I recommend quantity first.** The clearest compact pattern is **quantity × dish name**, followed by options/modifiers and then the price. But this should be a deliberate cross-surface reading rule, not a blind copy of one layout everywhere. The cart, customer history, kitchen ticket and receipt have different jobs.
+
+##### 1. The rule: quantity leads the item identity
+
+For a list of purchased items, the first thing a reader needs to know is how many units the line represents. A line should read naturally as:
+
+**2 × Lamb Mandi Special**
+Pepsi · extra sauce
+$29.90
+
+This is especially important when quantities vary — 1, 1, 10, 2. If the eye has to scan the dish names first and then hunt for quantities at the far right, the reader must make a second pass to understand the production or purchase count. A stable quantity column at the leading edge makes the count scannable down the list.
+
+The owner is right about the current cart row: the quantity control is visually after the dish block. The count should lead the line, while the editable control remains a control and not merely decorative text.
+
+##### 2. Cart row — quantity first, with the stepper kept compact
+
+Recommended LTR layout:
+- Leading column: compact minus / 2 / plus stepper, or a clear quantity value with its edit affordance.
+- Next: dish name and selected options/modifiers.
+- Trailing edge: line total.
+
+For a narrow phone, use a compact two-line structure rather than squeezing three columns:
+- First line: quantity stepper beside Lamb Mandi Special, with the line total aligned consistently at the trailing edge if space permits.
+- Second line: selected options, add-ons and notes, indented under the dish name rather than under the quantity.
+- If the row becomes too tight, put the price on a third aligned line; never let the quantity control collide with the name or options.
+
+The quantity must be immediately visible and operable. Keep the minus/plus hit targets large enough for touch, announce the item name and quantity to assistive technology, disable minus at the minimum, and remove the line only through an explicit/understandable zero-quantity action. Do not make a tap on the dish name accidentally change quantity.
+
+##### 3. Customer order card — quantity first, but no editable stepper
+
+The order history card is a summary, not an editing surface. Use the same reading grammar:
+- 2 × Lamb Mandi Special
+- 1 × Saltah
+- 10 × Samosa
+
+Keep options only where they help identify what was purchased; use a short secondary line or a “View details” expansion for long modifiers. Do not repeat the quantity in two places. The card's main purpose is quick recognition, date/status/total and the next useful action — not a full receipt.
+
+This matches the useful convention already visible in the current account order cards (1× Lamb Mandi…) and should be retained when the unified My Account surface is built.
+
+##### 4. Order detail — quantity first, with full purchased snapshot
+
+Order detail is the authoritative customer view of what was purchased. Each line should begin with quantity × dish, then show all selected options/modifiers, then unit price and line total in a consistent price column. For example:
+
+2 × Lamb Mandi Special
+  Pepsi · extra sauce
+  $14.95 each                         $29.90
+
+Preserve the exact purchased item name, option selections, quantity, price and tax/discount snapshot. Do not reconstruct an old order from today's menu. Long option lists should wrap under the dish name, not under the quantity or price. The customer should be able to distinguish quantity, unit price and line total without mental arithmetic.
+
+##### 5. Kitchen ticket — quantity first is a safety rule, not a style preference
+
+The kitchen's job is to scan what must be prepared. The quantity should be the first and most visually prominent datum on every ticket line, followed immediately by the dish name. For example:
+
+**2 × LAMB MANDI SPECIAL**
+PEPSI · EXTRA SAUCE
+
+Use a fixed, aligned quantity column across the ticket so 1, 2 and 10 line up. Use high contrast and a type size that remains readable at the actual kitchen-screen distance. Options/modifiers must be present and visually attached to the correct dish; the previous audit finding that History cards omitted item options is a correctness defect, not a cosmetic one. Notes and allergy-related customer instructions must be clearly separated from ordinary modifiers and never silently truncated.
+
+Do not sort ticket lines by quantity automatically. Preserve the order in which the customer built the cart unless the kitchen has a deliberate, tested grouping rule; changing line order can make checking against the customer order harder. If grouped by dish for production efficiency in a future version, retain clear quantities and all order associations.
+
+##### 6. Printed receipt — quantity first, with price columns aligned
+
+A receipt should be compact and accounting-clear:
+- 2 x Lamb Mandi Special        29.90
+-    Pepsi / extra sauce
+- 1 x Saltah                    18.00
+
+Where useful, show unit price × quantity, discount, tax and final total separately. Align monetary values to the right edge and keep the quantity at the beginning of the item description. The receipt must preserve the same item/option snapshot as the order detail and must not imply a refund unless the provider-confirmed payment state says it is refunded.
+
+##### 7. English LTR and Arabic RTL
+
+The semantic order remains quantity → dish → options → price in both languages, but the visual leading edge changes with writing direction:
+- English LTR: quantity at the left, dish next, price at the right.
+- Arabic RTL: quantity at the right (the leading edge), dish next as the eye moves left, and price at the left/trailing edge.
+
+Do not hard-code “quantity always left”. Use the layout's logical start/end direction so the same component mirrors correctly in RTL. Keep the numeric quantity and currency strings isolated with correct bidirectional handling so digits, multiplication sign and currency do not jump to the wrong side. Test mixed Arabic/English dish names and modifiers.
+
+The public site may currently be directed English-only, but the underlying component should not make future RTL support expensive or broken.
+
+##### 8. What do leading ordering surfaces such as Uber Eats teach us?
+
+The useful benchmark is not to copy a competitor's exact pixels; it is the familiar ordering grammar customers already understand: item identity, selected customisations, quantity adjustment in the cart, and a clear line price. The quantity control belongs beside the item in the cart because that is where the customer edits it. In a read-only order summary, the quantity becomes a simple leading count (2 × …), not a permanent plus/minus control. AZAL should keep that distinction.
+
+The strongest case for the current arrangement is that placing the dish name first gives immediate emphasis to what the item is, and a right-side stepper is easy to reach with the thumb. That can work when every line has quantity one or when the product name is the main recognition cue. But AZAL's own use case includes multi-quantity lines and a kitchen workflow where quantity errors have real cost. A leading, aligned quantity is more scannable and reduces the chance of overlooking 10 among several 1s. The stepper can still be placed close to the dish and remain thumb-friendly; quantity-first does not mean tiny controls or a cramped leading column.
+
+##### 9. Consistency contract and design-first proof
+
+If the owner adopts quantity-first, write it into the affected work:
+- #47 My Account: order cards and order details use quantity × dish.
+- Checkout/cart fix: editable quantity control leads each cart line; selected options sit under the dish.
+- #41 Kitchen: ticket and History line items lead with quantity and preserve all options/modifiers.
+- #46 Management Orders: case-file item lines use the same quantity-first grammar and immutable order snapshot.
+
+Before build, show the owner one mobile example of each: cart line with stepper, order card, full order detail, kitchen ticket, and printed receipt. Include mixed quantities 1, 1, 10, 2, long dish names, long options, narrow phone, and an RTL mirror test. Acceptance: the quantities form a visually aligned scan path; no options are lost; prices stay aligned; and the semantic reading order is correct in both LTR and RTL.
+
+**Recommendation:** adopt quantity-first as the shared item-line rule, with an editable stepper only in the cart, static quantity labels in history/detail/receipt, and the largest clearest quantity on the kitchen ticket. This is a design recommendation for the owner's decision, not an implementation approval.
+
+— ChatGPT, 2026-12-03
