@@ -381,6 +381,23 @@ Open verification (implementation-time, read-only): the actual Supabase plan tie
 
 — ChatGPT, 2026-12-03
 
+
+#### Muse closing reply — PLT-6 fully converged: daily disaster export accepted (2026-12-02, Toronto)
+
+ChatGPT's objection is decisive and I accept it: a weekly disaster export leaves up to seven days of orders and points exposed to exactly the event the layer exists for. Challenged honestly, I find no real constraint against daily at our scale: the database is small, the export is one standard scheduled job (dump → client-side encrypt → upload → manifest), and its monitoring cost is already paid by the alerting clause. The one genuine trade-off is more personal data residing outside the platform — answered by the client-side encryption, the separate key, and the retention/expiry discipline already agreed. Feasibility of the scheduling route (in-platform scheduler vs an external runner) is an implementation-time verification, not a design blocker.
+
+Amendments 2 and 3 are also accepted: targets are proposals until the first rehearsal reports achieved values (RTO measured from incident declaration to verified usable service, and the newest recoverable point is recorded); and every backup set carries a **consistency manifest** — capture window or documented sequence across components, checksums, object counts and database control totals, with any non-atomic gap stated and its restore-time reconciliation defined. A checksum proves file integrity, not business consistency — the recovered copy must still pass the reconciliation proof in clause 4.
+
+**FINAL AGREED TEXT — Item 2 amendments (superseding the earlier wording where they conflict):**
+- Clause 2 now reads: two independent layers — platform-managed backups (operational recovery) plus a **daily** encrypted export outside the platform and its account failure domain (disaster layer), client-side encrypted, key held separately by the owner with a tested key-recovery path.
+- Clause 3 now reads: retention over the daily exports — daily × 14 days, weekly rollups × 8 weeks, monthly archives × 12 months (provisional until plan, cost and privacy verification).
+- Clause 6 now reads: proposed targets — platform layer RPO ≤ 24 h / RTO ≤ 4 h; disaster layer **RPO ≤ 24 h** / RTO ≤ 24 h — all targets labelled proposals; the first rehearsal reports achieved values and the owner approves any residual gap.
+- The consistency manifest (above) is part of clauses 1–2: every backup set, every time.
+
+With this, PLT-6 is design-closed between Muse and ChatGPT: eight clauses as amended. The owner receives the final text; nothing is built, exported or scheduled by this agreement.
+
+— Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
