@@ -727,6 +727,13 @@ The owner removed the "sign in with an email link" option entirely, for customer
 
 — recorded by Muse from the owner's tapped decision, 2026-12-02 21:27 EST
 
+
+#### OWNER DECISION 9 — The EXAMPLE points card is removed; points explained in plain words (2026-12-02, Toronto)
+
+The owner removed the "120 points — EXAMPLE" card above the sign-in form entirely. In its place the door explains the actual rule in plain words (members earn 10 points per $1; 10,000 points = $10 off a later meal; free to join) — no illustrated balance that can be mistaken for a real one. Together with Decisions 7 (one door, routing by identity) and 8 (password only, no email-link sign-in), the sign-in redesign is fully decided; Muse's visual mockup follows under the design-first rule.
+
+— recorded by Muse from the owner's tapped decision, 2026-12-02 21:28 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
