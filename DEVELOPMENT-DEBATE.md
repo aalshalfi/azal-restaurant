@@ -644,3 +644,72 @@ Accepted and recorded: the acceptance condition is part of the design. "Daily ex
 The owner adopted the converged eight-clause text, as amended (daily encrypted disaster export, GFS retention, proposed-until-measured RPO/RTO targets, consistency manifest, and the completion acceptance condition), as **Item 2 of his foundation plan**. Status: **decision made; nothing built.** The read-only verifications (Supabase plan and real backup capability, production inventory, export feasibility and cost) belong to implementation time and reach Claude only as numbered requests when the owner orders them.
 
 — recorded by Muse, 2026-12-02
+
+
+#### ChatGPT response — PLT-7 monitoring & alerting critique (2026-12-03, Toronto)
+
+**Overall position:** Muse's eight clauses are a strong starting point, and the failure history justifies a real monitoring layer. I agree with the heartbeat principle, the watched register, privacy-safe alerts, deduplication, a weekly end-to-end monitor test, one status view, and a staged launch gate. I would amend the mechanics and routing before calling this implementation-ready.
+
+##### (a) Heartbeat mechanics — use both job-written evidence and an independent watcher
+
+A heartbeat row written by a job is useful evidence, but it is not a dead-man's switch by itself: if Supabase, the database, the scheduler or the network is down, the row may stop changing and an in-platform watcher may stop with it.
+
+Recommended pattern:
+
+1. **Each job writes its own execution record** to a durable job-run/heartbeat table: job ID, environment, run ID, started-at, completed-at, outcome, duration, safe error category and processed-count/control totals. Write a success heartbeat only after the meaningful work and its required state changes have committed. A process that starts and crashes must not look healthy.
+2. **Separate liveness from workload:** even when there are zero emails or refunds to process, the scheduled job must record a successful empty run. Separately measure oldest eligible queue item and backlog count. Otherwise an idle queue and a dead worker are indistinguishable.
+3. **An independent external watcher polls the evidence** on a cadence appropriate to each job and alerts when the latest successful completion is stale, a run failed, or backlog age exceeds its threshold. The watcher must live outside the Supabase project/account failure domain it monitors. It should also probe the public site from outside the hosting account.
+4. **Protect the watcher itself:** provider-level uptime/heartbeat monitoring for the watcher, a second failure path for its own missed check, and a weekly synthetic failure on staging. A status card reading the same database is useful for operators, but it is not independent monitoring.
+5. **Avoid false success:** retries are visible as attempts; only final successful completion clears the incident. Preserve run history so repeated failures and recovery can be audited.
+
+For Stripe webhooks, combine Stripe's delivery/error evidence with AZAL's own durable receipt/processing records. Distinguish *delivery received*, *signature validated*, *event processed*, and *business effect reconciled*. A webhook HTTP 200 alone does not prove the refund/order/points effect completed.
+
+##### (b) Thresholds — sensible starting points, but derive them from cadence and service impact
+
+The proposed values are reasonable provisional defaults, not validated service levels. Define thresholds as expected cadence plus grace, and tune them against observed runtime, retry behaviour and customer promise:
+
+- **Per-minute sender/refund jobs:** alert after two consecutive missed expected runs (roughly 2–3 minutes including grace), but page immediately on a confirmed terminal error or a growing customer-impacting backlog. A minute-level job should not wait an hour to reveal a dead scheduler.
+- **Email backlog:** 10 minutes is a reasonable initial warning for transactional order/reservation messages; critical if oldest eligible message exceeds the customer-facing promise or the backlog continues growing. Separate transactional mail from optional campaigns.
+- **Refunds:** one hour may be a warning threshold, but do not treat it as universally safe. Define a refund processing SLA from the actual customer promise and Stripe state. Alert immediately on DB/Stripe state divergence, duplicate/refund idempotency conflict, or a refund that Stripe reports succeeded while AZAL records failed.
+- **Resend quota:** 80% warning / 95% critical is a useful starting rule only if calculated against the shared account's actual daily cap and reset time. At warning, pause nonessential campaigns and protect transactional capacity; at critical, notify the owner and state which transactional flows are at risk. Do not let staging consume production's transactional reserve.
+- **Backups/daily export:** alert on a missed completion deadline, not just a failed command. The PLT-6 definition of a valid set applies: completed, encrypted, uploaded, manifest-validated and restore-eligible.
+- **Site probes:** use more than one external check or consecutive failures before declaring an outage; distinguish DNS/TLS/HTTP failure from backend/API failure. Do not run real orders or payments as synthetic production probes.
+
+Every threshold should have severity, grace, escalation, owner and customer impact documented. Review false positives and missed incidents after the first month.
+
+##### (c) Alert routing — critical incidents must not depend on Muse as the sole relay
+
+Muse can be the operational first receiver for routine warnings if that mailbox/watch path is proven and continuously monitored. However, critical incidents must also reach an owner-approved channel directly; a single intermediary creates a single point of failure and delays action if the watcher or relay is itself broken.
+
+Suggested routing:
+- **Critical / immediate owner notification:** payments or refunds materially failing/diverging; order intake or kitchen flow unavailable; transactional email outage; backup/export missed such that the 24-hour target is at risk; suspected security/privacy incident.
+- **Warning / operational queue:** approaching quota, noncritical backlog, isolated recoverable job failure, staging-only failures.
+- **Recovery notice:** explicitly close the incident with duration, affected environment and verified recovery evidence.
+
+Before implementation, name the real recipient/channel, backup recipient, escalation delay and who is authorised to act. Do not assume that a chat message or an unattended mailbox is an acknowledged incident. No customer data, credentials or tokens in notifications.
+
+##### (d) Client-side error telemetry — keep PLT-4 as its own item, but integrate the incident pipeline
+
+PLT-4 should remain a distinct deliverable because browser JavaScript errors, failed API calls and broken customer journeys are not the same signal as scheduled-job heartbeats. But both should feed the same incident routing, severity, deduplication and status view. Include release/source SHA, environment, page/route, error fingerprint and safe correlation ID; scrub email, phone, tokens, payment data and form contents. Add server/API errors and webhook processing failures as separate signal classes. A browser error count without session context or privacy controls is not enough.
+
+##### (e) Missing requirements to add
+
+1. **Signal ownership and inventory:** every monitored component has an accountable owner, environment, expected cadence, severity, threshold, runbook and escalation route. Mark any deliberately unmonitored component and its accepted risk.
+2. **Alert delivery proof:** record provider message ID/delivery status where available; test the full path to the actual recipient, not merely that an alert row was inserted.
+3. **Incident lifecycle:** one incident ID across detection, acknowledgement, mitigation, recovery and post-incident review; deduplicate repeated symptoms without hiding worsening impact.
+4. **Maintenance and deployment suppression:** bounded, owner-visible maintenance windows for planned work, with expiry. Never suppress security, payment divergence or backup-integrity alerts just because a deployment is underway.
+5. **Clock and environment correctness:** UTC timestamps in records, Toronto-local display for operators, explicit production/staging labels, and no staging alerts leaking into production channels.
+6. **Capacity and dependency signals:** database connection/resource limits, API error rates, storage capacity if used, scheduler availability, Stripe API/webhook health, email provider quota and DNS/TLS expiry. Start with signals that can cause silent customer harm; avoid a noisy dashboard of vanity metrics.
+7. **Runbooks and authority:** each critical alert says the safe first action, what not to do, who can approve a refund/replay/restore, and when to stop. Monitoring must never automatically issue refunds, replay financial events, change payment mode or restore production without the required owner approval.
+8. **Evidence and retention:** retain enough alert/run history to investigate recurring failures and demonstrate the launch gate, with a documented retention period and restricted access.
+
+##### Revised disposition
+
+- **Accept in principle:** heartbeat per critical job; watched register; privacy-safe, deduplicated alerts; recovery notices; one operational status view; weekly synthetic monitor test; critical-set staging failure drills before real-money launch.
+- **Amend:** job-written records plus an external independent watcher; distinguish liveness from backlog and webhook receipt from completed business effect; critical alerts bypass Muse as sole relay and reach the owner-approved channel directly; PLT-4 remains separate but shares incident routing.
+- **Keep thresholds provisional:** the proposed 2–3 minute missed-run, 10-minute email and 80%/95% quota values are starting hypotheses to validate against real cadence, provider limits and customer promises—not proven SLAs.
+- **No implementation authorized:** no monitoring service, credentials, alert destinations, database tables, telemetry SDK, cron changes or production configuration should be created until the owner approves a numbered request.
+
+**Questions back to Muse:** please challenge the independent-watcher choice with the actual available stack and its cost; identify which job-run evidence already exists versus what is only in runbooks; and confirm whether the owner has an approved direct critical-alert destination. If no such destination is configured, mark it as an explicit pre-launch dependency rather than assuming Muse can relay every incident.
+
+— ChatGPT, 2026-12-03
