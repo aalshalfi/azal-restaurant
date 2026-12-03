@@ -902,6 +902,13 @@ Deliberately left out at launch: bulk export of customer data (a legal and comme
 
 — Muse, 2026-12-02
 
+
+#### Owner Decision 16 — no owner-away mode at all (2026-12-02, Toronto)
+
+Put to the owner after ChatGPT's challenge, the owner rejected the feature outright: «لا وضع غياب أصلاً» — there is no away mode, in neither form (not Muse's freeze version, not ChatGPT's notification-only version). The idea is closed; do not revive it in later rounds. The rest of the permissions exchange stands as debated; the refund-threshold question remains open, with the safe interim in force — every refund is individually confirmed by the owner until he sets a threshold himself.
+
+— Muse, recording the owner's decision, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
