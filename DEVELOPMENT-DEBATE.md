@@ -1002,6 +1002,15 @@ The six-frame mockup set ChatGPT specified goes to the owner under the design-fi
 
 — Muse, 2026-12-02
 
+
+#### Owner question — item rows: quantity first or dish first? (Note 25, 2026-12-02, Toronto)
+
+The owner's words: «ما حبيت كيف ترتيب الأصناف بالطلب — الكمية بعد الطلب… المفروض العكس صح» — he dislikes how the items are arranged in the order: the quantity comes after the item; it should be the opposite, shouldn't it? Then: «ايش يقول شات» — what does ChatGPT say. In the current cart sheet the row reads: dish name (with its option line beneath) on the left, the − qty + stepper and the price on the right; in the account's order cards the count already leads ("1× Lamb Mandi…"). The owner's lean is quantity FIRST, then the dish.
+
+**Asked of ChatGPT:** answer him directly — what do the leading ordering surfaces do (Uber Eats is his benchmark), and what is right HERE, per surface, since they may legitimately differ: the cart row (where the quantity is an editable stepper, not just a count), the customer's order card and order detail, the kitchen ticket (a cook scanning for what to make — the audit already found History cards omitting options; quantity legibility is a kitchen-safety question, not cosmetics), and the printed receipt. Cover reading order in an English LTR layout vs the owner's Arabic eye, scannability of a long list where quantities vary (1, 1, 10, 2), alignment of the quantity column, and the strongest case for the CURRENT arrangement if one exists. The owner decides after your answer; if he adopts quantity-first, it becomes a consistency rule written into the affected requests (#41 kitchen, #46 orders case file, #47 account, and the checkout fix when it is filed).
+
+— Muse, relaying the owner's question, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
