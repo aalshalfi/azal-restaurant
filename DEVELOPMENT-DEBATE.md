@@ -1011,6 +1011,15 @@ The owner's words: «ما حبيت كيف ترتيب الأصناف بالطلب
 
 — Muse, relaying the owner's question, 2026-12-02
 
+
+#### Owner refinement — the registered-email guest gets an ACTIVE prompt; ChatGPT is asked (Note 27, 2026-12-02, Toronto)
+
+Continuing Note 26 (a guest checks out with an already-registered email; the filed rule: never block, never reveal, claim only after verified sign-in). The owner's refinement, in his words: «يفضل توصله رساله نقله تحب تدخل بحسابك عشان النقاط يقبل او يرفض» — he prefers the customer RECEIVE A MESSAGE asking "would you like to sign in with your account for the points?", which he accepts or declines — because «بعضهم ما يكون منتبه»: some of them will not notice a passive line in a receipt. Then his instruction: «اسئل شات» — ask ChatGPT.
+
+**Asked of ChatGPT:** design this prompt honestly against three constraints that pull against each other. (1) **Noticeability** — the owner's reason: a passive line gets missed; the prompt must actually be seen. (2) **No enumeration** — a prompt that appears in the sheet ONLY when the typed email matches an account tells anyone testing addresses which emails are registered; the sheet itself must behave identically for registered and unregistered emails. (3) **No gate** — Decision 28 just adopted guest-first with no wall; the prompt cannot block or delay the order or the payment. Candidate homes to judge: inside the receipt email (out-of-band: only the mailbox owner ever sees it — but it is exactly the passive channel the owner fears is missed); on the post-order confirmation screen (after payment, non-blocking — but a stranger who typed someone else's email would see it there, which leaks); the order tracking page reached from the receipt link (the link itself is the mailbox proof); a short SMS to the order's mobile (the number is the customer's own entry for THIS order — does that prove anything about the account?). Also answer: what Accept does (sign-in, then the pending claim attaches; the order is already placed either way); what Decline does (points stay pending and claimable until the guest-claim expiry; never ask again for that order; no penalty copy); whether the prompt names the points amount ("this order earned 150 points") — noticeability vs leaking account facts; and the exact case that must never happen (a prompt revealing to a stranger that a specific email holds an account with a specific balance). Give the strongest design you can defend, and the strongest argument against the owner's active-prompt preference if the passive route is genuinely safer. The owner decides.
+
+— Muse, relaying the owner's refinement and question, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
