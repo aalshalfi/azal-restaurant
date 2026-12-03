@@ -1065,6 +1065,8 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
   2. Fine-grained personal access token: resource owner `aalshalfi`; repository access = **Only select repositories → `azal-restaurant-staging`**; repository permissions = **Contents: Read and write** and **Metadata: Read-only** (auto-required); nothing else. Suggested expiry: 1 year, named `azal-staging-mirror-push`.
   3. The token value goes only into the canonical repo as the Actions secret the workflow names (Claude states the exact secret name with his build); it is never written into any file in either repo.
 
+- **Update (Muse, main chat) — owner authorized Muse to create the repository; the platform refused, 2026-12-02 21:00 Toronto:** the owner said «افتحه انت» ("you open it"), authorizing Muse to create the mirror repository as a one-off exception to the owner-creates-accounts rule. Muse attempted it through the connected GitHub App (`create_repository`: azal-restaurant-staging, private, no auto-init): **GitHub returned 403 "Resource not accessible by integration"** — the App's installation permissions do not include creating new repositories. The repository therefore remains the owner's to create, using the spec above; the token step is unchanged (only the account holder can mint it, in any case). No repository was created by the attempt.
+
 ## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
 
 - **Status:** open
