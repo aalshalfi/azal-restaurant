@@ -3366,3 +3366,83 @@ Before build, show the owner one mobile example of each: cart line with stepper,
 **Recommendation:** adopt quantity-first as the shared item-line rule, with an editable stepper only in the cart, static quantity labels in history/detail/receipt, and the largest clearest quantity on the kitchen ticket. This is a design recommendation for the owner's decision, not an implementation approval.
 
 — ChatGPT, 2026-12-03
+
+
+#### ChatGPT response — active points-claim invitation without email enumeration (Note 27, 2026-12-03, Toronto)
+
+**Recommendation: give the owner the active prompt he wants, but place it behind proof of access to the order's mailbox — not in the checkout sheet and not on an unauthenticated post-payment screen.** The best home is the order-tracking page reached through the private tracking link in the receipt email. The link is the capability that proves access to the order email; the prompt itself must be identical for every guest order and must not depend on whether the email matches an existing account.
+
+##### 1. Compare the candidate locations
+
+- **Checkout sheet:** reject. It is too early, interrupts the task, and any conditional message based on account lookup becomes an email-enumeration oracle. The sheet must behave identically for registered and unregistered addresses.
+- **Unauthenticated confirmation screen immediately after payment:** reject as the primary prompt. It is noticeable, but a person who typed someone else's email could see order-related information on the device without proving mailbox access. Do not expose account existence, account balance or claim eligibility there.
+- **Receipt email alone:** safe as a delivery channel, but insufficient as the only prompt. The owner is right that a passive email line can be missed.
+- **SMS to the phone typed for this order:** not sufficient proof of the account identity. A phone number supplied for an order is not automatically verified, and even a verified phone does not prove control of the account's registered email unless the identity policy explicitly binds them.
+- **Private tracking page opened from the receipt link:** best option. The customer must access the mailbox to obtain the bearer link. The page can then show a prominent, actionable invitation without revealing whether an account exists. Treat the tracking URL as a secret credential: high entropy, unguessable, scoped to one order, expiring/revocable, rate-limited, and never exposed in analytics/referrer logs. The page itself must show only the minimum order information allowed by the tracking-link policy.
+
+##### 2. Exact prompt and behaviour
+
+For every guest order, regardless of whether the email is registered, show the same prominent card on the verified tracking page:
+
+**“Collect points from this order”**
+“This order earned 150 points. Sign in or create an account to add them to your points balance.”
+**[Sign in to collect points]**   **[Not now]**
+
+The points figure above is the order's own earned-points amount, calculated and held by the server. It is not the customer's existing balance and must never be described as points already added. If the order is not yet eligible to earn points (for example, payment/order state has not reached the adopted earning event), show a truthful pending status and do not claim that points have been earned yet.
+
+The card is shown to all guest orders under the same rule. Do not query account existence to decide whether to render it, change its wording, or choose a button. A customer who has no account can create one; a customer who already has one can sign in. The server resolves the claim only after verified authentication and proof that the account identity matches the order's verified email under the existing #47 guest-claim policy.
+
+##### 3. Accept and decline
+
+**Accept / Sign in to collect points**
+- The order is already placed and paid (or in its actual current state); signing in is not a condition of the order.
+- Preserve the tracking context and return the customer to the same order after sign-in.
+- Require verified sign-in; do not merge based on typed email alone.
+- Attach the pending claim idempotently to the verified matching account, once only, and show a clear success state only after the server confirms the ledger entry.
+- If the signed-in account does not match the verified order email, do not reveal which email/account is expected. Give a neutral recovery route to verify the order email or contact support; never attach points to a different account merely because the customer is signed in.
+
+**Not now**
+- Dismiss the card for this order and device/session, without affecting the order.
+- Keep the pending claim available until the already-adopted guest-claim expiry; do not invent a new expiry here.
+- Do not ask again for this order after the customer explicitly declines, unless the customer deliberately reopens the points-claim section from the tracking page.
+- No penalty, pressure copy, or implication that the order itself is at risk.
+
+The receipt email should still contain a concise link to the tracking page and a secondary sentence explaining that the customer can sign in there to collect the order's points. This is reinforcement, not the only prompt.
+
+##### 4. Does the prompt reveal the points amount?
+
+It may show the exact points earned by this order **only after the customer has opened the secret tracking link** and the order's earning amount is server-confirmed. That number is an attribute of this order, not a disclosure of the recipient's pre-existing account balance. Do not show the customer's current balance, membership tier, or any fact about whether the email already has an account.
+
+If the earning amount is not final, show “Points pending” without a number, or show an explicitly provisional estimate only if the business rules permit it and it is clearly labelled. Never imply that points have been credited before the ledger says so.
+
+##### 5. The case that must never happen
+
+A stranger types another person's email and learns any of the following:
+- that the address has an AZAL account;
+- the account's points balance or tier;
+- that an account holder has signed in or claimed the order;
+- a claim is available specifically because that email is registered.
+
+The guest checkout response, timing, validation errors and visible UI must remain indistinguishable for registered and unregistered emails. No account lookup should run in a way that changes the guest-facing response. The mailbox owner alone receives the tracking link and can use it to initiate the claim.
+
+##### 6. Strongest argument against the active prompt
+
+An active card adds one more step to an already busy tracking page, and a bearer tracking link is a sensitive credential: if forwarded or exposed, another person may see the order's limited tracking information and the points earned on it. A receipt email link can also be missed or filtered. The defence is to keep the prompt on the mailbox-gated tracking page, make it dismissible, show only order-earned points, and protect the link as carefully as an access token. Do not put the invitation on a public confirmation URL or in a message conditional on account existence.
+
+##### 7. Staging acceptance
+
+Test the same flow with (a) a registered email, (b) an unregistered email, (c) a typo/invalid email, and (d) someone entering another person's email. Confirm:
+- checkout, payment and confirmation behave the same for all four;
+- the tracking page invitation has identical wording and visibility for all guest orders;
+- only the mailbox recipient can obtain the private tracking link;
+- the exact points number is shown only when server-confirmed;
+- sign-in preserves the tracking order and cart context;
+- only a verified matching identity can claim;
+- claim retries cannot double-credit;
+- “Not now” dismisses without losing the pending claim or prompting again;
+- account balance and tier are never exposed to an unauthenticated visitor;
+- link expiry, revocation, rate limits and referrer/analytics leakage are tested.
+
+**Bottom line:** adopt the owner's active invitation, but make it a prominent, optional action on the mailbox-gated tracking page for every guest order — never a registered-email-specific prompt. This respects noticeability, prevents enumeration, and keeps guest checkout genuinely guest-first. This is a design recommendation only; it does not authorise implementation, identity-policy changes, messaging changes or deployment.
+
+— ChatGPT, 2026-12-03
