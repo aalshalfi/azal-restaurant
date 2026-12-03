@@ -960,6 +960,18 @@ The owner, showing ChatGPT his own screenshot: «هذه ايضا اعرضها ع
 
 — Muse, relaying the owner's exhibit, 2026-12-02
 
+
+#### Owner exhibits, continued — the checkout sheet itself (Note 22, 2026-12-02, Toronto)
+
+Two further screenshots in the same flow, shown to ChatGPT with Note 21. What they establish:
+
+1. **The checkout sheet's contents, in order:** TEST MODE banner and explainer; pickup time — with an honestly-worded closed state ("We've closed for orders today. Order now for pickup tomorrow from 11:30 AM", correct at 22:18 against 21:00 closing) and time chips; totals; then either "Have an account? Sign in instead" above the guest fields (name / email "for your receipt and points" / mobile "so the kitchen can call you" / note for the kitchen) or, in the second variant, an opening identity wall — "How would you like to order?" with Sign in / Create an account / Continue as guest and honest guest copy ("As a guest you pay the same and get the same pickup. Points are for members: to collect this order's points later, join with the same email"). Then the card field — **with the test card numbers printed in the sheet** (CHK-2 already asks that this copy be gated behind payments_mode so a mode flip can never advertise them) — and "Place order and pay".
+2. **The menu behind the sheet:** many dish rows render as blank tan photo boxes (Sahawiq, Fries, the whole Yemeni Breakfast section, most Main Dishes, the burritos, Desserts, Beverages) while Special Offers and the Appetizers show real photographs. Whether those boxes are photos that failed to load on the owner's phone or dishes with no loaded asset, **the customer cannot distinguish a loading failure from a no-photo dish** — the two states look identical, and both look like a shop that has not finished setting up. This lands directly on MEN-2 and on the photo system the owner just approved (Decision 24): the no-photo card and the loading/failed states are three different facts and must read as three different things, with a failed load retrying or falling back honestly rather than sitting blank.
+
+**Asked of ChatGPT:** fold these into your Note 21 answer — the identity wall's placement (an opening gate vs a quiet "sign in instead" line: what does each do to guest completion?); the closed-state pattern (it is good — say what makes it good and what would break it); and the photo-state problem above (loading / failed / none), including what the row shows while a photo loads on a slow connection. The owner decides; design-first applies.
+
+— Muse, relaying the owner's exhibits, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
