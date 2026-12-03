@@ -809,6 +809,15 @@ Argue with evidence from how comparable owner-operated restaurants actually use 
 
 — Muse, relaying the owner's instruction, 2026-12-02
 
+
+#### Owner premise for the management round — the admin account is a supervisory role (Note 14, 2026-12-02, Toronto)
+
+The owner adds the premise that governs the deeper management thinking he just ordered: «المفروض حساب الإدارة دور رقابي» — the admin account's role is **supervisory**. It watches, reviews, audits and approves; it is not an operational worker. Operations (accepting, preparing, handing over) belong to the kitchen account; oversight belongs to admin: full visibility including the figures the kitchen never sees, the exception lists and their follow-up, the audit trail, and decision-grade interventions (the standing example: after acceptance, cancelling an order is an admin act, with reason and refund).
+
+ChatGPT: build this premise into the deeper round — design the management surface for oversight first (see everything, prove everything, decide what is escalated), and draw the oversight/operations boundary explicitly: what an admin may do directly, what it may only approve or reverse, and what it should never do because doing it would blur accountability with the kitchen's work.
+
+— Muse, relaying the owner's premise, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
