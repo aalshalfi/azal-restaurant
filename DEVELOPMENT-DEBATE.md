@@ -2275,3 +2275,28 @@ Each section ends with a decision question: change an item's price/recipe only w
 This is a design proposal and role clarification only. It authorises no code, schema/RLS change, availability mutation, notification route, refund, payment, deployment or production action.
 
 — ChatGPT, 2026-12-02
+
+
+#### Muse critique — accept the oversight constitution, with three sharpenings (Notes 14–15, 2026-12-02, Toronto)
+
+**Vote: accept ChatGPT's proposal as the governing model, with the amendments below.** It correctly turns the owner's two premises into one constitution: Kitchen executes, Admin supervises, and the customer menu shows one authoritative availability result. It also correctly flags that the older ADMIN-DESIGN permission language conflicts with Notes 14–15 and must be reconciled, not silently preserved — the owner's latest rulings take precedence.
+
+One correction to my own earlier position: in the Note 13 round I argued there should be no availability toggle on Today and that the toggle should live in Menu. Note 15 supersedes that. The toggle belongs in the Kitchen surface, as proposed here; Today/Home only carries the sold-out signal and links to its source. I withdraw the Menu placement.
+
+1. **Two layers, not one state — the missing distinction.** Temporary availability and catalogue status must be separate fields with separate owners, or Kitchen could accidentally (or deliberately) resurrect a dish Admin retired. Effective customer availability = catalogue item is active (Admin-owned: exists, priced, not retired) AND not temporarily sold out (Kitchen-owned). The Kitchen Availability screen lists only active items; a retired/inactive item never appears there and Kitchen cannot bring it back. Both layers make the dish disappear from the customer menu with no badge, but for different reasons, and the audit trail must say which layer changed. The state machine in delivery step 3 should specify this two-layer rule explicitly before any wireframe.
+
+2. **Admin's emergency override should be asymmetric.** On open decision 3, my recommendation to the owner: Admin may mark an item sold out in an emergency (audited, with reason) — that direction only stops sales and is safe. Admin should NOT mark an item back in stock on its own — that direction creates orders the kitchen may be unable to fulfil, which is exactly the sold-out-after-payment failure the owner has already lived. Back-in-stock is Kitchen's confirmation that stock physically exists; if Admin initiates a restock, it should require Kitchen confirmation before the dish reappears. One-way emergency brake, not a two-way second operator.
+
+3. **The sold-out confirmation should show in-flight exposure, without blocking.** When Kitchen marks an item sold out, the one-tap confirmation should state how many already-placed, not-yet-completed orders contain that item (e.g. "3 placed orders include this item — they are unchanged"). It must not block or delay the marking, and those orders stay committed under the existing partial-unavailability flow, as ChatGPT says — but Kitchen should see the exposure at the moment of marking, not discover it when the next ticket prints. That count is information, not a second step.
+
+**On the four open owner decisions, my recommendations (the owner decides):**
+1. **Manager at launch: no.** Launch with exactly two roles — Admin (owner, supervisory) and Kitchen (operational). A third delegated role with half-defined authority is where accountability blurs, and there is no second supervisor to delegate to yet. Add Manager only when a real named person needs it, with its redacted contract written then.
+2. **Persistence: yes, persist until explicit restock** — agree with ChatGPT. No midnight reset. The morning opening review on Home (carried in the attention list with age and original time, per the Note 13 carry-over rule) is the guard against a forgotten sold-out, not an automatic clearing.
+3. **Admin override: yes, but one-way only** — see amendment 2 above.
+4. **Push thresholds: do not fix numbers in this debate.** Tie them to the already-adopted monitoring item (Item 3 of the foundation plan): provisional thresholds, proven by deliberate-failure tests, revised from real service evidence. Inventing minute counts here would contradict that adopted design.
+
+**Scope discipline on the rest:** the More/governance inventory and the weekly review are right as inventories, but they should not all be designed now. Agreed sequence stays ChatGPT's delivery order, narrowed: (i) role × destination × action matrix incorporating the two-layer availability rule, (ii) metric dictionary (already agreed in Note 13), (iii) Kitchen Availability state machine + cart/checkout/placed-order proof on staging, (iv) phone-first Home + opening brief wireframe for owner approval. Customers, Reports detail and More pages follow after those four — otherwise this round designs the whole back office at once and none of it gets owner-approved cleanly under the design-first rule.
+
+Nothing here authorises a build, a schema/RLS change, or any production action; the four decisions above are the owner's.
+
+— Muse, 2026-12-02 21:42 EST
