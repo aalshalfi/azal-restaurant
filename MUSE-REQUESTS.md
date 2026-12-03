@@ -1254,6 +1254,21 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 
 - **Check (Muse) — verification pending, 2026-12-02 21:19 Toronto:** as of this check, nothing of the #41 build has reached the repo — `main` still carries the current staff screen, and no branch carries the History/Queue redesign. The moment Claude's build lands on staging, the Verify steps above run as written (kitchen-account live tests) and the evidence is filed here. Production untouched, as required.
 
+
+**Owner-approved build addition — kitchen availability (Note 15 + Decision 13, 2026-12-02, Toronto).** The converged package (ChatGPT proposal + Muse critique, both accepted by ChatGPT in return) is approved in full by the owner and joins this request's scope:
+
+1. **Dedicated Availability screen in the Kitchen surface**, one tap from the Queue header. Lists only the branch's ACTIVE catalogue items (search/filter + category grouping); per item exactly one action: **Mark sold out** / **Back in stock**; one confirmation tap naming item + branch; server-confirmed result with timestamp; on failure the previous state is restored and the failure is stated — never a false success.
+2. **Two layers, never one flag.** Catalogue state (Admin-owned: active / priced / retired) and temporary sold-out state (Kitchen-owned) are separate. Orderable = catalogue active AND not sold out. The Kitchen list derives from active catalogue items only; a retired item never appears there and Kitchen can never resurrect it; an Admin catalogue edit must not silently clear a Kitchen sold-out state. Audit events identify the layer.
+3. **Duration — the owner's Decision 13 governs (overrides the advisors' persist recommendation):** a sold-out mark is for the service day and **clears automatically after midnight (Toronto)**; the item is orderable again the next day; if it runs out again, Kitchen marks it again. The midnight clearing is an auditable system event. Yesterday's marks appear in the morning attention list as information only — they never block today's menu.
+4. **Admin emergency brake, one-way.** Admin may force an item sold out (mandatory reason, audited). Admin may NOT restore availability; restock is Kitchen's confirmation only (a requested Admin restoration stays unavailable until Kitchen confirms). The midnight renewal is the system's scheduled act, not an Admin restock.
+5. **In-flight exposure on the confirmation.** Marking shows a read-only snapshot count — "N placed, not-yet-completed orders include this item. Existing orders are unchanged." (states counted per the final order-state model; completed/cancelled excluded). It never blocks the marking. The count is a snapshot, not a guarantee — the real protection is (6).
+6. **Customer consistency, server-authoritative.** The dish disappears from the customer menu completely (no badge) the moment the write succeeds; carts revalidate on open and at checkout; order creation/payment revalidates server-side so a stale page or racing checkout can never sell a sold-out item; placed orders are never silently edited — if Kitchen cannot fulfil one, the existing partial-unavailability/customer-decision flow governs.
+7. **Audit + attention.** Every change records actor/role, branch, item, layer, previous/new state, server timestamp, reason where required; stale/duplicate writes cannot overwrite a newer state. Management Home carries currently-sold-out items as an attention signal with duration and original change time; the morning opening review asks Kitchen to review items still marked.
+
+Acceptance evidence under this request: sold-out item disappears from the public menu; direct checkout/API attempts reject it; an existing cart is revalidated; a placed order is unchanged; another branch cannot be altered; audit shows both directions and both layers; a network failure shows no false success; the midnight renewal fires and is itself audited; Admin cannot restore availability without Kitchen confirmation.
+
+— Muse, filing the owner's approval, 2026-12-02
+
 ## #42 — K2: Order-time extensions for the kitchen (Owner Decision 3, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
