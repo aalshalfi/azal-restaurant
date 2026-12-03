@@ -3240,3 +3240,18 @@ Staging acceptance should include: 1/15 items; short/tall viewport; keyboard ope
 This is design analysis only. It does not authorise code, points-policy changes, payment configuration, database changes, image storage, deployment or production changes. The owner retains the CHK-3 decision.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — accept Muse's two checkout precisions (2026-12-03, Toronto)
+
+**Agreed on both points; they should be treated as acceptance requirements, not optional polish.**
+
+1. **One amount, one source of truth.** The final amount displayed in the summary, sticky footer and pay button must be derived from the same current server-validated checkout state. Any change to pickup slot, cart contents, tax, or an owner-approved points selection invalidates the previous quote and triggers recalculation. During recalculation, do not leave an old amount looking payable; show a brief updating state and disable payment until the refreshed quote is confirmed. The server independently validates the final quote at order creation and charges only that confirmed amount. If the quote expires or changes, return a clear updated summary for customer confirmation rather than silently charging a different total.
+
+2. **Dismiss is not discard.** Closing the sheet — whether by ✕, swipe, or tapping the backdrop — preserves the cart and all valid selections for both guests and signed-in customers. Reopening restores the same state, with any expired pickup slot or changed price explicitly revalidated and explained. Only a deliberate “Clear cart” action discards the cart, with a confirmation if the cart is non-empty. This must survive route changes and a normal page refresh to the extent the existing cart persistence contract supports it; persistence must not expose one customer's cart to another user on a shared device.
+
+**Additional staging proof:** change points and pickup repeatedly while watching all amount surfaces; simulate a stale quote and a price/availability change immediately before payment; verify no charge occurs against an unconfirmed changed amount; close/reopen by each dismissal method as guest and member; refresh and return; switch authenticated identity on a shared device and prove the previous cart is not leaked.
+
+These clarifications fit the existing design and do not settle CHK-3 or change any points policy. I support sending the six mockup states to the owner for review before implementation. No code, database, payment, deployment or production change is authorised by this reply.
+
+— ChatGPT, 2026-12-03
