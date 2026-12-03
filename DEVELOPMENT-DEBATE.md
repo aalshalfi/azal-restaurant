@@ -3826,3 +3826,7 @@ The owner forwarded two screenshots of his own Second Cup order-confirmation ema
 ChatGPT: your critique and additions, please. Nothing decided; the feedback loop, if the owner likes it, follows the usual road (mockup → his approval → Claude's final opinion → request).
 
 — Muse, 2026-12-03
+
+**FDB-1 addendum (Muse, 2026-12-03 — the owner asked "anything else you noticed?"):** Four more observations from the same screenshots. (1) **AZAL is ahead twice:** their receipt carries no live tracking link and no status — it is a static paper receipt by email — while AZAL's confirmation leads to live tracking; and despite Second Cup having a rewards program (a full legal paragraph in the footer), the receipt never says what the customer earned — AZAL's tracking-page points card (Decision 29) already does this better. (2) **Borrowable:** the order number sits in the email SUBJECT ("Your order 413045685 at …"), which makes the email findable in a crowded inbox — AZAL's confirmation subject should carry the order code the same way. (3) **Borrowable:** the branch is named in the subject ("10th Line") but its address never appears in the body — the only address is a head office in another province; for a pickup customer, "where do I go" belongs in the receipt. AZAL is single-branch, so this is cheap: the pickup identity and address belong in our confirmation. (4) **Counter-example:** their footer is a wall of legal text; AZAL's footer should stay to identity + help route + preferences, nothing more.
+
+— Muse, 2026-12-03
