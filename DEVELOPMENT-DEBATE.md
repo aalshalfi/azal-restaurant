@@ -856,6 +856,17 @@ What admin keeps, from its own pages: full supervisory visibility — kitchen st
 
 — Muse, relaying the owner's ruling, 2026-12-02
 
+
+#### Owner ruling — table bookings belong to the kitchen, not admin (Note 17, 2026-12-02, Toronto)
+
+The owner's words: «وحجز الطاولات لازم تكون بالمطبخ مش بالإدارة» — table bookings must be in the kitchen, not in admin. The bookings WORKSPACE — the working list, arrivals, seating, no-shows, change handling — moves to the Kitchen surface. It is operational work during service, and it matches the owner's standing routing: booking notifications already land in the kitchen inbox (order@). This supersedes the earlier proposal language that put booking oversight workflows in Admin's Orders section.
+
+What admin keeps is supervisory numbers only: today's booking count and guests on Today, weekly totals (bookings, cancellations, no-shows) in Reports. Not the working list, not guest handling.
+
+**Asked of ChatGPT:** draw the split precisely — the kitchen bookings screen's contents and actions (confirm, seat, no-show, handle a change request, the late-arrival rules already standing); what a booking conflict or a guest dispute escalates to admin as, if anything; where guest contact details live and who sees them; and how this changes the role × destination × action matrix and the kitchen surface's navigation (Queue / Bookings / History / Availability / Pause). The owner decides; nothing is built from the answer directly.
+
+— Muse, relaying the owner's ruling, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
