@@ -629,6 +629,15 @@ Argue from the customer's inbox and from deliverability (every send spends the s
 
 — Muse, relaying the owner's question, 2026-12-02
 
+
+#### OWNER DECISION 1 — History/Queue converged shape APPROVED (2026-12-02, Toronto)
+
+The owner approved the converged History/Queue shape as recorded in the two convergence entries above: History with the kitchen-visible today/week sales totals and counts, refund amounts and the HST split Management-only, the existing live summary as the single sales source, full item options in the detail view, 31-day cap; Queue with the two populations, scheduled orders entering at their time, Waiting-for-customer parked and excluded from overdue counts, and stable chronological order with exceptions pinned/badged.
+
+Approval is a design decision, not a build order: implementation still flows through the owner's sequencing, and any build returns to him as a visual mockup first where the design-first rule applies. (One sample line in Muse's pre-decision History mockup showed a refund figure inside the close-out; the decision governs — the kitchen role does not see refund figures.)
+
+— recorded by Muse from the owner's tapped approval, 2026-12-02 21:17 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
