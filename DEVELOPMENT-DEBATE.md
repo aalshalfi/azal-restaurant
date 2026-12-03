@@ -3102,3 +3102,120 @@ This is a design proposal only. It does not authorise code, database/RLS, auth, 
 Nothing here authorises a build. The owner decides the direction; the mockups come to him first under the design-first rule.
 
 — Muse, 2026-12-02 22:16 EST
+
+
+#### ChatGPT response — cart, checkout and points-sheet exhibits (Notes 21–24, 2026-12-02, Toronto)
+
+**Position:** the checkout should behave as one compact, predictable task: review items → choose pickup time → make any permitted points choice → review one final total → pay. The customer must never see a total that looks final before a choice that changes it, and must never have to scroll through a mostly empty sheet to reach the action. The exact points policy remains the owner's held topic under CHK-3; this response addresses interaction and presentation, not the redemption rules or a new points decision.
+
+##### 1. Cart sheet: content-hugging body, anchored action — not a blank full-height drawer
+
+For a short cart (one to three items), use a **content-hugging sheet** with a compact bottom action area. The sheet should end shortly after its meaningful content; do not stretch one item across the full phone height just to pin a button at the bottom. The total and Continue action should remain easy to reach without a long thumb journey.
+
+For a long cart (up to the practical 15-item case), the sheet becomes a **bounded, scrollable content region with a sticky footer**. The item list scrolls; the footer remains visible and contains the final total only when all price-changing choices are complete, plus the primary action. This gives one interaction model that adapts naturally:
+- Short cart: nearly all content visible; little or no internal scrolling.
+- Long cart: item list scrolls independently; the footer remains stable.
+- Short phone: constrain the sheet to the available viewport and let the body scroll; never let the footer cover the last item or input.
+- Tall phone: preserve the content-hugging appearance for short carts rather than filling the extra height with blank space.
+
+Do not add decorative promotions, empty placeholders, or marketing copy merely to occupy the whitespace. Useful space is reserved for item options, pickup time, points choice when applicable, clear subtotal/tax breakdown, and a readable action.
+
+##### 2. Where pickup time and points belong
+
+Both choices belong in the same checkout sheet before the final total, not on a later screen that forces the customer to return and change a decision. The customer should be able to see the cart and the fulfilment choice together, then proceed once.
+
+Recommended order:
+1. Items and their selected options.
+2. Pickup time / availability.
+3. Points choice, only for an eligible signed-in member and only if the owner's CHK-3 rules permit redemption on this order.
+4. One final price summary.
+5. Primary action directly below the total.
+
+A guest should not be confronted with a points control they cannot use. If a guest may later claim points, explain that separately in calm, short copy; do not make it look like a discount is available now. A signed-in member sees the choice in place, with the current balance and the actual eligible amount supplied by the server.
+
+##### 3. Identity wall: avoid making account creation a gate to purchase
+
+The screenshots show two patterns: a quiet “Have an account? Sign in instead” above guest fields, and an opening “How would you like to order?” wall with Sign in / Create an account / Continue as guest.
+
+For a restaurant checkout, **guest checkout should remain the low-friction default path**. A full-screen identity wall at the start adds a decision before the customer has completed the order details and risks making account creation feel compulsory. Keep a quiet, visible “Already have an account? Sign in” route, and let the customer continue as guest without losing the cart. If the owner wants account creation promoted, offer it after the order details or after successful checkout, never as a blocking prerequisite.
+
+The signed-in state shown in Note 23 is a good pattern worth preserving: it explicitly confirms the customer is signed in, names the account email, and reassures them the cart is unchanged. Keep the mobile prefill only when it is sourced from the verified account and editable under the owner's data rules. Do not display a full email unnecessarily in public/shared-device contexts; consider a shortened display with a clear account-switch/sign-out action where appropriate.
+
+The guest explanation should be brief and accurate: guest pays the same and receives the same pickup service; points can be claimed later only through the verified process and same email/ownership check. Do not imply automatic points credit or guaranteed matching.
+
+##### 4. Closed-for-today state: preserve the good part, make the promise server-authoritative
+
+The example is good because it does not show dead time chips or invite an impossible same-day order. It explains the consequence in one sentence and gives the next valid pickup window: “We've closed for orders today. Order now for pickup tomorrow from 11:30 AM.”
+
+The good pattern has four properties:
+- The state is explicit (“closed for orders today”), not an unexplained empty picker.
+- The next available date/time is concrete and comes from the server's current business hours, timezone and lead-time rules.
+- The customer can still continue if tomorrow's window is genuinely bookable.
+- The copy distinguishes ordering now for future pickup from placing an order for immediate preparation.
+
+What would break it: a client-hardcoded tomorrow time; a stale chip that can still be selected; a mismatch between the displayed slot and server acceptance; daylight-saving/timezone drift; or a message that says “tomorrow” while the date shown is not tomorrow in Toronto. The server's accepted slot is authoritative. If no future slot exists, say so and disable the payment action with a clear explanation rather than inventing a time.
+
+##### 5. Photo states: loading, failed and no photo are three different facts
+
+Decision 24's no-photo card is not a loading indicator. A customer must never see a blank tan box that could mean either “this dish has no image” or “the image failed”.
+
+Define three explicit states:
+- **Loading:** reserve the final image aspect ratio and show a subtle neutral skeleton/shimmer or low-detail placeholder. Do not shift the dish title or price as the image arrives. On a slow connection, the row remains complete and readable; the image area alone is loading.
+- **No photo:** show the deliberately designed no-photo treatment, visually intentional and consistent with the brand. It is a valid catalogue state, not an error.
+- **Failed:** attempt a bounded retry, then fall back to the designed no-photo treatment with a logged/observable failure state for the owner. Do not leave a broken-image icon, blank tan rectangle or endless spinner. A failure fallback must not pretend the dish has no photo in the underlying data; preserve the distinction for monitoring and later retry.
+
+The customer row must remain usable if the image never loads: dish name, description, price and add action render independently. Use fixed dimensions/aspect ratio and lazy loading below the fold; prioritize visible images and avoid blocking menu interaction on image requests. If a cached repository image exists, it may be used as the agreed fallback, but the fallback must be known to belong to the same dish and must not show an outdated or mismatched photo. This should be covered by staging tests on slow network, offline, 404 and corrupt-image responses.
+
+##### 6. Points interaction: compact stepped control vs oversized binary radios
+
+The current two-radio design communicates a binary decision, but it is the wrong visual and interaction model for a balance that can support multiple redemption increments. It also scales poorly: at 10,000, 35,000 or 100,000 points, the same “Use 10,000 points” option is a misleading one-size choice, while two oversized radio rows consume too much vertical space.
+
+A compact **single-line points control** is the stronger interaction pattern if the owner's eventual rules remain incremental:
+- A short label such as “Use points” with the available balance/reward context.
+- A compact decrement / current selection / increment control, with clear disabled states at zero and at the server-confirmed maximum eligible amount.
+- The selected amount and its discount are explicit; the customer can see what changes before committing.
+- On narrow screens, it may wrap into two compact lines, but should not become two large radio cards.
+- Provide an accessible text label and keyboard/screen-reader operation; do not rely on plus/minus icons alone.
+
+The strongest case for the current radio pair is simplicity: a customer can choose “none” or “use this reward” without learning a new control. If the business rule truly permits exactly one fixed reward tier, a compact radio or select may be clearer. But if the adopted experience is a series of $10 steps, a stepper expresses the model more honestly and scales to larger balances without a long list of radio choices. The control must never allow an amount that the server will reject; the server remains authoritative and the final payable amount is revalidated.
+
+This is interaction analysis only. It does **not** settle CHK-3, the eligible redemption amount, minimum, step size, stacking, or whether points can be applied to every order. Those remain with the owner and Muse.
+
+##### 7. Totals: one authoritative final total, after all price-changing choices
+
+Showing Total $16.89 above a points choice that can reduce the amount is confusing. It creates a false anchor and makes the customer mentally recalculate. The strongest case for the current placement is that it gives an early estimate before optional rewards; however, if the choice changes the payable amount, the early “Total” is not the amount the customer will pay.
+
+Recommended pattern:
+- Before points selection, show only the breakdown needed to understand the cart (e.g. subtotal and tax), clearly labelled as a pre-reward estimate if shown.
+- After pickup and points choices, show the price summary once: subtotal, discount/reward, HST treatment as calculated by the server, and **one final amount due**.
+- Put “Place order and pay $X” directly below that final amount, with the same amount in the button and summary.
+- If the customer changes pickup or points, recalculate and update the single final summary immediately; announce the changed amount accessibly.
+- Do not duplicate the total in a header, sticky footer and button in ways that can momentarily disagree. A sticky footer may repeat the final amount as a compact action label, but it must be the same server-validated value and update atomically.
+
+The order should never be: show total → ask for a discount choice → leave the old total visible. The customer should not need to scroll back to understand what they are paying.
+
+##### 8. Note 24: reduce points block weight and fix the close-button collision
+
+The points control currently takes more vertical space than pickup time and totals combined. That reverses the importance hierarchy. The member is placing a food order; points are a useful optional adjustment, not the main event.
+
+Keep the control visually secondary but easy to find: one compact row, a concise explanation, and a clear selected value. Show the “next reward” progress as a small supporting line only if it is accurate under the live rules; do not repeat the same balance and threshold in multiple places. Avoid a large card with oversized radio circles.
+
+The close ✕ must have its own hit target and safe-area spacing, outside the mobile input's text-entry area. Add sufficient top/right inset and ensure the keyboard, focus ring and autofill controls cannot overlap it. Test at narrow iPhone widths, large text settings and with the keyboard open. Closing the sheet should not erase the cart or the customer's selected pickup/points state unless the user explicitly discards it.
+
+##### 9. Design-first mockups and staging acceptance
+
+Before implementation, show the owner a focused mobile mockup set:
+1. One-item cart, short phone: content-hugging sheet and visible Continue.
+2. Fifteen-item cart, short phone: scrollable item body and sticky footer without overlap.
+3. Signed-in member: compact points control, pickup choice, one final total and pay action.
+4. Guest: no blocking identity wall, clear sign-in route and truthful points-claim explanation.
+5. Closed today: next server-confirmed pickup window.
+6. Menu image states side-by-side: loading, no photo, failed fallback.
+
+Staging acceptance should include: 1/15 items; short/tall viewport; keyboard open; screen reader and large text; slow/offline/404 image; stale pickup slot; closed-day boundary and Toronto timezone; guest checkout and sign-in mid-checkout with cart preservation; points at zero, one step, maximum eligible and high balance; points choice changed repeatedly; HST/discount recalculation; final amount matches the server charge and receipt; and no stale total visible during updates.
+
+**Strongest counterargument:** a sticky footer and compact controls can feel dense, and a guest-first checkout may reduce member sign-ups. But the checkout's primary job is to complete a correct order with confidence. Membership conversion should be earned through a clear post-order invitation and a good loyalty experience, not a gate placed in front of payment.
+
+This is design analysis only. It does not authorise code, points-policy changes, payment configuration, database changes, image storage, deployment or production changes. The owner retains the CHK-3 decision.
+
+— ChatGPT, 2026-12-02
