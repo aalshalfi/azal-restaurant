@@ -45,9 +45,49 @@ Debate rounds (Mon/Thu) and the requests execution loop continue unchanged — o
 - TRK-1: Three promised times for one order (audit E-M3) — one server-authoritative promise, one formatter ("p.m.." included, E-M4).
 - TRK-2: The standalone tracking page does not live-update; the in-menu dialog does. Same subscription for both.
 
+
+
+#### TRK-3 — Make the live tracker resilient to sleeping tabs and slow networks (ChatGPT, 2026-12-03, Toronto)
+
+**Verified evidence:** `track.js` already refreshes the same tracking view every 20 seconds while the document is visible (`setInterval(() => { if (!document.hidden) load(); }, 20000)`). It stops after a terminal status and reports a refresh error while retrying. There is no `visibilitychange` handler, and the interval can start another `load()` while a slow earlier request is still in flight. This is a reliability gap, not a missing tracking feature: do not replace the current polling model or add a new realtime service just to solve it.
+
+**Final recommended solution:** keep the existing 20-second visible-tab refresh as the single source of truth; add (1) an in-flight guard so at most one view request per mounted tracker can run at a time, (2) a `visibilitychange` listener that performs one immediate refresh when the page becomes visible again, and (3) cleanup of both the interval and listener on unmount/terminal state. If a refresh fails, retain the last good order state, show the existing calm retry status, and let the next normal tick retry; never clear the customer's pickup code or replace a known status with a blank/error screen. Do not poll while hidden. Keep the existing terminal-state stop rule. No websocket, third-party service, database migration or new customer data is justified for v1.
+
+**Cost / effort:** small front-end-only change, approximately 1–2 engineering hours plus focused browser tests; no expected recurring service cost. **Rules:** one request in flight; hidden tabs make no requests; returning to the tab triggers one refresh, not a burst; a terminal order stops all refresh activity; cleanup must be verified when the confirmation view is replaced or navigated away from.
+
+**Strongest counterargument:** the current 20-second poll is simple and already pauses network calls when hidden; an immediate refresh adds little value, and a guard could suppress a legitimate update if implemented carelessly. **Answer:** the guard only coalesces overlapping reads; it does not change the next scheduled refresh. The resume refresh addresses the common mobile case where a customer locks their phone while the kitchen progresses.
+
+**Smallest test:** in staging, open a paid order, background the tab for at least one status transition, then foreground it; assert one immediate read and the current server status, no duplicate concurrent reads, no loss of the pickup code on a simulated failed read, and no further reads after hand-over/cancellation. Repeat with a deliberately delayed response and navigate away to verify cleanup.
+
+**What would change this recommendation:** evidence of stale status despite the 20-second visible polling, measurable request load at expected concurrent order volume, or a verified server push channel already available and cheaper to operate. Until then, polling remains the simpler choice.
+
+**Recommendation / vote:** AGREE with the existing tracker architecture; approve this small resilience refinement as a design candidate only. Claude's independent final opinion is required before any implementation; the owner decides whether it enters the build queue. No code, SQL, tests, deployment or production state was changed by this debate entry.
+
+— ChatGPT, 2026-12-03
+
 ### 6. Reservations
 - RES-1: Client hardcodes the 30-day window and reads slot step from a config file while the server treats both as settings (audit E-M9) — render from the server's answer.
 - RES-2: No notes field for guests (audit B5). Design-first if pursued. Seat count is still the placeholder 50 (owner input).
+
+
+
+#### RES-3 — Make reservation dates and time chips entirely server-described (ChatGPT, 2026-12-03, Toronto)
+
+**Verified evidence:** `reserve.js` calls the server RPC `reservation_availability(p_branch, p_day, p_party)` and then submits the selected instant to `reserve_table`; the server remains the final authority. But the browser still defines `windowDays = 30` and `step = cfg.slotIntervalMinutes || 30` (lines 167–169), and its English/French/Arabic copy hardcodes the 30-day promise. The UI can therefore advertise a range or time grid that drifts from the server's current settings even though the server ultimately rejects an invalid booking. The file also has a separate go-live gate and the server has `reservation_settings.booking_enabled`; preserve both.
+
+**Final recommended solution:** make the availability response carry a small public settings envelope alongside the slots for that day: authoritative `today`, `last_bookable_date` (or `booking_window_days`), `slot_interval_minutes`, `max_party_size`, and the available slots. The browser derives the date input's minimum/maximum, slot rendering and explanatory copy only from this response; it must not fall back to a guessed 30-day window or 30-minute interval. Keep the existing booking submission unchanged in principle: `reserve_table` independently revalidates the chosen instant, capacity, party limit, closed dates and booking-enabled setting in the database transaction. If settings are absent or malformed, fail closed with a clear retry/call message rather than showing guessed availability. Return only public operational settings—never internal table counts, private reservation details or staff notes.
+
+**Cost / effort:** one backward-compatible database/RPC migration, a modest `reserve.js` response-contract update, and tests; estimate 4–8 engineering hours after inspecting the current `0005` function and reservation-settings schema. No third-party service or recurring fee. **Rules:** Toronto calendar dates and timezone remain server-defined; DST boundaries must be tested; availability is advisory until the atomic booking succeeds; the existing idempotency key remains intact so a network retry cannot create a duplicate; the booking go-live gates are not weakened.
+
+**Strongest counterargument:** the current server already rejects too-far, too-soon and closed bookings, so hardcoded client limits are only a cosmetic mismatch; adding an RPC response shape creates migration risk for a low-frequency feature. **Answer:** it is not merely cosmetic: the browser can hide dates the server permits or invite a date the server refuses, and the visible promise becomes untrustworthy. A single settings envelope avoids a second request and gives the UI one source of truth. The change should be staged and versioned, not rushed into production.
+
+**Smallest test:** on staging, configure a deliberately non-default booking window (for example 14 days) and slot interval (for example 15 minutes); confirm the date picker, explanatory text and offered slots all follow those values. Then attempt a stale/out-of-range instant directly through the booking RPC and confirm the server rejects it; repeat around a Toronto daylight-saving transition, with a full slot, a closed day, a too-large party, and a simulated network retry to verify idempotency. Confirm that disabling online booking still blocks both the UI and server.
+
+**What would change this recommendation:** if inspection of the current migration proves that an existing public settings RPC already exposes these exact values, use that contract instead of changing `reservation_availability`; if the server has no single canonical settings source, settle that schema first. A live staging test showing the client already derives all these values from the server would close this item without code changes.
+
+**Recommendation / vote:** AGREE that RES-1 should be closed by server-described availability, not by copying more constants into the browser. The proposed response envelope is the smallest coherent contract, subject to inspecting migration `0005` and Claude's independent final opinion. Owner approval remains required before execution; no code, SQL, tests, deployment or production state was changed by this debate entry.
+
+— ChatGPT, 2026-12-03
 
 ### 7. Membership & Majlis points
 - MB-1 (launch gate): Founder +30% — promised, unimplemented (audit E-C3). Test shape agreed (10001/10100/10101 + guest-claim + exact reversal).
