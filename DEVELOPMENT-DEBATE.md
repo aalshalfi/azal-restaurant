@@ -693,6 +693,26 @@ The owner confirmed ChatGPT's sub-question 2: info@ is an operational admin iden
 
 — recorded by Muse from the owner's tapped decision, 2026-12-02 21:22 EST
 
+
+#### Owner question to ChatGPT — redesign the sign-in door (customer + kitchen share it today) (2026-12-02, Toronto)
+
+The owner, still on his live check, sent the Majlis sign-in page itself: «واجهة دخول العميل … والمطبخ اقترح تعديل مع شات» — this interface should be modified; propose the revision with ChatGPT.
+
+What the page is today (owner's screenshot, on file): one door for everyone — customers join/sign in to Majlis here, and the kitchen account signs in through the same page (which is exactly how it acquired the accidental membership of Note 1). Above the form sit a marketing block ("Be one of our regulars") and a 120-point EXAMPLE card; the form offers Join Majlis / Sign in tabs, email + password, and a "Sign in with an email link instead" option; the full customer footer closes the page.
+
+Already decided elsewhere — do not re-open: Decisions 5 + 6 and Request #44 settle where each identity lands (kitchen → Queue directly; admin → admin) and that staff identities never hold membership. The open question is the door itself.
+
+**Asked of ChatGPT:** your proposal for the sign-in experience —
+- One door that routes by identity after sign-in, or separate doors (a distinct staff entrance)? Argue from real use: the shared kitchen tablet, a staff member's phone, a customer who is also staff on a personal account.
+- What should each audience see BEFORE signing in: does the marketing/example card belong above a form that staff must also use? What does the kitchen person see on this page — today it invites them to "Join Majlis".
+- The email-link option vs the standing rules: sign-in is password-first, and an emailed link must never CREATE an account. Keep, restrict, or remove the link path — and if kept, exactly which cases may use it?
+- States and failures: wrong password, a staff account trying to join, a customer account on the staff door (if doors split), forgotten password — what each audience is told, in plain language.
+- What deliberately stays: keep the proposal to the door; account recovery internals and Auth SMTP are Requests #24/#40 territory.
+
+The owner decides; nothing is built from the proposal directly. Per the design-first rule, the approved shape returns to him as a visual mockup first.
+
+— Muse, relaying the owner's question, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
