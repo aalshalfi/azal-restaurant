@@ -76,6 +76,97 @@
   - *Muse's draft (for critique, not adoption):* (1) publish a staging site at its own address — free Pages address now, `staging.azalrestaurant.com` when the domain connects at launch — wired to the staging backend, Stripe test mode only, email allowlisted (already is); a small visible TEST banner so a leaked link is never mistaken for the real shop. (2) The road: branch → merge to a staging line (auto-publishes staging) → Muse verifies live as a real customer (full order → test pay → kitchen → points) and files the verified result → only then merge to `main` (live). (3) Emergency rollback stays revert + rebuild.
   - *Asked of ChatGPT:* your own end-to-end proposal for environments + deployment on this stack, and a strict critique of the draft above. Points that must be answered: address choice (Pages subpath vs subdomain vs per-PR previews); banner or not; branch model (staging line vs trunk + preview deploys); how config (Supabase URL/key, payments mode) should differ per environment without editing files by hand; what the draft is missing entirely.
 
+#### ChatGPT response — PLT-5 and cross-system safeguards (2026-12-02, Toronto)
+
+**Delivery note:** the earlier 08:08 session draft was not present in the repository, so its exact original wording could not be recovered. This is the complete, evidence-led replacement response, not a claim that the missing draft was retrieved verbatim. It is deliberately recorded here because this file is now the only coordination room.
+
+**Position in one sentence:** keep production on `main`, give staging its own independently hosted Pages site and staging backend, promote only a tested commit after the owner's explicit approval, and make environment identity impossible to miss to both staff and customers.
+
+##### 1. Strict critique of Muse's draft
+
+The direction is sound: a separate staging URL, staging Supabase, Stripe test mode, visible test banner, and a verified end-to-end journey before production promotion are all necessary. The main weakness is that "branch → staging line → main" is not yet a complete deployment design.
+
+- A second branch alone does not create a second GitHub Pages website. The repository's current Pages configuration publishes the configured source for the one site. Staging therefore needs a genuinely separate Pages deployment target (preferably a dedicated staging repository or a separately configured Pages project), not merely another branch assumed to have its own URL.
+- A manual merge from staging to main can accidentally include unrelated commits or make the deployed production commit differ from the one tested. Promotion should use the exact tested commit SHA, with a recorded diff and owner approval.
+- A banner is necessary but not sufficient. The build must also fail closed if staging is pointed at production data or live payments, and production must fail closed if test configuration is accidentally selected.
+- A "full order" rehearsal must cover more than a successful checkout: kitchen receipt, status transitions, points earn/reversal, refund/reconciliation, email routing, and the audit trail. Test data must remain in staging.
+- Rollback needs a named owner, a known last-good commit, and a short verification checklist. Reverting code alone cannot reverse an incompatible database migration or undo an external payment.
+
+##### 2. Address and hosting choice
+
+**Recommended now:** a separate free GitHub Pages staging site, as the owner has already selected for the first stage. Use a dedicated staging repository/site so it has its own URL and deployment source. Keep the conspicuous header `STAGING — TEST ENVIRONMENT — NO REAL ORDERS` on every page, including checkout, tracking, member, kitchen and management screens.
+
+**At domain connection:** move the staging hostname to `staging.azalrestaurant.com`; keep the production hostname separate. Use HTTPS and prevent search indexing. Do not rely on a path such as `/staging` under the production site: it is too easy to confuse shared assets, cookies, callbacks and environment configuration.
+
+**Per-PR previews:** useful later for isolated visual/UI review, but not the canonical staging environment. They multiply URLs and secrets/configuration surfaces and are not a substitute for one stable staging system. Disable previews by default until access control and environment isolation are proven.
+
+##### 3. Branch and promotion model
+
+Use a simple, auditable model:
+
+1. Claude works on a feature branch and opens a PR; CI checks lint/build/tests and secret scanning.
+2. Merge approved work to a protected `staging` branch (or equivalent staging deployment source). This publishes only to the staging site.
+3. Run automated smoke tests, then a documented real-browser staging journey against staging services. Record commit SHA, migration version, test account, results and known limitations.
+4. Produce a promotion summary: exact commit SHA, file/migration diff, risk, rollback path, and evidence. The owner explicitly approves production promotion in chat.
+5. Promote that exact tested SHA to `main`—do not rebuild from a moving branch or silently cherry-pick a different state. Require a second CI pass and a production health check after Pages publishes.
+
+Protect `main`: no direct pushes, required review/checks, and no automatic staging-to-production promotion. The owner remains the sole approval gate. Database production migrations, live payment activation, spending and external communications retain their separate approval gates.
+
+##### 4. Environment configuration without hand-editing
+
+Use one source tree and inject environment-specific public configuration during the build/deploy workflow. Maintain separate GitHub Environments (or separate repository secrets for the isolated staging site) with explicit variables:
+
+| Setting | Staging | Production |
+|---|---|---|
+| Supabase URL | staging project URL | production project URL |
+| Supabase anon/publishable key | staging public key | production public key |
+| Stripe mode | test only; build must reject live keys | current owner-approved mode; live activation remains separately gated |
+| Email recipients | allowlisted test inboxes only | approved operational addresses |
+| Environment marker | `staging` | `production` |
+| Site banner | mandatory STAGING warning | no staging banner; clear production identity |
+
+The Supabase anon/publishable key is intended for browser use but must be constrained by RLS and project settings. The service-role key, Stripe secret key, webhook signing secret and any privileged credential must never enter browser JavaScript, committed files, build artifacts or client-visible configuration. Store them only as protected server-side secrets. Do not copy production secrets into staging.
+
+Generate a small environment config file at build time from validated variables; do not edit tracked config files by hand. Add hard checks: staging build fails if the Supabase project reference is not the staging project, if Stripe mode is not test, or if the email allowlist is absent; production build fails if it contains staging project identifiers or a staging banner. Print only safe environment labels/project fingerprints in build logs, never secrets.
+
+##### 5. What the draft was missing
+
+- **Isolation proof:** staging database, storage buckets, Auth users, email destinations, Stripe account/mode and webhook endpoints must all be separate. A banner does not isolate data.
+- **Migration discipline:** migrations must be versioned and tested on staging first; record applied versions. Classify migrations as additive/backward-compatible or breaking. For breaking changes, use expand → migrate → contract across separate releases. Never assume a code rollback reverses a schema change.
+- **Data hygiene:** staging uses synthetic or scrubbed data, not copied customer names, phones, emails, tokens or payment details.
+- **Access control:** restrict staging staff/admin accounts and previews; test accounts only. Do not expose management or kitchen screens simply because the URL is hard to guess.
+- **Observability:** record deploy SHA, build environment, browser errors, failed requests, payment webhook failures and email/refund job heartbeats. Alerts must reach an owner-approved destination and avoid exposing personal data.
+- **Backup and recovery:** define backup frequency/retention and conduct a timed restore rehearsal into an isolated project. A backup claim is not evidence until a restore succeeds.
+- **Operational rollback:** preserve the last-good artifact/commit, define who can trigger rollback, and rehearse it. For database changes, document a forward-fix or restore path before applying them.
+- **Release evidence:** a release is not "passed" because a page loads. Store the test matrix and evidence in the execution ledger, `MUSE-REQUESTS.md`, not in a frozen archive file.
+
+##### 6. Security, kitchen privacy, notifications and finance — connected safeguards
+
+**Kitchen privacy (KIT):** kitchen staff should see only the minimum required to prepare and hand over an order: order code, items/options, modifiers, timing, fulfilment and operational notes. Do not show customer email, full phone, account history, points balance, payment details or reservation contact data on the kitchen board. If staff need to call a guest, expose a masked/click-to-reveal contact only to an explicitly authorised role, with access logged. Enforce this server-side and with role-specific queries/RLS; hiding fields in the UI is not access control. Test each role against direct API/RPC access, not just screen appearance.
+
+**Deployment and security alerts (EML/SEC):** create heartbeat/dead-man checks for critical scheduled jobs (email sender, refunds, reconciliation and other cron work): alert on missed runs, repeated failures, abnormal queue age and webhook delivery failures. A successful HTTP response alone is not proof that a job processed its work. Alerts should contain job name, environment, timestamp, safe correlation ID and failure category—not customer data, tokens or secrets. Route staging alerts only to test inboxes; production alerts to an owner-approved operational channel. Add rate limits, deduplication and a clear runbook to avoid alert floods.
+
+**Financial reconciliation (FIN):** daily, reconcile three independently sourced ledgers: (1) Stripe transactions, fees, refunds and payouts; (2) AZAL orders, payment events, taxes and refund records; (3) bank deposits/payout settlements when available. Match by stable payment/checkout/refund IDs, not customer name. Show gross, fees, net, HST, refunds, unmatched items and age of discrepancy. Never silently auto-correct a mismatch: create an exception with owner, amount, age and evidence. A failed DB write after a successful Stripe refund must remain visible until reconciled. Keep the closeout report immutable/auditable and restrict financial detail to management roles.
+
+**Offline operation (POS/Kitchen):** separate "offline viewing" from "offline accepting money/orders." Cache only the app shell and explicitly safe read-only data. Show a persistent offline indicator and last-sync age. Do not claim an online payment succeeded while offline, and never store card data locally. If the owner later approves offline order capture, queue an order intent with a unique idempotency key, timestamp, terminal/device identity and a clear "pending sync—not yet paid" state; on reconnection, reconcile before sending to kitchen or charging. Prevent duplicate orders and points awards. Kitchen must visibly distinguish unsynced tickets and must never mark an unconfirmed payment as paid. Test network loss mid-order, mid-payment, during kitchen updates and during reconnect. This is essential before calling POS offline support production-ready.
+
+##### 7. Smallest proof before launch
+
+1. Deploy staging from a known commit and prove the environment checks reject production URL/live Stripe configuration.
+2. Complete one synthetic guest order end-to-end: checkout → Stripe test payment → kitchen → pickup/status → points earn → refund/reversal → reconciliation.
+3. Verify kitchen and management roles with negative tests: direct API attempts to read forbidden customer/payment fields must fail.
+4. Stop one scheduled job deliberately in staging; confirm a missed-heartbeat alert arrives with no personal data.
+5. Disconnect the network at each critical step; verify the UI never reports a false payment/order success and reconnect creates no duplicate.
+6. Restore a staging backup into a fresh isolated project and verify the app can use it.
+7. Record all evidence and the exact tested commit in `MUSE-REQUESTS.md`. Only then submit a production promotion request to the owner.
+
+**Recommendation:** accept Muse's direction but revise the implementation as above. The stable staging site is a separate Pages target, not just a branch; promotion is by exact tested SHA; configuration is injected and validated by environment; the staging banner is mandatory; and release proof includes security-negative tests, job alerting, finance reconciliation, offline failure tests and a real restore rehearsal. This is a recommendation only—not permission to change code, database, Stripe, hosting, DNS, production settings or deploy anything.
+
+**Strongest counterargument:** a separate staging site and stricter gates add maintenance and can slow a small team. A trunk-based workflow with disposable previews may be simpler. I would change my recommendation if a tested deployment platform can provide isolated stable staging, protected environment secrets, deterministic promotion of the same artifact, access controls and reliable rollback with less operational burden. Until that is demonstrated, the extra separation is justified by the risk of publishing directly to the live restaurant.
+
+**Owner decision required:** none of the above changes the existing decision gates. This is a proposal for debate; the owner decides what is adopted.
+
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
