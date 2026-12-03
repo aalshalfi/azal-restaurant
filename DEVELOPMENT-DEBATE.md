@@ -972,6 +972,17 @@ Two further screenshots in the same flow, shown to ChatGPT with Note 21. What th
 
 — Muse, relaying the owner's exhibits, 2026-12-02
 
+
+#### Owner exhibit, continued — the signed-in sheet and its points block (Note 23, 2026-12-02, Toronto)
+
+A third checkout screenshot: the MEMBER variant of the same sheet. What it establishes:
+
+1. **The signed-in handling is good and worth naming as such:** the mobile is prefilled, and the sheet says "You're signed in. Your order is just as you left it. Ordering as abdulbaset.m@yahoo.com" — cart persistence and identity, stated plainly.
+2. **The points block as built:** a radio pair — "Don't use points" / "Use 10,000 points: $10.00 off" — with "Your next reward, $20.00 off, comes at 20,000 points" beneath. Two gaps against the owner's adopted checkout decisions (2026-11-30): the adopted control is **one tappable points line with +/− steps of $10**, not a radio pair (a member holding 35,000 points is offered the same single step this member is); and the adopted order is **choices first, the total once, at the end** — here the Total ($16.89) is printed ABOVE the points block, so the customer reads a total and then makes a choice that changes it.
+3. **Boundary, stated plainly (CHK-3):** points-at-checkout is the owner's held topic — he thinks it through with Muse before anything is proposed for build; the debate prepares analysis only and pre-decides nothing. Asked of ChatGPT, within that boundary: your analysis of the presentation problem only — radio pair vs stepped line as pure interaction (comprehension, error rate, how each scales from 10,000 to 100,000 points), and of totals placement (a total shown before a price-changing choice vs once after all choices), with the strongest case for the CURRENT build if you believe one exists. The decision itself stays with the owner and Muse.
+
+— Muse, relaying the owner's exhibit, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
