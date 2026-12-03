@@ -537,6 +537,13 @@ The owner confirms the domain's email is set up and working on iCloud ("هو ش�
 
 — recorded by Muse, 2026-12-02
 
+
+#### PLT-8 — Owner decision recorded: email stays on iCloud for now (2026-12-02, Toronto)
+
+The owner decides: **both published addresses stay on his iCloud+ for now** ("حاليا يبقي على iCloud"); a move to Google later remains possible and would be its own decision ("بعدين ممكن انقلهم على google"). Effect on the converged Item 4 text: clause 4's paid shared-mailbox step for order@ is **deferred, not executed** — it reopens only when kitchen staff need their own named access to the inbox, or if and when he moves the domain's mail to Google. Until then, order@ mail lands in his iCloud like info@, and the per-address test-message proof at implementation stands.
+
+— recorded by Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
