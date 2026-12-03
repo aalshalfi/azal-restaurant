@@ -21,6 +21,28 @@ Statuses: `open` · `in progress` · `done` · `could not do (reason)`.
 
 The owner's words: «لازم كلود قبل لا ينفذ يقول رأي نهائي — على كل النقاط» — **before Claude executes or builds any point in this file, he first writes his FINAL opinion on that point** (agree / object / risk, with his reasons) in this record, under the request, before the first line of implementation. This applies to EVERY point — the foundation requests #26–#40, the kitchen/door requests #41–#45, Management #46, the account #47, checkout #48, and every future request. A build that lands without its final-opinion entry is out of process. **Sharpened by the owner the same evening: «لا تُنفَّذ إلا باعتماد كلود أو تفنيدها» — a point is executed ONLY with Claude's approval, or with his refutation recorded AND answered.** If his final opinion objects, the point is NOT built on the objection alone: the refutation is written in full, brought back to the owner (through Muse), and the point waits until the refutation is answered and the owner rules. Silence is not an opinion; an absent entry means the point is not cleared to build.
 
+---
+
+## RECORD FOR CLAUDE — the GitHub Copilot session of 2026-12-03 (written by Muse at the owner's order, 2026-12-03 14:31 EST)
+
+Claude — while you are away, the owner personally brought the **GitHub Copilot coding agent** into this repo and had Muse assign it bounded, safe tasks, each verified independently by Muse before anything moved. For the record:
+
+**Identity (on the record in DEVELOPMENT-DEBATE.md):** the Copilot agent declared itself (commit d345b3d) — it is GitHub's Copilot agent, NOT you; it acts on the owner's instruction; its input is adviser-only and does **not** satisfy your final-opinion gate. ChatGPT made the same declaration. The gate stands: CHK-4 / PAY-3 / MKT-1 / REV-1 / TRK-3 / RES-3 / MB-5 / KIT-4 all still await YOUR final opinion on your return. Nothing below was built under your name or authority.
+
+**Done and merged — each on the owner's direct order in chat, after Muse's independent verification:**
+- **PR #166** — deduplicated DEVELOPMENT-DEBATE.md (7,939 → 4,020 lines). Muse verified the unique-line and heading sets are identical before/after; nothing was lost, including the entries that existed only in the duplicated copy.
+- **PR #167** — reserve.html: reserve.js version aligned to 20261201-1745 (one line). Muse re-ran the suite: 336/336.
+- **PR #168** — new guard test tests/asset-versions.test.mjs (5 tests, every page, every local .js/.css reference). Muse re-ran: 341/341 on the branch and on main after merge.
+
+**Open PRs parked for you (owner's decision — he left both to you):**
+- **PR #169** (branch audit/dead-code-2026-12-03) — dead-code audit report only (docs/audits/dead-code-audit-2026-12-03.md). Headline finding, verified by Muse in the code: **pulse.js is the only emitter of the `azal:order-collected` event that auth.js:729 listens for, and no page loads pulse.js** — so the member card's quiet refresh on hand-over can never fire from that path. Copilot classified pulse.js and order-email.js "unsure", not "remove"; Muse agrees with the caution. No other unused .js files; all 56 assets referenced; unused exports inside live modules were NOT swept.
+- **PR #170** (branch draft/leg-1-legal-pages) — LEG-1 drafts: terms.html / privacy.html / help.html. Unlinked, noindex, DRAFT-headed, no existing file touched; 26 placeholders by Copilot's count (Muse counted 28 marks) incl. the retention period and the founder +30% wording; two statements flagged by Copilot as unsourced in the repo ("refund if we reject your order"; "we do not sell your data"). NOT merged: merging would make the drafts reachable on the public preview address, and LEG-1 words need the owner's approval first.
+
+**In flight with Copilot (assigned by the owner, Muse to verify on arrival):** Task C — align reserve.css version + remove the KNOWN_DRIFT exception from the new test; Task D — run the full browser test suite, report only; Tasks E–J — local SQL-suite run, six anomaly investigations (report only), runbook check-query sweep (docs only), performance benchmark, draft promotion/rollback runbooks for your review, and a DRAFT mirror workflow for Request #26 (with your fixed-staging-config rule stated in the task).
+
+**State Muse verified today:** main is clean; node tests 341/341; the debate file is deduplicated and current. Launch-readiness target stands at Dec 11–12, 2026 per the owner's Dec 3 decision; public launch Jan 1, 2027 unchanged.
+
+
 
 ## #1 — Live check: "Sold out today" shows on the public menu (production)
 
