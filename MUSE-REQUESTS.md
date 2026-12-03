@@ -1061,7 +1061,9 @@ Read this first on return; everything below is decided, verified or owner-cleare
 7. **Final opinions owed in DEVELOPMENT-DEBATE.md (your gate applies before any build):** CHK-4 (payment-failure recovery, proposed as a #48 acceptance addition), PAY-3 (first-live-week watch), MKT-1 (offers tool — Muse and ChatGPT converged: percentage-off on named dishes, site-only v1, mockups first; your opinion precedes the mockup decision going to the owner).
 8. **Your desk, unchanged:** PR #161 review; #7 anomalies; staging order 131214 cancel; the 3 exhausted refund rows' reconciliation; redeploy staging stripe-refund from main (post-#160); #18 Part D closes via #41's on-tablet sound acceptance.
 
-Owner-side items still open (not yours): Stripe LIVE activation (owner, in progress on his phone), personal-data retention period, refund threshold, tracking-link expiry (your 30-day proposal), Jan 1 launch scope. Sufra (AI-1) and MKT-1 are study/design tracks — nothing to build.
+9. **Tracking-link expiry — OWNER DECIDED 2026-12-03: the link expires 30 days after hand-over** (your proposal, adopted). Build with the tracking work; your final opinion per the gate.
+
+Owner-side items still open (not yours): Stripe LIVE activation (owner, in progress on his phone), personal-data retention period, refund threshold, Jan 1 launch scope. (Tracking-link expiry is DECIDED 2026-12-03: 30 days after hand-over — see item 9.) Sufra (AI-1) and MKT-1 are study/design tracks — nothing to build.
 
 ## #26 — R1: Staging branch + automation-only publishing mirror (2026-12-02)
 
