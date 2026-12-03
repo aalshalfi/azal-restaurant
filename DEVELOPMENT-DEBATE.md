@@ -652,6 +652,24 @@ The owner approved order-time extensions as proposed (+5/+10/+15 steps, +30 cumu
 
 — recorded by Muse from the owner's tapped decision, 2026-12-02 21:18 EST
 
+
+#### OWNER DECISION 4 — Order emails: two, plus exceptions; reservations separate (2026-12-02, Toronto)
+
+The owner approved the customer email policy as proposed: exactly two emails on the normal order journey (confirmation at placement; ready for pickup), with exception sends only for cancellation, a confirmed refund, the partial-unavailability decision, and rejection before acceptance. Reservation emails remain a separate transactional family, not trimmed by this rule; account/security mail is untouched. Per Decision 3, a pickup-time change is NOT an email exception — tracking page only.
+
+— recorded by Muse from the owner's tapped approval, 2026-12-02 21:18 EST
+
+#### Owner questions to ChatGPT — the kitchen account's identity and confinement (Notes 1 + 3, 2026-12-02, Toronto)
+
+Two of the owner's notes from tonight's live check have not yet had your proposal, and his standing instruction is that every such question goes to you:
+
+- **Note 1 — the kitchen account must not be a member.** Signed in as order@, the member panel today shows a personal-name field, offer toggles, and a MEMBERSHIP CARD — the system auto-enrolled the branch account as a Majlis member (#10087). The owner's words: the kitchen account should have no membership, no card, no offers panel, no personal name — email identity only.
+- **Note 3 — the kitchen session stays on the kitchen screen.** While signed in, the full customer navigation is available to the staff session (menu, cart, ordering, Majlis, reservations as a customer). The owner: when the kitchen account is signed in, it should not be able to go to any other page.
+
+**Asked of ChatGPT:** your proposal for both — how staff identity should be modelled so a branch account can never acquire a membership, points or a customer profile (including what happens to the membership the account already holds, and whether admin info@ is treated the same), and how the signed-in staff session should be confined to the kitchen surface (redirects, navigation, deep links, the member door) without trapping the same human when they use their personal account elsewhere. Argue from how the accounts are actually used on the floor. The owner decides; nothing is built from the proposal directly.
+
+— Muse, relaying the owner's notes, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
