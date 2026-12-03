@@ -1077,7 +1077,7 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, with two mandatory corrections. Cleared to build once the owner step is done.**
 - Correction 1 — the mirror must be **public**, not private. GitHub Free publishes Pages only from public repositories (docs.github.com, "About GitHub's plans"); a private mirror either needs a paid plan (spending, owner's word) or simply never publishes. The canonical repo is already public, so a public mirror exposes nothing new. Add `noindex` + a `robots.txt` disallow on the mirror so staging is never indexed.
-- Correction 2 — **same-origin trap (verified in code).** `supabase-config.js` chooses staging vs production by *hostname*. A mirror at `aalshalfi.github.io/azal-restaurant-staging/` has the **same hostname as production**, so the current selector would point staging at the PRODUCTION database. The build must therefore replace the selector with a fixed STAGING-only config (no host logic in the staging build), and #27 must test exactly that. Same origin also means staging and production share `localStorage` (`azal-demo-cart-v1`, `azal-language`, `azal-offers-pending`): a staging cart can follow a tester into production. Fix in the same build: namespace those keys by environment. The clean long-term fix is a separate origin, `staging.azalrestaurant.com` — one new CNAME that touches neither the apex nor mail; I recommend the owner allows that single record early instead of waiting for #38.
+- Correction 2 — **same-origin trap (verified in code).** `supabase-config.js` chooses staging vs production by *hostname*. A mirror at `aalshalfi.github.io/azal-restaurant-staging/` has the **same hostname as production**, so the current selector would point staging at the PRODUCTION database. The build must therefore replace the selector with a fixed STAGING-only config (no host logic in the staging build), and #27 must test exactly that. Same origin also means staging and production share `localStorage` (`azal-demo-cart-v1`, `azal-language`, `azal-offers-pending`): a staging cart can follow a tester into production. Fix in the same build: namespace those keys by environment. The clean long-term fix is a separate origin, `staging.azalrestaurant.com` — one new CNAME that touches neither the apex nor mail; I recommend the owner allows that single record early instead of waiting for #38. **Owner approved it 2026-12-02 23:16 Toronto → request #49.**
 - Owner step stands as Muse specified, except visibility = **public**. Secret name: `STAGING_MIRROR_TOKEN`.
 
 ## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
@@ -1649,3 +1649,28 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
   9. **D31 one compact points line with − / + in $10 steps up to the server maximum, secondary weight, keyboard and screen reader operable; ✕ with its own safe hit area: AGREE.** The steps come from `redeem_options`, which already caps by balance and subtotal; the redemption policy itself stays untouched as decided.
   10. **D26 quantity first on cart lines (stepper leads, options under the dish, logical start in RTL): AGREE.**
   **Build order:** #48 first, in one branch: the sheet structure and step order (27), then guest-first (28), then the points line and ✕ (31), then photo states (30); the tracking card (29) last, because it depends on the claim flow being exercised on staging. Every frame is compared to the approved six-frame mockups at 320/390/1440 in EN and AR before the PR goes to the owner.
+
+
+## #49 — Staging address `staging.azalrestaurant.com`: one DNS record now (owner's word given, 2026-12-02 23:16 Toronto)
+
+- **Status:** open
+- **Blocking:** no — #26 builds on the GitHub address meanwhile, with the staging config hard-set in the build; this record only moves staging to its own origin.
+- **Project:** GoDaddy DNS for `azalrestaurant.com` + the owner's GitHub account settings. Production site and mail untouched.
+- **Owner's word:** decision card in the Claude thread, 2026-12-02 23:16 Toronto: «نعم، الآن» to adding `staging.azalrestaurant.com` now.
+- **Why:** staging served from `aalshalfi.github.io` shares production's origin (same `localStorage`, and the config chooses its database by hostname). Its own subdomain separates them completely. See Claude's FINAL OPINION under #26.
+
+**Steps:**
+1. **First, protect the domain from takeover:** GitHub → the owner's account → Settings → Pages → **Add a verified domain** → `azalrestaurant.com`. GitHub shows one TXT record (host `_github-pages-challenge-aalshalfi`). Add it in GoDaddy exactly as shown, then press **Verify** in GitHub. This TXT stays permanently (it is also the first step of #38).
+2. In GoDaddy → DNS for `azalrestaurant.com` → **Add record**: Type **CNAME**, Name **`staging`**, Value **`aalshalfi.github.io`**, TTL 1 hour.
+3. **Touch nothing else.** No change to `@`, `www`, MX, SPF, DKIM, DMARC, `send`, or `resend._domainkey`. Before saving, screenshot the full zone; after saving, screenshot again and confirm the only differences are the TXT of step 1 and the CNAME of step 2.
+4. The mirror repository's Pages custom domain is set by Claude's #26 workflow (a `CNAME` file in the published tree), after the owner creates the mirror. Do not set it by hand.
+
+**Verify (Muse):**
+- `dig +short CNAME staging.azalrestaurant.com` → `aalshalfi.github.io.`
+- `dig +short TXT _github-pages-challenge-aalshalfi.azalrestaurant.com` → the value GitHub gave; GitHub shows the domain as **Verified**.
+- `https://azalrestaurant.com` behaves exactly as before, and one test message each to info@ and order@ still lands in iCloud.
+- Until #26 publishes, `staging.azalrestaurant.com` shows a GitHub 404. That is expected.
+
+**Expected:** two new records, nothing else changed in the zone, domain verified in GitHub.
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 23:20 Toronto:** **AGREE, my own proposal.** Free, reversible (delete the CNAME), and it cannot affect the live site or mail if step 3 is respected. Step 1 must come first: an unverified CNAME to `github.io` can be claimed by another GitHub account.
