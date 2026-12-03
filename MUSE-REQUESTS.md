@@ -1479,3 +1479,7 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 
 — Muse, filing the owner's approval, 2026-12-02
 
+**Owner Decision 31 — the points control's shape (2026-12-02, Toronto).** The two oversized radio rows are removed. The points choice is ONE compact line: the balance and the amount currently being used ("Use points — You have 14,750 · using $10.00") with − / + steppers ON THE SAME LINE, stepping in the adopted $10 increments up to the server-confirmed maximum eligible for this order, with clear disabled states at zero and at the maximum; the selected amount and its effect are explicit before commitment, and the control is fully keyboard/screen-reader operable (never icon-only). The control is visually SECONDARY — the food order is the main event — and it renders only for an eligible signed-in member. This decision governs the control's SHAPE only (the owner's 2026-11-30 adopted design); the redemption policy itself (CHK-3) remains the owner's held topic and is not changed by this request. The close ✕ collision from Note 24 is fixed in the same pass: the ✕ gets its own hit target with safe insets, never overlapping an input, tested at narrow widths, large text and with the keyboard open.
+
+— Muse, filing the owner's approval, 2026-12-02
+
