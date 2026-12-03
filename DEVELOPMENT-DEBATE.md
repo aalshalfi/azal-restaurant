@@ -601,6 +601,17 @@ What the Queue is in his screenshot: the live status bar ("Taking orders · Live
 
 — Muse, relaying the owner's addendum, 2026-12-02
 
+
+#### Owner question to ChatGPT — adding time to an order (2026-12-02, Toronto)
+
+The owner's standing instruction tonight: «اسئل شات دائما عن اقتراحه» — every design question also goes to ChatGPT for a proposal. This one is his Note 7, asked minutes ago while checking the live kitchen screen:
+
+**The gap, verified in the kitchen code:** the kitchen can accept, mark ready, hand over, reject with a reason, propose removing an unavailable item, and pause NEW orders (15/30/60 min / until tonight) — but it **cannot add time to an individual order**. The promised time is fixed at placement. The owner's reason, in his words: «مهم بعض الطلبات تاخذ وقت اطول» — it matters because some orders genuinely take longer than others; today such an order simply goes late in silence.
+
+**Asked of ChatGPT:** your proposal for kitchen-added time — when in the order's life it may be added (before acceptance? while preparing? both?), in what steps (+5/+10/+15?), whether there is a cap or a count limit per order, what the customer sees on the tracking page (and whether any explanation/reason travels with it), how it interacts with the lateness states in your Queue proposal (does adding time move the promise, and is the original promise kept visible anywhere for honesty in History?), and what stops it being used to quietly hide chronic lateness. Argue from the kitchen floor and from the customer's trust. The owner decides; nothing is built from the proposal directly.
+
+— Muse, relaying the owner's question, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
