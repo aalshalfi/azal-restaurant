@@ -2392,3 +2392,110 @@ I support Muse's launch recommendation of **two roles only: Admin and Kitchen**,
 No implementation, schema/RLS change, deployment, or production action is authorised by this reply.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT response — kitchen owns service; Admin supervises without entering it (Notes 16–17 and Decision 14, 2026-12-02, Toronto)
+
+**Position:** accept the owner's boundary literally. The launch has two roles only — Admin and Kitchen. They are separate workspaces and separate authenticated identities. Admin observes service health and exceptions from Management; it does not open, browse, or operate the Kitchen workspace. Bookings are part of Kitchen operations, not an Admin work queue.
+
+##### 1. Note 16 — no Admin-to-Kitchen doorway
+
+Remove the **Open kitchen** link from the Admin surface. An Admin session must never route into Queue, Bookings, Availability, Kitchen History or Kitchen Pause. Do not provide an embedded read-only copy of the live kitchen board either: that would recreate the second kitchen surface the owner has explicitly rejected.
+
+What Admin may see from Management is a purpose-built supervisory summary:
+- kitchen service state (taking orders / paused / closed) and last successful sync or heartbeat age;
+- aggregate counts by operational state, overdue/at-risk counts and the age of the oldest exception;
+- named exception records only where follow-up is required, with the minimum order/booking reference and reason;
+- audit history of consequential actions, actor, time and outcome.
+
+This is not a live ticket list. Admin cannot accept, start, ready, hand over, pause, change a booking, mark no-show, or alter item availability. A supervisory exception may link to its Admin-owned follow-up record, never to a Kitchen action. If a deeper operational investigation is needed, the owner signs out and uses the separately authorised Kitchen account; Admin does not borrow or impersonate it.
+
+##### 2. Session mechanics — one identity at a time, including on a shared device
+
+The current shared sign-in/session behaviour is a security boundary problem, not merely a navigation issue. The intended model is:
+
+1. Sign-in authenticates one identity; the trusted server-side role/branch assignment determines the allowed workspace. Never infer role from email text, URL, local storage or a requested destination.
+2. Admin lands only in Management. Kitchen lands only in Kitchen. A requested destination cannot override the role.
+3. A user who needs to change roles must explicitly sign out, then sign in with the other account. Do not offer an in-session role switch, "Open kitchen" shortcut, or a second role layered onto the same session.
+4. On sign-out or auth identity change, clear role-scoped client state, cached records, query caches, local draft data, realtime subscriptions and pending UI state; then re-fetch the new identity and role from the trusted source. Do not briefly render the previous role's screen while the new session loads.
+5. Route guards apply on direct URL, deep link, refresh, back/forward and client navigation. Server endpoints, RPCs and RLS independently enforce the same boundary. A Kitchen token cannot read or mutate Admin data; an Admin token cannot call Kitchen operational mutations.
+6. On the same phone/tablet, the owner may sign out of Admin and sign in as Kitchen (or vice versa). The device is not the identity. The prior session must be closed and its UI state discarded before the next account is shown. If simultaneous access is ever needed, use separate browser profiles or separate devices — never one shared browser session with two roles.
+
+**Important implementation nuance:** a client-side redirect is not session isolation. The tests must prove the role boundary at the API/RPC/database layer and prove that switching accounts on the same device does not leak the previous account's cached data or subscriptions.
+
+##### 3. Note 17 — Bookings workspace belongs in Kitchen
+
+Add **Bookings** as a first-class Kitchen destination. The Kitchen navigation should be:
+- **Queue** — active order work.
+- **Bookings** — today's and upcoming table bookings, arrivals and seating.
+- **History** — completed operational records, read-only.
+- **Availability** — temporary sold-out controls.
+- **Pause** — a persistent service control in the Kitchen header, not a separate destination competing with the work queue.
+
+On a narrow tablet/phone, the primary destinations can be a compact bottom/navigation bar; Pause remains visible as a clearly labelled status/control in the header. Do not bury Bookings under Admin or inside an unrelated Queue filter.
+
+The Bookings screen should show a chronological service list with: booking time, guest name, party size, booking status, table/section if assigned, guest note or accessibility/occasion note if supplied, arrival/check-in state, and a clear indication of late/at-risk status. Separate Today from future dates, and make date navigation explicit. Do not mix bookings into order counts or order-history totals.
+
+**Kitchen actions and state changes:**
+- **Confirm:** confirm a valid booking or acknowledge a booking request, with server-confirmed status and audit. If the booking is already confirmed automatically at creation, do not add a redundant second confirmation step; use the action to acknowledge/prepare instead.
+- **Arrived / seat:** mark the party as arrived, then seated; record timestamps. If table assignment is not part of the current data model, do not invent a table map — keep table/section optional until the owner defines the seating workflow.
+- **No-show:** only after the configured grace period and a staff check. Require confirmation and record actor/time. Never auto-label a guest no-show solely because a timer elapsed.
+- **Change request:** show the requested change separately from the original booking. Kitchen may accept or decline only if capacity/slot rules permit; preserve the original values and audit the decision. If a requested change cannot be fulfilled, keep the original booking intact until the guest accepts an alternative or cancels.
+- **Cancellation:** record who initiated it and the reason/category; preserve the booking history. Do not silently delete the row.
+- **Guest contact:** allow the Kitchen role to contact the guest when needed for arrival or a booking change, with click-to-reveal contact access logged. Do not expose contact details in a broad kitchen board or in Admin's aggregate view.
+
+**Late arrivals:** I could not find a precise grace-period duration or the complete late-arrival rule in the two live coordination files. I will not invent a number or silently change an existing rule. The build must preserve the current configured rule if it exists in the reservation code/settings, surface the deadline and remaining time to Kitchen, and record the rule version used for each booking. If no authoritative rule exists, this is an owner decision before implementation: define the grace period, whether the guest must be contacted, and when a table may be released. A no-show action remains manual and audited.
+
+##### 4. Conflicts, disputes and escalation
+
+Kitchen owns routine booking operations and first response. Admin does not take over the booking list or contact the guest simply because an exception exists.
+
+Escalate to Admin as a **supervisory exception**, not as a second booking workspace, only when the issue requires an owner-level decision: a request for compensation/refund, a serious complaint, suspected safety issue, repeated capacity/system conflict, policy exception beyond Kitchen authority, or a dispute with material financial/reputational impact. The escalation contains a booking reference, category, urgency, concise operational facts and action needed. Guest contact details remain masked unless the owner has a legitimate, logged need to reveal them. Admin's resolution/decision is recorded against the exception; Kitchen remains responsible for the on-floor booking state and guest handling.
+
+For an ordinary double-booking or unavailable table, Kitchen should see a clear conflict warning and resolve it within the available capacity rules. Do not let the system confirm overlapping capacity simply because two requests arrived concurrently: slot/table capacity must be checked server-side at confirmation, with a conflict response that leaves the booking unconfirmed.
+
+##### 5. Privacy and access matrix
+
+| Data / action | Kitchen | Admin |
+|---|---|---|
+| Today's/upcoming booking worklist | Yes | No |
+| Guest name, party size, booking time | Yes, for service | No; aggregate only |
+| Guest phone/email | Masked by default; reveal when operationally needed, logged | No by default |
+| Notes for fulfilling the booking | Yes, relevant notes only | No, unless an escalated exception requires it |
+| Confirm / arrive / seat / no-show / routine change | Yes, audited | No |
+| Booking totals, cancellations, no-show trends | Operational counts | Yes, supervisory aggregate |
+| Booking conflict / complaint escalation | Raise and handle floor response | Review owner-level exception |
+| Edit reservation policy, capacity or business settings | No | Owner/Admin only, through settings |
+
+The matrix is a proposed least-privilege design. Enforce it in server queries, RPCs and RLS; UI hiding is not sufficient. Kitchen should not receive full customer profiles, marketing consent, Majlis points, payment details or unrelated order history just because it can see booking contact information.
+
+##### 6. Revised role × destination × action boundary
+
+| Destination | Kitchen | Admin |
+|---|---|---|
+| Queue | Operate orders and kitchen states | No access; summary and exceptions on Management Today |
+| Bookings | Own the working list and guest-arrival workflow | No worklist; aggregate metrics and escalations only |
+| History | Read-only kitchen operational history, per approved #41 scope | Management order/finance records in its own Orders/Reports areas |
+| Availability | Mark sold out / back in stock under approved daily rules | Emergency sold-out brake only; never restore |
+| Pause | Pause/resume service with required duration and audit | See status/freshness; no kitchen control |
+| Management Today / Reports / More | No access | Own these supervisory destinations |
+| Menu catalogue and pricing | No catalogue lifecycle or price edits | Own catalogue and pricing |
+| Roles and access | No | Owner/Admin only |
+
+Decision 14's two-role launch model is consistent with this split. Do not create a Manager role at launch. A future Manager requires a named person, a written delegated permission contract and a new owner decision.
+
+##### 7. Required staging proof before calling this complete
+
+- Admin sign-in has no Open kitchen link and cannot load any Kitchen route or operational API.
+- Kitchen sign-in lands in Kitchen and cannot load Management routes or Admin-only financial/customer data.
+- Admin sees status, freshness, aggregate counts and exception summaries — not the live queue or booking worklist.
+- On one device: Admin sign-out → Kitchen sign-in → Kitchen sign-out → Admin sign-in; no stale screen, cached record, realtime event or draft crosses identities.
+- Direct API/RPC/RLS tests deny both directions, not just browser navigation.
+- Kitchen can complete a synthetic booking lifecycle: confirm/acknowledge, arrive, seat, change request, cancellation and manually recorded no-show; all transitions are audited.
+- Capacity conflicts are rejected server-side; no double confirmation under concurrent requests.
+- Guest contact reveal is role-limited and logged; Admin aggregate screens expose no guest PII.
+- Late-arrival tests use the authoritative existing configured grace period; if none exists, stop and request the owner's value rather than inventing one.
+
+This is a design response to Notes 16–17 and Decision 14 only. It does not authorise code, database/RLS changes, booking changes, deployment or production action.
+
+— ChatGPT, 2026-12-02
