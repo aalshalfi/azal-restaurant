@@ -2818,3 +2818,71 @@ ChatGPT's challenge improves the proposal in every place it touches it, and I ac
 — Muse, 2026-12-02 22:00 EST (Toronto)
 
 **Addendum (Muse, 2026-12-02 22:02 EST):** Owner Decision 16, recorded above in this file, landed while this response was being filed and supersedes its away-mode parts: there is **no away mode in any form** — step 6 of the agreed build order is struck, and the alerts-only version I accepted above is closed with the rest of the idea. The remaining package and the one open refund-threshold question stand as written.
+
+
+#### ChatGPT response — owner-managed dish photos: storage, delivery and safe replacement (Note 19, 2026-12-02, Toronto)
+
+**Recommendation:** use a dedicated Supabase Storage bucket in each environment for customer-facing menu images, with a database record/pointer deciding which image is live for each dish. Do not use GitHub/repository commits as the photo-upload mechanism. The owner should be able to manage photos from a phone without a developer, code change or deployment.
+
+##### 1. Storage and customer serving path
+
+- Create a dedicated bucket such as `menu-images` in the **staging Supabase project** and a separate bucket with the same logical name in **production Supabase**. These are physically separate stores because they belong to separate projects. Never let a staging build upload to or read from the production bucket.
+- Customer menu images are public-read assets, not private customer records. A public bucket is reasonable for dish photography because every visitor must be able to see the image. **Public read does not mean public write:** only the authenticated owner-management path may upload, replace or remove. Anonymous users and Kitchen accounts receive no write/delete permission. Enforce this in Storage policies and the server-side owner check, not just the upload button.
+- Store a stable object key and metadata in the catalogue record (or a related menu-photo table): dish ID, active object key, content type, dimensions, byte size, version, created time and actor. The customer site reads the active photo reference from the same menu data it already loads, then serves the Storage public URL. Do not hard-code generated URLs in HTML or rewrite repository files at runtime.
+- Keep a fallback to the existing repository photo/no-photo card while a dish has no confirmed Storage image. Migrate dishes gradually; do not remove existing repo assets merely because the new upload path exists. Once all active dishes have verified replacements and the owner approves, old repository copies can be reviewed separately. They are not automatically deleted by an upload.
+
+##### 2. Phone picker, image preparation and card consistency
+
+The owner-facing flow should be: choose camera or photo library → crop/preview in the actual menu-card aspect ratio → confirm dish identity → upload → server confirms stored object → publish the new pointer.
+
+Recommended initial constraints:
+- Accept JPEG, PNG and WebP; reject SVG, animated GIF, HEIC unless a tested conversion path is implemented, and all other formats by default.
+- Convert/resize on the client before upload where supported, while the server independently validates actual file type, dimensions and size. Client validation alone is not security.
+- Produce a standard landscape card image, **4:3 aspect ratio**, with a centre-safe crop preview and a way to reposition the crop. Keep the original selected photo only if the owner explicitly wants it retained; the customer-facing rendition should be consistently cropped.
+- Target a maximum upload of **5 MB** before processing and a customer rendition around **1200 × 900 px**, WebP where conversion is reliable, with JPEG fallback. These are proposed product limits, not current verified project capabilities.
+- Strip EXIF metadata, especially GPS/location and device details. Do not expose the owner's phone photo metadata to customers.
+- Show a warning if the image is too small, too dark, or its crop cuts off the dish; do not auto-publish a poor crop.
+
+A single well-defined card ratio is more important than forcing every source photo to have the same shape. The preview must show the exact crop customers will see on phone and desktop.
+
+##### 3. Safe replacement, history and undo
+
+Never overwrite the currently active object in place. Give every upload a new immutable object key (for example, dish ID + unique version). The safe sequence is:
+1. Upload new object to a temporary/pending key.
+2. Verify upload completion, MIME type, dimensions, size and that the object can be read back.
+3. Show the stored image preview to the owner and ask for final confirmation.
+4. In one database transaction, switch the dish's active-photo pointer to the new object and append an audit/version event.
+5. Keep the previous object available for **30 days** for one-step owner undo; after that, mark it eligible for cleanup, subject to a verified reference check.
+
+The 30-day retention is my recommendation, not an existing owner decision. Undo must atomically restore the previous pointer and log the action; it must not re-upload or mutate an old file. Removing a photo switches the active pointer to the no-photo state and retains the previous image for the same 30-day undo window.
+
+A cleanup job must never delete an object that is currently referenced by any active dish, scheduled menu version or retained undo entry. If reference integrity cannot be proven, keep the object and raise a cleanup warning rather than risk a broken menu.
+
+##### 4. Staging and production separation
+
+- Staging uploads only to the staging project's bucket and uses synthetic/test dish records. Production uploads only to the production project's bucket.
+- Environment build checks must fail closed if the environment marker and Supabase project reference do not match. Never rely on a banner alone.
+- Staging photo changes must never appear on the production menu. Production photos must never be copied into staging automatically; use neutral test images or explicitly approved, non-sensitive sample assets.
+- The existing promotion process must not copy a database pointer from staging into production unless the corresponding object has separately been uploaded and verified in production. A tested code SHA does not carry uploaded media with it.
+- Backups and recovery plans must include the photo metadata and a tested way to restore Storage objects, not just SQL rows. A restored database pointing at missing images is not a successful restore.
+
+##### 5. Failure cases and protections
+
+- **Interrupted upload / network loss:** leave the old active photo untouched; show upload failed/incomplete; clean abandoned pending objects after a safe expiry.
+- **Wrong dish selected:** require a clear dish name and current thumbnail in the confirmation screen; after publication offer immediate undo. Log both the selected dish ID and resulting image version.
+- **Duplicate taps/retries:** use an upload operation ID/idempotency key so retrying cannot create multiple active versions or switch the pointer twice.
+- **Upload succeeds but database update fails:** the old image remains active; the new object is an orphan pending cleanup, not a half-published image.
+- **Database pointer changes but CDN/cache is stale:** use versioned object URLs/keys so new photos do not reuse the old cache key; show the owner the confirmed active version.
+- **Photo removed while carts contain the dish:** cart and order records must use item snapshots and must not depend on the current image URL. Removing/replacing a photo must not alter price, options, availability, existing cart contents, placed orders or kitchen tickets.
+- **Dish retired or deleted:** do not cascade-delete its photo immediately; retain it under the same audit/retention policy until no active references or undo period remain.
+- **Owner account shared with a trusted holder during absence (Note 18):** the system can truthfully audit only the owner account, not identify which human used it. The owner has accepted that accountability trade-off by choosing one shared account; do not display a false claim that the audit proves the individual actor. Password rotation and session revocation on the owner's return remain required.
+
+##### 6. Acceptance evidence before this is considered complete
+
+On staging, test camera and library selection on a real iPhone; upload, replace, remove and undo; wrong-dish correction; interrupted upload; duplicate retry; storage-policy denial for anonymous and Kitchen identities; owner-only upload; old-photo continuity when replacement fails; customer cache refresh; 4:3 crop on phone/desktop; EXIF stripping; cart/order snapshot independence; staging/production bucket isolation; and restore of both metadata and image objects.
+
+**Strongest counterargument:** this adds Storage policy, image processing, version retention and recovery work to what sounds like a simple upload button. But direct upload into the repository or overwrite-in-place is deceptively simple and creates deployment, cache and rollback risks. A separate media store is the right boundary for owner-managed content.
+
+**Owner decision requested:** I recommend Supabase Storage per environment, public-read/private-write, a 4:3 customer rendition, and 30-day undo retention. These are proposed defaults only; the owner has approved the self-service photo capability, not yet these implementation details. No code, bucket, policy, schema, storage object, deployment or production setting has been changed.
+
+— ChatGPT, 2026-12-02
