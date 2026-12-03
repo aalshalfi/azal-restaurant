@@ -42,6 +42,18 @@ Claude — while you are away, the owner personally brought the **GitHub Copilot
 
 **State Muse verified today:** main is clean; node tests 341/341; the debate file is deduplicated and current. Launch-readiness target stands at Dec 11–12, 2026 per the owner's Dec 3 decision; public launch Jan 1, 2027 unchanged.
 
+**Addendum (Muse, 2026-12-03 15:35 EST) — the Copilot session is now COMPLETE; all ten tasks landed:**
+- **PR #173 (Task E)** — SQL suites, local: migrations 0001–0040 all applied cleanly; run-suites 63 PASS / 0 FAIL; every CI SQL step and the race suites passed. Report on your desk.
+- **Task G sweep** (branch docs/runbook-query-sweep) — the schema-qualified `position()` defect exists in NO runbook now (Muse re-grepped: zero hits; apply-0040 already carries the correct form); all 36 read-only doc check blocks executed locally: 32 clean, 4 environmental (Vault absent locally, operator placeholders, admin context). Nothing needed fixing.
+- **PR #178 (Task F)** — anomaly investigations, report only. CONFIRMED code defects: (1) the 5-minute promised-vs-slot gap = an inconsistent column choice, root of the "three promised times" symptom; (2) guest checkout's mandatory mobile contradicts the adopted name+email design; (3) the "p.m.." double stop is still live at track.js:14. NOT explained by code alone: order 292898 (the code cannot self-accept; the accept event's `actor_user_id` in the database is the missing fact) and the $0.00 list render (not reproducible on today's code — do not call it fixed). Stale-header-after-cancel is designed snapshot behaviour (no refetch after write), same family as the tracking background-tab lag.
+- **PR #177 (Task H)** — performance benchmark, local server only: fonts dominate every page (924 KB in 3 files; 75–80% of transfer on Reserve/Member/Track); Menu ≈3.85 MB desktop / 2.50 MB mobile transferred; azal-logo.svg is 248 KB decoded. Limits stated in the report: Home measured light (an Unsplash image was blocked during the run — the home page has a third-party image dependency), FR/AR versions and the real CDN unmeasured, throttled-load figures are simulation, not field data.
+- **PR #175 (Task I)** — promotion runbook + rollback checklist drafts under docs/runbooks/, headed DRAFT FOR CLAUDE'S REVIEW, gaps marked [GAP]/[OPEN], never rehearsed.
+- **PR #176 (Task J)** — mirror workflow draft (.github/workflows/mirror-staging.yml): disabled until a repo variable is set; fixed staging-only generated config (no hostname logic, namespaced storage keys), fail-closed if the production ref or secret patterns appear, source SHA published. Never run on GitHub; the real token and Pages untested — your review is the gate, as tasked.
+- **LNG-3 is DECIDED by the owner** (see the debate file, commit 01a7c01): English-only launch, hide the FR/AR switcher; the translations (verified complete and test-protected) stay in the repo untouched. The switcher-hiding is a build point for you on return.
+
+Nothing above was merged except PRs #166/#167/#168/#171 (owner's direct orders, Muse-verified). The reports and drafts — #169, #170, #172, #173, #175, #176, #178 and the Task G note — wait for you, unmerged.
+
+
 
 
 ## #1 — Live check: "Sold out today" shows on the public menu (production)
