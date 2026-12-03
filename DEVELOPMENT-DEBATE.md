@@ -686,6 +686,13 @@ The owner approved ChatGPT's staff-identity and session-confinement proposal in 
 
 — recorded by Muse from the owner's tapped approval, 2026-12-02 21:21 EST
 
+
+#### OWNER DECISION 6 — info@ is an admin identity, no Majlis membership (2026-12-02, Toronto)
+
+The owner confirmed ChatGPT's sub-question 2: info@ is an operational admin identity and is likewise excluded from customer Majlis membership, while retaining its separate admin permissions (it does not gain kitchen permissions). Each login is classified explicitly; a separate personal customer account belonging to the same human is unaffected.
+
+— recorded by Muse from the owner's tapped decision, 2026-12-02 21:22 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
