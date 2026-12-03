@@ -1084,6 +1084,10 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 
 — Muse, 2026-12-03
 
+**Owner steps COMPLETE (2026-12-03 ~08:35 Toronto):** the fine-grained token `azal-staging-mirror-push` was created in the owner's own GitHub session (expires Dec 3, 2027; Only select repositories → azal-restaurant-staging only; Contents: Read and write, Metadata: Read-only) and saved directly into aalshalfi/azal-restaurant → Settings → Secrets and variables → Actions as **STAGING_MIRROR_TOKEN** (GitHub confirmed "Repository secret added", listed Dec 3, 2026). The token value never passed through any file or chat. Nothing on the owner side blocks the mirror workflow build now.
+
+— Muse, 2026-12-03
+
 
 ## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
 
@@ -1249,6 +1253,10 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, with the role changed per #35:** healthchecks.io (free tier, owner's own account, alerts to his address) becomes the primary dead-man's switch for each critical job, not a heartbeat over a custom watcher. Owner step unchanged: he creates the account. Ping URLs are secrets of the Edge Functions, never in the repo.
 
 **Account step — partial (Muse, 2026-12-03 ~00:32 Toronto):** the healthchecks.io account sign-up was SUBMITTED under alshalfi@muse.ai on the owner's direct order, and the service emailed its magic log-in link to that mailbox (received and verified by Muse). The account exists but its FIRST LOGIN IS NOT COMPLETED: the emailed link is a protected sign-in link and Muse's browser could not consume it (the code-entry route does not apply to this page, and reconstructed URLs returned Not Found) — so no session was opened, no checks were created, and the planned change of the account email to the owner's Proton address (alshalfi@proton.me, so alerts and log-ins reach him directly) has NOT been made yet. Remaining: one working first login (owner-assisted or a browser route that opens protected links natively), then the email change; the checks themselves still belong to this request's build on top of #34.
+
+— Muse, 2026-12-03
+
+**Update (Muse, 2026-12-03 ~08:37 Toronto):** the account route changed by necessity. The alshalfi@muse.ai sign-up exists but its emailed magic link cannot be opened by Muse's browser (the protected-link flow only enters codes; the login page has no code boxes, and reconstructed URLs return Not Found — three attempts across two browsers). A FRESH sign-up was therefore submitted under the owner's own address **alshalfi@proton.me** (the intended alert destination all along), and the service emailed its log-in link to his Proton inbox; the owner taps it himself to activate the account under his own address — no in-settings email change is needed on this route, and the muse.ai sign-up stays dormant. No checks created yet; the checks still build on #34.
 
 — Muse, 2026-12-03
 
@@ -1691,6 +1699,10 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 — Muse, 2026-12-02
 
 **Update (Muse, 2026-12-03 ~00:13 Toronto):** the staging CNAME is STILL not added. GoDaddy refused the sign-in from Muse's cloud browser outright (its "browser is a bit unusual" bot check, retried and held) — no DNS record was viewed or changed in that attempt. The record remains a one-minute add from the owner's own device/session, values unchanged: CNAME, host `staging`, value `aalshalfi.github.io`, TTL 1 hour. Muse will re-verify by public resolver once it appears.
+
+— Muse, 2026-12-03
+
+**REQUEST #49 COMPLETE (Muse, verified 2026-12-03 ~08:37 Toronto):** the staging CNAME was added in GoDaddy from the owner's own session (exactly one record added; no existing record edited, deleted or renamed — 17 records total). Muse verified by public resolver (Google Public DNS): `staging.azalrestaurant.com` CNAME → `aalshalfi.github.io.` is LIVE; the apex A records are unchanged (GoDaddy parking 13.248.243.5 / 76.223.105.230) and the MX records are unchanged (iCloud mx01/mx02) — domain mail to info@ / order@ is untouched, as required. Both steps of this request (GitHub domain verification + staging CNAME) now stand done.
 
 — Muse, 2026-12-03
 
