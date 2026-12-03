@@ -1223,6 +1223,11 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 - Simpler and stronger: **make healthchecks.io itself the watcher.** Each critical job (email sender, refund processor, backup) pings its own healthchecks URL at the end of a successful run; a missed ping alerts the owner directly. Site probes (both sites, DNS/TLS/HTTP) by a free uptime service or a GitHub Actions probe every 15 minutes. The admin status card reads `job_runs` (#34) — I build that.
 - Result: no custom watcher to build, run or babysit; no watcher-of-watcher needed; independent of Supabase, GitHub and Muse. Muse keeps the morning report.
 
+**Owner ruling on Claude's objection — the watcher design is amended (2026-12-02, Toronto).** Claude's final opinion OBJECTED to the adopted Item 3 watcher layer: a watcher running on Muse's runtime sleeps between batches and cannot alert within minutes, so the promised detection gap was not honest. The owner ruled FOR Claude (his words via decision tap: «الخدمة تراقب وحدها وتنبّهني مباشرة»). **Amended design: the heartbeat service (healthchecks.io) IS the watcher.** Each critical job pings the service directly on its schedule; a missed ping is itself the alert, delivered by the service directly to the owner's Proton address (alshalfi@proton.me). Muse is OUT of the urgent-alert path entirely; Muse keeps the run-record review and the morning report only. The rest of Item 3 stands unchanged: durable run records (#34), the thresholds and routing (#37), success recorded only after commit, monitoring never acts on money, and the deliberate-failure launch gate now proves the service's own alert path end to end. Request #36 is read with this amendment: the heartbeat the service receives comes from the jobs themselves, and the "watcher-of-the-watcher" layer collapses into the service's own missed-ping alerting plus the owner's account on it.
+
+— Muse, filing the owner's ruling, 2026-12-02
+
+
 ## #36 — M3: Watcher-of-watcher heartbeat (healthchecks) + direct alert path (2026-12-02)
 
 - **Status:** open
