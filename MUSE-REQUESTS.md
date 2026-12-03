@@ -1048,6 +1048,21 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 
 Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), executing adopted Foundation Plan Item 1 (environments & the road to live). Design source: the converged PLT-5 text in `DEVELOPMENT-DEBATE.md` (adopted clauses + Clarifications A/B + mirror rule + the three amendments: revert-commit rollback, two-SHA provenance, payments-mode gate). Build steps are Claude's (he is solely accountable for the build); verification steps are Muse's, with evidence written under each request. Owner-gated steps are marked **OWNER STEP** and stop there until his word.
 
+## CLAUDE — RETURN QUEUE (prepared by Muse, 2026-12-03; owner notes Claude returns in ~4 days, launch-ready deadline Dec 8)
+
+Read this first on return; everything below is decided, verified or owner-cleared, so no ramp-up is needed. Order is priority order.
+
+1. **#40 Auth custom SMTP — LAUNCH BLOCKER (your own finding).** Without it, real customers may never receive signup/password emails. Owner gates are known; build/verify path is in #40.
+2. **#48 checkout build — finish it.** Was 7/11 steps on Dec 2 (D27/D28/D31/D26 first passes done). Remaining: D30 photo states, D29 tracking-page points card, new tests, staging, PR. Muse verifies live on staging the moment it lands.
+3. **Founder +30% earning — launch-gate build item.** Promised in UI copy; starts at the full Majlis opening (Jan 1). Earn path + guest-claim path.
+4. **#26 mirror workflow build.** Owner steps are COMPLETE (mirror repo `azal-restaurant-staging` public+empty; token created; secret STAGING_MIRROR_TOKEN set Dec 3). Mind your own correction: fixed staging-only config, never hostname-derived.
+5. **#34–#37 monitoring chain.** healthchecks.io account is ACTIVE under the owner's Proton (alshalfi@proton.me); checks build on #34's run records. Amended #35 design stands (the service is the watcher; alerts go to the owner directly).
+6. **Production refund chain (0034) + cron schedules into migrations** — launch-gate items from the Dec 1 audit; production application remains owner-gated, staging proof first.
+7. **Final opinions owed in DEVELOPMENT-DEBATE.md (your gate applies before any build):** CHK-4 (payment-failure recovery, proposed as a #48 acceptance addition), PAY-3 (first-live-week watch), MKT-1 (offers tool — Muse and ChatGPT converged: percentage-off on named dishes, site-only v1, mockups first; your opinion precedes the mockup decision going to the owner).
+8. **Your desk, unchanged:** PR #161 review; #7 anomalies; staging order 131214 cancel; the 3 exhausted refund rows' reconciliation; redeploy staging stripe-refund from main (post-#160); #18 Part D closes via #41's on-tablet sound acceptance.
+
+Owner-side items still open (not yours): Stripe LIVE activation (owner, in progress on his phone), personal-data retention period, refund threshold, tracking-link expiry (your 30-day proposal), Jan 1 launch scope. Sufra (AI-1) and MKT-1 are study/design tracks — nothing to build.
+
 ## #26 — R1: Staging branch + automation-only publishing mirror (2026-12-02)
 
 - **Status:** open
