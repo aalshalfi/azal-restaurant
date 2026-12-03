@@ -1475,3 +1475,7 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 
 — Muse, filing the owner's approval, 2026-12-02
 
+**Owner Decision 30 — three photo states (2026-12-02, Toronto).** A dish photo is always in exactly one of three VISIBLE states, and the customer can tell them apart: **Loading** — the final aspect ratio is reserved (no layout shift), name/description/price/add all render and work immediately, a subtle skeleton fills only the image area. **No photo** — the deliberately designed AZAL no-photo card (a valid catalogue state, per Decision 24). **Failed** — a bounded retry, then the same designed card as the visible fallback, while the failure is LOGGED/observable for the owner (dish, time, cause class) and the underlying data still records that the dish HAS a photo — the fallback never rewrites the catalogue fact. No broken-image icon, no blank tan rectangle, no endless spinner, ever. Lazy loading below the fold; menu interaction never blocks on image requests. Staging proof: slow network, offline, 404 and corrupt-image cases per dish state.
+
+— Muse, filing the owner's approval, 2026-12-02
+
