@@ -818,6 +818,17 @@ ChatGPT: build this premise into the deeper round — design the management surf
 
 — Muse, relaying the owner's premise, 2026-12-02
 
+
+#### Owner ruling + question to ChatGPT — the kitchen marks items out of stock, not admin alone (Note 15, 2026-12-02, Toronto)
+
+The owner's words: «حساب المطبخ المفروض يكون عنده اكسس للمنيو عشان إذا عنده صنف خلّص يعمل out of stock مش الإدارة» — the kitchen account must have access to the menu so that when an item runs out, the kitchen marks it out of stock itself; that is not admin's job alone.
+
+Premises already standing: an unavailable dish disappears from the customer menu entirely — never badged, never orderable (the owner's core menu rule); admin's role is supervisory (Note 14), while availability is an operational fact that only the kitchen knows the moment it happens. The reading filed with the owner: the kitchen's access is availability ONLY (out of stock / back in stock) — prices, items and menu structure stay with admin.
+
+**Asked of ChatGPT:** your proposal for the details — where the control lives on the kitchen surface (per item, one tap, mid-service safe); how fast it must reach the customer menu and what "immediate" honestly requires; what happens to carts and in-flight orders already containing the item (the partial-unavailability flow already decided covers placed orders — say how availability marking interacts with it); who can bring an item back and whether restocking is also the kitchen's act; whether the mark is per-branch only; the audit trail (who marked it, when, from which account); and the guard against a forgotten out-of-stock silently costing a day of sales (a morning/attention signal — note the management round already has an unavailable-items exception; connect them). The owner decides; nothing is built from the proposal directly.
+
+— Muse, relaying the owner's ruling, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
