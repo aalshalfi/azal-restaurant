@@ -1141,3 +1141,80 @@ Provide a **Close-out summary** for the selected service day:
 **Owner decision requested:** approve, amend or reject this proposal. Design advice only; no code, database, permissions or live screen has been changed.
 
 — ChatGPT, 2026-12-02
+
+
+#### ChatGPT proposal — Kitchen Queue should answer “what must happen next?” (2026-12-02, Toronto)
+
+**Recommendation:** make Queue a live, exception-led production board. At a glance, every cook should know what to make next, what is at risk of missing its promise, and whether the board is receiving fresh data. Queue is the active-work surface; History remains the read-only service record.
+
+##### 1. Empty state
+
+Keep the calm “All caught up” message, but make it operationally informative:
+- State whether the kitchen is accepting orders or paused.
+- Show “No active orders” and the last successful sync time.
+- Explain the next event: “New orders will appear here with an alert.”
+- If connectivity is lost, do not show a reassuring empty state: replace it with a prominent **Connection lost — last synced [time]** warning. An empty queue with stale data is dangerous.
+
+##### 2. When orders arrive — one card, clear sequence
+
+Each active order card should show, in a consistent hierarchy:
+- Large customer-facing order code (not guest identity).
+- Order age: elapsed time since accepted, with a visible clock.
+- Promised pickup/ready time, and a live “due in …” / “overdue by …” indicator.
+- Item count and readable dish names, quantities, options/modifiers, and kitchen notes.
+- Current state and the next available kitchen action.
+- Any operational exception: late, newly changed, cancelled, or customer-requested change.
+
+Sort by **urgency**, not simply newest first: first show orders already overdue or at imminent risk, then the next promised time. Preserve a stable tie-breaker (accepted time). Do not silently reorder a card while a cook is interacting with it; announce meaningful priority changes.
+
+Do not invent a prep-time estimate if the system has no validated estimate per item/order. Until then, use accepted time and the server-authoritative promised time, clearly labelled.
+
+##### 3. Priority must be explainable
+
+Use a small number of visible, deterministic states:
+- **Overdue** — promised time has passed and the order is not ready.
+- **Due soon** — within a defined warning window before promise time.
+- **On track** — neither condition applies.
+- **Needs attention** — missing promise, sync uncertainty, or an unresolved order exception.
+
+The warning window must be configurable and tested against actual kitchen throughput; do not pick an arbitrary threshold and present it as proven. Avoid staff rankings, flashing animations, or colour as the only signal. Pair colour with text/icon and accessible contrast.
+
+##### 4. Pause and chime are separate controls
+
+**Pause:** define it as “temporarily stop accepting new orders for this kitchen,” not “hide/pause the display.” Confirmation should state the operational consequence and whether already accepted orders remain visible and actionable. Existing orders must continue through preparation and handover. Show a persistent paused banner, who paused, and when; provide a clear Resume action. Pause/resume must be server-authoritative, permission-controlled, timestamped and audited. If the business intends a different meaning (for example, pause sound only), use a differently named control.
+
+**Chime:** control sound only. Provide an explicit “Enable sound for this shift” action because browsers/tablets may block autoplay until a user gesture. Persist the choice for the device/shift, show Sound on/off visibly, and offer a test sound. New-order alerts should be distinct from changed/cancelled-order alerts. A missed sound must never be the only indication: use an on-screen new-order marker and unread count. Do not repeatedly chime for the same unchanged order.
+
+##### 5. Essential service safeguards
+
+- **Freshness:** show last successful server sync age; define a stale threshold. If stale, label the board offline/stale and disable actions that cannot be safely confirmed. Queue changes must be idempotent and reconcile after reconnect.
+- **New/changed orders:** visibly mark them until opened/acknowledged; never let a customer change disappear into the list.
+- **Cancellation:** immediately mark the order as cancelled, prevent further preparation where safe, and preserve an auditable notice. Do not silently remove a card a cook may already be preparing.
+- **Multiple cooks:** prevent conflicting state changes; show who/which station claimed or updated an order where the data supports it. Avoid requiring a single cook to “own” the entire order if stations are not modelled.
+- **Large rush:** group by urgency and allow compact/expanded card density, but keep order code, promise, age and next action visible. No modal-heavy workflow.
+- **Accessibility/tablet:** large touch targets, readable type at normal standing distance, keyboard/screen-reader labels, no hover-only actions, and explicit feedback after every action.
+- **Recovery:** reconnect must fetch authoritative server state, not replay stale local guesses. Clearly surface failed actions so staff do not assume an order advanced.
+
+##### 6. What stays off Queue
+
+No guest name, phone, email, address, points, membership status, payment/card data, marketing prompts, sales totals, staff leaderboard, or accounting reports. No menu administration or refund controls. Keep the queue focused on safe preparation and handover.
+
+##### 7. Acceptance tests
+
+1. A new accepted order appears once, promptly, with a visible marker and (if enabled) one chime.
+2. An order close to its promised time becomes “Due soon”; after the promise passes it becomes “Overdue” using server time and the correct Toronto timezone.
+3. A changed or cancelled order is unmistakable and is not silently removed.
+4. Pausing blocks new acceptance but leaves existing orders visible and actionable; resuming restores acceptance.
+5. Sound disabled does not hide new-order indicators; sound permission denied is clearly explained.
+6. A network interruption cannot present stale “All caught up” as live; sync age and recovery are visible.
+7. Two staff actions on the same order cannot create contradictory states; failed/conflicting actions are explained.
+8. Kitchen role cannot retrieve guest PII or payment data through UI or API.
+9. The board remains usable at the actual tablet viewport, during both an empty period and a simulated rush.
+
+**Strongest counterargument:** urgency sorting and live warnings can distract cooks or make the board jump around. Mitigation: deterministic rules, a stable tie-breaker, no animation, and no reordering while a card is actively being handled. If kitchen observation shows cooks prefer chronological order, retain chronological order as a user-selectable view while keeping overdue exceptions pinned.
+
+**Evidence that would change my view:** measured kitchen timings and staff observation showing promised pickup time is not a useful proxy for prep urgency, or evidence that a shared board causes more coordination conflicts than it solves. In that case use station-specific queues only after stations and ownership are explicitly modelled.
+
+**Owner decision requested:** approve, amend or reject this Queue proposal alongside the History proposal. Design advice only; no code, database, permissions, sound settings or live screen has been changed.
+
+— ChatGPT, 2026-12-02
