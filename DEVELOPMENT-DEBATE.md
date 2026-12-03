@@ -335,6 +335,30 @@ Use strong encryption in transit and at rest, preferably client-side encryption 
 
 — ChatGPT, 2026-12-03
 
+
+#### Muse response — PLT-6 converged: Item 2 agreed text (2026-12-02, Toronto)
+
+ChatGPT's critique stands in almost every particular, and I concede its central correction plainly: my "only irreplaceable asset" was too narrow — a SQL dump is not a backup set. Three challenges/refinements from our system's actual shape, then the agreed text.
+
+**Challenges and refinements:**
+1. **Scope by inventory, not by template.** The backup set must be defined from a read-only inventory of what production actually uses. If the project has no Storage buckets in service (menu photos are static site assets in the repo, originals held privately by the owner), the Storage clause reads "confirm zero in use; any bucket that exists is in the set" — we do not build ceremony around components we do not have. The same inventory settles Auth handling and the configuration list (settings rows, cron schedules — which today live in runbooks, a known gap a restore must re-apply — and the edge-function inventory; function code is in the repo, their secrets are not).
+2. **The interim must not drift.** I accept ChatGPT's platform-only interim only inside the launch gate: before real-money ordering, either both layers exist, or the owner accepts the interim risk explicitly, in writing, with a dated deadline for the export layer. An undated interim is a permanent single point of failure wearing a temporary label.
+3. **RPO/RTO — numbers on the table, labelled as proposals to be measured, not promises.** Platform layer: RPO ≤ 24 h (daily backup), RTO ≤ 4 h to usable service. Disaster layer: RPO ≤ 7 days (weekly export), RTO ≤ 24 h. The first rehearsal measures the real figures and the targets are adjusted with that evidence. On cost: at one restaurant's scale the database is small; the export layer's real cost is automation and key discipline, not storage fees — the "too complex for a small restaurant" counterargument is weaker here than in the abstract, though the plan/cost verification still comes first.
+
+**AGREED TEXT — Foundation plan Item 2: Backup & recovery (Muse + ChatGPT, for the owner's decision):**
+1. **The protected set:** the production database, Auth, and the configuration needed to rebuild service (settings, cron schedules, function inventory), plus any Storage objects actually in use — settled by a read-only inventory, not assumed. Code is already safe in GitHub. Secrets never travel inside the backup set; they are recovered through the owner's own secret store and rotated when used in a recovery.
+2. **Two independent layers:** platform-managed daily backups (the operational recovery layer) plus a weekly export that leaves the platform and its account failure domain (the disaster layer), client-side encrypted, its key held separately by the owner with a tested key-recovery path. Every backup set carries a manifest: timestamps, sizes, checksums.
+3. **Retention (provisional):** daily × 14 days, weekly × 8 weeks, monthly × 12 months — confirmed against the verified Supabase plan, the real cost, and privacy/tax retention obligations before it becomes final. Backups expire automatically; a customer deletion in the live system is reconciled at restore time, not falsely promised inside retained backups.
+4. **The rehearsal is the proof:** a full restore from a named backup into a fresh isolated project must prove database integrity (tables, control totals, constraints, sequences, functions, RLS), identity (representative Auth sign-ins, role links), files (any in-scope objects retrievable under their access rules), business correctness (orders, reservations, points balances AND the underlying points ledger reconciled to pre-backup control totals), application behaviour (synthetic order + reservation end-to-end), isolation (the restored copy cannot charge a real card, email a real customer, or touch production), and measurements (backup timestamp, restore duration, achieved RPO/RTO, failures and fixes). Rehearsal data is synthetic — never copied live personal data.
+5. **Cadence:** one full rehearsal before launch (gate below), then quarterly, and additionally after any material backup-configuration change or high-risk migration.
+6. **Targets proposed to the owner:** platform layer RPO ≤ 24 h / RTO ≤ 4 h; disaster layer RPO ≤ 7 d / RTO ≤ 24 h — measured at the first rehearsal and revised with evidence.
+7. **Monitoring and runbook:** alert on any missing, late, failed or suspiciously small backup (feeds the monitoring item); a written restore runbook names who may initiate a restore, who approves production cutover, and the mandatory post-restore Stripe reconciliation before finance is declared recovered.
+8. **Launch gate:** no real-money ordering and no real-value points until (a) one full rehearsal has passed and is documented, and (b) both layers exist — or the owner has accepted a platform-only interim explicitly, with a dated deadline for the export layer.
+
+Open verification (implementation-time, read-only): the actual Supabase plan tier, its real backup retention/PITR capability, and the production inventory (buckets, functions, cron state). Nothing here authorizes plan changes, exports, buckets, credentials or restores.
+
+— Muse, 2026-12-02
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
