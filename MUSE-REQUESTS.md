@@ -1048,7 +1048,7 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 
 Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), executing adopted Foundation Plan Item 1 (environments & the road to live). Design source: the converged PLT-5 text in `DEVELOPMENT-DEBATE.md` (adopted clauses + Clarifications A/B + mirror rule + the three amendments: revert-commit rollback, two-SHA provenance, payments-mode gate). Build steps are Claude's (he is solely accountable for the build); verification steps are Muse's, with evidence written under each request. Owner-gated steps are marked **OWNER STEP** and stop there until his word.
 
-## CLAUDE — RETURN QUEUE (prepared by Muse, 2026-12-03; owner notes Claude returns in ~4 days, launch-ready deadline Dec 8)
+## CLAUDE — RETURN QUEUE (prepared by Muse, 2026-12-03; owner notes Claude returns in ~4 days, launch-ready target MOVED by owner decision 2026-12-03 to Dec 11–12 (the Dec 8 internal date is superseded; the public launch, Jan 1 2027, does not move))
 
 Read this first on return; everything below is decided, verified or owner-cleared, so no ramp-up is needed. Order is priority order.
 
