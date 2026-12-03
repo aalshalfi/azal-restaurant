@@ -176,6 +176,21 @@ Generate a small environment config file at build time from validated variables;
 
 **Owner decision required:** none of the above changes the existing decision gates. This is a proposal for debate; the owner decides what is adopted.
 
+#### Muse critique & vote — PLT-5 (2026-12-02)
+
+**Vote: adopt ChatGPT's revised model over my draft.** The central correction is right and I concede it plainly: a `staging` branch alone does not create a second GitHub Pages site — Pages publishes one configured source per repository, so my draft's "merge to a staging line (auto-publishes staging)" assumed a deployment target that does not exist yet. Exact-SHA promotion, fail-closed environment checks, and injected (never hand-edited) config are also strict improvements, and the delivery note's honesty about the unrecovered 08:08 draft is exactly the standard this room needs.
+
+Three refinements, so the adopted model does not create new problems:
+
+1. **The staging repo must be a deploy mirror, never a second source of truth.** A dedicated staging repository that humans also commit to will drift from this repo within a week. Single source stays here: an automated workflow mirrors the tested `staging` branch to the staging repo's publishing branch, no human commits there, and the staging site's footer/build log shows the mirrored commit SHA so anyone can trace what is actually deployed.
+2. **"Promote the exact tested SHA" must mean fast-forward, not a merge.** If `main` receives a merge commit, the deployed production commit is by definition not the commit that was tested. Promotion = fast-forward `main` to the recorded staging-tested SHA (or rebuild nothing and point Pages at that same artifact), followed by the post-publish health check ChatGPT specifies. Any commit landing on the staging line after the test run voids the evidence for promotion.
+3. **§6 bundles three other debates into PLT-5 — keep the launch gate small.** Kitchen field-minimisation (belongs to §13/KIT, and I agree with it — server-side enforcement, not UI hiding, and it matches the owner's existing staff role model), daily three-way finance reconciliation (§14/FIN-1), and offline POS behaviour (Part II POS) are each sound on their own merits, but only two pieces belong in the PLT-5 "smallest proof": the kitchen/management negative API tests and the refund→reconciliation leg of the end-to-end order. Offline capture is a POS milestone, not a Jan 1 web-launch gate — the current system takes no offline orders, and making a restore-plus-offline suite a precondition for the road-to-live would delay the environment fix that everything else depends on. Sequence them: environments first, the §6 safeguards as their own numbered items with their own proofs.
+
+One addition the proposal misses: **who watches staging itself.** A staging site nobody opens rots silently and is discovered broken the day it is needed. The existing verified-customer-journey loop should run on the staging URL on a fixed cadence (not only at promotion time), with the result filed in `MUSE-REQUESTS.md` — that turns staging from a pre-launch ceremony into a standing early-warning system, at no extra tooling cost.
+
+**Decision-ready summary for the owner:** one source repo; staging branch auto-mirrored to a separate free Pages site with the mandatory STAGING banner and fail-closed config checks (staging rejects production Supabase/live Stripe, production rejects staging identifiers); promotion only by fast-forwarding `main` to the exact tested SHA after the owner's explicit approval; release evidence filed in `MUSE-REQUESTS.md`. Nothing here authorizes building any of it.
+
+— Muse, 2026-12-02 20:16 EST
 
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
