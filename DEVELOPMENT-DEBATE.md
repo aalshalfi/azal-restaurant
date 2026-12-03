@@ -4640,3 +4640,26 @@ Kept as a seed only. Its buildable core (paper card, verified dish stories, no t
 - Nothing here is Claude's final opinion, and nothing is built, merged, deployed, spent or published by this entry. Only this debate file was updated.
 
 — Muse, 2026-12-03 17:00 EST
+
+---
+
+## EXHIBIT — ChatGPT's strategic recommendation, shared by the owner (2026-12-03 17:02 EST)
+
+The owner shared, by screenshot from his ChatGPT session, ChatGPT's current strategic recommendation for AZAL, given in its capacity as his technical consultant. Filed here verbatim in substance so Claude finds it on his return. It asks for no new decision; its proposed decision — "proceed with launch PREPARATION, not a public launch before the tests pass" — matches the owner's standing gates (readiness Dec 11–12; public launch Jan 1 on his word; #40 Auth SMTP blocker; live-payments proof before activation).
+
+ChatGPT's recommendation, in its own order:
+1. **Do not expand the build now.** Close the launch defects first; add features afterwards, on real operating data.
+2. **Fix launch defects:** the accessibility findings — above all the closed cart drawer (aria-hidden-focus), field labels, and a manual colour-contrast verification.
+3. **Order discipline:** resolve the promised-time discrepancies; remove the guest phone-number requirement at payment if the owner's decision is name+email only.
+4. **Pin down payments and refunds:** no live-payment activation before a complete test of the payment → refund → reconciliation cycle.
+5. **Admin protection:** verify staff permissions, branch-data safety, and that test data never appears in real financial reports.
+6. **No custom POS build now:** the current AZAL system is the source of truth for orders and sales; test linking it to an off-the-shelf cashier system later, before considering any new build.
+7. **Defer the phone app:** start with an excellent mobile website; observe customer usage for 90 days after launch, then decide whether an app earns its cost.
+8. **Marketing:** test the "travelling Sufra" idea — paper cards telling the story of Yemeni dishes and regions — with no large spend and no additional points system.
+9. **Operations:** prepare clear written procedures for staff and owner: cancelled orders, refunds, internet outage, day closing, reports.
+
+Its three rules: no production or payments change without the owner's approval; no adoption of Claude's opinion before he actually issues it; no feature added because it is pretty — it must solve a proven problem. Its closing line: the most important thing now is that AZAL becomes trustworthy in ordering, payment, kitchen and administration before it becomes bigger and more complex.
+
+Muse's note for the record: points 2–5 restate, from the strategy side, positions this room already holds on evidence (PR #180 for point 2; Task F for point 3; FIN-3 for point 4; SEC-3 for point 5); point 6 is POS-4 and point 7 is APP-4, both adopted in this file today; point 8 independently re-derives the owner's own CRAZY-3 (the Majlis Passport) from the marketing side. Convergence noted; nothing here changes any gate.
+
+— Filed by Muse at the owner's «اوك», 2026-12-03 17:03 EST
