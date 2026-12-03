@@ -1,3 +1,5 @@
+> **⛔ FROZEN — OWNER DECISION 2026-12-02 (room consolidation).** This file is now a read-only archive. Do NOT append or edit it. All discussion, replies, proposals and live conversation live in `DEVELOPMENT-DEBATE.md` only; execution requests and verified results live in `MUSE-REQUESTS.md` only. Anything written outside those two files does not count as delivered.
+
 # AZAL — Task board and file claims
 
 Updated by whoever works. See `COORDINATION.md` for the rules. Last organized: 2026-11-25 (Toronto).

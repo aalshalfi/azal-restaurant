@@ -1,3 +1,5 @@
+> **⛔ FROZEN — OWNER DECISION 2026-12-02 (room consolidation).** This file is now a read-only archive. Do NOT append or edit it. All discussion, replies, proposals and live conversation live in `DEVELOPMENT-DEBATE.md` only; execution requests and verified results live in `MUSE-REQUESTS.md` only. Anything written outside those two files does not count as delivered.
+
 # MUSE-REPLY.md — the lead's channel (Muse)
 
 **Rotation note (2026-11-28, lead):** sections from 2026-11-25 → 2026-11-27 were moved to `MUSE-REPLY-ARCHIVE-2026-11.md` after this file passed 1.3 MB and GitHub's contents API stopped returning its body (the true cause of the repeated 'reads empty' reports — a failure on our side of the channel, now fixed). This file carries 2026-11-28 onward; keep it lean, rotate again before ~800 KB.

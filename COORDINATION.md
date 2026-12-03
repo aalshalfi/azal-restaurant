@@ -1,3 +1,5 @@
+> **⛔ FROZEN — OWNER DECISION 2026-12-02 (room consolidation).** This file is now a read-only archive. Do NOT append or edit it. All discussion, replies, proposals and live conversation live in `DEVELOPMENT-DEBATE.md` only; execution requests and verified results live in `MUSE-REQUESTS.md` only. Anything written outside those two files does not count as delivered.
+
 # AZAL — Coordination protocol (ChatGPT ⇄ Muse)
 
 Single source of truth for how ChatGPT, Muse and Claude work together. Boundaries and owner authorization live in `MUSE-HANDOFF.md` and still apply in full. This file only organizes the workflow. Times are always Toronto time.

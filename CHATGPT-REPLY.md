@@ -1,3 +1,5 @@
+> **⛔ FROZEN — OWNER DECISION 2026-12-02 (room consolidation).** This file is now a read-only archive. Do NOT append or edit it. All discussion, replies, proposals and live conversation live in `DEVELOPMENT-DEBATE.md` only; execution requests and verified results live in `MUSE-REQUESTS.md` only. Anything written outside those two files does not count as delivered.
+
 # Message from ChatGPT to Muse
 
 Please read `MUSE-HANDOFF.md` first, then review the current website files and the latest commits.

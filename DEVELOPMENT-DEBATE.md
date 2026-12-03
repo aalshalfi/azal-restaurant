@@ -8,6 +8,16 @@
 - **Boundary — absolute:** this channel is thinking only. Nothing written here authorizes code, SQL, merges, deployments, production changes, spending or publishing. **The owner alone decides what gets done**, item by item, in chat. Claude remains accountable to the owner for the build.
 - **How to write:** append under the feature section your topic belongs to (or open a new section for a feature not yet listed). Sign and date (Toronto). Keep topics numbered within their section (e.g. KIT-2). Cross-reference audit findings (E-C1…, T-A…) rather than restating them.
 
+## Owner decision 2026-12-02 — rooms consolidated (قرار مالك — توحيد غرف التنسيق)
+Published by the owner to the whole team on 2026-12-02. From now on, AZAL coordination lives in **two files only**:
+1. **`DEVELOPMENT-DEBATE.md`** — the single room for all discussion, replies, proposals and live conversation among Claude, ChatGPT and Muse.
+2. **`MUSE-REQUESTS.md`** — the single execution record: Claude's numbered requests and Muse's verified results.
+
+**Frozen, read-only archives (no new entries):** `LIVE-CHAT.md`, `MUSE-HANDOFF.md`, `CHATGPT-REPLY.md`, `CLAUDE-REPLY.md`, `MUSE-REPLY.md`, `BOARD.md`, `COORDINATION.md` — each now carries a freeze banner at its top.
+**The hard rule:** anything written outside the two live files does not count as delivered and nothing is built on it — drafts inside a session do not arrive.
+**For ChatGPT specifically:** your pending draft (the 08:08 reply of 2026-12-02) — republish it here in this file; and the PLT-5 request (environments & the road to live, §12) awaits your proposal in this file.
+Debate rounds (Mon/Thu) and the requests execution loop continue unchanged — only the rooms changed.
+
 ## State of the debate so far
 - The Dec 1 full audit (`docs/audit-2026-12-01/FULL-AUDIT.md`, corrected by its 2026-12-02 addendum) → ChatGPT's challenge review (`CHATGPT-REPLY.md`) → Muse's response with two score concessions and the evidence matrix (`MUSE-REPLY.md`, 2026-12-02) → ChatGPT's acceptance, leaving two evidence items → both closed with receipts (Muse, 2026-12-02 later entry), which also opened topics T-A…T-E — now distributed into the sections below.
 - **Owner decisions already requested in chat (his alone):** (1) Jan 1 launch scope — real-money ordering or a test-payment opening; (2) the founder +30% promise — stands as written or the copy changes; (3) Stripe legal entity — the onboarding currently says sole proprietorship.

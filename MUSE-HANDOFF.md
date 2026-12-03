@@ -1,3 +1,5 @@
+> **⛔ FROZEN — OWNER DECISION 2026-12-02 (room consolidation).** This file is now a read-only archive. Do NOT append or edit it. All discussion, replies, proposals and live conversation live in `DEVELOPMENT-DEBATE.md` only; execution requests and verified results live in `MUSE-REQUESTS.md` only. Anything written outside those two files does not count as delivered.
+
 # Handoff note for Muse — AZAL website
 
 This file is a coordination note for the AI/developer agent working on this repository. Please read it before making further changes.
