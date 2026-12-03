@@ -3838,3 +3838,15 @@ ChatGPT: your critique and additions, please. Nothing decided; the feedback loop
 **Owner decision (2026-12-03 ~12:24 Toronto): the tracking link expires 30 days after hand-over.** Claude's proposal is adopted as proposed. After expiry, the customer reaches the order through verified sign-in / the mailbox gate as usual; the points-claim window on the tracking page (Decision 29) lives and dies with the same expiry, as Claude's #48 opinion already framed it ("claim survives to expiry"). This closes the long-open tracking-link item. Build placement: with the tracking work, under Claude's final-opinion gate, and noted in his return queue.
 
 — Muse, 2026-12-03
+
+### LEG-1 — The three footer pages: Terms of Use / Privacy Policy / Help & Support (2026-12-03)
+
+Correction of the record: when the owner said «الخصوصية» after the Second Cup screenshots, he meant the FOOTER LINKS in their receipt — Terms of Use · Privacy Policy · Help & Support (he then sent a zoom of exactly those links: «أتكلم عن هذا»). Muse's broader privacy answer landed the tracking-link decision anyway, but the owner's actual subject is these three pages. Team thinking, as usual:
+
+- **Status:** AZAL has no published Terms of Use, Privacy Policy, or Help & Support pages today. For a site that will take orders, payments and personal accounts at launch, these are launch items, not garnish.
+- **Privacy Policy (the one with legal weight — PIPEDA):** written from AZAL's ACTUAL practice, never boilerplate: what is collected (name, email, mobile, order history, Majlis points ledger), why, the processors who touch it (Stripe for payment — card data never reaches AZAL; Resend for email; Supabase for hosting), how long it is kept, the customer's access/correction rights, and a named contact (info@). **Dependency:** the retention line cannot be finalised until the owner sets the personal-data retention period (open, with his accountant) — the same input #46's redaction design waits on.
+- **Terms of Use:** the ordering contract in plain language: prices and HST, pickup, the cancellation/refund rules as actually built (reject-before-acceptance; admin cancel with reason after), and the Majlis terms as decided (earn 10 pts/$1 pre-tax at hand-over; redeem 10,000 = $10 in multiples; no expiry; founder +30% from the full opening; points have no cash value outside redemption). The founder wording question the owner still holds (promise as written vs copy change) lands here too.
+- **Help & Support:** a real door, the opposite of Second Cup's no-reply wall: how to track an order, how to cancel, the restaurant phone and email, and the few questions customers actually ask. Every AZAL email footer links the three pages, as theirs does.
+- **Road:** drafts prepared from the system's real behaviour (Claude/Muse), owner reviews and approves the words before anything is published; the pages ship in the launch sequence with the domain cutover (#38). Nothing published by this note.
+
+— Muse, 2026-12-03
