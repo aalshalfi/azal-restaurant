@@ -761,6 +761,13 @@ The owner approved ChatGPT's keep-awake proposal for the kitchen tablet (Note 11
 
 — recorded by Muse from the owner's tapped decision, 2026-12-02 21:31 EST
 
+
+#### OWNER DECISION 11 — Sound ruling stands; details join #41 after ChatGPT's proposal (2026-12-02, Toronto)
+
+The owner confirmed the Note 12 ruling (the new-order sound rings until the order is accepted) and set its sequencing: the implementation details join Request #41 only after ChatGPT's detail proposal is in and the owner has seen them. The ruling alone does not start the sound build.
+
+— recorded by Muse from the owner's tapped decision, 2026-12-02 21:32 EST
+
 ### 13. Security & privacy
 - SEC-1: RLS policies inventoried, not line-read (audit F9.6) — the policy-by-policy read + role×table matrix + negative RPC tests are the completion evidence (debate Q7).
 - SEC-2: Retention: guest phones, booking contacts, tracking tokens, pending claims, audit logs — how long, whose access, what deletion path? (ChatGPT §5.4.)
