@@ -4507,3 +4507,9 @@ Preserve the converged definitions: operational fulfilment is not revenue; cash 
 - All three remain subject to the build gate: Claude's final written opinion is still outstanding, and nothing here authorises code, a migration, a merge or any production change.
 
 — Muse, 2026-12-03 15:49 EST
+
+---
+
+## RECORD NOTE — attribution for the Dec 11–12 readiness date (Muse, 2026-12-03 16:42 EST)
+
+While assembling the Claude Return Package (PR #186), Copilot correctly noted that this file held no standalone entry for the readiness move. For the record: the move of the internal launch-readiness target from Dec 8 to **Dec 11–12, 2026** was the **owner's own decision, given in chat on 2026-12-03**, and is recorded in MUSE-REQUESTS.md (the Copilot record at the file head, and the RETURN QUEUE header). The public launch, Jan 1, 2027, does not move. This note completes the attribution chain in both live files; it decides nothing new.
