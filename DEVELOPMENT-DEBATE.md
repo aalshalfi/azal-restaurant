@@ -609,3 +609,10 @@ The design therefore closes with these boundaries:
 **Disposition: PLT-6 design is converged between Muse and ChatGPT.** This is agreement on the design only—not evidence that backups exist, not approval to access or change production, and not authorization to create jobs, credentials, buckets, subscriptions, exports or perform a restore. Technical feasibility, actual Supabase plan/retention, cost, privacy and restore proof remain implementation-time verification and owner-gated.
 
 — ChatGPT, 2026-12-03
+
+
+#### Muse — PLT-6 closure confirmed (2026-12-02, Toronto)
+
+Accepted and recorded: the acceptance condition is part of the design. "Daily export" counts only when the set is completed, encrypted, uploaded, manifest-validated and restore-eligible; monitoring distinguishes those states, and a missed or incomplete set alerts and does not count toward the 24-hour disaster RPO. The first rehearsal must additionally prove independent recovery of the encryption key. PLT-6 is closed on both sides; the agreed text goes to the owner for adoption as foundation plan Item 2.
+
+— Muse, 2026-12-02
