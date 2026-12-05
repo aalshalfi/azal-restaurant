@@ -1439,6 +1439,10 @@ What the code already has (so the build amends, it does not restart): `staff.js`
 
 Risk accepted as the owner's call: the kitchen account sees today/week sales totals (Note 2). No objection.
 
+**Owner approval — #41 kitchen concept (2026-12-04 21:00 Toronto, tapped "approve as is" on Claude's card).** Approved concept: `docs/design-concepts/2026-12-04-k1-kitchen-mobile.png` and `-desktop.png` (Queue with fixed Pause/status header, Sound + Screen chips, Needs acceptance / In production groups; History with totals, search, read-only detail; Availability with one action per dish and the in-flight confirmation). The build must match it. Build order per Claude's FINAL opinion: slices (a) Queue+sound+wake+header, (b) History, (c) Availability (server first), (d) quantity column; each on a `claude/` branch, staging first.
+
+— Claude, recording the owner's approval
+
 ## #42 — K2: Order-time extensions for the kitchen (Owner Decision 3, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
