@@ -13,6 +13,10 @@ select case when got = want or split_part(got,'|',1) = want or split_part(got,'|
 create or replace function public.zz_val(sql text) returns text language plpgsql as $$
 declare v text; begin execute sql into v; return v; exception when others then return coalesce(nullif(sqlerrm,''), sqlstate) || '|' || sqlstate; end $$;
 grant execute on function public.zz_try(text), public.zz_eq(text,text,text), public.zz_val(text) to anon, authenticated, service_role;
+-- A spec for an adopted decision that is not built yet: prints TODO (not PASS, not FAIL) until the build makes it true.
+create or replace function public.zz_todo(name text, got text, want text) returns text language sql as $$
+select case when got = want then 'PASS  ' || name else 'TODO  (NOT BUILT) ' || name || '  (got ' || coalesce(got,'NULL') || ', want ' || want || ')' end $$;
+grant execute on function public.zz_todo(text,text,text) to anon, authenticated, service_role;
 
 insert into public.branches(slug,name_en,name_fr,city,timezone,tax_rate_bps) values ('emtest','Ottawa','Ottawa','Ottawa','America/Toronto',1300);
 insert into public.branch_hours(branch_slug,weekday,opens_local,closes_local,closed) select 'emtest', d, '00:31','00:30', false from generate_series(0,6) d;
@@ -72,10 +76,14 @@ select zz_eq('member confirmation goes to the account email, lower-cased', zz_ob
 
 \echo ===== the kitchen moves the order
 select zz_eq('the cook accepts', zz_cook(format($q$select public.staff_update_order(%L,'accept')$q$, current_setting('zz.g'))), 'ok');
-select zz_eq('accepted email queued', zz_ob(current_setting('zz.g'), 'ORDER_ACCEPTED', 'status'), 'queued');
+-- Decision 4 (Request #43): "happy path = exactly TWO sends ... Remove the intermediate sends (accepted / preparing / ...)".
+-- This line used to assert "accepted email queued", the opposite of the decision (0035 still queues ORDER_ACCEPTED).
+select zz_todo('D4: accepting an order queues no ORDER_ACCEPTED email', coalesce(zz_ob(current_setting('zz.g'), 'ORDER_ACCEPTED', 'status'), 'none'), 'none');
 select zz_eq('the cook marks it ready', zz_cook(format($q$select public.staff_update_order(%L,'ready')$q$, current_setting('zz.g'))), 'ok');
 select zz_eq('ready email queued', zz_ob(current_setting('zz.g'), 'ORDER_READY', 'status'), 'queued');
-select zz_eq('each event is written once', (select count(*)::text from public.order_outbox where order_id = current_setting('zz.g')::uuid), '4');
+select zz_eq('no event is written twice', (select (count(*) = count(distinct event_type))::text from public.order_outbox where order_id = current_setting('zz.g')::uuid), 'true');
+-- Was "each event is written once ... 4", which counted the ORDER_ACCEPTED row. Under D4: confirmation, restaurant alert, ready.
+select zz_todo('D4: a served order writes exactly three outbox rows (confirmation, restaurant alert, ready)', (select count(*)::text from public.order_outbox where order_id = current_setting('zz.g')::uuid), '3');
 select zz_eq('no cancellation email for a served order', coalesce(zz_ob(current_setting('zz.g'), 'ORDER_CANCELLED', 'status'), 'none'), 'none');
 
 \echo ===== a cancellation never claims a refund that has not happened

@@ -6,6 +6,8 @@ const require = createRequire(process.env.NODE_PATH ? join(process.env.NODE_PATH
 const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2" };
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
+// A spec for a decision that is adopted but not built yet: reported honestly as "todo" until the build lands, never counted as a pass or a failure.
+const todo = (c, m) => console.log((c ? "ok   " : "todo ") + "(NOT BUILT) " + m);
 const b = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
 
 async function open({ lang = "en", signedIn = false, profile = { id: "u1", display_name: "Amal <b>S</b>", phone: "+13439990001" }, w = 390, hold = null, failEmail = false } = {}) {
@@ -35,8 +37,9 @@ const msg = (p) => p.evaluate(() => (document.getElementById("authMessage") || d
 { // F-OWN-1: password first
   const { p } = await open();
   ok(await p.locator("#authForm #authEmail").isVisible() && await p.locator("#authForm #authPassword").isVisible() && await p.locator("#authCodeRequest").count() === 0, "signed out: the email + password form is what opens first");
-  ok(/email link instead/.test(await p.textContent("#authUseCode")), "the email link stays one tap away");
-  await p.click("#authUseCode"); ok(await p.locator("#authCodeRequest").isVisible(), "…and it still works");
+  // Decision 8 (Request #45): "Remove the 'Sign in with an email link instead' option entirely, for every audience."
+  // This used to assert "the email link stays one tap away" and that it works: the opposite of the decision.
+  todo(await p.locator("#authUseCode").count() === 0, "password only: no email-link option on the sign-in form");
   await p.close();
 }
 { // F-OWN-2: joining asks for name, email, mobile, password; validated before anything is sent
