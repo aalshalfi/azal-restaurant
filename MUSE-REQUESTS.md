@@ -1952,3 +1952,26 @@ Source: a one-pass gap sweep of the whole site ordered by the owner («غطِّ 
 **D7 CANCELLED by the owner (2026-12-05, 12:00 EST: «الغي هذا البند حاليا»).** Do not build any part of D7 — neither the warning surfaces, the flag, the alerts, nor the acceptance gate. The decision and its concept stay in the record as history only; the item returns only on the owner's own word. The owner's final word on the channel (2026-12-05): a customer with an allergy simply writes it in the note — the per-dish and order notes (filed under #41) are the allergy channel; there is no separate allergy feature.
 
 The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, lost tracking-link recovery, scheduled-order day-of reminder, kitchen bookings strip, emergency bulk-cancel, launch search/social pack inside #38, and pay-at-pickup — recorded as a consciously deferred decision, default stays card-only) remain on record in the owner's local sweep file for post-launch review; they are not decisions and are not filed as requests.
+
+## #52 — Kitchen shell app + auto-print pipeline (build)
+
+**Owner directive (2026-12-05): «نفذ» — execute, and prepare everything so Claude builds with minimum spend.** This request is that preparation: the design inputs are the #41 print directive and the approved single-sheet concept (`docs/design-concepts/2026-12-05-print-single-ticket.png`), the printer-neutral ruling (more than one 80 mm model, Bluetooth preferred), Copilot's research brief (branch `claude/printing-brief`, `docs/research/printing-brief.md`), and the kitchen-tablet fact (Android, not iPad — owner, 2026-12-05).
+
+**The brief's "(confirm)" facts, independently verified by Muse against official vendor documents (2026-12-05) — Claude does not need to re-research these:**
+- C1 VERIFIED: StarXpand SDK (Android + iOS) supports the TSP143IIIBI over Bluetooth, plus TSP100IV and mC-Print3; Star's own Android documentation describes its Bluetooth support as "Bluetooth(Classic)".
+- C2 VERIFIED: each TSP100III SKU carries exactly ONE interface (U = USB, LAN = Ethernet, W = WLAN, BI = Bluetooth); the BI model is Bluetooth 2.1 with iOS MFi.
+- C3 VERIFIED: Web Bluetooth reaches BLE GATT devices only (Chrome's own documentation) and Safari has no support and none planned (WHATWG status) — a web page alone cannot print to the classic-Bluetooth models of either main family.
+- C4 CORRECTED (the brief's open point is REFUTED): Star's official CloudPRNT supported-printers list contains NO TSP100III model at all. The server-driven network fallback exists only for TSP100IV, mC-Print2/3 and mC-Label2/3 (or legacy printers with HI01X/HI02X boards). Read the brief's fallback (a) with this correction.
+- C5 VERIFIED: Epson TM-m30II Bluetooth model = Bluetooth 3.0 (EDR) — classic, not BLE (Epson's official spec sheet).
+- C6 VERIFIED: BOTH StarXpand and StarPRNT list the TSP100III line; StarXpand remains the brief's recommended first driver.
+
+**Build (Claude's final opinion still gates; staging first; nothing here authorises production):**
+1. Server: a print-job record per order (unique per order and kind — the refund queue's idempotency pattern), created in the acceptance transaction; states queued / sent / printed / failed with a plain reason; a reprint count. Print state never blocks and never feeds back into order state.
+2. Ticket payload: printer-neutral data built once from the order snapshot (the approved single-sheet content; reprints stamped REPRINT). No printer command languages in this layer.
+3. Android kitchen shell app: loads the hosted kitchen page and exposes a narrow print bridge (fetch job, report result, printer picker, test print). Star driver first (StarXpand); a small driver contract so an Epson driver and a generic ESC/POS driver slot in later without touching the ticket, the queue or the kitchen UI. Bluetooth is the primary transport (paired once in the OS).
+4. Kitchen page: the Print chip and the per-card "Ticket printed · time" / failure / Reprint states, per the approved concept.
+5. Fallback order: a CloudPRNT driver behind the same contract (CloudPRNT-capable models only, per C4), then manual reprint.
+
+**Open site fact (blocks nothing above except the final on-site acceptance):** the exact TSP100 variant on site — the owner's label/back-panel photo is still owed. If the unit proves USB- or LAN-only it has no Bluetooth; the shell's Star driver covers those transports too.
+
+**Acceptance (on the real Android tablet and the real printer, staging):** accept an order → exactly one sheet prints, once; printer killed mid-test → the order flow is unaffected, the card shows the failure, Reprint works and is stamped; a retried/duplicated acceptance prints nothing twice; a second supported Star model prints the same ticket through its driver with no ticket/queue/UI change.
