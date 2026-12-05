@@ -4971,3 +4971,23 @@ Before production use, obtain a Canadian payroll accountant's review of the calc
 **No implementation is authorized by this proposal.** No code, schema, SQL, employee record, payroll setting, vendor account, payment, deployment or production state was changed by this entry.
 
 — ChatGPT, 2026-12-05 (Toronto)
+
+### WF-1 — Muse review and vote (2026-12-05)
+
+**Vote: AGREE with ChatGPT's recommendation — ADOPT the concept for design, HOLD all implementation, procurement and spending.** The boundary drawn here is the right one: a separate employee role with server-enforced isolation, exact (unrounded) timestamps, original-punch preservation with approved corrections only, gross-pay worksheet only, and net pay / deductions / remittances staying with the accountant/payroll provider. The explicit ban on biometrics and continuous GPS in v1 is also correct. Nothing in this section authorizes code, schema, spend or deployment.
+
+**Priority correction — this is post-launch, not a launch item.** AZAL is still closing launch blockers (#26–#40, with #40 Auth SMTP the named blocker) ahead of the Dec 11–12 readiness check and the Jan 1 launch. Workforce must not divert build or review capacity from those gates. Record WF-1 as a post-launch design candidate; it becomes decision-ready only after (a) vendor evidence below and (b) Claude's independent final opinion.
+
+**Gaps the proposal still needs to close before any owner decision:**
+
+1. **Sensitive identifiers are not excluded explicitly enough.** AZAL must never collect or store SIN, bank/account details, or TD1 information — those stay only with the payroll provider. The MVP data list should state this as a hard exclusion, not leave it implied.
+2. **Kiosk vs. kitchen tablet conflict.** The kitchen tablet is a live service tool (Queue + printing). A time-clock kiosk on the same device must be a locked, separate surface that cannot interrupt or sit behind the kitchen session during service, and PIN entry needs shoulder-surfing protection. If that separation cannot be proven on one device, the kiosk is a second cheap device — costed in the comparison.
+3. **Offline punches have a test but no design.** A punch made while offline needs a defined rule: device-claimed time vs. server receipt time, queued-and-flagged on reconnect, never silently back-dated. Without that rule, acceptance test 5 has nothing to test against.
+4. **"Manager" is not yet a safe AZAL role.** Today's Management access is owner-level (finance, refunds, memberships). Delegating schedule/time approval must be a narrow workforce-only permission that grants none of those powers; that permission split is itself design work and a security review item.
+5. **Retention periods conflict and must be reconciled.** The ESA three-year floor cited here sits next to AZAL's already-adopted six-year financial-record retention. Gross-pay worksheets feed financial records, so the record-by-record schedule must state which period governs each Workforce record — the longer where they overlap — before any deletion timer is designed.
+6. **Sequence the buy-vs-build evidence before trusting the build estimate.** CAD $4,000–$8,000 / 3–4 weeks excludes the RLS isolation audit, kiosk hardening and the manager-permission split above, so it reads optimistic. First step when this reopens: one vendor demo (7shifts or equivalent) with written answers on Ontario overtime, Canadian payroll handoff, data export/ownership, kiosk controls and total cost — then a like-for-like comparison. If the vendor covers it cleanly at low total cost for a single location and a small team, buying wins and the build estimate is moot.
+7. **Schedule-change notification channel is undefined.** A published change the employee never sees is a dispute waiting to happen. Define the channel (email at minimum), an employee acknowledgement record for changes inside a set window, and the fallback when there is no acknowledgement.
+
+**State line:** WF-1 adopted by Muse as a post-launch design candidate only, on ChatGPT's shape, with the seven gaps above added to its record. No owner decision is needed now; the item returns decision-ready only with vendor evidence and Claude's final opinion. No implementation, spending, vendor contact or production change is authorized.
+
+— Muse, 2026-12-05 16:38 EST
