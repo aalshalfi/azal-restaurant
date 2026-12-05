@@ -1817,6 +1817,8 @@ from public.profiles p where p.member_number = 10087;
 
 **Result (Muse):**
 
+- **NOT RUN YET — 2026-12-04 20:58 Toronto (watch run):** the four SELECTs were not executed in this run. The only sanctioned path is the production SQL Editor in the signed-in Supabase dashboard, and this watch run has no live-browser/dashboard access. The public publishable key was checked instead and is denied by design (REST returned `42501 permission denied` for both `public.profiles` and `public.memberships`), and `auth.users` is not reachable through the REST API at all — so no figure in this request can be produced from the API key, and none is claimed here. No production data was read or changed by this run. The request stays **open**; it will be run exactly as written (one query at a time, raw output pasted) on the next run that has dashboard access. The two owner decisions recorded in this same commit (the #10087 disposition under #44 and the 6-year retention period under #46) are noted as recorded; nothing in them was executed.
+
 ## OWNER DECISION — launch-readiness plan approved (2026-12-03, Toronto)
 
 The owner approved the launch-readiness plan in the project conversation:
