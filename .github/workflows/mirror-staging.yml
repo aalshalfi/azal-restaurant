@@ -1,0 +1,263 @@
+name: Mirror staging branch to the staging site
+
+# Request #26 (built by Claude from the Copilot draft in PR #176, reviewed and amended 2026-12-04 Toronto).
+# Runs ONLY on pushes to the `staging` branch (or a manual run on that branch). It never runs for `main`
+# or for pull requests, so it cannot touch production. The `staging` branch existing is the on/off switch.
+#
+# What it does: checks out the exact pushed SHA, builds the published site files into a separate tree,
+# swaps in a FIXED staging-only config, and adds ONE new commit on top of the mirror repository's `main`
+# (aalshalfi/azal-restaurant-staging; a plain fast-forward push, never --force). The mirror is written only
+# by this workflow, with the fine-grained secret STAGING_MIRROR_TOKEN (Contents: write on the mirror only).
+#
+# Hard rules:
+#  1. Staging NEVER picks its database by hostname. supabase-config.js is replaced by a generated file with
+#     the staging project only: no production block, no host logic. Browser storage keys are namespaced
+#     "azal-staging:". The build fails closed (before anything is pushed) if the production ref, production's
+#     site URL or any live/secret key pattern appears in the tree, and the generated config is run under four
+#     hostnames, including the production one, to prove it always yields staging.
+#  2. It shows what it published: version.json (source SHA, branch, run) is in the mirror, and the source SHA
+#     is in the staging banner, in the mirror commit message and in the run summary.
+#  3. Staging is served from its own origin, staging.azalrestaurant.com (request #49, DNS live 2026-12-03),
+#     written as the mirror's CNAME file. The repository variable STAGING_CUSTOM_DOMAIN can override it.
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-mirror
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: ${{ github.ref == 'refs/heads/staging' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MIRROR_REPO: aalshalfi/azal-restaurant-staging
+      # Pinned fingerprint of the ONLY project the staging build may talk to (public identifier).
+      STAGING_PROJECT_REF: msvmrwxiatxnldqtxspw
+      STAGING_CUSTOM_DOMAIN: ${{ vars.STAGING_CUSTOM_DOMAIN || 'staging.azalrestaurant.com' }}
+      SOURCE_BRANCH: ${{ github.ref_name }}
+    steps:
+      - name: Check out the exact pushed SHA
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Fail if the branch moved since this run was queued
+        run: |
+          head="$(git rev-parse HEAD)"
+          [ "$head" = "${{ github.sha }}" ] || { echo "::error::checked out $head, expected ${{ github.sha }}"; exit 1; }
+          now="$(git ls-remote origin "refs/heads/${SOURCE_BRANCH}" | cut -f1)"
+          if [ "$now" != "$head" ]; then
+            echo "::error::${SOURCE_BRANCH} is now at ${now:-?}; this run is stale and publishes nothing (a newer run follows)."
+            exit 1
+          fi
+
+      - name: Refuse anything that is not the pinned staging project
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          cfg = open("supabase-config.js", encoding="utf-8").read()
+          ref = os.environ["STAGING_PROJECT_REF"]
+          m = re.search(r'var STAGING = \{\s*url:\s*"(https://([a-z0-9]{20})\.supabase\.co)",\s*anonKey:\s*"(sb_publishable_[A-Za-z0-9_-]+)"\s*\}', cfg)
+          if not m: sys.exit("STOP: no STAGING block with a url and publishable key in supabase-config.js")
+          if m.group(2) != ref: sys.exit("STOP: the STAGING block names a project other than the pinned staging ref")
+          PY
+          bash tools/staging/assert-not-production.sh "https://${STAGING_PROJECT_REF}.supabase.co"
+
+      - name: Build the staging tree (published files only, fixed staging config)
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, shutil, subprocess, sys
+
+          sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          branch = os.environ["SOURCE_BRANCH"]
+          ref = os.environ["STAGING_PROJECT_REF"]
+          domain = os.environ.get("STAGING_CUSTOM_DOMAIN", "").strip().lower()
+          if domain and not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+", domain):
+              sys.exit("STOP: STAGING_CUSTOM_DOMAIN is not a plain host name")
+          out = pathlib.Path(os.environ["RUNNER_TEMP"]) / "staging-site"
+          if out.exists(): shutil.rmtree(out)
+          out.mkdir(parents=True)
+
+          # 1. Published files: every page, whatever each page loads, menu.json and the assets.
+          pages = sorted(pathlib.Path(".").glob("*.html"))
+          wanted = set(p.name for p in pages) | {"menu.json"}
+          for p in pages:
+              for r in re.findall(r'(?:src|href)="([^"#]+)"', p.read_text(encoding="utf-8")):
+                  r = r.split("?")[0]
+                  if r.startswith(("/", "http:", "https:", "mailto:", "tel:", "data:")) or not r: continue
+                  if r.endswith("/"): continue
+                  wanted.add(r)
+          for name in sorted(wanted):
+              src = pathlib.Path(name)
+              if not src.is_file(): sys.exit(f"STOP: a page references {name}, which is not in the repository")
+              (out / name).parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src, out / name)
+          shutil.copytree("assets", out / "assets", ignore=shutil.ignore_patterns("src"), dirs_exist_ok=True)
+
+          # 2. The fixed staging config. Values are written with json.dumps; there is no hostname test in it.
+          cfg = pathlib.Path("supabase-config.js").read_text(encoding="utf-8")
+          m = re.search(r'var STAGING = \{\s*url:\s*"([^"]+)",\s*anonKey:\s*"([^"]+)"', cfg)
+          url, key = m.group(1), m.group(2)
+          assert url == f"https://{ref}.supabase.co"
+          banner = f"STAGING \u2014 TEST ENVIRONMENT \u2014 NO REAL ORDERS \u00b7 source {sha[:7]}"
+          js = """// GENERATED by the staging mirror workflow. Do not edit. Staging only: no production entry, no host logic.
+          (function (root) {
+            var SOURCE_SHA = %(sha)s;
+            root.AZAL_ENV = "staging";
+            root.AZAL_SUPABASE = Object.freeze({ url: %(url)s, anonKey: %(key)s });
+            // Separate this build's browser storage from production's, whatever origin serves it.
+            var P = "azal-staging:", done = false;
+            try {
+              var S = root.Storage && root.Storage.prototype;
+              if (S && !done) {
+                done = true;
+                ["getItem", "setItem", "removeItem"].forEach(function (m) {
+                  var orig = S[m];
+                  S[m] = function (k) { var a = Array.prototype.slice.call(arguments); a[0] = P + String(k); return orig.apply(this, a); };
+                });
+                var origClear = S.clear, origKey = S.key, origRemove = S.removeItem;
+                S.clear = function () {
+                  var mine = [], i, k;
+                  for (i = 0; i < this.length; i++) { k = origKey.call(this, i); if (k && k.indexOf(P) === 0) mine.push(k); }
+                  mine.forEach(function (key) { origRemove.call(this, key); }, this);
+                };
+              }
+            } catch (e) {}
+            if (root.document && root.document.addEventListener) {
+              root.document.addEventListener("DOMContentLoaded", function () {
+                var d = root.document, tag = d.createElement("div");
+                tag.id = "azalEnvTag";
+                tag.setAttribute("role", "note");
+                tag.textContent = %(banner)s;
+                tag.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;pointer-events:none;max-width:calc(100%% - 16px);" +
+                  "padding:4px 8px;border-radius:4px;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;" +
+                  "background:#914820;color:#F8F1E7;opacity:.95";
+                d.body.appendChild(tag);
+              });
+            }
+          })(typeof window !== "undefined" ? window : globalThis);
+          """
+          (out / "supabase-config.js").write_text(js % {"sha": json.dumps(sha), "url": json.dumps(url), "key": json.dumps(key), "banner": json.dumps(banner)}, encoding="utf-8")
+
+          # 3. Staging is never indexed; every page says so. The 404 page's <base> must not point at production's path.
+          base = "/" if domain else "/azal-restaurant-staging/"
+          for p in sorted(out.glob("*.html")):
+              h = p.read_text(encoding="utf-8")
+              h = h.replace('<base href="/azal-restaurant/">', f'<base href="{base}">')
+              if 'name="robots"' not in h:
+                  h = re.sub(r"(<head[^>]*>)", r'\1<meta name="robots" content="noindex, nofollow">', h, count=1)
+              p.write_text(h, encoding="utf-8")
+          (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+          (out / ".nojekyll").write_text("", encoding="utf-8")
+          if domain: (out / "CNAME").write_text(domain + "\n", encoding="utf-8")
+
+          # 4. What was published, readable by anyone.
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          (out / "version.json").write_text(json.dumps({
+              "environment": "staging", "source_repository": os.environ["GITHUB_REPOSITORY"], "source_branch": branch,
+              "source_sha": sha, "run_id": os.environ["GITHUB_RUN_ID"], "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "run_url": run_url, "built_at_utc": subprocess.check_output(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], text=True).strip(),
+          }, indent=2) + "\n", encoding="utf-8")
+          open(os.environ["GITHUB_ENV"], "a").write(f"STAGING_TREE={out}\nSOURCE_SHA={sha}\n")
+          PY
+
+      - name: Fail-closed guards on the built tree (nothing is pushed if any fails)
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re, subprocess, sys, json
+          tree = pathlib.Path(os.environ["STAGING_TREE"])
+          cfg_src = open("supabase-config.js", encoding="utf-8").read()
+          prod_ref = re.search(r'var PRODUCTION = \{\s*url:\s*"https://([a-z0-9]{20})\.supabase\.co"', cfg_src).group(1)
+          staging_ref = os.environ["STAGING_PROJECT_REF"]
+          assert prod_ref != staging_ref
+          bad = [
+              (prod_ref, "the PRODUCTION project ref"),
+              ("pk_live_", "a live Stripe publishable key"), ("sk_live_", "a live Stripe secret key"), ("rk_live_", "a live Stripe restricted key"),
+              ("service_role", "a service-role reference"), ("sb_secret_", "a Supabase secret key"),
+              ("aalshalfi.github.io/azal-restaurant/", "production's site URL"), ('"/azal-restaurant/', "production's path"),
+          ]
+          problems = []
+          for f in tree.rglob("*"):
+              if not f.is_file() or f.suffix in {".jpg", ".png", ".woff", ".woff2", ".ttf"}: continue
+              t = f.read_text(encoding="utf-8", errors="replace")
+              for needle, why in bad:
+                  if needle in t: problems.append(f"{f.relative_to(tree)}: contains {why}")
+          # Every page carries the generated config (the banner and the storage prefix come from it) and noindex.
+          for p in tree.glob("*.html"):
+              h = p.read_text(encoding="utf-8")
+              if "supabase-config.js" not in h and p.name != "404.html": problems.append(f"{p.name}: does not load supabase-config.js, so it would have no staging banner")
+              if 'name="robots"' not in h: problems.append(f"{p.name}: no noindex")
+          gen = (tree / "supabase-config.js").read_text(encoding="utf-8")
+          if "PRODUCTION" in gen or "hostname" in gen or "location" in gen: problems.append("supabase-config.js: host logic or a production block is present")
+          if problems: sys.exit("STOP:\n" + "\n".join(problems))
+          # Prove it: under every hostname, including the production one, the config is staging, and storage keys are prefixed.
+          node = r"""
+          const fs = require("fs"), vm = require("vm");
+          const src = fs.readFileSync(process.argv[2], "utf8");
+          const want = "https://" + process.argv[3] + ".supabase.co";
+          for (const host of ["aalshalfi.github.io", "azalrestaurant.com", "localhost", ""]) {
+            const store = new Map();
+            class Storage { getItem(k){return store.has(k)?store.get(k):null} setItem(k,v){store.set(k,String(v))} removeItem(k){store.delete(k)} clear(){store.clear()} key(i){return [...store.keys()][i]??null} get length(){return store.size} }
+            const win = { location: { protocol: host ? "https:" : "file:", hostname: host }, Storage, document: { addEventListener(){}, } };
+            vm.runInNewContext(src, { window: win, globalThis: win });
+            if (win.AZAL_ENV !== "staging" || win.AZAL_SUPABASE.url !== want) { console.error("host " + JSON.stringify(host) + " did not yield staging"); process.exit(1); }
+            const s = new Storage(); store.set("azal-demo-cart-v1", "PROD-VALUE");
+            if (s.getItem("azal-demo-cart-v1") !== null) { console.error("staging read a production storage key"); process.exit(1); }
+            s.setItem("azal-language", "fr");
+            if (!store.has("azal-staging:azal-language") || store.has("azal-language")) { console.error("storage key was not namespaced"); process.exit(1); }
+            s.clear();
+            if (store.get("azal-demo-cart-v1") !== "PROD-VALUE") { console.error("clear() touched a production key"); process.exit(1); }
+          }
+          console.log("config OK under 4 hostnames; storage namespaced");
+          """
+          open(os.environ["RUNNER_TEMP"] + "/check.cjs", "w").write(node)
+          subprocess.check_call(["node", os.environ["RUNNER_TEMP"] + "/check.cjs", str(tree / "supabase-config.js"), staging_ref])
+          for f in tree.glob("*.js"): subprocess.check_call(["node", "--check", str(f)])
+          print("version.json:", json.loads((tree / "version.json").read_text())["source_sha"])
+          PY
+
+      - name: Publish to the mirror (new commit on top of its head; no force)
+        env:
+          STAGING_MIRROR_TOKEN: ${{ secrets.STAGING_MIRROR_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          [ -n "$STAGING_MIRROR_TOKEN" ] || { echo "::error::secret STAGING_MIRROR_TOKEN is not set"; exit 1; }
+          auth="$(printf 'x-access-token:%s' "$STAGING_MIRROR_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git_m() { git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" "$@"; }
+          git_m clone "https://github.com/${MIRROR_REPO}.git" "$RUNNER_TEMP/mirror" 2>&1 | sed "s/$auth/***/g"
+          cd "$RUNNER_TEMP/mirror"
+          git checkout -B main >/dev/null 2>&1 || true
+          before="$(git rev-parse -q --verify HEAD || true)"
+          git ls-files -z | xargs -0 -r git rm -q -f --
+          cp -a "$STAGING_TREE"/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Mirror tree already identical; nothing new to commit."
+          else
+            git -c commit.gpgsign=false -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q \
+              -m "Staging mirror of ${SOURCE_SHA} (${SOURCE_BRANCH})" \
+              -m "$(printf 'Source: %s@%s\nRun: %s/%s/actions/runs/%s\nWritten by automation only. Do not edit by hand.' "$GITHUB_REPOSITORY" "$SOURCE_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+          fi
+          mirror_sha="$(git rev-parse HEAD)"
+          git_m push origin HEAD:refs/heads/main 2>&1 | sed "s/$auth/***/g"
+          # Read the mirror's head back from the remote and compare; fail closed on any mismatch.
+          remote="$(git_m ls-remote origin refs/heads/main | cut -f1)"
+          [ "$remote" = "$mirror_sha" ] || { echo "::error::mirror head is $remote, expected $mirror_sha"; exit 1; }
+          published="$(git show "$remote:version.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["source_sha"])')"
+          [ "$published" = "$SOURCE_SHA" ] || { echo "::error::mirror version.json says $published, expected $SOURCE_SHA"; exit 1; }
+          {
+            echo "### Staging mirror published"
+            echo "- Source: \`${GITHUB_REPOSITORY}@${SOURCE_SHA}\` (${SOURCE_BRANCH})"
+            echo "- Mirror: \`${MIRROR_REPO}@${mirror_sha}\` (previous head: \`${before:-none}\`)"
+            echo "- version.json source_sha read back from the mirror: \`${published}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

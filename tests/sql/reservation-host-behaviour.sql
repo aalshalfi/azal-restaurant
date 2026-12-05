@@ -58,7 +58,11 @@ select zz_eq('history lists the past, newest first', (select string_agg(e->>'cod
 \echo ===== the host moves bookings on
 select zz_eq('staff seat a table', (public.staff_set_reservation_status(:'a', 'seated')->>'status'), 'seated');
 select zz_eq('staff finish it (Done)', (public.staff_set_reservation_status(:'a', 'completed')->>'status'), 'completed');
-select zz_eq('no-show before 15 minutes is refused', zz_try(format($$select public.staff_set_reservation_status(%L, 'no_show')$$, :'b')), 'bad_transition');
+-- Time-independent: a booking that starts 5 minutes from now (b at 18:30 is already past after 18:45 Toronto).
+reset role;
+select zz_bk('HGGG2345', now() + interval '5 minutes', 2) as soon \gset
+set role authenticated; select zz_as('00000000-0000-0000-0000-0000000000b1');
+select zz_eq('no-show before 15 minutes is refused', zz_try(format($$select public.staff_set_reservation_status(%L, 'no_show')$$, :'soon')), 'bad_transition');
 select zz_as('00000000-0000-0000-0000-0000000000b2');
 select zz_eq('the manager may seat too (new in 0038)', (public.staff_set_reservation_status(:'b', 'seated')->>'status'), 'seated');
 select zz_as('00000000-0000-0000-0000-0000000000b3');
