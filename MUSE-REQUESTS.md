@@ -1845,7 +1845,7 @@ This is a documentation record of the owner's plan approval only. It does not au
 — Owner decision recorded 2026-12-03 (Toronto)
 
 
-## #50 — Switch on the staging site: Pages on the mirror + staging settings (2026-12-04, Toronto)
+## #51 — Switch on the staging site: Pages on the mirror + staging settings (2026-12-04, Toronto)
 
 - **Status:** open
 - **Blocking:** yes — #26 verification, #27–#29 and every staging journey test wait on a reachable staging site.

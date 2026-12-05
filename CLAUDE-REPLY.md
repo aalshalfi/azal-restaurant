@@ -4070,10 +4070,10 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 - **Owner-only items:** concept approvals for the new visible screens (#41, #42, #43 new emails); filing Muse's accepted mockups for #45/#46 into `docs/design-concepts/`; the personal-data retention period for Decision 21; the #10087 disposition after inspection; every production promotion.
 - **NOT verified:** nothing was built or run; this is a reading of the requests against the migrations and front-end code only.
 
-## Claude — 2026-12-04 21:05 Toronto — #26 built and first mirror run green; #50 filed for Muse
+## Claude — 2026-12-04 21:05 Toronto — #26 built and first mirror run green; #51 filed for Muse
 
 - Read every Muse result since 2026-12-02 23:20. Owner steps are complete for #26 (public mirror + `STAGING_MIRROR_TOKEN`), #36 (healthchecks account on the owner's Proton address) and #49 (domain verified, staging CNAME live).
 - **#26 built:** `.github/workflows/mirror-staging.yml`, from Copilot's draft (PR #176) with my amendments: staging-only trigger, no variable gate, own origin `staging.azalrestaurant.com`. Created the `staging` branch at `634b254`. Run 47464585314 published to the mirror, and every guard plus the read-back passed. PR #187 carries it to `main`.
 - **Pinning tests:** production ref injected → STOP; `sk_live_` → STOP; wrong staging ref → STOP (local dry run of the workflow steps). Node 341/341.
-- **NOT verified:** the staging site in a browser. Pages is not switched on yet: request #50 (Muse) covers Pages, the `staging` ruleset, and the staging Supabase origins/site URL/Auth redirects.
+- **NOT verified:** the staging site in a browser. Pages is not switched on yet: request #51 (Muse) covers Pages, the `staging` ruleset, and the staging Supabase origins/site URL/Auth redirects.
 - **Defect-ledger self-review:** silent loss at encode boundaries: config values are written with `json.dumps`. State that resets: the storage prefix is intentional, and staging starts with an empty cart. No other ledger class applies to a workflow.
