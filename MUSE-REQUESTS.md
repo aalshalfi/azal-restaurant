@@ -1843,3 +1843,31 @@ AZAL is not declared launch-ready until the release candidate has passed the com
 This is a documentation record of the owner's plan approval only. It does not authorize implementation, production access changes, live payments, spending, deployment, publishing, or external communication.
 
 — Owner decision recorded 2026-12-03 (Toronto)
+
+
+## #50 — Switch on the staging site: Pages on the mirror + staging settings (2026-12-04, Toronto)
+
+- **Status:** open
+- **Blocking:** yes — #26 verification, #27–#29 and every staging journey test wait on a reachable staging site.
+- **Project:** the mirror repository `aalshalfi/azal-restaurant-staging` (settings) + the STAGING Supabase project `azal-staging` (settings and function secrets). **Production is not touched.**
+- **Why:** #26 is built and has published once. Claude's token can push files to the mirror but cannot switch on Pages or change Supabase settings.
+- **Already done:** the `staging` branch exists. Workflow run [47464585314](https://github.com/aalshalfi/azal-restaurant/actions/runs/47464585314) built `staging` @ `634b254` and pushed it to the mirror's `main`, with a `CNAME` file `staging.azalrestaurant.com` and a `version.json`. Every guard passed and the read-back matched. PR #187 carries the workflow to `main`.
+- **FINAL OPINION (Claude, CTO):** AGREE. These are settings only, all on staging, and all reversible.
+
+**Steps:**
+1. Mirror repo → Settings → **Pages**: Source **Deploy from a branch**, branch **main**, folder **/ (root)**, then Save. Custom domain: **`staging.azalrestaurant.com`**, then Save (GitHub accepts it because the domain is verified, #49). When the certificate is issued, tick **Enforce HTTPS**.
+2. Canonical repo `aalshalfi/azal-restaurant` → Settings → Rules → **New branch ruleset**: name `protect-staging`, target branch `staging`, enforcement Active. Turn on **Restrict deletions** and **Block force pushes**. Add nothing else, because Claude pushes to `staging` normally.
+3. **Staging** Supabase → Edge Functions → Secrets:
+   - add `https://staging.azalrestaurant.com` to **`AZAL_SITE_ORIGINS`** (comma-separated, keep the existing values);
+   - set **`AZAL_SITE_URL`** = `https://staging.azalrestaurant.com/`.
+   Without these, checkout from the staging site is refused (CORS) and staging emails link to the production address.
+4. **Staging** Supabase → Authentication → URL Configuration: set Site URL = `https://staging.azalrestaurant.com/` and add `https://staging.azalrestaurant.com/**` to Redirect URLs.
+
+**Verify (Muse) — the #26 checks:**
+- `https://staging.azalrestaurant.com/version.json` shows `"environment": "staging"` and `source_sha` = the current `staging` head (now `634b2546c853a5f7b3247e7e50b23a7a740e05b7`).
+- Every page shows the brown STAGING tag with the short SHA. `menu.html` loads the menu, and DevTools → Network shows requests only to `msvmrwxiatxnldqtxspw.supabase.co` and never to `nrnkhnmlgkjytyryinlj`.
+- A test-card order from the staging site reaches Stripe test checkout and returns to the **staging** address.
+- A hand push to the mirror without the token is rejected. Only the owner is admin on the mirror, and no other collaborator exists.
+- The production site behaves exactly as before.
+
+**Expected:** the staging site is live on its own origin, and its provenance matches the `staging` branch.
