@@ -144,17 +144,25 @@ test("requestCode refuses a malformed email before sending anything", async () =
   assert.equal(s.calls.length, 0);
 });
 
-test("emailed link: requestCode passes redirect_to; adoptLink stores the session from the URL fragment", async () => {
-  const s = server([[/\/otp/, () => json(200, {})], [/\/auth\/v1\/user/, (u, i) => json(i.headers.Authorization === "Bearer LA" ? 200 : 401, { id: "u-9", email: "link@example.invalid" })]]);
-  const st = mem();
-  const a = createAuth({ config: CFG, fetch: s.fetch, storage: st, now: () => 1e12 });
-  await a.requestCode("link@example.invalid", "https://aalshalfi.github.io/azal-restaurant/member.html");
-  assert.match(s.calls[0].url, /\/auth\/v1\/otp\?redirect_to=https%3A%2F%2Faalshalfi\.github\.io%2Fazal-restaurant%2Fmember\.html$/);
-  const r = await a.adoptLink("#access_token=LA&refresh_token=LR&expires_in=3600&token_type=bearer&type=magiclink");
+// D8 (Request #45: "Password only (Decision 8). Remove the 'Sign in with an email link instead' option entirely, for every
+// audience."). This block replaces the test "emailed link: requestCode passes redirect_to; adoptLink stores the session from
+// the URL fragment", which pinned the magic-link request and a type=magiclink session: the opposite of the decision.
+// adoptLink itself stays: "Forgot password?" is kept and its recovery link returns "#...&type=recovery".
+test("adoptLink (kept for password recovery): stores the session from the URL fragment and flags a recovery link", async () => {
+  const s = server([[/\/auth\/v1\/user/, (u, i) => json(i.headers.Authorization === "Bearer LA" ? 200 : 401, { id: "u-9", email: "link@example.invalid" })]]);
+  const a = createAuth({ config: CFG, fetch: s.fetch, storage: mem(), now: () => 1e12 });
+  const r = await a.adoptLink("#access_token=LA&refresh_token=LR&expires_in=3600&token_type=bearer&type=recovery");
   assert.equal(r.session.user.email, "link@example.invalid");
+  assert.equal(r.recovery, true);
   assert.equal((await a.session()).access_token, "LA");
   assert.deepEqual(await a.adoptLink("#error=access_denied&error_code=otp_expired"), { error: "link_invalid" });
   assert.equal(await a.adoptLink("#menu"), null);
+});
+
+test("D8 spec: sign-in is password only, auth.js has no email-link request", { todo: "NOT BUILT: Request #45 (Decision 8). auth.js still exposes requestCode() and posts to /auth/v1/otp; the option is still offered." }, () => {
+  const a = createAuth({ config: CFG, fetch: server([]).fetch, storage: mem(), now: () => 1e12 });
+  assert.equal(typeof a.requestCode, "undefined", "no email-link request is offered to anyone");
+  assert.ok(!/\/auth\/v1\/otp/.test(fs.readFileSync(path.join(root, "auth.js"), "utf8")), "auth.js never calls the OTP endpoint");
 });
 
 test("F-OWN-2: mobile rule matches reservations and 0008 azal_phone(); sign-up needs name, email, mobile, password", () => {
