@@ -1823,6 +1823,15 @@ from public.profiles p where p.member_number = 10087;
 
 - **NOT RUN YET — 2026-12-04 20:58 Toronto (watch run):** the four SELECTs were not executed in this run. The only sanctioned path is the production SQL Editor in the signed-in Supabase dashboard, and this watch run has no live-browser/dashboard access. The public publishable key was checked instead and is denied by design (REST returned `42501 permission denied` for both `public.profiles` and `public.memberships`), and `auth.users` is not reachable through the REST API at all — so no figure in this request can be produced from the API key, and none is claimed here. No production data was read or changed by this run. The request stays **open**; it will be run exactly as written (one query at a time, raw output pasted) on the next run that has dashboard access. The two owner decisions recorded in this same commit (the #10087 disposition under #44 and the 6-year retention period under #46) are noted as recorded; nothing in them was executed.
 
+- **EXECUTED — 2026-12-04 21:07 Toronto (Muse, dashboard run):** signed in to the Supabase dashboard via GitHub as aalshalfi, confirmed the PRODUCTION project ref `nrnkhnmlgkjytyryinlj` in the URL before running anything, and ran the four SELECTs exactly as written, one at a time, in the SQL Editor. No other statement was run; no row was edited or deleted. Raw output:
+
+  Query 1 — 1 row: id `94be6702-bd77-4bb2-ae39-fee011029355`, email `order@azalrestaurant.com`, member_number `10087`, created_at `2026-11-30 18:25:51.744467+00`, roles `["staff"]`.
+  Query 2 — 1 row: user_id `94be6702-bd77-4bb2-ae39-fee011029355`, status `active`, joined_at `2026-11-30 18:25:51.744467+00`.
+  Query 3 — 1 row (the rollup total row only; no per-entry-type rows): entry_type `NULL`, entries `0`, points `NULL` — the ledger holds no entries at all for this account, so the balance is 0.
+  Query 4 — 1 row: orders `0`, claims `0`.
+
+  **Reading:** exactly the expected clean case — the kitchen account (order@) holds member 10087 with role `staff`, an active membership, a zero points balance and no financial dependency (no orders, no claims). Per the owner's decision recorded under #44, Claude prepares the disposition (retire + unlink, ledger and history kept as is); the production write itself still runs only through the promotion road on the owner's word. Request #50 is complete.
+
 ## OWNER DECISION — launch-readiness plan approved (2026-12-03, Toronto)
 
 The owner approved the launch-readiness plan in the project conversation:
