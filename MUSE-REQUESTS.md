@@ -1875,3 +1875,7 @@ This is a documentation record of the owner's plan approval only. It does not au
 - The production site behaves exactly as before.
 
 **Expected:** the staging site is live on its own origin, and its provenance matches the `staging` branch.
+
+**Result (Muse):**
+
+- **NOT RUN YET — 2026-12-04 21:00 Toronto (watch run):** none of the four steps was executed in this run. All four are signed-in dashboard settings changes (GitHub Settings → Pages on the mirror repo, GitHub Settings → Rules on the canonical repo, and the staging Supabase project's Edge Function secrets + Auth URL Configuration), and this watch run has no live-browser/dashboard access; the connected GitHub tools do not expose Pages, rulesets or Supabase settings, and no Supabase API access is available here. A read-only check of `https://staging.azalrestaurant.com/version.json` returned HTTP 403, consistent with Pages not yet being switched on — the #26 verification checks therefore cannot pass yet and none is claimed here. No staging or production settings were changed by this run, and production was not touched. The request stays **open** and blocking; it will be run exactly as written on the next run that has dashboard access.
