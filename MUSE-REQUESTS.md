@@ -1976,7 +1976,7 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 4. Kitchen page: the Print chip and the per-card "Ticket printed · time" / failure / Reprint states, per the approved concept.
 5. Fallback order: a CloudPRNT driver behind the same contract (CloudPRNT-capable models only, per C4), then manual reprint.
 
-**Open site fact (blocks nothing above except the final on-site acceptance):** the exact TSP100 variant on site — the owner's label/back-panel photo is still owed. If the unit proves USB- or LAN-only it has no Bluetooth; the shell's Star driver covers those transports too.
+**Open site fact (blocks nothing above except the final on-site acceptance):** the exact TSP100 variant on site — the owner's label/back-panel photo is still owed. If the unit proves USB- or LAN-only it has no Bluetooth; the shell's Star driver covers those transports too. Kitchen tablet chosen by the owner (2026-12-05, not yet bought — he orders it when needed): Samsung Galaxy Tab A11+ 11-inch 128GB Wi-Fi, 6GB RAM (Best Buy Canada; sale price $270.59 until 2026-12-20). The shell app should be built and accepted against this tablet class (Android, 11-inch, Bluetooth 5.1).
 
 **Acceptance (on the real Android tablet and the real printer, staging):** accept an order → exactly one sheet prints, once; printer killed mid-test → the order flow is unaffected, the card shows the failure, Reprint works and is stamped; a retried/duplicated acceptance prints nothing twice; a second supported Star model prints the same ticket through its driver with no ticket/queue/UI change.
 
