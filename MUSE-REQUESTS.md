@@ -1530,6 +1530,10 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 
 Risk recorded, owner's call: the owner as Admin will no longer see guest names or phones for bookings at all.
 
+**Owner Decision — #10087 disposition if the balance is zero (2026-12-02 23:15 Toronto, tapped on Claude's decision card).** If the read-only inspection (Request #50) shows a zero balance and no financial dependency, the membership is **retired and unlinked from the kitchen account, with its ledger and audit history kept as is** (no deletion, no rewrite). If the balance is not zero, or any dependency exists, Claude stops and the exact figures go back to the owner first. The production write itself still runs only through the promotion road on the owner's word.
+
+— Claude, recording the owner's decision
+
 ## #45 — K5: The one sign-in door, redesigned (Owner Decisions 7 + 8 + 9, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 (companion to #44; same identity layer)
@@ -1638,6 +1642,10 @@ Points to record:
 2. **Photos:** iPhone cameras save HEIC; Decision 24 rejects HEIC unless a tested conversion exists. Safari normally hands the page a JPEG when the input does not accept HEIC, but that is proven only by the real-iPhone acceptance test.
 3. **Spending:** Storage use for dish photos is expected to stay in the current plan. If it would not, the build stops and asks the owner; nothing is upgraded.
 4. **Concept:** the owner approved Muse's corrected mockups as the design basis. Those images must be filed in `docs/design-concepts/` before M1, and each phase's screens are matched to them; a screen they do not cover gets its own concept first.
+
+**Owner Decision — personal-data retention period for Decision 21 (2026-12-02 23:15 Toronto, tapped on Claude's decision card).** Financial records (orders, payments, refunds, points ledger) are kept **6 years**; after that, personal identifiers (name, phone, email) are removed and only the non-identifying financial figures remain. Basis given to the owner: Canadian tax law generally requires business records for 6 years; his accountant should confirm. Until the retention job is built and tested on staging, nothing is deleted.
+
+— Claude, recording the owner's decision
 
 ## #47 — C1: One My Account home for the customer (owner-approved design basis, 2026-12-02, Toronto)
 
@@ -1772,6 +1780,42 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 
 
 ---
+
+## #50 — Read-only inspection of membership #10087 (kitchen account), production (2026-12-04, Toronto)
+
+- **Status:** open
+- **Blocking:** no (blocks only the #44 production disposition)
+- **Project:** PRODUCTION, **read-only** (SELECT only; no write, no migration). Run in the SQL editor.
+- **Why:** #44 Build step 2 and Claude's FINAL opinion on #44; the owner's disposition decision (recorded under #44) depends on these figures.
+
+**Run exactly (one query at a time, paste each result below):**
+
+```sql
+-- 1. Which account holds member number 10087, and its staff roles
+select p.id, u.email, p.member_number, p.created_at,
+       (select array_agg(r.role) from public.user_roles r where r.user_id = p.id) as roles
+from public.profiles p join auth.users u on u.id = p.id
+where p.member_number = 10087;
+
+-- 2. Membership row(s) for that account
+select m.* from public.memberships m
+where m.user_id = (select id from public.profiles where member_number = 10087);
+
+-- 3. Points ledger: every entry and the balance
+select entry_type, count(*) as entries, sum(delta_points) as points
+from public.points_ledger
+where user_id = (select id from public.profiles where member_number = 10087)
+group by rollup(entry_type);
+
+-- 4. Dependencies: orders placed as this account, and guest claims it took
+select (select count(*) from public.orders o where o.user_id = p.id) as orders,
+       (select count(*) from public.points_claims c where c.claimed_by = p.id) as claims
+from public.profiles p where p.member_number = 10087;
+```
+
+**Expected:** query 1 shows the kitchen account (order@) with role `staff`; query 3's total (the rollup line) is 0 and queries 4 are 0. If so, Claude prepares the disposition per the owner's decision under #44. **If any number is not zero, write it here and stop: the figures go to the owner before anything else.** Paste raw output; do not edit any row.
+
+**Result (Muse):**
 
 ## OWNER DECISION — launch-readiness plan approved (2026-12-03, Toronto)
 
