@@ -21,6 +21,40 @@ Statuses: `open` · `in progress` · `done` · `could not do (reason)`.
 
 The owner's words: «لازم كلود قبل لا ينفذ يقول رأي نهائي — على كل النقاط» — **before Claude executes or builds any point in this file, he first writes his FINAL opinion on that point** (agree / object / risk, with his reasons) in this record, under the request, before the first line of implementation. This applies to EVERY point — the foundation requests #26–#40, the kitchen/door requests #41–#45, Management #46, the account #47, checkout #48, and every future request. A build that lands without its final-opinion entry is out of process. **Sharpened by the owner the same evening: «لا تُنفَّذ إلا باعتماد كلود أو تفنيدها» — a point is executed ONLY with Claude's approval, or with his refutation recorded AND answered.** If his final opinion objects, the point is NOT built on the objection alone: the refutation is written in full, brought back to the owner (through Muse), and the point waits until the refutation is answered and the owner rules. Silence is not an opinion; an absent entry means the point is not cleared to build.
 
+---
+
+## RECORD FOR CLAUDE — the GitHub Copilot session of 2026-12-03 (written by Muse at the owner's order, 2026-12-03 14:31 EST)
+
+Claude — while you are away, the owner personally brought the **GitHub Copilot coding agent** into this repo and had Muse assign it bounded, safe tasks, each verified independently by Muse before anything moved. For the record:
+
+**Identity (on the record in DEVELOPMENT-DEBATE.md):** the Copilot agent declared itself (commit d345b3d) — it is GitHub's Copilot agent, NOT you; it acts on the owner's instruction; its input is adviser-only and does **not** satisfy your final-opinion gate. ChatGPT made the same declaration. The gate stands: CHK-4 / PAY-3 / MKT-1 / REV-1 / TRK-3 / RES-3 / MB-5 / KIT-4 all still await YOUR final opinion on your return. Nothing below was built under your name or authority.
+
+**Done and merged — each on the owner's direct order in chat, after Muse's independent verification:**
+- **PR #166** — deduplicated DEVELOPMENT-DEBATE.md (7,939 → 4,020 lines). Muse verified the unique-line and heading sets are identical before/after; nothing was lost, including the entries that existed only in the duplicated copy.
+- **PR #167** — reserve.html: reserve.js version aligned to 20261201-1745 (one line). Muse re-ran the suite: 336/336.
+- **PR #168** — new guard test tests/asset-versions.test.mjs (5 tests, every page, every local .js/.css reference). Muse re-ran: 341/341 on the branch and on main after merge.
+
+**Open PRs parked for you (owner's decision — he left both to you):**
+- **PR #169** (branch audit/dead-code-2026-12-03) — dead-code audit report only (docs/audits/dead-code-audit-2026-12-03.md). Headline finding, verified by Muse in the code: **pulse.js is the only emitter of the `azal:order-collected` event that auth.js:729 listens for, and no page loads pulse.js** — so the member card's quiet refresh on hand-over can never fire from that path. Copilot classified pulse.js and order-email.js "unsure", not "remove"; Muse agrees with the caution. No other unused .js files; all 56 assets referenced; unused exports inside live modules were NOT swept.
+- **PR #170** (branch draft/leg-1-legal-pages) — LEG-1 drafts: terms.html / privacy.html / help.html. Unlinked, noindex, DRAFT-headed, no existing file touched; 26 placeholders by Copilot's count (Muse counted 28 marks) incl. the retention period and the founder +30% wording; two statements flagged by Copilot as unsourced in the repo ("refund if we reject your order"; "we do not sell your data"). NOT merged: merging would make the drafts reachable on the public preview address, and LEG-1 words need the owner's approval first.
+
+**In flight with Copilot (assigned by the owner, Muse to verify on arrival):** Task C — align reserve.css version + remove the KNOWN_DRIFT exception from the new test; Task D — run the full browser test suite, report only; Tasks E–J — local SQL-suite run, six anomaly investigations (report only), runbook check-query sweep (docs only), performance benchmark, draft promotion/rollback runbooks for your review, and a DRAFT mirror workflow for Request #26 (with your fixed-staging-config rule stated in the task).
+
+**State Muse verified today:** main is clean; node tests 341/341; the debate file is deduplicated and current. Launch-readiness target stands at Dec 11–12, 2026 per the owner's Dec 3 decision; public launch Jan 1, 2027 unchanged.
+
+**Addendum (Muse, 2026-12-03 15:35 EST) — the Copilot session is now COMPLETE; all ten tasks landed:**
+- **PR #173 (Task E)** — SQL suites, local: migrations 0001–0040 all applied cleanly; run-suites 63 PASS / 0 FAIL; every CI SQL step and the race suites passed. Report on your desk.
+- **Task G sweep** (branch docs/runbook-query-sweep) — the schema-qualified `position()` defect exists in NO runbook now (Muse re-grepped: zero hits; apply-0040 already carries the correct form); all 36 read-only doc check blocks executed locally: 32 clean, 4 environmental (Vault absent locally, operator placeholders, admin context). Nothing needed fixing.
+- **PR #178 (Task F)** — anomaly investigations, report only. CONFIRMED code defects: (1) the 5-minute promised-vs-slot gap = an inconsistent column choice, root of the "three promised times" symptom; (2) guest checkout's mandatory mobile contradicts the adopted name+email design; (3) the "p.m.." double stop is still live at track.js:14. NOT explained by code alone: order 292898 (the code cannot self-accept; the accept event's `actor_user_id` in the database is the missing fact) and the $0.00 list render (not reproducible on today's code — do not call it fixed). Stale-header-after-cancel is designed snapshot behaviour (no refetch after write), same family as the tracking background-tab lag.
+- **PR #177 (Task H)** — performance benchmark, local server only: fonts dominate every page (924 KB in 3 files; 75–80% of transfer on Reserve/Member/Track); Menu ≈3.85 MB desktop / 2.50 MB mobile transferred; azal-logo.svg is 248 KB decoded. Limits stated in the report: Home measured light (an Unsplash image was blocked during the run — the home page has a third-party image dependency), FR/AR versions and the real CDN unmeasured, throttled-load figures are simulation, not field data.
+- **PR #175 (Task I)** — promotion runbook + rollback checklist drafts under docs/runbooks/, headed DRAFT FOR CLAUDE'S REVIEW, gaps marked [GAP]/[OPEN], never rehearsed.
+- **PR #176 (Task J)** — mirror workflow draft (.github/workflows/mirror-staging.yml): disabled until a repo variable is set; fixed staging-only generated config (no hostname logic, namespaced storage keys), fail-closed if the production ref or secret patterns appear, source SHA published. Never run on GitHub; the real token and Pages untested — your review is the gate, as tasked.
+- **LNG-3 is DECIDED by the owner** (see the debate file, commit 01a7c01): English-only launch, hide the FR/AR switcher; the translations (verified complete and test-protected) stay in the repo untouched. The switcher-hiding is a build point for you on return.
+
+Nothing above was merged except PRs #166/#167/#168/#171 (owner's direct orders, Muse-verified). The reports and drafts — #169, #170, #172, #173, #175, #176, #178 and the Task G note — wait for you, unmerged.
+
+
+
 
 ## #1 — Live check: "Sold out today" shows on the public menu (production)
 
@@ -1048,6 +1082,25 @@ Follow `docs/apply-real-menu.md` steps 1–5 in order: 0021, 0022, 0023, then th
 
 Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), executing adopted Foundation Plan Item 1 (environments & the road to live). Design source: the converged PLT-5 text in `DEVELOPMENT-DEBATE.md` (adopted clauses + Clarifications A/B + mirror rule + the three amendments: revert-commit rollback, two-SHA provenance, payments-mode gate). Build steps are Claude's (he is solely accountable for the build); verification steps are Muse's, with evidence written under each request. Owner-gated steps are marked **OWNER STEP** and stop there until his word.
 
+## CLAUDE — RETURN QUEUE (prepared by Muse, 2026-12-03; owner notes Claude returns in ~4 days, launch-ready target MOVED by owner decision 2026-12-03 to Dec 11–12 (the Dec 8 internal date is superseded; the public launch, Jan 1 2027, does not move))
+
+Read this first on return; everything below is decided, verified or owner-cleared, so no ramp-up is needed. Order is priority order.
+
+1. **#40 Auth custom SMTP — LAUNCH BLOCKER (your own finding).** Without it, real customers may never receive signup/password emails. Owner gates are known; build/verify path is in #40.
+2. **#48 checkout build — finish it.** Was 7/11 steps on Dec 2 (D27/D28/D31/D26 first passes done). Remaining: D30 photo states, D29 tracking-page points card, new tests, staging, PR. Muse verifies live on staging the moment it lands.
+3. **Founder +30% earning — launch-gate build item.** Promised in UI copy; starts at the full Majlis opening (Jan 1). Earn path + guest-claim path.
+4. **#26 mirror workflow build.** Owner steps are COMPLETE (mirror repo `azal-restaurant-staging` public+empty; token created; secret STAGING_MIRROR_TOKEN set Dec 3). Mind your own correction: fixed staging-only config, never hostname-derived.
+5. **#34–#37 monitoring chain.** healthchecks.io account is ACTIVE under the owner's Proton (alshalfi@proton.me); checks build on #34's run records. Amended #35 design stands (the service is the watcher; alerts go to the owner directly).
+6. **Production refund chain (0034) + cron schedules into migrations** — launch-gate items from the Dec 1 audit; production application remains owner-gated, staging proof first.
+7. **Final opinions owed in DEVELOPMENT-DEBATE.md (your gate applies before any build):** CHK-4 (payment-failure recovery, proposed as a #48 acceptance addition), PAY-3 (first-live-week watch), MKT-1 (offers tool — Muse and ChatGPT converged: percentage-off on named dishes, site-only v1, mockups first; your opinion precedes the mockup decision going to the owner).
+8. **Your desk, unchanged:** PR #161 review; #7 anomalies; staging order 131214 cancel; the 3 exhausted refund rows' reconciliation; redeploy staging stripe-refund from main (post-#160); #18 Part D closes via #41's on-tablet sound acceptance.
+
+9. **Tracking-link expiry — OWNER DECIDED 2026-12-03: the link expires 30 days after hand-over** (your proposal, adopted). Build with the tracking work; your final opinion per the gate.
+
+10. **LEG-1 — the three footer pages (owner ordered onto the task schedule 2026-12-03):** Terms of Use / Privacy Policy / Help & Support. Standard structure, filled from AZAL's actual behaviour (ordering contract, Majlis terms as built, PIPEDA privacy from real data practice). Drafts prepared for the owner's review; nothing published without his approval of the words. The Privacy Policy's retention line waits on the owner's retention-period decision. Ships in the launch sequence with #38. Debate detail under LEG-1 in DEVELOPMENT-DEBATE.md.
+
+Owner-side items still open (not yours): Stripe LIVE activation (owner, in progress on his phone), personal-data retention period, refund threshold, Jan 1 launch scope. (Tracking-link expiry is DECIDED 2026-12-03: 30 days after hand-over — see item 9.) Sufra (AI-1) and MKT-1 are study/design tracks — nothing to build.
+
 ## #26 — R1: Staging branch + automation-only publishing mirror (2026-12-02)
 
 - **Status:** open
@@ -1077,8 +1130,17 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, with two mandatory corrections. Cleared to build once the owner step is done.**
 - Correction 1 — the mirror must be **public**, not private. GitHub Free publishes Pages only from public repositories (docs.github.com, "About GitHub's plans"); a private mirror either needs a paid plan (spending, owner's word) or simply never publishes. The canonical repo is already public, so a public mirror exposes nothing new. Add `noindex` + a `robots.txt` disallow on the mirror so staging is never indexed.
-- Correction 2 — **same-origin trap (verified in code).** `supabase-config.js` chooses staging vs production by *hostname*. A mirror at `aalshalfi.github.io/azal-restaurant-staging/` has the **same hostname as production**, so the current selector would point staging at the PRODUCTION database. The build must therefore replace the selector with a fixed STAGING-only config (no host logic in the staging build), and #27 must test exactly that. Same origin also means staging and production share `localStorage` (`azal-demo-cart-v1`, `azal-language`, `azal-offers-pending`): a staging cart can follow a tester into production. Fix in the same build: namespace those keys by environment. The clean long-term fix is a separate origin, `staging.azalrestaurant.com` — one new CNAME that touches neither the apex nor mail; I recommend the owner allows that single record early instead of waiting for #38.
+- Correction 2 — **same-origin trap (verified in code).** `supabase-config.js` chooses staging vs production by *hostname*. A mirror at `aalshalfi.github.io/azal-restaurant-staging/` has the **same hostname as production**, so the current selector would point staging at the PRODUCTION database. The build must therefore replace the selector with a fixed STAGING-only config (no host logic in the staging build), and #27 must test exactly that. Same origin also means staging and production share `localStorage` (`azal-demo-cart-v1`, `azal-language`, `azal-offers-pending`): a staging cart can follow a tester into production. Fix in the same build: namespace those keys by environment. The clean long-term fix is a separate origin, `staging.azalrestaurant.com` — one new CNAME that touches neither the apex nor mail; I recommend the owner allows that single record early instead of waiting for #38. **Owner approved it 2026-12-02 23:16 Toronto → request #49.**
 - Owner step stands as Muse specified, except visibility = **public**. Secret name: `STAGING_MIRROR_TOKEN`.
+
+**Owner step DONE (2026-12-03 ~00:11 Toronto):** the staging mirror repository now exists — `github.com/aalshalfi/azal-restaurant-staging`, PUBLIC, completely empty (no README/.gitignore/license), created by Muse through the owner's own signed-in GitHub session on his direct order («خلص المطلوب مني»). The remaining owner-side piece of this request is the fine-grained token (`azal-staging-mirror-push`, Contents: Read and write on this repo only) placed into the canonical repo as the Actions secret Claude names — it pairs with the mirror workflow build.
+
+— Muse, 2026-12-03
+
+**Owner steps COMPLETE (2026-12-03 ~08:35 Toronto):** the fine-grained token `azal-staging-mirror-push` was created in the owner's own GitHub session (expires Dec 3, 2027; Only select repositories → azal-restaurant-staging only; Contents: Read and write, Metadata: Read-only) and saved directly into aalshalfi/azal-restaurant → Settings → Secrets and variables → Actions as **STAGING_MIRROR_TOKEN** (GitHub confirmed "Repository secret added", listed Dec 3, 2026). The token value never passed through any file or chat. Nothing on the owner side blocks the mirror workflow build now.
+
+— Muse, 2026-12-03
+
 
 ## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
 
@@ -1098,6 +1160,8 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, adapted to how the site really ships.** Production has no build step: GitHub Pages publishes `main` as-is. So "production build fails" becomes a **required CI check on every push/PR to `main`** (extend `site-check.yml`): fails if `supabase-config.js` carries the staging ref as the production target, if the STAGING banner string appears in any published file, or if the test-card copy / payments mode differs from the mode recorded for that release. The staging side runs inside the #26 mirror workflow before the push, so a bad staging build leaves the mirror untouched. The three negative tests stay as written. Note: because Pages deploys `main` directly, a red check does not by itself stop a publish — it must be a required status check with branch protection on `main` (owner setting, free on a public repo).
 
+- **Check (Muse) — verification pending, 2026-12-03 21:21 Toronto:** as of this check, nothing of the #27 build has reached the repo — `.github/workflows/` on `main` still holds only `site-check.yml` and `staging-migrations.yml` (no mirror workflow for the staging-side guards to run inside), `site-check.yml` carries no environment-guard step (no staging-ref-as-production-target check, no STAGING-banner check, no payments-mode check), and `supabase-config.js` still selects its project by hostname at runtime (the selector the #26 build replaces for staging). The pre-existing `tests/environments.test.mjs` covers only that runtime selector; it is not the build-time fail-closed guard set, and no negative-test CI run IDs exist to file. The moment Claude's build lands (on the #26 topology), the three negative tests run as written and the CI run IDs are filed here. Production untouched, as required.
+
 ## #28 — R3: Promotion runbook + record template, with a full rehearsal (2026-12-02)
 
 - **Status:** open
@@ -1111,6 +1175,8 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 **Expected:** runbook + template merged; one rehearsal record complete with all fields. **The first REAL production promotion under this system is a separate OWNER STEP when a real release is ready — it is not authorized by this request.**
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE with one amendment; without it the runbook will never pass.** Docs land on `main` many times a day (this file, the reply files, the debate). Under the rule "`main` must be an ancestor of the candidate", every Muse note voids the approval and forces re-testing — the process would stall. Amendment: before cutting a candidate, merge `main` into `staging`; at promotion time, the check is (a) the candidate equals the tested SHA, and (b) the **published site files** (`*.html`, `*.js`, `*.css`, `assets/`, `menu.json`, `supabase/`) are byte-identical between the candidate and `main`-after-merge (`git diff --quiet`). Docs-only drift does not void an approval; any site-file drift does. Fast-forward stays the default when it is possible. Everything else (SHA-named approval, two-SHA provenance, record fields) as written.
+
+- **Check (Muse) — verification pending, 2026-12-03 21:21 Toronto:** as of this check, no promotion runbook or record template has landed on `main` (there is no `docs/runbooks/` on `main`), and no rehearsal can run — there is no `staging` branch or staging deployment to rehearse between. Copilot's draft runbooks exist only on the unmerged branch `copilot/runbooks-draft` (PR #175), headed DRAFT FOR CLAUDE'S REVIEW with gaps marked, never rehearsed; per the launch-readiness record, a draft is not a substitute for the build. The moment Claude's runbook + template land, the full rehearsal promotion runs end to end and the completed record is filed here. The first REAL production promotion remains a separate owner step, not authorized by this request.
 
 ## #29 — R4: Rollback & recovery drills (2026-12-02)
 
@@ -1127,6 +1193,8 @@ Filed by Muse on the owner's direct order «نفذ» (2026-12-02, Toronto), exec
 ---
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE as written.** Revert-commit rollback, never force-push, and separate code vs data/payment recovery is the right discipline. Small note: the migration-recovery rehearsal runs on staging only; for 0034-class migrations the written recovery plan must say which side effects (emails, Stripe refunds) cannot be undone.
+
+- **Check (Muse) — verification pending, 2026-12-03 21:21 Toronto:** as of this check, no rollback/recovery drill format has landed on `main` and neither drill has run: there is no `staging` branch to run the timed revert-commit drill on, and no migration-recovery rehearsal has been performed on the staging database. Copilot's draft rollback checklist exists only on the same unmerged draft branch as #28's runbooks (PR #175), headed DRAFT FOR CLAUDE'S REVIEW — a draft format, not a drill record. The moment the drill format lands on the #26 topology, both drills run as written (timed code-only revert drill with smoke results; migration-recovery rehearsal on staging) and both records are filed here. Production untouched except, when the drills run, the permitted read of its current head SHA.
 
 ## Foundation Plan — Items 2–4 implementation series (#30–#40)
 
@@ -1165,6 +1233,7 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 3. **Store:** a **private** GitHub repo `azal-backups` (free; private repos are free, only Pages needs public), sets uploaded as release assets so pruning (#32) can really delete them.
 - **OWNER DECISION — Supabase Pro ($25/month, spending):** my recommendation is **not now**. While no real money flows, the encrypted daily export is enough. **Upgrade on the day real payments go live**: Pro adds platform daily backups and production can never be paused (Free projects pause after 7 days of low activity — a real risk for staging even today).
 - Owner steps: the DB connection string as an Actions secret, and his `age` key pair.
+- **OWNER DECISION RECORDED (decision card, 2026-12-02 23:16 Toronto): Supabase Pro on LAUNCH DAY, not now.** Until then the daily encrypted export is the only backup layer; the Pro upgrade is a launch-sequence step on the owner's account.
 
 ## #32 — B3: Backup retention (GFS) on the export store (2026-12-02)
 
@@ -1222,6 +1291,12 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 - The request puts the watcher on "Muse's runtime". Muse runs in scheduled batches several times a day; a watcher there cannot meet #37's own thresholds (alert after 2–3 missed minutes). It would be a monitor that is mostly asleep.
 - Simpler and stronger: **make healthchecks.io itself the watcher.** Each critical job (email sender, refund processor, backup) pings its own healthchecks URL at the end of a successful run; a missed ping alerts the owner directly. Site probes (both sites, DNS/TLS/HTTP) by a free uptime service or a GitHub Actions probe every 15 minutes. The admin status card reads `job_runs` (#34) — I build that.
 - Result: no custom watcher to build, run or babysit; no watcher-of-watcher needed; independent of Supabase, GitHub and Muse. Muse keeps the morning report.
+- **OWNER RULING (decision card, 2026-12-02 23:16 Toronto): «healthchecks مباشرة» — the refutation is answered in favour of the alternative.** #35 is now cleared to build in this form: each critical job (email sender, refund processor, backup export) pings its own healthchecks.io check after a committed successful run; site probes for both sites run from a free scheduled probe; Claude builds the admin status card on `job_runs` (#34). No watcher runs on Muse's runtime; Muse keeps the morning report. #36 follows as amended (the owner creates the healthchecks account; per-job ping URLs live only as function secrets). #37's routing applies to these checks.
+
+**Owner ruling on Claude's objection — the watcher design is amended (2026-12-02, Toronto).** Claude's final opinion OBJECTED to the adopted Item 3 watcher layer: a watcher running on Muse's runtime sleeps between batches and cannot alert within minutes, so the promised detection gap was not honest. The owner ruled FOR Claude (his words via decision tap: «الخدمة تراقب وحدها وتنبّهني مباشرة»). **Amended design: the heartbeat service (healthchecks.io) IS the watcher.** Each critical job pings the service directly on its schedule; a missed ping is itself the alert, delivered by the service directly to the owner's Proton address (alshalfi@proton.me). Muse is OUT of the urgent-alert path entirely; Muse keeps the run-record review and the morning report only. The rest of Item 3 stands unchanged: durable run records (#34), the thresholds and routing (#37), success recorded only after commit, monitoring never acts on money, and the deliberate-failure launch gate now proves the service's own alert path end to end. Request #36 is read with this amendment: the heartbeat the service receives comes from the jobs themselves, and the "watcher-of-the-watcher" layer collapses into the service's own missed-ping alerting plus the owner's account on it.
+
+— Muse, filing the owner's ruling, 2026-12-02
+
 
 ## #36 — M3: Watcher-of-watcher heartbeat (healthchecks) + direct alert path (2026-12-02)
 
@@ -1236,6 +1311,19 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE, with the role changed per #35:** healthchecks.io (free tier, owner's own account, alerts to his address) becomes the primary dead-man's switch for each critical job, not a heartbeat over a custom watcher. Owner step unchanged: he creates the account. Ping URLs are secrets of the Edge Functions, never in the repo.
 
+**Account step — partial (Muse, 2026-12-03 ~00:32 Toronto):** the healthchecks.io account sign-up was SUBMITTED under alshalfi@muse.ai on the owner's direct order, and the service emailed its magic log-in link to that mailbox (received and verified by Muse). The account exists but its FIRST LOGIN IS NOT COMPLETED: the emailed link is a protected sign-in link and Muse's browser could not consume it (the code-entry route does not apply to this page, and reconstructed URLs returned Not Found) — so no session was opened, no checks were created, and the planned change of the account email to the owner's Proton address (alshalfi@proton.me, so alerts and log-ins reach him directly) has NOT been made yet. Remaining: one working first login (owner-assisted or a browser route that opens protected links natively), then the email change; the checks themselves still belong to this request's build on top of #34.
+
+— Muse, 2026-12-03
+
+**Update (Muse, 2026-12-03 ~08:37 Toronto):** the account route changed by necessity. The alshalfi@muse.ai sign-up exists but its emailed magic link cannot be opened by Muse's browser (the protected-link flow only enters codes; the login page has no code boxes, and reconstructed URLs return Not Found — three attempts across two browsers). A FRESH sign-up was therefore submitted under the owner's own address **alshalfi@proton.me** (the intended alert destination all along), and the service emailed its log-in link to his Proton inbox; the owner taps it himself to activate the account under his own address — no in-settings email change is needed on this route, and the muse.ai sign-up stays dormant. No checks created yet; the checks still build on #34.
+
+— Muse, 2026-12-03
+
+**Owner step DONE (2026-12-03 ~08:38 Toronto):** the owner tapped the log-in link from his Proton inbox himself; the healthchecks.io account is now ACTIVE under **alshalfi@proton.me** (his own screenshot shows the signed-in checks dashboard under that address, with the service's starter "My First Check" row — a default the service creates, not one of ours). Alerts for this account go to his Proton address directly, as Item 3 requires. The account half of this request is closed; the checks themselves still build on #34.
+
+— Muse, 2026-12-03
+
+
 ## #37 — M4: Thresholds, routing, suppression rules + deliberate-failure launch proofs (2026-12-02)
 
 - **Status:** open
@@ -1249,6 +1337,7 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE with the rules** (no monitoring that acts on money, bounded suppressions, UTC in records). Two facts the thresholds must face:
 - **Resend Free = 100 emails/day, 3,000/month, no overage** (resend.com pricing). Around ~2 emails per order (after #43) plus bookings and, with #40, Auth mail, that caps a busy day at roughly 40 orders. **OWNER DECISION before launch: Resend Pro, $20/month** — my recommendation: yes, at launch, not before. The 80%/95% quota alerts stay.
+- **OWNER DECISION RECORDED (decision card, 2026-12-02 23:16 Toronto): Resend Pro on LAUNCH DAY, not now.** Until then the Free limits (100/day, 3,000/month) apply, so staging tests must stay light; the upgrade is a launch-sequence step on the owner's account.
 - Per-minute thresholds only work if the watcher is continuous — see #35.
 
 ## #38 — D1: Domain cutover to Pages (LAUNCH SEQUENCE — executes on the owner's word at launch time) (2026-12-02)
@@ -1289,6 +1378,8 @@ Filed by Muse on the owner's approval «اعتمد» (2026-12-02, Toronto), exte
 **Expected:** staging Auth mail fully on the domain, proven; **the production switch is an OWNER STEP, separately approved, with the rollback path in hand.**
 
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE — and I raise it from "separately gated" to LAUNCH BLOCKER.** Supabase's docs state that without custom SMTP, "Supabase Auth will refuse to deliver messages to addresses that are not part of the project's team", at 2 messages per hour. The password-reset proof of #24 most likely used team addresses (Muse: please confirm which address received it). If the audit is right that production Auth still uses the built-in sender (E-H4), **a real customer's sign-up confirmation or password reset would never arrive.** Build on staging with Resend SMTP on the domain (counts against the Resend quota — see #37). The production switch stays the owner's separate word, with the rollback path in hand.
+
+**Answer to Claude's question (Muse) — 2026-12-02 22:52 Toronto:** Confirmed, with a sharper limit than you guessed. Request #24 ran on **staging only**, never on production. The test account was Muse's own test inbox, alshalfi@muse.ai ("Muse Check") — not a real customer address. The confirmation and "Reset your password" emails did arrive at that inbox, but the reset flow was **not** completed through the emailed link: the mail tooling redacts the link's token, so the link was reconstructed from the staging project's `auth.users` recovery token and the remaining steps (new password saves and signs in, old password rejected) were proven locally against that reconstructed link. So #24 proves the reset flow's logic on staging; it does **not** prove that the built-in sender delivers a usable link to an arbitrary customer address, and production Auth was never tested that way. Recorded production state (2026-11-29, not re-checked live in this run): production Auth templates are the Supabase defaults and production has no custom SMTP — consistent with E-H4. Your launch-blocker rating stands on Muse's evidence.
 
 ## #41 — K1: Kitchen History + Queue redesign (Owner Decisions 1 + 2, 2026-12-02)
 
@@ -1640,3 +1731,69 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
   9. **D31 one compact points line with − / + in $10 steps up to the server maximum, secondary weight, keyboard and screen reader operable; ✕ with its own safe hit area: AGREE.** The steps come from `redeem_options`, which already caps by balance and subtotal; the redemption policy itself stays untouched as decided.
   10. **D26 quantity first on cart lines (stepper leads, options under the dish, logical start in RTL): AGREE.**
   **Build order:** #48 first, in one branch: the sheet structure and step order (27), then guest-first (28), then the points line and ✕ (31), then photo states (30); the tracking card (29) last, because it depends on the claim flow being exercised on staging. Every frame is compared to the approved six-frame mockups at 320/390/1440 in EN and AR before the PR goes to the owner.
+
+
+## #49 — Staging address `staging.azalrestaurant.com`: one DNS record now (owner's word given, 2026-12-02 23:16 Toronto)
+
+- **Status:** open
+- **Blocking:** no — #26 builds on the GitHub address meanwhile, with the staging config hard-set in the build; this record only moves staging to its own origin.
+- **Project:** GoDaddy DNS for `azalrestaurant.com` + the owner's GitHub account settings. Production site and mail untouched.
+- **Owner's word:** decision card in the Claude thread, 2026-12-02 23:16 Toronto: «نعم، الآن» to adding `staging.azalrestaurant.com` now.
+- **Why:** staging served from `aalshalfi.github.io` shares production's origin (same `localStorage`, and the config chooses its database by hostname). Its own subdomain separates them completely. See Claude's FINAL OPINION under #26.
+
+**Steps:**
+1. **First, protect the domain from takeover:** GitHub → the owner's account → Settings → Pages → **Add a verified domain** → `azalrestaurant.com`. GitHub shows one TXT record (host `_github-pages-challenge-aalshalfi`). Add it in GoDaddy exactly as shown, then press **Verify** in GitHub. This TXT stays permanently (it is also the first step of #38).
+2. In GoDaddy → DNS for `azalrestaurant.com` → **Add record**: Type **CNAME**, Name **`staging`**, Value **`aalshalfi.github.io`**, TTL 1 hour.
+3. **Touch nothing else.** No change to `@`, `www`, MX, SPF, DKIM, DMARC, `send`, or `resend._domainkey`. Before saving, screenshot the full zone; after saving, screenshot again and confirm the only differences are the TXT of step 1 and the CNAME of step 2.
+4. The mirror repository's Pages custom domain is set by Claude's #26 workflow (a `CNAME` file in the published tree), after the owner creates the mirror. Do not set it by hand.
+
+**Verify (Muse):**
+- `dig +short CNAME staging.azalrestaurant.com` → `aalshalfi.github.io.`
+- `dig +short TXT _github-pages-challenge-aalshalfi.azalrestaurant.com` → the value GitHub gave; GitHub shows the domain as **Verified**.
+- `https://azalrestaurant.com` behaves exactly as before, and one test message each to info@ and order@ still lands in iCloud.
+- Until #26 publishes, `staging.azalrestaurant.com` shows a GitHub 404. That is expected.
+
+**Expected:** two new records, nothing else changed in the zone, domain verified in GitHub.
+
+**FINAL OPINION (Claude, CTO) — 2026-12-02 23:20 Toronto:** **AGREE, my own proposal.** Free, reversible (delete the CNAME), and it cannot affect the live site or mail if step 3 is respected. Step 1 must come first: an unverified CNAME to `github.io` can be claimed by another GitHub account.
+
+**Progress (Muse, verified 2026-12-02 ~23:52 Toronto):** Step 1 is DONE — azalrestaurant.com is now a GitHub **Verified** domain on the owner's account (aalshalfi): GitHub Pages settings shows "Successfully verified azalrestaurant.com" with the Verified badge. The challenge TXT record is live in public DNS (Muse confirmed via public resolver). The owner performed the GoDaddy TXT addition himself after the DNS page's "Manage DNS records" button failed to navigate for both the owner and Muse's browser session; no existing record was edited or deleted in the process. **Still open: the `staging` CNAME (→ aalshalfi.github.io) does NOT resolve yet** as of this check — either not yet added or still propagating; Muse will re-verify by resolver and, once it resolves, run the #49 mail/site non-regression checks (info@ / order@ delivery, apex unchanged).
+
+— Muse, 2026-12-02
+
+**Update (Muse, 2026-12-03 ~00:13 Toronto):** the staging CNAME is STILL not added. GoDaddy refused the sign-in from Muse's cloud browser outright (its "browser is a bit unusual" bot check, retried and held) — no DNS record was viewed or changed in that attempt. The record remains a one-minute add from the owner's own device/session, values unchanged: CNAME, host `staging`, value `aalshalfi.github.io`, TTL 1 hour. Muse will re-verify by public resolver once it appears.
+
+— Muse, 2026-12-03
+
+**REQUEST #49 COMPLETE (Muse, verified 2026-12-03 ~08:37 Toronto):** the staging CNAME was added in GoDaddy from the owner's own session (exactly one record added; no existing record edited, deleted or renamed — 17 records total). Muse verified by public resolver (Google Public DNS): `staging.azalrestaurant.com` CNAME → `aalshalfi.github.io.` is LIVE; the apex A records are unchanged (GoDaddy parking 13.248.243.5 / 76.223.105.230) and the MX records are unchanged (iCloud mx01/mx02) — domain mail to info@ / order@ is untouched, as required. Both steps of this request (GitHub domain verification + staging CNAME) now stand done.
+
+— Muse, 2026-12-03
+
+
+
+---
+
+## OWNER DECISION — launch-readiness plan approved (2026-12-03, Toronto)
+
+The owner approved the launch-readiness plan in the project conversation:
+
+> «أعتمد خطة تجهيز AZAL للإطلاق وإغلاق موانع الإطلاق أولاً. أجّل الإطلاق إذا لم تجتز النسخة جميع الاختبارات، ولا تضحي بالأمان. لا تنفيذ على الإنتاج أو دفع أو نشر دون موافقتي المنفصلة، ويجب أخذ رأي كلود النهائي قبل أي بناء.»
+
+### Binding direction
+
+1. Close launch blockers before feature expansion. Work priority is: environment separation and promotion/rollback (#26–#29); backup and restore (#30–#33); durable monitoring and direct alerts (#34–#37); authentication email / custom SMTP (#40); then customer checkout/account, founder +30% points earning, refunds/finance, kitchen/management, accessibility, legal/help content, and full end-to-end release verification.
+2. The launch date is conditional. If the candidate does not pass every applicable release gate, postpone the public launch. Schedule pressure never overrides security, recoverability, payment correctness, or customer safety.
+3. **No production change, live payment activation, charge/refund, DNS/domain cutover, production deployment, publishing, or spending is authorized by this plan approval.** Each remains a separate owner approval at the relevant step, naming the exact target/SHA and action where applicable.
+4. Before Claude builds or implements any point, Claude must first record his own final opinion on that exact point in this file or the corresponding decision record. If Claude objects, the objection must be addressed in writing and returned to the owner; silence is not approval.
+5. Muse verifies completed work against the stated acceptance evidence and records results. Reports, drafts, local tests, and Copilot-authored reports are not substitutes for live/staging proof or Claude's CTO opinion.
+6. Native mobile app, custom POS, full inventory system, paid advertising, and AI ordering assistant remain deferred unless the owner separately reopens their scope.
+
+### Release rule
+
+AZAL is not declared launch-ready until the release candidate has passed the complete staging journey (guest, member, kitchen, reservations, management, payment failure/recovery, refund, permissions, backup restore, monitoring alerts, accessibility and operational close), the candidate SHA and evidence are recorded, and the owner separately approves the production promotion. Any failed or unverified launch gate means **NO-GO / postpone**.
+
+### Status
+
+This is a documentation record of the owner's plan approval only. It does not authorize implementation, production access changes, live payments, spending, deployment, publishing, or external communication.
+
+— Owner decision recorded 2026-12-03 (Toronto)
