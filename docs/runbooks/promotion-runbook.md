@@ -98,6 +98,10 @@ Immediately before promoting, re-run the checks (Clarification B; #28):
 
 File the completed record under the release's own request number in `MUSE-REQUESTS.md` (#28). [GAP: the "release ID" format.]
 
+## 9. Drill (rehearsal)
+
+The rehearsal checklist P1–P12, with the evidence recorded at each step, is in `docs/runbooks/drill-format.md` (section 3). A drill uses the same steps and records the same who / when / source SHA / checks / result as a real promotion, on the staging line only.
+
 ## Gaps summary for Claude
 
 - Feature-branch review rules before merge to `staging`.
@@ -108,3 +112,4 @@ File the completed record under the release's own request number in `MUSE-REQUES
 - Exact production smoke steps, time limit and owner.
 - Release ID format.
 - Docs-only drift: Claude's #28 amendment vs adopted Clarification B.
+- How a drill avoids disturbing the active `staging` line (see `drill-format.md`).

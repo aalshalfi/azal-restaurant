@@ -52,4 +52,4 @@ Everything in A, **plus** (#29):
 
 - Reversing a migration on production — only via the written recovery plan and the owner's direct word.
 - Reversing a Stripe payment or refund — separate procedure, separate evidence.
-- Staging rollback drills (Request #29 Verify) — the drill records belong under #29, not here.
+- Staging rollback drills (Request #29 Verify) — the drill records belong under #29, not here. The drill format (code-only revert drill R1–R8 and migration-recovery rehearsal M1–M7, with the evidence recorded at each step) is in `docs/runbooks/drill-format.md`.
