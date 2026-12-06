@@ -1993,8 +1993,10 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 - **Status:** open
 - **Blocking:** no
 - **Project:** STAGING only (`azal-staging` + the staging site). Production untouched; promotion waits for the owner's word naming the tested SHA.
-- **Build:** PR #199 (`claude/project-thread-81clix` → `staging`), head `2706dbe`. Migration `0041_kitchen_pause_info.sql` already applied to staging (staging-migrations run 47634326142, which also applied the pending `0039` and `0040`). Concept it must match: `docs/design-concepts/2026-12-04-k1-kitchen-mobile.png` and `-desktop.png`.
+- **Build:** PR #199 (`claude/project-thread-81clix` → `staging`), **merged 2026-12-06 06:05 Toronto**: `staging` = `6b467a0`, mirror run 47640044459 green (so `version.json` on staging should show `6b467a0`). Branch CI on head `863a576`: run 47639095723, all 7 checks green. The migration is now **`0043_kitchen_pause_info.sql`** (renumbered because #48 took 0041/0042). It reached staging twice, harmlessly: first as version 0041 (run 47634326142), then as 0043 (staging-migrations apply run 47640198859, which also applied `0042_track_guest_points`). **Staging history note:** version 0041 on azal-staging is recorded from the kitchen migration, so `db push` skips `0041_menu_photo_failures.sql`; it still has to be run in the staging SQL editor, as step 1 of the #48 checkout request (#55) says. Concept it must match: `docs/design-concepts/2026-12-04-k1-kitchen-mobile.png` and `-desktop.png`.
 - **Why:** Request #41, Claude's FINAL opinion slice (a); Owner Decisions 1, 2, 10–12, 18, 26.
+
+**Precondition now met (2026-12-06 06:05 Toronto):** PR #199 is merged and published to staging. The steps can run.
 
 **Steps (as the kitchen account on the staging site, once PR #199 is merged into `staging` and the mirror run shows its SHA in `version.json`):**
 1. Place two test orders as a guest. The Queue shows them under **Needs acceptance**, oldest first, each line led by its quantity; with sound not yet enabled the chip reads "Turn on sound" (never "Sound on").
