@@ -2266,8 +2266,7 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 
 **Write under this request:** pass/fail per step and the time.
 
-**Result (Muse):**
-
+**Result (Muse, 2026-12-06 13:18 Toronto):** Step 1 PASS — the block ran on PRODUCTION (nrnkhnmlgkjytyryinlj); Success, no "stop:" raised (the dashboard's "Potential issue detected" dialog for the DELETE was confirmed before running). Step 2 PASS — memberships count for order@azalrestaurant.com = 0. Step 3 verified by integrity checks instead of a live kitchen sign-in (Muse holds no production kitchen credential): user_roles for order@ = 1 and staff_branch_access = 1, both unchanged; the auth account, its profile, member number 10087, the empty points ledger and the audit history all remain, and the block wrote the 'membership_retired' audit row naming info@ as actor. The kitchen account is now staff-only on production, matching staging (#57). Owner's executing word was given in the main chat 2026-12-06 13:11 Toronto («نفّذ #59 الآن»).
 
 ## OWNER DECISION — launch execution plan approved, public launch Feb 2, 2027 (2026-12-06 09:34 Toronto)
 
