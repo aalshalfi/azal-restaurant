@@ -32,6 +32,7 @@
 .rs-row-chev{font-size:24px;line-height:1;color:#B9A888}
 .rs-row:focus-visible,.rs-cal-nav:focus-visible,.rs-cal-d:focus-visible,.rs-sheet-x:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rs-sheet-wrap{position:fixed;inset:0;z-index:60;background:rgba(66,34,14,.38)}
+html.rs-sheet-open,html.rs-sheet-open body{overflow:hidden}
 .rs-sheet{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;background:var(--ivory);border-radius:22px 22px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(66,34,14,.25)}
 .rs-sheet-grab{width:44px;height:5px;border-radius:3px;background:#D8C6A8;margin:2px auto 6px}
 .rs-sheet-head{display:flex;justify-content:space-between;align-items:center;gap:16px}

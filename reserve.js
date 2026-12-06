@@ -256,13 +256,13 @@
     $("rsSheetTitle").textContent = { party: L("howMany"), day: L("day"), time: L("time") }[name];
     $("rsSheetClose").setAttribute("aria-label", L("closeSheet"));
     if (name === "day") paintCalendar();
-    $("rsSheetWrap").hidden = false;
+    $("rsSheetWrap").hidden = false; document.documentElement.classList.add("rs-sheet-open");
     const panel = { party: $("rsPanelParty"), day: $("rsPanelDay"), time: $("rsPanelTime") }[name];
     (panel.querySelector('[aria-checked="true"]:not([disabled])') || $("rsSheetClose")).focus();
   }
   function closeSheet() {
     if (!sheet) return;
-    sheet = null; $("rsSheetWrap").hidden = true;
+    sheet = null; $("rsSheetWrap").hidden = true; document.documentElement.classList.remove("rs-sheet-open");
     if (sheetReturn) sheetReturn.focus();
   }
   function paintSlots() {
@@ -346,7 +346,16 @@
   $("rsRowTime").addEventListener("click", () => openSheet("time"));
   $("rsSheetClose").addEventListener("click", closeSheet);
   $("rsSheetWrap").addEventListener("click", (e) => { if (e.target === $("rsSheetWrap")) closeSheet(); });
-  $("rsSheetWrap").addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+  // The sheet is modal: Escape closes it wherever focus is, and Tab cycles inside it (review of PR #161).
+  document.addEventListener("keydown", (e) => { if (sheet && e.key === "Escape") { e.preventDefault(); closeSheet(); } });
+  $("rsSheetWrap").addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || !sheet) return;
+    const items = [...$("rsSheetWrap").querySelectorAll("button, [tabindex]")].filter((x) => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1], at = document.activeElement;
+    if (e.shiftKey && (at === first || !items.includes(at))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (at === last || !items.includes(at))) { e.preventDefault(); first.focus(); }
+  });
   $("rsCalGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-day]"); if (!b) return; day = b.dataset.day; calCursor = monthOf(day); closeSheet(); loadSlots(); });
   $("rsCalGrid").addEventListener("keydown", (e) => { if (arrowMove(e, days, day, (d) => { day = d; calCursor = monthOf(day); })) { loadSlots(); $("rsCalGrid").querySelector(`[data-day="${day}"]`)?.focus(); } });
   $("rsCalPrev").addEventListener("click", () => { calCursor = shiftMonth(calCursor, -1); paintCalendar(); });
