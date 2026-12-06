@@ -14,7 +14,7 @@ async function openSheet(lang, vp, page = "menu") {
   await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1], [CHAI, 2]]));
   await p.addInitScript((l) => { localStorage.setItem("azal-language", l);  }, lang);
   await p.clock.install({ time: new Date("2026-11-27T15:00:00Z") }); // 10:00 Toronto: before opening -> full slot grid
-  await p.goto(`${base}/${page}.html`); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton");
+  await p.goto(`${base}/${page}.html`); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.evaluate(() => { if (!document.getElementById("checkoutModal").classList.contains("open")) document.getElementById("checkoutButton").click(); });
   return p;
 }
 for (const lang of ["en", "ar"]) for (const vp of [{ width: 390, height: 664 }, { width: 360, height: 560 }]) {
@@ -48,7 +48,7 @@ for (const lang of ["en", "ar"]) for (const vp of [{ width: 390, height: 664 }, 
   const p = await openSheet("en", { width: 390, height: 844 });
   if (await p.locator("#pickupMore").count()) await p.click("#pickupMore");
   const pick = await p.evaluate(() => { const r = [...document.querySelectorAll('input[name="pickup"]')]; const x = r[r.length - 2]; x.click(); return x.value; });
-  await p.click("#modalClose"); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton");
+  await p.click("#modalClose"); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.evaluate(() => { if (!document.getElementById("checkoutModal").classList.contains("open")) document.getElementById("checkoutButton").click(); });
   ok(await p.evaluate((v) => document.querySelector(`input[name="pickup"][value="${v}"]`)?.checked === true, pick), "F-WALK-2: the chosen pickup time is still selected after close + reopen");
   await p.click("#placeDemoOrder");
   ok(sameCart(await p.evaluate(() => [...cart.entries()]), [[MANDI, 2], [BREAD, 1], [CHAI, 2]]), "F-WALK-1: the preview leaves the tray intact");

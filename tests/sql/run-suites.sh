@@ -92,6 +92,8 @@ suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 00
 suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
 suite full-track-options  tests/sql/track-options-behaviour.sql  full 0039
 suite full-no-slot-cap   tests/sql/no-slot-cap-behaviour.sql  full 0040
+suite full-photo-fail    tests/sql/photo-failures-behaviour.sql  full 0041
+suite full-guest-points  tests/sql/track-guest-points-behaviour.sql  full 0042
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -227,6 +229,30 @@ elif grep -q 'FAIL  the cancel goes through (it used to stop at refund_requires_
   echo "PASS  without 0034, Management cannot cancel a Stripe-paid order (refund_requires_provider)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the refunds suite failed without 0034, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0042 the guest-points suite must FAIL (the tracking page cannot show the order's points)"
+db=azal_suite_pin42
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/track-guest-points-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the guest-points suite passed WITHOUT 0042, so it does not pin the change"; fails=$((fails+1))
+elif grep -q 'FAIL  paid guest order: points pending without a number' "$log"; then
+  echo "PASS  without 0042, the tracking page carries no points for a paid guest order"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the guest-points suite failed without 0042, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0041 the photo-failure suite must FAIL (a failed menu photo cannot be logged)"
+db=azal_suite_pin41
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/photo-failures-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the photo-failure suite passed WITHOUT 0041, so it does not pin the change"; fails=$((fails+1))
+elif grep -q 'FAIL  anon can log a failure for a real dish' "$log"; then
+  echo "PASS  without 0041, logging a failed menu photo is refused (no such function)"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the photo-failure suite failed without 0041, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 

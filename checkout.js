@@ -160,6 +160,9 @@
       get order() { return order; },
       reset() { key = newKey(); order = null; },
       async options() { if (!enabled) return null; return rpc("redeem_options", {}); },
+      // D30: a dish photo failed twice in this browser. Dish id and a fixed cause class only; the server keeps at
+      // most one count per dish per hour (0041). A server without 0041 answers 404, which is ignored.
+      async photoFailed(itemId, cause) { if (!enabled || !UUID.test(String(itemId))) return; try { await rpc("log_menu_photo_failure", { p_item: String(itemId), p_cause: cause === "offline" ? "offline" : "load_error" }); } catch {} },
       // T-30: which tips the owner offers. Null means "do not offer any": a rate the server would refuse
       // must never appear as a choice (defect ledger: dead controls styled as live).
       async tipOptions() { if (!enabled) return null; return rpc("azal_tip_options", {}); },
@@ -233,11 +236,13 @@
   const co = createCheckout({ config: cfg, fetch: root.fetch && root.fetch.bind(root), getToken: async () => { try { const s = auth && (await auth.session()); return s && s.access_token; } catch { return null; } } });
   root.AZALCheckout = co;
   root.AZALRedeemView = redeemView; // T-23B: the member card states the next reward by the same rule
+  if (co.enabled) root.AZAL_PHOTO_FAILED = (id, cause) => { co.photoFailed(id, cause); };
   if (!co.enabled) return; // inert: preview checkout unchanged
 
   const S = {
     en: { kicker: "TEST MODE", title: "Your order", text: "Payment is in test mode: use a test card below. No real money moves.",
       guestName: "Your name", guestEmail: "Email for your receipt and points", phone: "Mobile number (so the kitchen can call you)", phoneMember: "Mobile for this order (so the kitchen can call you)", whoTitle: "How would you like to order?", whoSignIn: "Sign in", whoJoin: "Create an account", whoGuest: "Continue as guest", whoBack: "Have an account? Sign in instead", inSignInGo: "Sign in and continue", inJoinGo: "Create account and continue", inBack: "Back", inToJoin: "New here? Create an account", inToSignIn: "Have an account? Sign in", inWelcome: "You’re signed in. Your order is just as you left it.", inSentTitle: "Check your email", inSent: "We sent a confirmation link to {email}. Open it, then sign in here: your order stays open. Or continue as a guest.", inSentPaid: "We sent a confirmation link to {email}. Open it, then sign in: this order’s points join your account when you do.", inSignInNow: "I’ve confirmed: sign in", whoGuestNote: "As a guest you pay the same and get the same pickup. Points are for members: to collect this order’s points later, join with the same email.", joinBtn: "Join & collect these points", cjEarns: "This order earns", cjPoints: "{n} points", cjTitle: "Keep them: join the Majlis", cjTitleNoPts: "Keep this order’s points: join the Majlis", cjText: "Your points, your orders and “Order again” next time. Your name and mobile are already filled in: only a password is new.", cjOffers: "Send me AZAL offers and news by email and text. Optional.", cjJoinPts: "Join & keep my {n} points", cjLater: "Not now", cjTiny: "You can turn offers off at any time in your Majlis.", e_phone: "Please check your mobile number (10 digits, or + and country code).", e_phone_required: "Please add your mobile number.", e_invalid_phone: "Please check your mobile number (10 digits, or + and country code).", signedAs: "Ordering as {email}",
+      phName: "Your name", phEmail: "Email", hintEmail: "for your receipt", phPhone: "Mobile", hintPhone: "so the kitchen can call you",
       note: "Note for the kitchen (optional)", notePh: "Allergies, less spice, extra bread…",
       card: "Card number (test cards only)", cardHelp: "Test cards: 4242 4242 4242 4242 pays · 4000 0000 0000 0002 is declined · 4000 0000 0000 9995 has insufficient funds.",
       pay: "Pay {total}", payPlain: "Place order and pay", working: "One moment…",
@@ -266,6 +271,7 @@
       stripeChecking: "Payment received by Stripe. Confirming your order…", stripePending: "Stripe is still confirming your payment. Your pickup code is {code}: this page updates when it is confirmed.",
       stripeCancelled: "Payment was not completed and nothing was charged. Your order is still in your cart.",
       e_price_changed: "A price in your order changed. Check your order and try again. Nothing was charged.",
+      totalChanged: "The total for this order is now {total}. Nothing was charged. Check it, then press the button to pay it.",
       e_option_unavailable: "One of your choices for a dish is no longer offered. Remove the dish and add it again.",
       e_options_required: "A dish in your order needs a choice (such as a size). Remove it and add it again.",
       e_options_too_many: "A dish in your order has more extras than it allows. Remove it and add it again.",
@@ -276,6 +282,7 @@
       rcUnavailable: "The receipt could not be loaded. Your order is placed: the code above is what the counter needs."  },
     fr: { kicker: "MODE TEST", title: "Votre commande", text: "Le paiement est en mode test : utilisez une carte test ci-dessous. Aucun paiement réel n’est effectué.",
       guestName: "Votre nom", guestEmail: "Courriel pour le reçu et les points", phone: "Numéro de cellulaire (pour que la cuisine puisse vous appeler)", phoneMember: "Cellulaire pour cette commande (pour que la cuisine puisse vous appeler)", whoTitle: "Comment souhaitez-vous commander\u00a0?", whoSignIn: "Se connecter", whoJoin: "Créer un compte", whoGuest: "Continuer en invité", whoBack: "Vous avez un compte\u00a0? Connectez-vous plutôt", inSignInGo: "Se connecter et continuer", inJoinGo: "Créer le compte et continuer", inBack: "Retour", inToJoin: "Nouveau\u00a0? Créer un compte", inToSignIn: "Vous avez un compte\u00a0? Se connecter", inWelcome: "Vous êtes connecté. Votre commande est telle que vous l’avez laissée.", inSentTitle: "Vérifiez vos courriels", inSent: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous ici\u00a0: votre commande reste ouverte. Ou continuez en invité.", inSentPaid: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous\u00a0: les points de cette commande s’ajouteront alors à votre compte.", inSignInNow: "J’ai confirmé\u00a0: me connecter", whoGuestNote: "En invité, vous payez le même prix et le retrait est le même. Les points sont réservés aux membres\u00a0: pour récupérer ceux de cette commande plus tard, inscrivez-vous avec le même courriel.", joinBtn: "S’inscrire et recevoir ces points", cjEarns: "Cette commande rapporte", cjPoints: "{n} points", cjTitle: "Gardez-les : rejoignez le Majlis", cjTitleNoPts: "Gardez les points de cette commande : rejoignez le Majlis", cjText: "Vos points, vos commandes et « Commander de nouveau » la prochaine fois. Votre nom et votre cellulaire sont déjà remplis : seul un mot de passe est nouveau.", cjOffers: "Envoyez-moi les offres et nouvelles d’AZAL par courriel et texto. Facultatif.", cjJoinPts: "S’inscrire et garder mes {n} points", cjLater: "Pas maintenant", cjTiny: "Vous pouvez désactiver les offres à tout moment dans votre Majlis.", e_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", e_phone_required: "Veuillez indiquer votre numéro de cellulaire.", e_invalid_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", signedAs: "Commande au nom de {email}",
+      phName: "Votre nom", phEmail: "Courriel", hintEmail: "pour votre reçu", phPhone: "Cellulaire", hintPhone: "pour que la cuisine vous appelle",
       note: "Note pour la cuisine (facultatif)", notePh: "Allergies, moins épicé, plus de pain…",
       card: "Numéro de carte (cartes test seulement)", cardHelp: "Cartes test : 4242 4242 4242 4242 paie · 4000 0000 0000 0002 est refusée · 4000 0000 0000 9995 a des fonds insuffisants.",
       pay: "Payer {total}", payPlain: "Commander et payer", working: "Un instant…",
@@ -303,6 +310,7 @@
       payStripe: "Continuer vers le paiement sécurisé", payStripeTotal: "Continuer vers le paiement sécurisé · {total}", stripeGoing: "Ouverture de la page de paiement sécurisée de Stripe…",
       stripeChecking: "Paiement reçu par Stripe. Confirmation de votre commande…", stripePending: "Stripe confirme encore votre paiement. Votre code de retrait est {code} : cette page se met à jour dès la confirmation.",
       stripeCancelled: "Le paiement n’a pas été effectué et rien n’a été débité. Votre commande est toujours dans votre panier.",
+      totalChanged: "Le total de cette commande est maintenant de {total}. Rien n’a été débité. Vérifiez-le, puis appuyez sur le bouton pour le payer.",
       e_price_changed: "Un prix de votre commande a changé. Vérifiez votre commande et réessayez. Rien n’a été débité.",
       e_option_unavailable: "Un de vos choix pour un plat n’est plus offert. Retirez le plat et ajoutez-le de nouveau.",
       e_options_required: "Un plat de votre commande demande un choix (par exemple une taille). Retirez-le et ajoutez-le de nouveau.",
@@ -314,6 +322,7 @@
       rcUnavailable: "Le reçu n’a pas pu être chargé. Votre commande est passée\u00a0: le code ci-dessus est ce qu’il faut au comptoir."  },
     ar: { kicker: "وضع التجربة", title: "طلبك", text: "الدفع هنا تجريبي: استخدم إحدى البطاقات التجريبية أدناه، ولن تُنقل أي أموال حقيقية.",
       guestName: "اسمك", guestEmail: "البريد لإيصالك ونقاطك", phone: "رقم الجوال (ليتصل بك المطبخ عند الحاجة)", phoneMember: "رقم الجوال لهذا الطلب (ليتصل بك المطبخ عند الحاجة)", whoTitle: "كيف تحب أن تطلب؟", whoSignIn: "تسجيل الدخول", whoJoin: "إنشاء حساب", whoGuest: "المتابعة كضيف", whoBack: "لديك حساب؟ سجّل الدخول بدلاً من ذلك", inSignInGo: "سجّل الدخول وتابع", inJoinGo: "أنشئ الحساب وتابع", inBack: "رجوع", inToJoin: "جديد هنا؟ أنشئ حساباً", inToSignIn: "لديك حساب؟ سجّل الدخول", inWelcome: "دخلت إلى حسابك، وطلبك كما تركته.", inSentTitle: "افتح بريدك", inSent: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول هنا، وطلبك يبقى مفتوحاً. أو تابع كضيف.", inSentPaid: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول، فتُضاف نقاط هذا الطلب إلى حسابك.", inSignInNow: "أكّدت بريدي: سجّل الدخول", whoGuestNote: "كضيف تدفع السعر نفسه ويصلك الطلب بالطريقة نفسها. النقاط للأعضاء فقط، ولتحصل على نقاط هذا الطلب لاحقاً سجّل عضويتك بالبريد الإلكتروني نفسه.", joinBtn: "انضم واجمع نقاط هذا الطلب", cjEarns: "يكسبك هذا الطلب", cjPoints: "{n} نقطة", cjTitle: "احتفظ بها: انضم إلى المجلس", cjTitleNoPts: "احتفظ بنقاط هذا الطلب: انضم إلى المجلس", cjText: "نقاطك وطلباتك و«اطلب مرة أخرى» في زيارتك القادمة. اسمك ورقم جوالك معبّآن، ولا ينقص إلا كلمة مرور.", cjOffers: "أرسلوا لي عروض أزال وأخبارها بالبريد والرسائل. اختياري.", cjJoinPts: "انضم واحتفظ بـ{n} نقطة", cjLater: "ليس الآن", cjTiny: "تستطيع إيقاف العروض متى شئت من صفحة المجلس.", e_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", e_phone_required: "اكتب رقم جوالك.", e_invalid_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", signedAs: "تطلب بحسابك {email}",
+      phName: "اسمك", phEmail: "البريد الإلكتروني", hintEmail: "لإيصالك", phPhone: "رقم الجوال", hintPhone: "ليتصل بك المطبخ",
       note: "ملاحظة للمطبخ (اختياري)", notePh: "حساسية، حار أقل، خبز إضافي…",
       card: "رقم البطاقة (بطاقات تجريبية فقط)", cardHelp: "بطاقات تجريبية: 4242 4242 4242 4242 تدفع · 4000 0000 0000 0002 تُرفض · 4000 0000 0000 9995 رصيدها غير كافٍ.",
       pay: "ادفع {total}", payPlain: "اطلب وادفع", working: "لحظة…",
@@ -341,6 +350,7 @@
       payStripe: "تابع إلى الدفع الآمن", payStripeTotal: "تابع إلى الدفع الآمن · {total}", stripeGoing: "نفتح صفحة الدفع الآمنة من Stripe…",
       stripeChecking: "وصل الدفع إلى Stripe. نؤكّد طلبك الآن…", stripePending: "ما زالت Stripe تؤكّد دفعتك. رمز الاستلام {code}، وتتحدّث هذه الصفحة حين يتأكّد الدفع.",
       stripeCancelled: "لم يكتمل الدفع ولم يُخصم شيء. طلبك ما زال في سلتك.",
+      totalChanged: "صار مجموع هذا الطلب {total}. لم يُخصم شيء. راجعه، ثم اضغط الزر لتدفعه.",
       e_price_changed: "تغيّر سعر في طلبك. راجع طلبك وحاول مجدداً. لم يُخصم شيء.",
       e_option_unavailable: "أحد اختياراتك لطبق لم يعد متاحاً. أزل الطبق وأضفه من جديد.",
       e_options_required: "طبق في طلبك يحتاج إلى اختيار (مثل الحجم). أزله وأضفه من جديد.",
@@ -355,6 +365,7 @@
   const locOf = () => ({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" })[lang()];
   const L = (k, vars) => { let s = S[lang()][k] || S.en[k] || k; for (const v in vars || {}) s = s.split("{" + v + "}").join(vars[v]); return s.replace(/\.\./g, "."); };
   // Same bidi rule as script.js (F-WALK-3): in Arabic every price is a left-to-right isolate.
+  const tg = (k) => (typeof t === "function" ? t(k) : k); // script.js's translator: the member page's own auth strings
   const money = (c) => { const s = new Intl.NumberFormat(locOf(), { style: "currency", currency: "CAD" }).format(c / 100); return lang() === "ar" ? "\u2066" + s.replace(/\u200f/g, "") + "\u2069" : s; };
   const timeOf = (iso) => new Intl.DateTimeFormat(locOf(), { hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" }).format(new Date(iso));
 
@@ -375,20 +386,30 @@
   box.className = "checkout-live";
   // F-OWN-20 (owner 18:58): a signed-out customer is first TOLD the options: sign in, create an account, or continue
   // as a guest (with the guest's points consequence stated before the fields). Signed-in customers never see it.
-  box.innerHTML = '<div class="co-who" id="coWho" hidden><p class="co-who-title" id="coWhoTitle"></p><div class="co-who-actions">' +
-    '<button type="button" class="button button-gold" id="coWhoSignIn"></button>' +
-    '<button type="button" class="button co-who-join" id="coWhoJoin"></button>' +
-    '<button type="button" class="button co-who-guest" id="coWhoGuest"></button></div>' +
-    '<p class="co-help" id="coWhoGuestNote"></p></div>' +
-    '<div id="coFields"><div class="co-guest" id="coGuest" hidden><button type="button" class="co-who-back" id="coWhoBack"></button><label for="coName"></label><input id="coName" autocomplete="name" maxlength="80"><label for="coEmail"></label><input id="coEmail" type="email" autocomplete="email" maxlength="254"></div>' +
-    '<label for="coPhone"></label><input id="coPhone" type="tel" dir="ltr" autocomplete="tel" maxlength="24">' +
+  box.innerHTML = '<div id="coFields"><div class="co-sec-head"><span id="coDetailsTitle"></span><button type="button" class="co-who-back" id="coWhoBack" hidden></button></div>' +
     '<p class="co-signed" id="coSigned" hidden></p>' +
-    '<fieldset class="co-points" id="coPoints" hidden><legend id="coPtsTitle"></legend><p class="co-help" id="coPtsBalance"></p><div id="coPtsChoices"></div><p class="co-help" id="coPtsNext" hidden></p></fieldset>' +
-    '<fieldset class="co-tip" id="coTip" hidden><legend id="coTipTitle"></legend><div id="coTipChoices"></div><p class="co-help" id="coTipNoTax"></p></fieldset>' +
-    '<label for="coNote"></label><textarea id="coNote" maxlength="500" rows="2"></textarea>' +
+    '<div class="co-guest" id="coGuest" hidden><label for="coName" class="visually-hidden"></label><div class="co-in"><input id="coName" autocomplete="name" maxlength="80"><span class="co-in-hint" aria-hidden="true"><span class="co-in-long"></span><span class="co-in-short"></span></span></div><label for="coEmail" class="visually-hidden"></label><div class="co-in"><input id="coEmail" type="email" autocomplete="email" maxlength="254"><span class="co-in-hint" aria-hidden="true"><span class="co-in-long"></span><span class="co-in-short"></span></span></div></div>' +
+    '<label for="coPhone" class="visually-hidden"></label><div class="co-in"><input id="coPhone" type="tel" dir="ltr" autocomplete="tel" maxlength="24"><span class="co-in-hint" aria-hidden="true"><span class="co-in-long"></span><span class="co-in-short"></span></span></div>' +
+    '<button type="button" class="co-note-add" id="coNoteAdd" aria-controls="coNoteRow" aria-expanded="false"></button>' +
+    '<div class="co-note-row" id="coNoteRow" hidden><label for="coNote"></label><textarea id="coNote" maxlength="500" rows="2"></textarea></div>' +
     '<label for="coCard"></label><input id="coCard" inputmode="numeric" autocomplete="off" maxlength="23" spellcheck="false"><p class="co-help" id="coCardHelp"></p></div>' +
-    '<p class="co-error" id="coError" role="alert"></p>';
-  btn.before(box);
+    '';
+  // #48 (owner-approved concept 2026-12-03): items and pickup come first (script.js), then points and tip, then the
+  // details, then ONE summary, the error line, and the button (in the sticky footer) carrying the same amount.
+  const extras = document.createElement("div"); extras.className = "co-extras";
+  extras.innerHTML = '<section class="co-points" id="coPoints" hidden aria-labelledby="coPtsTitle"><p class="co-sec-head" id="coPtsTitle"></p>' +
+    '<div class="co-pts-line"><div class="co-pts-text"><b id="coPtsUse"></b><span id="coPtsBalance"></span></div>' +
+    '<div class="co-pts-steps" id="coPtsSteps"><button type="button" class="co-pts-step" id="coPtsLess">−</button><button type="button" class="co-pts-step" id="coPtsMore">+</button></div></div>' +
+    '<p class="co-help" id="coPtsNext" hidden></p><p class="visually-hidden" id="coPtsLive" aria-live="polite"></p></section>' +
+    '<fieldset class="co-tip" id="coTip" hidden><legend id="coTipTitle"></legend><div id="coTipChoices"></div><p class="co-help" id="coTipNoTax"></p></fieldset>';
+  const foot = panel.querySelector(".co-foot") || btn.parentNode;
+  const totalsEl = document.getElementById("checkoutTotals");
+  const pickupEl = document.getElementById("pickup");
+  if (pickupEl) pickupEl.after(extras); else foot.before(extras);
+  extras.after(box);
+  const errEl = document.createElement("p"); errEl.className = "co-error"; errEl.id = "coError"; errEl.setAttribute("role", "alert");
+  if (totalsEl) { box.after(totalsEl); totalsEl.after(errEl); } else box.after(errEl);
+  const testLine = document.createElement("p"); testLine.className = "co-testline"; btn.after(testLine);
   // T-22 / F-OWN-21 (owner): signing in and joining happen HERE, inside the sheet. Nothing navigates; the cart, the
   // pickup time and the note never leave the page. One panel serves sign-in and join (rows shown per mode).
   const authBox = document.createElement("div");
@@ -405,11 +426,20 @@
     '<div class="co-auth-links"><button type="button" class="co-who-back" id="coAuthSwitch"></button>' +
     '<button type="button" class="co-who-back" id="coAuthGuest" hidden></button>' +
     '<button type="button" class="co-who-back" id="coAuthBack"></button></div>';
-  // The choice and the panel sit at the top of the sheet, above the pickup time, so they are the first thing read.
-  { const pk = document.getElementById("pickup"); const who = box.querySelector("#coWho"); if (pk) { pk.before(who); pk.before(authBox); } else who.after(authBox); }
+  // Signing in happens where the details are: the panel takes their place, everything above it stays as it was.
+  box.before(authBox);
   const $ = (id) => document.getElementById(id);
   const msg = $("checkoutMessage");
-  let guestMode = true, busy = false, ptsOpts = null, redeem = 0, guestChosen = false;
+  let guestMode = true, busy = false, ptsOpts = null, redeem = 0;
+  // D27(c): the points choice is kept for this tab and checked again against the server's options on reopen.
+  // It waits in keptRedeem until the member's options are known, so the loading moment (signed out, no options yet)
+  // hides the line without forgetting the choice.
+  let keptRedeem = null;
+  try { keptRedeem = Math.max(0, Number(root.sessionStorage.getItem("azal-co-redeem")) || 0) || null; } catch {}
+  // The pickup choice too (live checkout only: the preview promises to store nothing). script.js checks it again on
+  // reopen; a time that has passed is replaced by the nearest one, and the sheet says so.
+  try { const k = root.sessionStorage.getItem("azal-co-pickup"); if (k && typeof pickupState !== "undefined" && pickupState.keep == null) pickupState.keep = k; } catch {}
+  document.addEventListener("change", (e) => { if (e.target && e.target.name === "pickup") { try { root.sessionStorage.setItem("azal-co-pickup", e.target.value); } catch {} } });
   // T-30: tipRates stays null until the server states which rates the owner offers; while it is null the
   // section is not shown at all, so no guest is offered a tip the server would refuse.
   let tipRates = null, tipBps = 0;
@@ -423,35 +453,50 @@
   let authMode = null, authFrom = "who", lockedEmail = "", authBusy = false, sentTo = "", authGen = 0, welcome = "";
   const nf = () => new Intl.NumberFormat(locOf());
   const subtotalNow = () => { try { return cartTotals([...cart.entries()]).sub; } catch { return 0; } };
-  const setRedeem = (pts, cents) => { redeem = pts; root.AZAL_REDEEM_CENTS = cents; try { if (typeof renderCart === "function") renderCart(); } catch {} };
+  const setRedeem = (pts, cents, keep = true) => { redeem = pts; root.AZAL_REDEEM_CENTS = cents; if (keep) { keptRedeem = null; try { root.sessionStorage.setItem("azal-co-redeem", String(pts)); } catch {} } try { if (typeof renderCart === "function") renderCart(); } catch {} };
   // Members only. Every control shown here works: unaffordable rewards are not shown as options (no dead radios), only
   // as the next goal. If the server has no redeem_options (0006 not applied) the section stays hidden.
+  // D31 (owner, 2026-12-02): ONE compact line, "Use points · $10.00 / You have 14,750 · using 10,000", with − and + on
+  // the same line stepping through the server's own options ($10 steps, capped by balance and by this order). Both
+  // buttons say in words what they do; each is disabled at its end. Members only, and only with server options.
   function paintPoints() {
     const fs = $("coPoints"); if (!fs) return;
-    if (guestMode || !ptsOpts) { fs.hidden = true; if (redeem) setRedeem(0, 0); return; }
+    if (guestMode || !ptsOpts) { fs.hidden = true; if (redeem || root.AZAL_REDEEM_CENTS) setRedeem(0, 0, false); return; }
     const v = redeemView(ptsOpts, subtotalNow());
-    if (!v.any) { fs.hidden = true; if (redeem) setRedeem(0, 0); return; } // CX-3: never keep a hidden reward
+    if (!v.any) { fs.hidden = true; if (redeem || root.AZAL_REDEEM_CENTS) setRedeem(0, 0); return; } // CX-3: never keep a hidden reward
     fs.hidden = false;
+    const steps = [{ points: 0, cents: 0 }].concat(v.usable);
+    if (keptRedeem != null) { redeem = keptRedeem; keptRedeem = null; }
+    let at = steps.findIndex((x) => x.points === redeem);
+    if (at < 0) { at = 0; setRedeem(0, 0); }
+    else if ((Number(root.AZAL_REDEEM_CENTS) || 0) !== steps[at].cents) setRedeem(steps[at].points, steps[at].cents);
+    const cur = steps[at], bal = nf().format(v.balance);
+    fs.dataset.points = String(cur.points); fs.dataset.steps = String(steps.length - 1);
     $("coPtsTitle").textContent = L("ptsTitle");
-    $("coPtsBalance").textContent = L("ptsBalance", { points: nf().format(v.balance) });
-    if (redeem && !v.usable.some((t) => t.points === redeem)) setRedeem(0, 0);
-    const wrap = $("coPtsChoices"); wrap.replaceChildren();
-    if (v.usable.length) {
-      for (const t of [{ points: 0, cents: 0 }].concat(v.usable)) {
-        const id = "coPts" + t.points, lab = document.createElement("label"), r = document.createElement("input");
-        r.type = "radio"; r.name = "coPts"; r.id = id; r.value = String(t.points); r.checked = redeem === t.points;
-        r.addEventListener("change", () => { if (co.order) { co.reset(); unlock(); } setRedeem(t.points, t.cents); paint(); });
-        lab.className = "co-pts-choice"; lab.htmlFor = id;
-        lab.append(r, document.createTextNode(" " + (t.points ? L("ptsUse", { points: nf().format(t.points), amount: money(t.cents) }) : L("ptsNone"))));
-        wrap.append(lab);
-      }
-    }
+    $("coPtsUse").textContent = cur.points ? tg("ptsUsing").replace("{amount}", money(cur.cents)) : tg("ptsUseLine");
+    $("coPtsBalance").textContent = cur.points ? tg("ptsHaveUsing").replace("{points}", bal).replace("{used}", nf().format(cur.points)) : tg("ptsHave").replace("{points}", bal);
+    const usable = v.usable.length > 0;
+    $("coPtsSteps").hidden = !usable;
+    const less = $("coPtsLess"), more = $("coPtsMore");
+    const stepCents = usable ? v.usable[0].cents : 0;
+    less.disabled = at === 0; more.disabled = at >= steps.length - 1;
+    less.setAttribute("aria-label", tg("ptsLess").replace("{amount}", money(stepCents)));
+    more.setAttribute("aria-label", tg("ptsMore").replace("{amount}", money(stepCents)));
+    less.onclick = () => movePoints(steps, at - 1); more.onclick = () => movePoints(steps, at + 1);
     const nx = $("coPtsNext");
     // CX-2: enough points but an order smaller than the smallest reward: say what unlocks it (no blank box).
-    const minOrder = !v.usable.length && v.min ? v.min : null;
-    nx.hidden = !v.next && !minOrder;
+    const minOrder = !usable && v.min ? v.min : null;
+    const showNext = minOrder || (!usable && v.next);
+    nx.hidden = !showNext;
     if (minOrder) nx.textContent = L("ptsMinOrder", { amount: money(minOrder.cents) });
-    else if (v.next) nx.textContent = L(v.first ? "ptsNext" : "ptsNextMore", { points: nf().format(v.next.points), amount: money(v.next.cents) });
+    else if (showNext) nx.textContent = L(v.first ? "ptsNext" : "ptsNextMore", { points: nf().format(v.next.points), amount: money(v.next.cents) });
+  }
+  function movePoints(steps, i) {
+    if (i < 0 || i >= steps.length) return;
+    if (co.order) { co.reset(); unlock(); }
+    setRedeem(steps[i].points, steps[i].cents); paint();
+    $("coPtsLive").textContent = $("coPtsUse").textContent;
+    const b = $(i === 0 ? "coPtsMore" : i === steps.length - 1 ? "coPtsLess" : null); if (b && document.activeElement && document.activeElement.disabled) b.focus();
   }
   // T-30. The food is the subtotal less any points reward: the same base the server uses, so the amount
   // shown next to a rate is the amount that will be charged. Choosing a rate after an order has been placed
@@ -491,22 +536,59 @@
   const kicker = panel.querySelector("[data-i18n='demoOnly']"), title = $("checkoutTitle");
   const intro = panel.querySelector("[data-i18n='checkoutText']"), demoNote = panel.querySelector("[data-i18n='demoPickupOnly']");
 
+  // D28 (owner, 2026-12-02): guest first. No "How would you like to order?" wall: the details are there at once, with a
+  // quiet "Have an account? Sign in instead" beside their heading. While the sign-in panel is open it takes their place.
   function paintWho() {
-    if (box.hidden) { $("coWho").hidden = true; return; } // the success state owns the sheet until it is reopened
+    if (box.hidden) return; // the success state owns the sheet until it is reopened
     const inAuth = Boolean(authMode) && authFrom !== "paid";
-    const ask = guestMode && !guestChosen && !inAuth;
-    $("coWho").hidden = !ask; $("coFields").hidden = ask || inAuth; btn.hidden = ask || inAuth;
-    $("coWhoTitle").textContent = L("whoTitle"); $("coWhoSignIn").textContent = L("whoSignIn"); $("coWhoJoin").textContent = L("whoJoin");
-    $("coWhoGuest").textContent = L("whoGuest"); $("coWhoGuestNote").textContent = L("whoGuestNote"); $("coWhoBack").textContent = L("whoBack");
+    $("coFields").hidden = inAuth; btn.hidden = inAuth;
+    $("coDetailsTitle").textContent = tg("sheetDetails");
+    $("coWhoBack").textContent = L("whoBack"); $("coWhoBack").hidden = !guestMode;
+  }
+  // One amount (D27b): what the button says is what the summary says, from the same figures (script.js
+  // checkoutAmounts). Once the server has priced the order, its total is the one shown, in both places.
+  function amountNow() {
+    if (co.order && Number.isFinite(Number(co.order.total_cents))) return Number(co.order.total_cents);
+    try { return checkoutAmounts().grand; } catch { return 0; }
+  }
+  function paintBtn() {
+    btn.textContent = busy ? L(redirecting ? "stripeGoing" : "working") : tg("payTotal").replace("{total}", money(amountNow()));
+  }
+  // Once the server has priced the order, the summary shows the server's own figures, so summary and button agree.
+  function paintServerTotals() {
+    const o = co.order; if (!o || !totalsEl || !Number.isFinite(Number(o.total_cents))) return;
+    const row = (k, c, cls) => '<div class="total-line' + (cls ? " " + cls : "") + '"><span>' + esc(tg(k)) + "</span><strong>" + esc(c) + "</strong></div>";
+    const n = (k) => Number(o[k]) || 0;
+    totalsEl.innerHTML = row("subtotal", money(n("subtotal_cents"))) + (n("discount_cents") ? row("pointsLine", "\u2212" + money(n("discount_cents")), "total-points") : "") +
+      row("hst", money(n("tax_cents"))) + (n("tip_cents") ? row("tipLine", money(n("tip_cents")), "total-tip") : "") + row("total", money(n("total_cents")), "total-grand");
+  }
+  root.AZAL_ON_CART = () => {
+    if (co.order && placedSig !== sig()) { co.reset(); unlock(); }
+    if (co.order) paintServerTotals();
+    paintBtn();
+  };
+  function syncTip() {
+    const fs = $("coTip"); const cents = fs && !fs.hidden && tipBps ? tipAmount(foodNow(), tipBps) : 0;
+    if ((Number(root.AZAL_TIP_CENTS) || 0) !== cents) { root.AZAL_TIP_CENTS = cents; try { if (typeof renderCart === "function") renderCart(); } catch {} }
   }
   function paint() {
-    if (kicker) kicker.textContent = L("kicker");
-    if (title) title.textContent = L("title");
-    if (intro) intro.textContent = L(stripeMode() ? "textStripe" : "text");
+    if (kicker) kicker.textContent = tg("cartKicker");
+    if (title) title.textContent = tg("cartTitle");
+    if (intro) intro.hidden = true;
     if (demoNote) demoNote.hidden = true;
+    testLine.textContent = tg("cartDisclaimerTest");
+    const noteAdd = $("coNoteAdd"), noteRow = $("coNoteRow");
+    if ($("coNote").value) noteRow.hidden = false;
+    noteAdd.textContent = tg("noteAdd"); noteAdd.hidden = !noteRow.hidden;
     box.querySelector("label[for=coName]").textContent = L("guestName");
     box.querySelector("label[for=coEmail]").textContent = L("guestEmail");
     box.querySelector("label[for=coPhone]").textContent = L(guestMode ? "phone" : "phoneMember");
+    // #48 concept: the field says what it is inside it (the full words stay in the label for screen readers); the
+    // short name stays visible on the right once the field is filled, so a filled field never loses its name.
+    [["coName", "phName", "", "phName"], ["coEmail", "phEmail", "hintEmail", "phEmail"], ["coPhone", "phPhone", "hintPhone", "phPhone"]].forEach(([id, ph, long, short]) => {
+      const el = $(id), wrap = el.parentNode; el.placeholder = L(ph);
+      wrap.querySelector(".co-in-long").textContent = long ? L(long) : ""; wrap.querySelector(".co-in-short").textContent = L(short);
+    });
     box.querySelector("label[for=coNote]").textContent = L("note");
     $("coNote").placeholder = L("notePh");
     box.querySelector("label[for=coCard]").textContent = L("card");
@@ -514,15 +596,14 @@
     box.querySelector("label[for=coCard]").hidden = $("coCard").hidden = $("coCardHelp").hidden = stripeMode();
     $("coCard").setAttribute("aria-describedby", "coCardHelp");
     $("coCardHelp").textContent = L("cardHelp");
-    btn.textContent = busy ? L(redirecting ? "stripeGoing" : "working") : stripeMode() ? (co.order ? L("payStripeTotal", { total: money(co.order.total_cents) }) : L("payStripe"))
-      : co.order ? L("pay", { total: money(co.order.total_cents) }) : L("payPlain");
     paintPoints();
     paintTip();
+    syncTip();
+    paintBtn();
     paintWho();
     paintAuth();
     $("coSigned").textContent = guestMode ? "" : (welcome ? welcome + " " : "") + L("signedAs", { email: signedEmail });
   }
-  const tg = (k) => (typeof t === "function" ? t(k) : k); // script.js's translator: the member page's own auth strings
   function paintAuth() {
     authBox.hidden = !authMode;
     if (!authMode) return;
@@ -666,6 +747,9 @@
       const oc = typeof cartForOrder === "function" ? cartForOrder() : c;
       const ps = typeof pickupState !== "undefined" ? pickupState : { choice: "asap", plan: { day: "today" } };
       placedSig = sig();
+      // D27(b): the amount on the button is the amount charged. If the server prices the order differently (a price
+      // changed since the menu loaded), nothing is paid: the sheet shows the server's figures and asks again.
+      const expected = co.order ? null : amountNow();
       await co.place({ cart: oc, choice: ps.choice || "asap", day: ps.plan && ps.plan.day, note: $("coNote").value, guest, nowMs: Date.now(), redeem: guest ? 0 : redeem, phone, tipBps });
       $("coName").disabled = $("coEmail").disabled = $("coPhone").disabled = true; // the order is tied to these details now
       // 0023: a cart with options must come back at the price the guest saw. A server still on place_order v4
@@ -675,6 +759,11 @@
         throw Object.assign(new Error("price_changed"), { code: "price_changed" });
       }
       paint();
+      if (expected !== null && Number(co.order.total_cents) !== expected) {
+        paintServerTotals(); $("coError").textContent = L("totalChanged", { total: money(co.order.total_cents) });
+        if (typeof root.AZAL_MENU_RESYNC === "function") { try { root.AZAL_MENU_RESYNC(); } catch {} }
+        return;
+      }
       if (stripeMode()) {
         const sess = await co.stripeSession({ guestEmail: guest && guest.email, returnPath: root.location.pathname, lang: lang() });
         // The return trip: which order to confirm, and (for a guest) the email its receipt is read with.
@@ -708,29 +797,6 @@
   });
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   let trackStop = null, offersWanted = false, joinPhone = null;
-  const earnOf = (o) => { const sub = Number(o && o.subtotal_cents); if (!Number.isFinite(sub) || sub <= 0) return 0; return Math.floor((sub - (Number(o.discount_cents) || 0)) * 10 / 100); };
-  function joinCard(o, guest, phone) {
-    offersWanted = false; joinPhone = phone || null;
-    const card = document.createElement("section"); card.className = "co-join-card"; card.id = "coJoinCard"; card.setAttribute("aria-labelledby", "coJoinTitle");
-    const em = guest.email, nm = guest.name, ph = phone;
-    const paintCard = (n) => {
-      const has = n > 0, f = nf().format(n);
-      card.innerHTML = (has ? '<p class="cj-earn">' + esc(L("cjEarns")) + '</p><p class="cj-pts">' + esc(L("cjPoints", { n: f })) + '</p>' : "") +
-        '<h3 id="coJoinTitle">' + esc(L(has ? "cjTitle" : "cjTitleNoPts")) + '</h3><p class="cj-text">' + esc(L("cjText")) + '</p>' +
-        '<p class="cj-email" dir="ltr">' + esc(em) + '</p>' +
-        '<label class="cj-offers"><input type="checkbox" id="coOffers"' + (offersWanted ? " checked" : "") + '> <span>' + esc(L("cjOffers")) + '</span></label>' +
-        '<button type="button" class="button button-gold co-join" id="coJoin">' + esc(has ? L("cjJoinPts", { n: f }) : L("joinBtn")) + '</button>' +
-        '<button type="button" class="cj-later" id="coJoinLater">' + esc(L("cjLater")) + '</button>' +
-        '<p class="cj-tiny">' + esc(L("cjTiny")) + '</p>';
-      card.querySelector("#coOffers").addEventListener("change", (e) => { offersWanted = e.target.checked; });
-      card.querySelector("#coJoin").addEventListener("click", () => { card.hidden = true; openAuth("join", "paid", em, { name: nm, phone: ph }); });
-      card.querySelector("#coJoinLater").addEventListener("click", () => { card.remove(); offersWanted = false; });
-    };
-    card.dataset.points = String(earnOf(o));
-    paintCard(earnOf(o));
-    card.repaint = (n) => { if (n > 0 && !card.hidden) { card.dataset.points = String(n); paintCard(n); } };
-    return card;
-  }
   // The guest's offers choice, once they are a member: applied now if signed in, or kept in this browser until the
   // emailed confirmation brings them back signed in (auth.js applies it then, for that same email only).
   async function applyOffers(email, signedIn) {
@@ -750,7 +816,6 @@
     // Owner 2026-11-30 18:20 (concept member-v2-join): joining is the marketing moment, so it is a card, not a line:
     // what this order earns, the one-step join (name and mobile already filled in), and an OPTIONAL offers box that
     // starts unticked (CASL: express consent only). "Not now" closes it; nothing is asked twice.
-    if (msg && guest) msg.append(joinCard(o, guest, phone));
     root.AZAL_REDEEM_CENTS = 0; redeem = 0; tipBps = 0;
     // The receipt is fetched after the payment, so it states the paid order, tip and HST number.
     showReceipt(o.order_id, guest && guest.email);
@@ -759,14 +824,14 @@
     // A server without 0031 answers 404 and the confirmation above stays exactly as it was.
     if (msg && o.order_id && typeof root.AZALTrackMount === "function") {
       const t = document.createElement("div"); t.id = "coTrack"; t.className = "co-track"; msg.before(t);
-      trackStop = root.AZALTrackMount(t, o.order_id, guest ? guest.email : null, { member: !guest,
-        onReady: (d) => { document.body.classList.add("co-tracking"); for (const n of Array.from(msg.childNodes)) if (n.nodeType === 3) n.textContent = "";
-          const jc = $("coJoinCard"); if (jc && jc.repaint && !(Number(jc.dataset.points) > 0)) jc.repaint(earnOf(d)); },
+      trackStop = root.AZALTrackMount(t, o.order_id, guest ? guest.email : null, { member: !guest, noPoints: true,
+        onReady: () => { document.body.classList.add("co-tracking"); for (const n of Array.from(msg.childNodes)) if (n.nodeType === 3) n.textContent = ""; },
         fallback: () => { t.remove(); } });
     }
     try { const c = typeof cart !== "undefined" ? cart : null; c.clear(); if (typeof renderCart === "function") renderCart(); } catch {}
-    co.reset(); unlock(); box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true;
+    co.reset(); unlock(); box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true; hideOrderParts(true);
   }
+  function hideOrderParts(h) { const ex = panel.querySelector(".co-extras"); if (ex) ex.hidden = h; if (totalsEl) totalsEl.hidden = h; const ci = $("coItems"); if (ci) ci.hidden = h; testLine.hidden = h; }
   // 0023: back from Stripe. ?azal_pay=success|cancel&order=<id>. The page never trusts the URL for the
   // outcome: "success" only means Stripe sent the guest back, so the order is read from the database
   // (azal_receipt) until the webhook has marked it paid. The cart is cleared only then.
@@ -778,10 +843,10 @@
     let pend = null; try { pend = JSON.parse(root.sessionStorage.getItem(PENDING) || "null"); } catch {}
     if (!pend || pend.order_id !== orderId || !UUID.test(orderId)) return; // not this tab's order: say nothing
     if (modal) { modal.classList.add("open"); document.body.classList.add("locked"); }
-    box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true;
+    box.hidden = true; btn.hidden = true; const pk = $("pickup"); if (pk) pk.hidden = true; hideOrderParts(true);
     if (state !== "success") {
       try { root.sessionStorage.removeItem(PENDING); } catch {}
-      box.hidden = false; btn.hidden = false; if (pk) pk.hidden = false;
+      box.hidden = false; btn.hidden = false; if (pk) pk.hidden = false; hideOrderParts(false);
       $("coError").textContent = L("stripeCancelled");
       return;
     }
@@ -799,9 +864,6 @@
     }
     if (msg) msg.textContent = L("stripePending", { code: pend.code != null ? String(pend.code) : "" });
   }
-  $("coWhoGuest").addEventListener("click", () => { guestChosen = true; paint(); $("coName").focus(); });
-  $("coWhoSignIn").addEventListener("click", () => openAuth("signin", "who"));
-  $("coWhoJoin").addEventListener("click", () => openAuth("join", "who"));
   $("coWhoBack").addEventListener("click", () => openAuth("signin", "guest"));
 
   function openAuth(mode, from, email, known) {
@@ -809,7 +871,7 @@
     $("coAuthMsg").textContent = ""; $("coAuthPassword").value = "";
     // After an order the guest already gave a name and a mobile: they are filled in, only the password is new.
     if (known) { if (known.name && !$("coAuthName").value) $("coAuthName").value = known.name; if (known.phone && !$("coAuthPhone").value) $("coAuthPhone").value = known.phone; }
-    if (from === "paid" && msg) msg.after(authBox); else { const pk = $("pickup"); if (pk) pk.before(authBox); }
+    if (from === "paid" && msg) msg.after(authBox); else box.before(authBox);
     paint();
     const first = mode !== "join" ? "coAuthEmail" : !$("coAuthName").value ? "coAuthName" : !lockedEmail ? "coAuthEmail" : !$("coAuthPhone").value ? "coAuthPhone" : "coAuthPassword";
     $(first).focus();
@@ -818,11 +880,12 @@
     authGen++; authBusy = false;
     const from = authFrom; authMode = null; lockedEmail = ""; sentTo = "";
     if (from === "paid") { const c = $("coJoinCard"); if (c) c.hidden = false; const j = $("coJoin"); if (j) j.focus(); paint(); return; }
-    guestChosen = from === "guest"; paint();
-    (guestChosen ? $("coName") : $("coWhoSignIn")).focus();
+    paint();
+    $(guestMode ? "coName" : "coPhone").focus();
   }
   $("coAuthBack").addEventListener("click", closeAuth);
-  $("coAuthGuest").addEventListener("click", () => { authGen++; authMode = null; authBusy = false; guestChosen = true; paint(); $("coName").focus(); });
+  $("coNoteAdd").addEventListener("click", () => { $("coNoteRow").hidden = false; $("coNoteAdd").hidden = true; $("coNoteAdd").setAttribute("aria-expanded", "true"); $("coNote").focus(); });
+  $("coAuthGuest").addEventListener("click", () => { authGen++; authMode = null; authBusy = false; paint(); $("coName").focus(); });
   $("coAuthSwitch").addEventListener("click", () => {
     const em = $("coAuthEmail").value;
     if (authMode === "sent") { authMode = "signin"; lockedEmail = ""; $("coAuthEmail").value = sentTo; }
@@ -838,7 +901,7 @@
     let claim = { added: 0 }; try { claim = await auth.claimGuestPoints(); } catch {}
     if (gen !== authGen) return;
     const from = authFrom;
-    authMode = null; authBusy = false; lockedEmail = ""; guestChosen = false;
+    authMode = null; authBusy = false; lockedEmail = "";
     try { document.dispatchEvent(new CustomEvent("azal:signed-in")); } catch {} // auth.js updates the header
     if (from === "paid") {
       await applyOffers(null, true);
@@ -885,6 +948,6 @@
     }
   });
   // Reopening after success shows the form again.
-  document.getElementById("checkoutButton")?.addEventListener("click", () => { box.hidden = false; btn.hidden = false; const pk = $("pickup"); if (pk) { pk.hidden = false; pk.before(authBox); } authGen++; authMode = null; authBusy = false; welcome = ""; });
+  document.getElementById("checkoutButton")?.addEventListener("click", () => { box.hidden = false; btn.hidden = false; const pk = $("pickup"); if (pk) pk.hidden = false; box.before(authBox); const ex = panel.querySelector(".co-extras"); if (ex) ex.hidden = false; if (totalsEl) totalsEl.hidden = false; const ci = $("coItems"); if (ci) ci.hidden = false; testLine.hidden = false; authGen++; authMode = null; authBusy = false; welcome = ""; });
   prepare().then(stripeReturn);
 })(typeof window !== "undefined" ? window : globalThis);

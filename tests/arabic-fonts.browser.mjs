@@ -23,7 +23,7 @@ for (const pg of ["index", "menu", "story", "member", "reserve", "404"]) {
   await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 1], [FAHSA, 1], [CHAI, 1]]));
   await p.addInitScript(() => { localStorage.setItem("azal-language", "ar");  });
   await p.goto(`${base}/${pg}.html`);
-  if (pg === "menu") { await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton"); await p.click("#placeDemoOrder"); await p.waitForSelector(".ritual-title"); }
+  if (pg === "menu") { await p.evaluate(() => document.getElementById("cartOpen").click()); await p.evaluate(() => { if (!document.getElementById("checkoutModal").classList.contains("open")) document.getElementById("checkoutButton").click(); }); await p.click("#placeDemoOrder"); await p.waitForSelector(".ritual-title"); }
   const face = await p.evaluate(async () => { await document.fonts.ready; try { await document.fonts.load('400 20px "AZAL Arabic"', "سفرة"); } catch {} const f = [...document.fonts].filter((x) => x.family.replace(/"/g, "") === "AZAL Arabic"); return { faces: f.length, loaded: f.some((x) => x.status === "loaded"), check: document.fonts.check('400 20px "AZAL Arabic"', "سفرة") }; });
   ok(woff.includes(200) && face.loaded && face.check, `${pg}: the Arabic WOFF arrived (HTTP ${woff.join(",") || "none"}) and the "AZAL Arabic" face is loaded`);
   const r = await p.evaluate(audit);

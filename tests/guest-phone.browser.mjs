@@ -10,7 +10,7 @@ const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
-const ORDER = { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 2499, tax_cents: 325, total_cents: 2824, status: "placed", payment_status: "unpaid" };
+const ORDER = { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 2755, tax_cents: 358, total_cents: 3113, status: "placed", payment_status: "unpaid" };
 
 async function checkout({ signedIn = false, lang = "en", w = 390, pre0010 = false, profilePhone = "+13439990001", choose = true } = {}) {
   const p = await b.newPage({ viewport: { width: w, height: 900 } }); const sent = [];
@@ -19,7 +19,7 @@ async function checkout({ signedIn = false, lang = "en", w = 390, pre0010 = fals
   await p.route("https://fake.supabase.co/**", (r) => {
     const u = decodeURIComponent(r.request().url()); let body = null; try { body = r.request().postDataJSON(); } catch {} sent.push({ u, body });
     if (u.endsWith("/rpc/place_order")) { if (pre0010 && body.p_guest_phone) return r.fulfill({ status: 404, json: { code: "PGRST202", message: "Could not find the function public.place_order" } }); return r.fulfill({ json: ORDER }); }
-    if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: body.p_order, outcome: "paid", total_cents: 2824 } });
+    if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: body.p_order, outcome: "paid", total_cents: 3113 } });
     if (u.endsWith("/rpc/redeem_options")) return r.fulfill({ json: { balance: 0, tiers: [{ points: 10000, cents: 1000 }] } });
     if (u.includes("/rest/v1/profiles")) return r.fulfill({ json: [{ id: "u1", display_name: "Huda", phone: profilePhone }] });
     if (u.includes("/rest/v1/memberships")) return r.fulfill({ json: [{ status: "active" }] });
@@ -43,8 +43,7 @@ const po = (sent) => sent.filter((s) => s.u.endsWith("/rpc/place_order"));
   ok(/check your mobile/.test(await p.textContent("#coError")) && po(sent).length === 0, "guest with a malformed mobile: refused before sending");
   await p.fill("#coPhone", "(343) 999-0002"); await p.click("#placeOrder"); await p.waitForTimeout(500);
   ok(po(sent).length === 1 && po(sent)[0].body.p_guest_phone === "+13439990002", "guest mobile sent normalised as p_guest_phone");
-  const join = p.locator("#coJoin");
-  ok(await join.isVisible() && /Join & (collect these|keep my [0-9,]+) points/.test(await join.textContent()) && (await join.evaluate((e) => e.tagName)) === "BUTTON" && await join.getAttribute("href") === null, "paid guest: a real Join button on the join card (T-22: it opens the join form in the sheet)");
+  ok(/Paid/.test(await p.textContent("#checkoutMessage")) && await p.locator("#coJoin, #coJoinCard").count() === 0, "paid guest: confirmed, and no join pitch on the confirmation (Decision 29: it lives on the tracking page)");
   await p.close(); }
 { const { p, sent } = await checkout({ pre0010: true });
   await p.fill("#coName", "Amal"); await p.fill("#coEmail", "amal@example.invalid"); await p.fill("#coPhone", "3439990002"); await p.fill("#coCard", "4242 4242 4242 4242");
@@ -89,22 +88,17 @@ const po = (sent) => sent.filter((s) => s.u.endsWith("/rpc/place_order"));
   await p.goto(base + "/staff.html"); await p.waitForSelector(".staff-order");
   ok(await p.getAttribute(".staff-phone", "href") === "tel:+13439990002" && /\+13439990002/.test(await p.textContent(".staff-phone")), "kitchen ticket: the mobile, tap to call");
   await p.close(); }
-{ // F-OWN-20: a signed-out customer is told the options first
+{ // D28 (owner, 2026-12-02): guest first. The F-OWN-20 opening choice is gone; the sheet opens on the order itself.
   const { p, sent } = await checkout({ choose: false });
-  ok(await p.locator("#coWho").isVisible() && /How would you like to order/.test(await p.textContent("#coWhoTitle")), "signed out: the sheet opens with the choice");
-  ok(await p.textContent("#coWhoSignIn") === "Sign in" && await p.textContent("#coWhoJoin") === "Create an account" && await p.textContent("#coWhoGuest") === "Continue as guest", "three options: Sign in · Create an account · Continue as guest");
-  ok(/Points are for members/.test(await p.textContent("#coWhoGuestNote")), "the guest consequence is stated BEFORE the fields");
-  ok(await p.locator("#coFields").isHidden() && await p.locator("#placeOrder").isHidden(), "no fields and no pay button until a choice is made (nothing to fill by mistake)");
-  await p.click("#coWhoGuest");
-  ok(await p.locator("#coName").isVisible() && await p.locator("#placeOrder").isVisible() && await p.evaluate(() => document.activeElement.id) === "coName", "Continue as guest: the guest fields open, focus on the name");
-  ok(!sent.some((x) => x.u.endsWith("/rpc/place_order")), "choosing sends nothing");
+  ok(await p.locator("#coWho").count() === 0 && !/How would you like to order/.test(await p.textContent("#checkoutModal")), "signed out: no opening choice");
+  ok(await p.locator("#coName").isVisible() && await p.locator("#placeOrder").isVisible() && /Have an account\? Sign in instead/.test(await p.textContent("#coWhoBack")), "the guest fields and the pay button at once, with the quiet sign-in line");
+  ok(!sent.some((x) => x.u.endsWith("/rpc/place_order")), "opening sends nothing");
   await p.close();
 }
 { const { p } = await checkout({ signedIn: true, choose: false });
-  ok(await p.locator("#coWho").isHidden() && await p.locator("#placeOrder").isVisible(), "signed in: never sees the choice");
+  ok(await p.locator("#coWhoBack").isHidden() && await p.locator("#placeOrder").isVisible(), "signed in: no sign-in line");
   await p.close(); }
-// T-22 replaced the leave-and-return round trip: tests/checkout-inline-auth.browser.mjs pins sign-in/join inside the sheet.
 { const { p } = await checkout({ lang: "ar", w: 320, choose: false });
-  ok(/كيف تحب أن تطلب/.test(await p.textContent("#coWhoTitle")) && /المتابعة كضيف/.test(await p.textContent("#coWhoGuest")) && await p.evaluate(() => document.querySelector(".checkout-panel").scrollWidth <= document.querySelector(".checkout-panel").clientWidth + 1), "Arabic at 320px: the choice reads naturally, no sideways scroll");
+  ok(/سجّل/.test(await p.textContent("#coWhoBack")) && await p.evaluate(() => document.querySelector(".checkout-panel").scrollWidth <= document.querySelector(".checkout-panel").clientWidth + 1), "Arabic at 320px: the sign-in line reads in Arabic, no sideways scroll");
   await p.close(); }
 await b.close(); srv.close(); if (fails) { console.log(fails + " failed"); process.exit(1); } else console.log("all passed");

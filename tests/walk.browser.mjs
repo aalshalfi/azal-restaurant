@@ -19,7 +19,7 @@ async function page(lang, cart) { const p = await b.newPage({ viewport: { width:
   ok(top >= 0 && top < 300 && /Chicken Mandi/.test(await p.textContent("#sec-mains")), `F-WALK-5: picking Main Dishes brings its dishes into view (section top ${Math.round(top)}px)`);
   await p.close(); }
 for (const [lang, cart, re] of [["fr", cartOf([[MANDI, 1]]), /1 article\./], ["fr", cartOf([[MANDI, 2]]), /2 articles\./], ["en", cartOf([[MANDI, 1]]), /1 item\./], ["ar", cartOf([[MANDI, 1]]), /صنف واحد/], ["ar", cartOf([[MANDI, 2]]), /صنفان/], ["ar", cartOf([[MANDI, 3]]), /3 أصناف/], ["ar", cartOf([[MANDI, 11]]), /11 صنفاً/]]) {
-  const p = await page(lang, cart); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton"); await p.click("#placeDemoOrder");
+  const p = await page(lang, cart); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.evaluate(() => { if (!document.getElementById("checkoutModal").classList.contains("open")) document.getElementById("checkoutButton").click(); }); await p.click("#placeDemoOrder");
   const m = await p.textContent("#checkoutMessage"); ok(re.test(m) && !/\(s\)/.test(m), `F-WALK-7: ${lang} ${cart[0][1]} → ${re}`); await p.close();
 }
 { const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); await p.addInitScript(() => localStorage.setItem("azal-language", "ar")); await p.goto(`${base}/index.html`);
