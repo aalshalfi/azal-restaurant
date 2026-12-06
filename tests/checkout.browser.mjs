@@ -21,8 +21,8 @@ async function run({ lang = "en", card, second }) {
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon-test"});' }));
   await page.route("https://fake.supabase.co/**", async (r) => {
     const u = r.request().url(), b = r.request().postDataJSON?.() ?? null; sent.push({ u, b });
-    if (u.endsWith("/rpc/place_order")) return r.fulfill({ json: { order_id: "9f3c2a10-0000-4000-8000-000000000001", order_code: 482913, pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 5597, tax_cents: 728, total_cents: 6325, status: "placed", payment_status: "unpaid" } });
-    if (u.endsWith("/rpc/pay_order_test")) { const paid = b.p_token === "tok_test_ok"; return r.fulfill({ json: { order_id: b.p_order, outcome: paid ? "paid" : "declined", reason: paid ? null : b.p_token === "tok_test_insufficient" ? "insufficient_funds" : "card_declined", total_cents: 6325 } }); }
+    if (u.endsWith("/rpc/place_order")) return r.fulfill({ json: { order_id: "9f3c2a10-0000-4000-8000-000000000001", order_code: 482913, pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 5985, tax_cents: 778, total_cents: 6763, status: "placed", payment_status: "unpaid" } });
+    if (u.endsWith("/rpc/pay_order_test")) { const paid = b.p_token === "tok_test_ok"; return r.fulfill({ json: { order_id: b.p_order, outcome: paid ? "paid" : "declined", reason: paid ? null : b.p_token === "tok_test_insufficient" ? "insufficient_funds" : "card_declined", total_cents: 6763 } }); }
     return r.fulfill({ status: 404, json: {} });
   });
   await page.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1]]));
@@ -57,14 +57,14 @@ async function run({ lang = "en", card, second }) {
   ok(orderCalls().length === 0, "nothing about the order is sent before guest details are valid");
   ok(nonOrderBodies().every((b) => b === "{}"), "the only other call made before that carries an empty body: no cart, guest or card leaks");
   await page.fill("#coName", "Test Guest"); await page.fill("#coEmail", "guest@example.invalid"); await page.fill("#coPhone", "343 999 0002"); // T-02: guests give a mobile
-  await page.fill("#coNote", "Less spice please");
+  await page.evaluate(() => { const b = document.getElementById("coNoteAdd"); if (b && !b.hidden) b.click(); }); await page.fill("#coNote", "Less spice please");
   await page.fill("#coCard", "4111 1111 1111 1111"); await page.locator("#placeOrder").click();
   ok(orderCalls().length === 0, "a non-test card number sends no order");
   await page.fill("#coCard", "4000 0000 0000 0002"); await page.locator("#placeOrder").click();
   await page.waitForFunction(() => document.getElementById("coError").textContent.length > 0);
   ok((await page.locator("#coError").textContent()).includes("declined"), "declined card shows a retry message");
   ok(await page.locator("#coEmail").isDisabled(), "email locked once the order exists");
-  ok((await page.locator("#placeOrder").textContent()).includes("63.25"), "button shows the server total");
+  ok((await page.locator("#placeOrder").textContent()).includes("67.63"), "button shows the server total");
   await page.fill("#coCard", "4242 4242 4242 4242"); await page.locator("#placeOrder").click();
   await page.waitForFunction(() => /Paid/.test(document.getElementById("checkoutMessage").textContent));
   const placed = sent.filter((s) => s.u.endsWith("place_order"));

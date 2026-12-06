@@ -33,7 +33,7 @@ for (const w of [320, 390]) for (const pg of ["index", "menu", "member", "reserv
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 1]]));
   await p.addInitScript(() => { localStorage.setItem("azal-language", "ar");  });
-  await p.goto(`${base}/menu.html`); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.click("#checkoutButton");
+  await p.goto(`${base}/menu.html`); await p.evaluate(() => document.getElementById("cartOpen").click()); await p.evaluate(() => { if (!document.getElementById("checkoutModal").classList.contains("open")) document.getElementById("checkoutButton").click(); });
   const [x, k] = await p.evaluate(() => [document.querySelector("#modalClose").getBoundingClientRect(), document.querySelector(".checkout-panel .section-kicker").getBoundingClientRect()].map((r) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom })));
   const overlap = !(x.r <= k.l || k.r <= x.l || x.b <= k.t || k.b <= x.t);
   ok(!overlap && x.l < 200, "ar: checkout × is on the left and no longer covers «معاينة»"); await p.close();

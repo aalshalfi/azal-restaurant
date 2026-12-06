@@ -36,7 +36,8 @@ for (const [lang, gone] of [["en", "Not available right now"], ["fr", "Plus disp
   ok(await p.locator('.product-card[data-slug="lamb-mandi"] [data-add]').count() === 1, `${lang}: the other dishes are untouched`);
   ok(await p.evaluate((id) => !cart.has(id) && cart.size === 1, dishId(HUMMUS)), `${lang}: the dish left the tray, the rest stayed`);
   await p.evaluate(() => document.getElementById("cartOpen").click());
-  const note = (await p.locator("#trayNotice").textContent().catch(() => "")) || "";
+  const note = (await p.locator("#coTrayNotice").textContent().catch(() => "")) || "";
+  ok(await p.locator("#coTrayNotice").isVisible(), `${lang}: the notice is on the checkout sheet the bag opens`);
   ok(note.includes(gone) && note.includes(await p.evaluate(() => localizedProduct(AZAL_MENU.items.find((i) => i.slug === "hummus")).name)), `${lang}: the tray says which dish left it ("${note}")`);
   ok(await p.locator("#checkoutButton").isEnabled(), `${lang}: the guest can continue with what is left`);
   await p.close();
@@ -48,9 +49,9 @@ for (const [lang, gone] of [["en", "Not available right now"], ["fr", "Plus disp
   await p.goto(base + "/menu.html"); await p.waitForSelector(".product-card");
   await sellOut(p, HUMMUS);
   await p.evaluate(() => document.getElementById("cartOpen").click());
-  ok(await p.locator("#trayNotice").count() === 1, "the notice shows in the tray");
-  await p.click('#cartItems [data-delta="1"]');
-  ok(await p.locator("#trayNotice").count() === 0, "changing the tray clears it");
+  ok(await p.locator("#coTrayNotice").count() === 1, "the notice shows in the sheet");
+  await p.click('#coItems [data-delta="1"]');
+  ok(await p.locator("#coTrayNotice").count() === 0 && await p.locator("#trayNotice").count() === 0, "changing the order clears it");
   await p.close(); }
 
 { // Clicking a stale Add button must not put an unavailable dish in the tray.
