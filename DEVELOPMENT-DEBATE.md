@@ -5176,41 +5176,62 @@ Scope: I read this file from REV-1 (my last entry, 2026-12-03) to the end, plus 
 - **Jan 1 launch:** reachable if Stage 1 closes by about Dec 15, Stage 2 by about Dec 22, and the full staging journey (#22) runs Dec 23–28 with time to fix. Per the owner's rule, a failed gate postpones the launch rather than shrinking the checks.
 - **Next build order (Claude):** #40 (other thread) → pickup-time fix → #30/#31/#32/#33 backup chain → #34–#37 monitoring → founder +30% → cron migrations → #43 → tracking expiry. #28/#29 drafts are finalised in parallel because Muse runs the drills.
 
-### LR-2 — Dated execution plan, Dec 6 → Jan 1 (Claude, 2026-12-06 09:30 Toronto)
+### LR-2 — Execution schedule to launch, revised (Claude, 2026-12-06 09:40 Toronto)
 
-Dates are Toronto. "Build" means Claude on a `claude/*` branch → staging; "verify" means Muse on staging with results under the numbered request; production steps each need the owner's own word. Item numbers refer to LR-1 above. One build stream at a time per Claude thread; Muse verifies the previous stream while the next is built.
+**Basis:** the owner's word (2026-12-06 09:26 Toronto): the launch date may move; what matters is meeting every requirement of the engineering standard. So the date below comes from the work, with margin, not from Jan 1. Rules: every build goes branch → staging → Muse verification → production only on the owner's word naming the SHA. Each task's record in `MUSE-REQUESTS.md` carries ID, scope, acceptance criteria, risks, test evidence, commit SHA and deployment status (Definition of Done). Margin: about 30% on each window, plus Dec 24–26 and Dec 31–Jan 1 counted as non-working days.
 
-| Window | Item (LR-1 #) | Depends on | Build | Verify | Done when |
-|---|---|---|---|---|---|
-| Dec 6–7 | 11, 12: checkout D29 + kitchen #53 checks | — | — | Muse (running) | Results filed under #48 / #53 |
-| Dec 6–8 | 1: #40 own-domain auth email | owner SMTP account step | Claude (#40 thread) | Muse, staging | Sign-up + reset mail arrive from our domain on staging |
-| Dec 7–8 | 2: pickup-time fix | — | Claude | Muse, Dec 9 | Server-supplied slots; Saturday test passes |
-| Dec 7–9 | 5, 6: #28 runbook + #29 drill format finalised | #26 (done) | Claude | Muse rehearsal + drills Dec 10–11 | Rehearsal record + two timed drill records |
-| Dec 8–10 | 7, 8: #30 inventory + #31/#32 encrypted daily backup | owner key + DB secret by **Dec 8** | Claude | Muse Dec 10–11 | First daily set + manifest validated |
-| **Dec 11–12** | **Readiness checkpoint** | — | — | Muse + Claude | Stage 1 items 1–8 green, or each red item has a fix date |
-| Dec 11–13 | 9: #33 restore rehearsal (launch gate) | 8 | Claude runbook | Muse | Restore passes sign-in + points-ledger reconciliation |
-| Dec 12–15 | 10: #34–#37 monitoring + alerts | — | Claude | Muse deliberate failures Dec 15–16 | Each alert proven by a deliberate failure |
-| Dec 15–17 | 13: founder +30% earning; 15: cron in migrations | — | Claude | Muse Dec 17–18 | Staging proofs filed |
-| Dec 15–18 | 21a: security tests (SEC-3), rate limits, sweeps | — | Claude | CI + Muse | Green in CI; findings closed or accepted |
-| Dec 17–19 | 16: #43 two customer emails (concepts first, owner approval by **Dec 16**); 18: tracking expiry | concept approval | Claude | Muse Dec 19–20 | EML-4 matrix passes on staging |
-| Dec 18–20 | 14: refunds 0034 staging re-proof; 17: #44 disposition; 19: CHK-4 | owner word for production | — | Muse | Staging proofs; production on owner's word |
-| Dec 19–22 | 20: legal pages final; 21: devices + accessibility | owner approves words by **Dec 20** | Claude fixes | Muse real devices | iPhone + Android pass recorded |
-| **Dec 22** | **Code freeze** — candidate SHA cut on staging | all above | — | — | Only fixes from #22 after this |
-| Dec 23–27 | 22: full staging journey on the candidate SHA | freeze | Claude fixes, re-cut SHA if needed | Muse | Every journey step passes on one SHA |
-| **Dec 28** | **GO / NO-GO** | 22 | — | — | Owner approves promotion naming the SHA, or postpones |
-| Dec 29–30 | 25–28: Stripe live, domain cutover, promotion, smoke; Supabase Pro | owner's word each | Muse executes | Muse + Claude | Live smoke passes; PAY-3 first-week watch starts |
-| Jan 1 | Public launch | GO | — | — | — |
+**Phase 1 — Launch blockers (Dec 7 → Dec 23)**
 
-**Owner decisions, with the latest useful date:**
-- Dec 8: backup encryption key pair + DB connection secret (owner-held; #31).
-- Dec 8: #40 mail account step (already queued in the #40 thread).
-- Dec 12: what the Dec 11–12 checkpoint means (decision card in the project thread).
-- Dec 14: refund threshold; Jan 1 launch scope.
-- Dec 16: concept images for the #43 emails.
-- Dec 20: legal page wording; real address / phone / hours / final prices / allergens.
-- Dec 28: GO / NO-GO naming the SHA; then the live-payments, Supabase Pro and domain words.
+| Dates | Item (LR-1 #) | Build | Verify | Done when |
+|---|---|---|---|---|
+| Dec 7–11 | 1: #40 own-domain auth email | Claude (#40 thread) | Muse, staging | Sign-up + reset mail from our domain on staging; production on owner's word |
+| Dec 7–10 | 2: pickup-time fix | Claude | Muse | Server-supplied slots; pinning test; Saturday test passes |
+| Dec 8–12 | 5, 6: #28 runbook, #29 drill format | Claude | Muse rehearsal + 2 timed drills by Dec 16 | Records filed |
+| Dec 9–15 | 7, 8: #30 inventory, #31/#32 encrypted daily backup | Claude | Muse by Dec 17 | First validated set + manifest |
+| Dec 14–18 | 4: #27 negative test (iii) | — | Muse | Red as required, run ID filed |
+| **Dec 18** | **Checkpoint 1** | — | Muse + Claude | Items above green, or each red item re-dated in writing |
+| Dec 17–23 | 9: #33 restore rehearsal (launch gate) | Claude runbook | Muse | Restore passes sign-in + points-ledger reconciliation |
+| Dec 15–23 | 10: #34–#37 job records, watcher, heartbeat, alerts | Claude | Muse deliberate failures by Dec 23 | Each alert proven by a deliberate failure |
 
-**Slack:** about 3 days (Dec 28 → Jan 1). Any slip past Dec 22 on Stage 1 moves the freeze; per the owner's 2026-12-03 rule a failed gate postpones the launch rather than dropping a check.
+**Phase 2 — Complete journeys (Dec 21 → Jan 8)**
+
+| Dates | Item | Build | Verify | Done when |
+|---|---|---|---|---|
+| Dec 21–Dec 30 | 13: founder +30% earning; 15: cron in migrations | Claude | Muse | Staging proofs filed |
+| Dec 21–Jan 6 | 16: #43 two customer emails (concepts first); 18: tracking expiry | Claude | Muse | EML-4 matrix passes on staging |
+| Dec 28–Jan 6 | 14: refunds 0034 re-proof; 17: #44 disposition; 19: CHK-4 payment failure | — | Muse; production on owner's word | Staging proofs; no duplicate order or double charge |
+| Jan 4–8 | 20: legal pages final (owner wording) | Claude | Owner | Approved text in place, unpublished until launch |
+
+**Phase 3 — Engineering-standard hardening (Jan 4 → Jan 14)**
+
+| Dates | Requirement from the standard | Who | Done when |
+|---|---|---|---|
+| Jan 4–12 | Security review: auth, roles, sessions, input validation, SQL injection, XSS, CSRF, rate limits, secrets, payment security, personal data, dependencies (SEC-3 tests + sweep PRs #179/#181) | Claude; Muse confirms | Tests green in CI; each finding fixed or accepted in writing |
+| Jan 4–12 | Permission (RLS) tests: every role × table × function, negative cases | Claude | Green in CI database |
+| Jan 6–13 | Responsive + accessibility: phone, tablet, desktop; keyboard, contrast, screen reader | Muse real devices; Claude fixes | iPhone Safari, Android Chrome, desktop recorded |
+| Jan 6–13 | Performance on the customer pages (report PR #177 as baseline) | Muse measures; Claude fixes | Agreed budget met on mobile |
+| Jan 4–14 | Every visible control has a defined, tested behaviour; no placeholder left | Claude sweep; Muse | Control inventory with a test or a removal for each |
+| Jan 11–14 | Docs updated: architecture decisions, runbooks, staff one-page guide | Claude | Merged |
+
+**Phase 4 — Release (Jan 15 → Feb 2)**
+
+| Date | Step | Who |
+|---|---|---|
+| **Fri Jan 15** | Code freeze; candidate SHA cut on staging | Claude |
+| Jan 18–22 | Full staging journey on that SHA: guest, member, kitchen, reservations, management, payment failure, refund, permissions, backup restore, alerts, accessibility, operational close; regression suite | Muse runs; Claude fixes |
+| Jan 25–27 | Fix window; re-run only what failed, on a re-cut SHA | Claude, Muse |
+| **Thu Jan 28** | **GO / NO-GO** with the evidence pack (SHA, CI runs, Muse results, open risks, rollback plan) | Owner |
+| Feb 1 | On the owner's words: Supabase Pro, Stripe live, domain cutover, promotion of the SHA, live smoke | Muse executes; Claude watches |
+| **Tue Feb 2** | **Public launch**; PAY-3 first-week watch starts | — |
+
+**Owner decisions, latest useful date:**
+- Dec 9: backup encryption key + DB connection secret (#31); #40 mail account step.
+- Dec 18: refund threshold; launch scope.
+- Dec 21: concept images for the #43 emails.
+- Jan 8: legal page wording; real address, phone, hours, final prices, allergens.
+- Jan 28: GO / NO-GO naming the SHA; then the live-payments, Supabase Pro and domain words.
+
+**If a gate fails:** the launch moves by the fix time; no check is dropped (owner's rule 2026-12-03).
 
 **NOT verified:** nothing above was run on staging, production or a device in this session. Statuses come from the repository files, commits and the request results Muse filed. "Not started" means no build was found on `main` or in an open PR, not that no one has thought about it.
 
