@@ -2253,7 +2253,7 @@ Build order (staging first): #51 slot function + D3 â†’ D1 + D2 (shared guard) â
      if exists (select 1 from public.points_claims where claimed_by = v) then raise exception 'stop: account has claims'; end if;
      delete from public.memberships where user_id = v;
      insert into public.admin_audit_log (actor_user_id, action, target_type, target_id, reason, metadata)
-     values (null, 'membership_retired', 'user', v::text, 'Owner decision #44/#59: staff identity carries no Majlis membership',
+     values ((select id from auth.users where lower(email) = 'info@azalrestaurant.com'), 'membership_retired', 'user', v::text, 'Owner decision #44/#59: staff identity carries no Majlis membership',
              jsonb_build_object('member_number', 10087, 'balance', 0));
    end $d$;
    commit;
