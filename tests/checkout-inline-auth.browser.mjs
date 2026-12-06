@@ -9,7 +9,7 @@ const root = new URL("..", import.meta.url).pathname; const T = { ".html": "text
 const srv = http.createServer((q, r) => { const p = join(root, decodeURIComponent(q.url.split("?")[0])); if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "Content-Type": T[extname(p)] || "application/octet-stream" }); r.end(readFileSync(p)); }).listen(0);
 let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) fails++; };
 const b = nullConfig(await chromium.launch()); const base = `http://localhost:${srv.address().port}`;
-const ORDER = { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 2499, tax_cents: 325, total_cents: 2824, status: "placed", payment_status: "unpaid" };
+const ORDER = { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-26T17:25:00Z", subtotal_cents: 5985, tax_cents: 778, total_cents: 6763, status: "placed", payment_status: "unpaid" };
 const SESSION = { access_token: "T", refresh_token: "R", expires_in: 3600, user: { id: "u1", email: "m@example.com" } };
 
 // signup: "session" (no confirmation), "confirm" (confirmation pending), "exists"
@@ -27,7 +27,7 @@ async function open({ lang = "en", w = 390, signup = "session", claim = 0 } = {}
     }
     if (u.endsWith("/rpc/claim_guest_points")) return r.fulfill({ json: { points_added: claim } });
     if (u.endsWith("/rpc/place_order")) return r.fulfill({ json: ORDER });
-    if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: body.p_order, outcome: "paid", total_cents: 2824 } });
+    if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: body.p_order, outcome: "paid", total_cents: 6763 } });
     if (u.endsWith("/rpc/redeem_options")) return r.fulfill({ json: { balance: 0, tiers: [{ points: 10000, cents: 1000 }] } });
     if (u.includes("/rest/v1/profiles")) return r.fulfill({ json: [{ id: "u1", display_name: "Huda", phone: "+13439990001" }] });
     if (u.includes("/rest/v1/memberships")) return r.fulfill({ json: [{ status: "active" }] });
@@ -39,7 +39,7 @@ async function open({ lang = "en", w = 390, signup = "session", claim = 0 } = {}
   await p.goto(base + "/menu.html");
   p.on("framenavigated", (f) => { if (f === p.mainFrame()) navs.push(f.url()); });
   await p.evaluate(() => document.getElementById("checkoutButton").click());
-  await p.waitForSelector("#coWho:not([hidden])");
+  await p.waitForSelector("#coWhoBack:not([hidden])"); // D28: no identity wall; the quiet sign-in line is there
   return { p, sent, navs, url: p.url() };
 }
 const focused = (p) => p.evaluate(() => document.activeElement && document.activeElement.id);
@@ -51,8 +51,8 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
   ok(await noLinksOut(p), `@${w}: the sheet has no link that leaves the page`);
   if (await p.locator("input[name='pickup']").count() > 1) await p.locator("input[name='pickup']").nth(1).check();
   const choice = await p.evaluate(() => pickupState.choice);
-  await p.click("#coWhoSignIn");
-  ok(await p.locator("#coAuth").isVisible() && await p.locator("#coWho").isHidden() && await p.locator("#coAuthNameRow").isHidden() && await focused(p) === "coAuthEmail", `@${w} Sign in: the form opens in the sheet, email focused`);
+  await p.click("#coWhoBack");
+  ok(await p.locator("#coAuth").isVisible() && await p.locator("#coFields").isHidden() && await p.locator("#coAuthNameRow").isHidden() && await focused(p) === "coAuthEmail", `@${w} Sign in: the form opens in the sheet, email focused`);
   ok(/New here\? Create an account/.test(await p.textContent("#coAuthSwitch")), `@${w} the switch uses the same words as the choice`);
   ok(await p.locator("#placeOrder").isHidden() && await p.locator("#coFields").isHidden(), `@${w} Sign in: no pay button or guest fields meanwhile`);
   await p.fill("#coAuthEmail", "m@example.com"); await p.fill("#coAuthPassword", "wrong-pass"); await p.click("#coAuthSubmit"); await p.waitForTimeout(300);
@@ -64,7 +64,7 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
   ok(sameCart(await p.evaluate(() => [...cart.entries()]), [[MANDI, 2], [BREAD, 1]]) && await p.evaluate(() => pickupState.choice) === choice, `@${w} cart and pickup time untouched`);
   ok(sent.some((s) => s.u.endsWith("/rpc/claim_guest_points")), `@${w} points from earlier guest orders are claimed at sign-in`);
   ok(await p.textContent('.nav a[data-i18n="navMajlis"]') === "My Majlis", `@${w} the header knows you are signed in`);
-  await p.fill("#coNote", "No onions"); await p.fill("#coCard", "4242 4242 4242 4242"); await p.click("#placeOrder"); await p.waitForTimeout(600);
+  await p.evaluate(() => { const b = document.getElementById("coNoteAdd"); if (b && !b.hidden) b.click(); }); await p.fill("#coNote", "No onions"); await p.fill("#coCard", "4242 4242 4242 4242"); await p.click("#placeOrder"); await p.waitForTimeout(600);
   const po = sent.find((s) => s.u.endsWith("/rpc/place_order"));
   ok(po && po.auth === "Bearer T" && !("p_guest_email" in po.body) && po.body.p_note === "No onions", `@${w} pays as the member: token sent, no guest details`);
   ok(await fits(p), `@${w}: no sideways scroll`);
@@ -72,7 +72,7 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
 }
 { // Create an account in the sheet (no confirmation needed): straight to the member state
   const { p, sent, navs } = await open();
-  await p.click("#coWhoJoin");
+  await p.click("#coWhoBack"); await p.click("#coAuthSwitch");
   ok(await p.locator("#coAuthNameRow").isVisible() && await p.locator("#coAuthPhoneRow").isVisible() && await focused(p) === "coAuthName" && /Create an account/.test(await p.textContent("#coAuthTitle")), "Create an account: the registration form opens in the sheet (name, email, mobile, password)");
   await p.click("#coAuthSubmit"); await p.waitForTimeout(150);
   ok(/add your name/.test(await p.textContent("#coAuthMsg")) && await focused(p) === "coAuthName" && !sent.some((s) => s.u.includes("/signup")), "empty name: told, focused, nothing sent");
@@ -89,7 +89,7 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
 }
 { // Create an account when the email must be confirmed first: said plainly, never a dead end
   const { p, navs } = await open({ signup: "confirm" });
-  await p.click("#coWhoJoin");
+  await p.click("#coWhoBack"); await p.click("#coAuthSwitch");
   await p.fill("#coAuthName", "Noor"); await p.fill("#coAuthEmail", "noor@example.com"); await p.fill("#coAuthPhone", "6135550180"); await p.fill("#coAuthPassword", "longenough");
   await p.click("#coAuthSubmit"); await p.waitForTimeout(500);
   ok(/sent a confirmation link to noor@example\.com/.test(await p.textContent("#coAuthSent")) && await p.locator("#coAuthForm").isHidden(), "confirmation pending: the sheet says so, with the address");
@@ -101,7 +101,7 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
   await p.close();
 }
 { const { p } = await open({ signup: "exists" });
-  await p.click("#coWhoJoin");
+  await p.click("#coWhoBack"); await p.click("#coAuthSwitch");
   await p.fill("#coAuthName", "Noor"); await p.fill("#coAuthEmail", "m@example.com"); await p.fill("#coAuthPhone", "6135550180"); await p.fill("#coAuthPassword", "longenough");
   await p.click("#coAuthSubmit"); await p.waitForTimeout(400);
   ok(/already has an account/.test(await p.textContent("#coAuthMsg")) && /Have an account\? Sign in/.test(await p.textContent("#coAuthSwitch")), "email already registered: told, with Sign in right there");
@@ -111,7 +111,7 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
 }
 { // the guest form's "Sign in instead" switches in place, and Back returns to the guest form as it was
   const { p, navs } = await open({ w: 1280 });
-  await p.click("#coWhoGuest"); await p.fill("#coName", "Amal"); await p.fill("#coNote", "Extra bread");
+  await p.fill("#coName", "Amal"); await p.evaluate(() => { const b = document.getElementById("coNoteAdd"); if (b && !b.hidden) b.click(); }); await p.fill("#coNote", "Extra bread");
   ok(await p.locator("#coWhoBack").isVisible() && (await p.evaluate(() => document.getElementById("coWhoBack").tagName)) === "BUTTON", "guest form: Sign in instead is a real button");
   await p.click("#coWhoBack");
   ok(await p.locator("#coAuth").isVisible() && await p.locator("#coFields").isHidden() && await focused(p) === "coAuthEmail" && navs.length === 0, "Sign in instead: the sign-in form opens in place");
@@ -121,35 +121,26 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
   ok(await p.locator("#coName").isVisible() && await p.locator("#coAuthGuest").isVisible() === false, "Continue as guest from the sign-in form works too");
   await p.close();
 }
-{ const { p } = await open();
-  await p.click("#coWhoSignIn"); await p.click("#coAuthBack");
-  ok(await p.locator("#coWho").isVisible() && await p.locator("#coAuth").isHidden() && await focused(p) === "coWhoSignIn", "Back from the choice's sign-in: the three options again");
-  await p.click("#coWhoSignIn"); await p.fill("#coAuthEmail", "m@example.com");
+{ // D28: the sheet opens on the order itself: details there at once, no "How would you like to order?" wall
+  const { p } = await open();
+  ok(await p.locator("#coWho").count() === 0 && await p.locator("#coName").isVisible() && await p.locator("#placeOrder").isVisible() && !/How would you like to order/.test(await p.textContent("#checkoutModal")), "D28: guest fields and the pay button at once, no identity wall");
+  await p.click("#coWhoBack"); await p.click("#coAuthBack");
+  ok(await p.locator("#coAuth").isHidden() && await p.locator("#coName").isVisible() && await focused(p) === "coName", "Back from Sign in instead: the guest form again");
+  await p.click("#coWhoBack"); await p.fill("#coAuthEmail", "m@example.com");
   await p.click("#modalClose"); await p.evaluate(() => document.getElementById("checkoutButton").click()); await p.waitForTimeout(300);
-  ok(await p.locator("#coWho").isVisible() && await p.locator("#coAuth").isHidden(), "closing and reopening the sheet starts again at the choice");
+  ok(await p.locator("#coName").isVisible() && await p.locator("#coAuth").isHidden(), "closing and reopening the sheet starts again on the order, not on the sign-in form");
   await p.close();
 }
-{ // after a guest order: "Join & collect these points" opens the join form in the sheet, email locked
-  const { p, sent, navs } = await open({ claim: 120 });
-  await p.click("#coWhoGuest");
+{ // D29: the confirmation carries no points pitch; the invitation lives on the private tracking page
+  const { p, navs } = await open({ claim: 120 });
   await p.fill("#coName", "Amal"); await p.fill("#coEmail", "amal@example.com"); await p.fill("#coPhone", "6135550180"); await p.fill("#coCard", "4242 4242 4242 4242");
   await p.click("#placeOrder"); await p.waitForTimeout(700);
-  ok(await p.locator("#coJoin").isVisible() && (await p.evaluate(() => document.getElementById("coJoin").tagName)) === "BUTTON" && await noLinksOut(p), "paid guest: Join & collect is a button, nothing links away");
-  await p.click("#coJoin");
-  ok(await p.locator("#coAuth").isVisible() && await p.inputValue("#coAuthEmail") === "amal@example.com" && await p.getAttribute("#coAuthEmail", "readonly") !== null && await p.locator("#coAuthLocked").isVisible(), "the join form opens under the confirmation, with the order's email locked");
-  ok(await p.inputValue("#coAuthName") === "Amal" && await p.inputValue("#coAuthPhone") === "+16135550180" && await focused(p) === "coAuthPassword", "name and mobile from the order are filled in: only the password is left");
-  ok(await p.locator("#coAuthGuest").isHidden() && await p.locator("#coAuthSwitch").isHidden(), "after the order: no guest/sign-in switches to confuse it");
-  await p.click("#coAuthBack");
-  ok(await p.locator("#coAuth").isHidden() && await p.locator("#coJoin").isVisible() && await focused(p) === "coJoin", "Back: the join button again");
-  await p.click("#coJoin"); await p.fill("#coAuthPassword", "longenough");
-  await p.click("#coAuthSubmit"); await p.waitForTimeout(800);
-  ok(sent.find((s) => s.u.includes("/signup")).body.email === "amal@example.com" && sent.some((s) => s.u.endsWith("/rpc/claim_guest_points")), "the account is created with the order's email, and its points are claimed");
-  ok(/We added 120 points/.test(await p.textContent("#coAuthDone")) && await p.locator("#coAuth").isHidden() && navs.length === 0, "the sheet says the points were added; no page change");
+  ok(/Paid/.test(await p.textContent("#checkoutMessage")) && await p.locator("#coJoin, #coJoinCard").count() === 0 && await noLinksOut(p) && navs.length === 0, "paid guest: no join card or join button on the confirmation (Decision 29)");
   await p.close();
 }
 { // Arabic at 320 and French at 390 with the forms open; a language switch keeps what was typed
   const { p } = await open({ lang: "ar", w: 320 });
-  await p.click("#coWhoJoin");
+  await p.click("#coWhoBack"); await p.click("#coAuthSwitch");
   ok(/إنشاء حساب/.test(await p.textContent("#coAuthTitle")) && /أنشئ الحساب وتابع/.test(await p.textContent("#coAuthSubmit")) && /رجوع/.test(await p.textContent("#coAuthBack")) && await fits(p), "Arabic @320: the join form reads in Arabic, no sideways scroll");
   await p.fill("#coAuthName", "نور"); await p.fill("#coAuthEmail", "noor@example.com");
   await p.click("#languageToggle").catch(() => {}); await p.waitForTimeout(300);
@@ -157,7 +148,7 @@ for (const w of [1280, 390]) { // the owner's laptop first, then a phone
   await p.close();
 }
 { const { p } = await open({ lang: "fr", w: 390, signup: "confirm" });
-  await p.click("#coWhoJoin");
+  await p.click("#coWhoBack"); await p.click("#coAuthSwitch");
   await p.fill("#coAuthName", "Noor"); await p.fill("#coAuthEmail", "noor@example.com"); await p.fill("#coAuthPhone", "6135550180"); await p.fill("#coAuthPassword", "longenough");
   await p.click("#coAuthSubmit"); await p.waitForTimeout(500);
   ok(/lien de confirmation à noor@example\.com/.test(await p.textContent("#coAuthSent")) && /J’ai confirmé/.test(await p.textContent("#coAuthSwitch")) && await fits(p), "French @390: the confirmation step reads in French, no sideways scroll");

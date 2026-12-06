@@ -698,6 +698,7 @@ function renderCart(){
  if(cartItems)cartItems.innerHTML=entries.length?rows:`<p class="empty-cart">${t("emptyCart")}</p>`;
  const coItems=$("coItems");if(coItems)coItems.innerHTML=rows;
  if(typeof window.AZAL_ON_CART==="function")try{window.AZAL_ON_CART()}catch{}
+ {const ci=$("coItems");if(ci&&ci.before){let n2=document.getElementById("coTrayNotice");const note2=pausedUntil()&&count?pausedText():trayNotice;if(note2&&count){if(!n2){n2=document.createElement("p");n2.id="coTrayNotice";n2.className="tray-notice";n2.setAttribute("role","status");ci.before(n2)}n2.textContent=note2}else if(n2)n2.remove()}}
  if(cartItems&&cartItems.before){let n=document.getElementById("trayNotice");const note=pausedUntil()&&count?pausedText():trayNotice;if(note&&count){if(!n){n=document.createElement("p");n.id="trayNotice";n.className="tray-notice";cartItems.before(n)}n.textContent=note}else{if(n)n.remove();if(!count)trayNotice=""}}
  persistCart();
 }

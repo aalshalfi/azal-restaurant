@@ -464,6 +464,7 @@
     if (at < 0) { at = 0; setRedeem(0, 0); }
     else if ((Number(root.AZAL_REDEEM_CENTS) || 0) !== steps[at].cents) setRedeem(steps[at].points, steps[at].cents);
     const cur = steps[at], bal = nf().format(v.balance);
+    fs.dataset.points = String(cur.points); fs.dataset.steps = String(steps.length - 1);
     $("coPtsTitle").textContent = L("ptsTitle");
     $("coPtsUse").textContent = cur.points ? tg("ptsUsing").replace("{amount}", money(cur.cents)) : tg("ptsUseLine");
     $("coPtsBalance").textContent = cur.points ? tg("ptsHaveUsing").replace("{points}", bal).replace("{used}", nf().format(cur.points)) : tg("ptsHave").replace("{points}", bal);

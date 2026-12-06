@@ -2222,3 +2222,5 @@ html[dir="rtl"] .co-pts-line{padding:6px 12px 6px 6px}
 .page-menu #productGrid .product-image .dish-photo-soon::before{content:"";width:40%;aspect-ratio:1;background:url(assets/azal-symbol.svg) center/contain no-repeat;opacity:.55}
 .page-menu #productGrid .dish-photo-soon-text{font-size:10px;letter-spacing:.08em;font-weight:700;text-transform:uppercase;color:var(--clay);text-align:center;line-height:1.2;padding:0 6px}
 html[lang="ar"] .page-menu #productGrid .dish-photo-soon-text{letter-spacing:0;font-size:12px}
+.checkout-panel .tray-notice{margin:10px 0 0;background:var(--tagbg);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.checkout-panel .co-head{position:sticky;top:0;z-index:4;background:var(--ivory)}

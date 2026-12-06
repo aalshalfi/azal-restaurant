@@ -217,7 +217,7 @@ for (const [lang, rx] of [["fr", /Pourboire/], ["ar", /إكرامية/]]) { // e
   ok(tr && tr.b.p_secret === "guest@example.invalid", "a guest's view opens with the order's email, no account");
   ok((await page.locator("#coTrack .trk-code b").textContent()) === "482913", "the pickup code is in the view");
   ok(await page.locator("#coReceipt").isHidden() && await page.locator("#checkoutMessage > .co-code").isHidden(), "the old code box and receipt give way to the view (no duplicate)");
-  ok(await page.locator("#coJoin").isVisible(), "a guest still gets the Join button to collect the points");
+  ok(await page.locator("#coJoin, #coJoinCard").count() === 0, "Decision 29: no join pitch on the confirmation (it lives on the tracking page)");
   await browser.close();
 }
 { // without 0031 the confirmation stays as it was

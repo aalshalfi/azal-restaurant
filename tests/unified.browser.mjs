@@ -36,8 +36,8 @@ for (const pg of ["index", "menu", "story", "member", "reserve", "404"]) {
   await p.evaluate(() => document.getElementById("cartOpen").click()); await p.waitForTimeout(300);
   const q = await p.evaluate(() => { const c = getComputedStyle(document.querySelector(".quantity-controls")), btn = getComputedStyle(document.querySelector(".quantity-controls button")), go = getComputedStyle(document.getElementById("checkoutButton")); return [c.borderTopLeftRadius, btn.borderTopLeftRadius, go.borderTopLeftRadius, go.textTransform, go.backgroundColor]; });
   ok(q[0] === "999px" && q[1] === "50%" && q[2] === "12px" && q[3] === "none" && q[4] === "rgb(66, 34, 14)", `bag: round quantity controls and the brown sentence-case Continue (${q.join(" ")})`);
-  await p.click("#checkoutButton"); await p.waitForTimeout(300);
-  ok(await radius(p, ".pickup-slot") === "12px", "checkout: pickup time choices are rounded");
+  await p.evaluate(() => { if (!document.getElementById("checkoutModal").classList.contains("open")) document.getElementById("checkoutButton").click(); }); await p.waitForTimeout(300);
+  ok(await radius(p, ".pickup-slot") === "999px", "checkout: pickup time choices are round chips (#48 concept)");
   await p.close(); }
 
 { const p = await page(390); await p.goto(`${base}/404.html`); await p.waitForTimeout(200);
