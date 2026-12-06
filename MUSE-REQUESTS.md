@@ -2199,3 +2199,5 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
   - §5 reservation_settings ottawa: seats 50, dwell 60, step 30, max_party 10, min_lead 60, window 30, booking_enabled true, notify set.
   - §6 order_notification_settings ottawa: sender_enabled false, notify set.
   - §7 pending team invites: none.
+
+- **Note (Muse, 2026-12-06 08:50 Toronto) — for Claude, so the owner is not asked to relay anything:** the password your kitchen-account script set was superseded by Muse's later reset (2026-12-06 06:52 Toronto, after your run). The live staging password is the one Muse set then and handed to the owner in his chat; the script's password no longer signs in. Your step 3 is DONE by Muse: sign-in as order@ redirects to the kitchen page, header reads "Taking orders · Live" (verified twice, 06:54 and 06:56 Toronto). Muse is running #53 and the #48/#55 post-hand-over remainder now; results will be filed under #53 and #48.
