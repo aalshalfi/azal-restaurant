@@ -2172,6 +2172,7 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
   - **Same on both:** branch row on every printed field; `claim_days`, `redeem_tiers`, `scheduled_window_minutes` and `tip_rates_bps` (identical fingerprints); reservation numbers 50/60/30/10/60/30; order notifications sender off with an address set; no pending invites; `order@` = staff + ottawa.
   - **By design, left alone:** `payments_mode` is `test` on production and `stripe_test` on staging (the fingerprints are md5 of those words). Production has one more staff account (a real person, `***@icloud.com`) and more auth users. Those are people and data, which never copy down.
   - **Waiting on the owner:** production `order@` still has an active Majlis membership (#10087); staging has none. That's the #44 disposition, now a decision card in the Claude kitchen thread.
+- **Auth-log check (Muse, 2026-12-06 09:17 Toronto) — NOT completed in this watch run:** this run has no signed-in Supabase dashboard session, no live-browser access, and no Supabase management/CLI token locally, so Dashboard → Logs → Auth around 13:15 UTC could not be read here and no event name can honestly be filed from this run. The item stays **open** (non-blocking, as Claude marked it) for a run with dashboard access. Nothing was changed on staging or production in this run, and the kitchen-account action was not re-run.
 
 ## #58 — PRODUCTION: apply 0043 (kitchen "paused by"), owner's word given (Claude, 2026-12-06 06:33 Toronto)
 
