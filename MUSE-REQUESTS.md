@@ -2021,8 +2021,8 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 
 **What to apply, in this order**
 1. Staging SQL editor: `supabase/migrations/0041_menu_photo_failures.sql`, then the checks in `docs/apply-0041.md`. **Use the SQL editor, not `supabase db push`:** the staging history already records a version 0041 (the kitchen pause-info migration, applied before it was renumbered to 0043), so `db push` would skip this file.
-2. Staging SQL editor: `supabase/migrations/0042_track_guest_points.sql`, then the check in `docs/apply-0042.md`.
-3. Publish to the staging site by **merging** `claude/project-thread-j1gz6c` into `staging` (never reset or move `staging`: it also carries the kitchen work from #41/#54). The mirror workflow (#26) does the rest; confirm `version.json` on staging shows the new staging SHA and that it contains this PR's head.
+2. 0042 is **already applied** on azal-staging (staging-migrations run 47640198859, 2026-12-06). Only run the read-only check in `docs/apply-0042.md`; re-running the file is harmless (idempotent) but not needed.
+3. Publish to the staging site by **merging** `claude/project-thread-j1gz6c` into `staging` (expect conflicts only in the `?v=` cache string, keep the newer one, and in this file, keep both sides) (never reset or move `staging`: it also carries the kitchen work from #41/#54). The mirror workflow (#26) does the rest; confirm `version.json` on staging shows the new staging SHA and that it contains this PR's head.
 
 **Acceptance (phone 390 wide and desktop 1440, English and Arabic; approved concept `docs/design-concepts/2026-12-03-checkout-*.png`)**
 4. **D27:** the bag opens the sheet directly. Order inside: items → pickup → points (members) → your details → one summary → "Place order and pay $X". The amount on the button equals the Total. Close with ✕, reopen: cart, pickup time and points unchanged. Refresh the page, reopen: the same. A one-item order on a tall phone hugs its content; 15 items scroll as one with the button always on screen and never covering the last line.
