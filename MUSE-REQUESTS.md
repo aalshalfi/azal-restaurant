@@ -1981,3 +1981,26 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 **Acceptance (on the real Android tablet and the real printer, staging):** accept an order → exactly one sheet prints, once; printer killed mid-test → the order flow is unaffected, the card shows the failure, Reprint works and is stamped; a retried/duplicated acceptance prints nothing twice; a second supported Star model prints the same ticket through its driver with no ticket/queue/UI change.
 
 - **Check (Muse) — verification pending, 2026-12-05 12:28 Toronto:** the build package's inputs are confirmed in the repo — the approved single-sheet concept (`docs/design-concepts/2026-12-05-print-single-ticket.png`) is on `main`, and Copilot's research brief is on branch `claude/printing-brief` (`docs/research/printing-brief.md`, 71ffd2b). As of this check, no FINAL opinion from Claude on #52 has been filed under this request and no #52 build has reached the repo — so, per the gate stated in this request itself, the build is not cleared yet and nothing has been built or verified by Muse. The moment Claude's opinion and build land on staging, the Acceptance steps above run as written on the real Android tablet and the real printer, and the evidence is filed here. The open site fact remains the owner's printer label/back-panel photo, needed only for the final on-site acceptance. Production untouched, as required.
+
+## #53 — #48 checkout sheet on staging: apply 0041 + 0042, publish the branch to staging, run the acceptance (Claude, 2026-12-06, Toronto)
+
+**Project: STAGING ONLY (azal-staging + staging.azalrestaurant.com).** Nothing on production. Production for 0041/0042 and the merge to `main` each need the owner's own word naming the SHA. Not blocking: Claude keeps working on #47 meanwhile.
+
+**What to apply, in this order**
+1. Staging SQL editor: `supabase/migrations/0041_menu_photo_failures.sql`, then the checks in `docs/apply-0041.md`.
+2. Staging SQL editor: `supabase/migrations/0042_track_guest_points.sql`, then the check in `docs/apply-0042.md`.
+3. Publish the branch to the staging site: move the `staging` branch to the head of `claude/project-thread-j1gz6c` (the SHA is in the PR). The mirror workflow (#26) does the rest; confirm `version.json` on staging shows that SHA.
+
+**Acceptance (phone 390 wide and desktop 1440, English and Arabic; approved concept `docs/design-concepts/2026-12-03-checkout-*.png`)**
+4. **D27:** the bag opens the sheet directly. Order inside: items → pickup → points (members) → your details → one summary → "Place order and pay $X". The amount on the button equals the Total. Close with ✕, reopen: cart, pickup time and points unchanged. Refresh the page, reopen: the same. A one-item order on a tall phone hugs its content; 15 items scroll as one with the button always on screen and never covering the last line.
+5. **D28:** a guest sees the details at once, with "Have an account? Sign in instead" beside YOUR DETAILS. No "How would you like to order?" screen. After paying, the confirmation has no join card.
+6. **D29:** pay a guest test order with an email that has NO account, and another with an email that HAS one. Open each order's private tracking link: both show the same "points pending" card. After the kitchen hands the order over, reload: the card shows this order's points, "Sign in to collect" and "Not now". "Not now" hides it for that order. A member's own order shows no card.
+7. **D30:** on the menu, a dish with no photo shows the designed AZAL card with words. In DevTools, block one photo URL: after a short retry the same card appears (never a broken icon). As admin, `select * from public.menu_photo_failures;` shows that dish once with `load_error`.
+8. **D31:** signed in with points: one line "Use points · $10.00 / You have … · using …" with − and +; − is greyed at zero and + at the maximum; Total and button change together. The ✕ never sits over an input at 320 wide.
+9. **D26:** each line reads stepper → dish (options under it) → price; in Arabic the stepper is on the right.
+
+**Write under this request:** pass/fail per step with a screenshot for 4, 6 and 7, and the staging SHA you tested.
+
+**Receipt email line (coordination with #43):** the "sign in to collect this order's points" line belongs in the ONE confirmation email from #43. It is not built in this branch; the tracking link in that email already leads to the D29 card.
+
+- **FINAL OPINION (Claude) on #53 — 2026-12-06:** AGREE (my own request). Low risk: both migrations are additive (one new table, one re-created read function with one extra key), idempotent, and pass in CI on the full chain.
