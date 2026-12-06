@@ -13,7 +13,8 @@ let fails = 0; const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); 
 const b = nullConfig(await chromium.launch()); const port = srv.address().port;
 const ago = (m) => new Date(Date.now() - m * 60000).toISOString(), ahead = (m) => new Date(Date.now() + m * 60000).toISOString();
 
-async function open({ old = false, width = 390, lang = "en", empty = false, partial = false, autoReady = false } = {}) {
+async function open({ old = false, width = 390, lang = "en", empty = false, partial = false, autoReady = false, cancelled = [], info = null } = {}) {
+  const net = { down: false };
   const page = await b.newPage({ viewport: { width, height: 900 } });
   const orders = [
     { id: "a1", order_code: "111111", pickup_slot: null, user_id: null, customer_note: null, fulfilment_status: "placed", placed_at: ago(4), total_cents: 2824, order_items: [{ quantity: 1, item_name_en_snapshot: "Lamb Mandi", item_name_fr_snapshot: "Mandi" }] },
@@ -33,6 +34,9 @@ async function open({ old = false, width = 390, lang = "en", empty = false, part
   await page.addInitScript((l) => localStorage.setItem("azal-language", l), lang);
   await page.route("https://fake.supabase.co/**", async (r) => {
     const u = decodeURIComponent(r.request().url());
+    if (net.down && u.includes("/rest/v1/orders")) return r.abort("internetdisconnected");
+    if (u.includes("azal_branch_pause_info")) return info ? r.fulfill({ json: info }) : r.fulfill({ status: 404, json: {} });
+    if (u.includes("fulfilment_status=eq.cancelled")) return r.fulfill({ json: cancelled });
     if (u.includes("azal_staff_my_branches")) return r.fulfill({ json: ["ottawa"] });
     if (u.includes("azal_staff_can_access")) return r.fulfill({ json: true });
     if (u.includes("azal_branch_pause_orders")) { const bd = r.request().postDataJSON(); calls.push(["pause", bd]); if (old) return r.fulfill({ status: 404, json: { message: "not found" } }); paused = bd.p_minutes ? ahead(bd.p_minutes) : null; reason = paused ? bd.p_reason : null; return r.fulfill({ json: { orders_paused_until: paused, orders_paused_reason: reason } }); }
@@ -52,7 +56,7 @@ async function open({ old = false, width = 390, lang = "en", empty = false, part
   });
   await page.addInitScript(() => localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "STAFF", refresh_token: "R", expires_at: 4e12, user: { id: "s1", email: "staff@example.invalid" } })));
   await page.goto(`http://localhost:${port}/staff.html`); await page.waitForSelector(empty ? ".staff-empty" : ".staff-order");
-  return { page, calls, orders };
+  return { page, calls, orders, net };
 }
 const card = (p, c) => p.locator(".staff-order", { hasText: c });
 
@@ -62,29 +66,39 @@ const card = (p, c) => p.locator(".staff-order", { hasText: c });
   ok(await page.locator(".staff-alarm").textContent().then((t) => !t.includes("222222")), "an order waiting 1 minute is not in the banner yet");
   ok(await page.locator(".staff-sound-hint").count() === 1, "with sound off and new orders waiting, the screen asks to turn sound on");
   ok((await card(page, "111111").locator(".staff-age").getAttribute("class")).includes("is-late") && /4 min/.test(await card(page, "111111").locator(".staff-age").textContent()), "the 4-minute order's timer is marked late");
-  ok(/Ready by/.test(await card(page, "333333").locator(".staff-age").textContent()), "an accepted order shows the promised ready time");
-  ok(/Late/.test(await card(page, "444444").locator(".staff-age").textContent()), "an order past its ready time is marked Late");
+  ok(/promised \d/.test(await card(page, "333333").locator(".staff-meta").textContent()), "an accepted order shows the promised ready time");
+  ok((await card(page, "444444").locator(".staff-age").getAttribute("class")).includes("is-late") && /Late/.test(await card(page, "444444").locator(".staff-meta").textContent()), "an order past its ready time is marked Late");
+  ok(/444444 is past its promised time/.test(await page.locator(".staff-alarm").textContent()), "Request #41: an order past its promise is pinned in the attention strip");
   ok(await card(page, "111111").locator(".staff-prep-select").inputValue() === "20", "a new order offers ready-in times, 20 min chosen by default");
 
-  // Sound: off until a tap, then a louder alarm for the escalated order.
+  // Sound (Decisions 11 + 12): off until a tap; the tap plays a test tone; only then "Sound on"; one steady pattern.
   ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) === 0, "no sound before the staff taps Turn on sound");
+  ok(/Turn on sound/.test(await page.locator("#staffSound").textContent()) && await page.locator("#staffSound").getAttribute("aria-pressed") === "false", "the sound chip says it needs enabling, never 'on' before it played");
   await page.click("#staffSound");
-  ok(await page.locator("#staffSound").getAttribute("aria-pressed") === "true" && await page.locator(".staff-sound-hint").count() === 0, "Turn on sound switches it on");
+  ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) === 1, "enabling plays one test tone at once");
+  ok(await page.locator("#staffSound").getAttribute("aria-pressed") === "true" && /Sound on/.test(await page.locator("#staffSound").textContent()) && await page.locator(".staff-sound-hint").count() === 0, "after the tone played, the chip says Sound on");
   const before = await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount());
   await page.waitForTimeout(1500);
-  ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) > before, "with an order waiting 3+ minutes the alarm sounds");
+  const one = await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount());
+  ok(one === before + 1, "with orders waiting the alert sounds at once (" + (one - before) + " tone)");
+  await page.waitForTimeout(2000);
+  ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) === one, "and not again within 4.5 s: a steady cadence, no 5 s escalation");
+  await page.waitForTimeout(3200);
+  ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) === one + 1, "the same pattern repeats after about 4.5 s, with no timer that stops it");
+  const t0 = await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()); await page.click("#staffTestSound");
+  ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) === t0 + 1 && calls.filter((c) => c[0] === "act").length === 0, "Test sound plays one tone and changes no order");
 
   // Accept with a chosen ready time.
-  await page.locator(".staff-stage-chip[data-stage='new']").click();
   await card(page, "111111").locator(".staff-prep-select").selectOption("30");
   await card(page, "111111").locator(".staff-act").click();
   await page.waitForFunction(() => !document.querySelector(".staff-order.is-placed .staff-code")?.textContent.includes("111111"));
   const acc = calls.find((c) => c[0] === "act" && c[1].p_order === "a1"), rb = calls.find((c) => c[0] === "ready_by");
   ok(acc && acc[1].p_action === "accept" && rb && rb[1].p_order === "a1" && rb[1].p_minutes === 30, "Accept accepts, then promises the chosen 30 minutes");
+  ok(/Accept · ready in 20 min/.test(await card(page, "222222").locator(".staff-act").textContent()), "the Accept button names the ready time it will promise");
 
   // Pause and resume.
-  ok(await page.locator(".staff-service button").count() === 3 && await page.locator("#staffPauseOpen").count() === 1 && await page.locator(".staff-sheet").count() === 0,
-    "concept: the status line holds one Pause button and the bell; the choices stay hidden until asked");
+  ok(await page.locator(".staff-service button").count() === 2 && await page.locator("#staffPauseOpen").count() === 1 && await page.locator(".staff-sheet").count() === 0,
+    "concept: the status line holds one Pause button (sound moved to the chips); the choices stay hidden until asked");
   await page.click("#staffPauseOpen");
   ok(await page.locator(".staff-sheet .staff-pause").count() === 4 && /until \d/.test(await page.locator(".staff-sheet .staff-pause[data-pause='15'] small").textContent()), "Pause opens a sheet with four durations, each with its end time");
   await page.keyboard.press("Escape");
@@ -92,9 +106,9 @@ const card = (p, c) => p.locator(".staff-order", { hasText: c });
   await page.click("#staffPauseOpen");
   await page.click(".staff-reason[data-reason='rBusy']");
   await page.click(".staff-sheet .staff-pause[data-pause='30']");
-  await page.waitForFunction(() => /paused until/i.test(document.querySelector(".staff-service-state")?.textContent || ""));
+  await page.waitForFunction(() => /Paused · \d+ min left/.test(document.querySelector(".staff-service-state")?.textContent || ""));
   ok(calls.some((c) => c[0] === "pause" && c[1].p_minutes === 30 && c[1].p_branch_slug === "ottawa" && c[1].p_reason === "Too busy"), "Pause 30 min with Too busy pauses this branch for 30 minutes, with the reason");
-  ok(await page.locator(".staff-sheet").count() === 0 && /Too busy · \d+ min left/.test(await page.locator(".staff-service-sub").textContent()), "the sheet closes and the line shows the reason and the minutes left");
+  ok(await page.locator(".staff-sheet").count() === 0 && /until \d.* · Too busy/.test(await page.locator(".staff-service-sub").textContent()), "the sheet closes and the line shows the end time and the reason; the countdown leads");
   ok(await page.locator(".staff-service.is-paused").count() === 1 && await page.locator(".staff-pause[data-pause='0']").count() === 1, "while paused the screen says so and offers Resume");
   await page.click(".staff-pause[data-pause='0']");
   await page.waitForFunction(() => /Taking orders/.test(document.querySelector(".staff-service-state")?.textContent || ""));
@@ -105,16 +119,16 @@ const card = (p, c) => p.locator(".staff-order", { hasText: c });
   ok(day >= 1 && day <= 1440, `Rest of today pauses until midnight in Toronto (${day} min)`);
   await page.close(); }
 
-{ // Concept (owner-approved 2026-11-30): phone shows one column at a time; desktop shows three.
+{ // Request #41 concept (owner-approved 2026-12-04): Needs acceptance and In production; on a phone they stack.
   const { page } = await open();
-  ok(await page.locator(".staff-seg .staff-stage-chip").count() === 3 && await page.locator(".staff-bar, .staff-pause-group").count() === 0, "phone: a three-part switch New/Cooking/Ready; no Refresh bar, no row of pause buttons");
-  ok(await page.locator(".staff-col:visible").count() === 1 && await page.locator(".staff-col:visible .staff-order").count() === 2, "phone: only the New column shows, with its two orders");
-  await page.locator(".staff-stage-chip[data-stage='cooking']").click();
-  ok(await page.locator(".staff-col:visible .staff-order").count() === 2 && /333333/.test(await page.locator(".staff-col:visible").textContent()), "phone: Cooking shows accepted and preparing orders");
+  ok(await page.locator(".staff-seg, .staff-stage-chip").count() === 0 && await page.locator(".staff-bar, .staff-pause-group").count() === 0, "phone: no switch hides a group; no Refresh bar, no row of pause buttons");
+  ok(await page.locator('.staff-col[data-col="new"]:visible .staff-order').count() === 2 && await page.locator('.staff-col[data-col="cooking"]:visible .staff-order').count() === 2, "phone: both groups are on screen at once, two orders each");
+  ok(/Needs acceptance/.test(await page.locator('.staff-col[data-col="new"] h2').textContent()) && /In production/.test(await page.locator('.staff-col[data-col="cooking"] h2').textContent()), "the groups are named as in the concept");
+  ok((await page.locator('.staff-col[data-col="new"] .staff-code').allTextContents()).join(",") === "111111,222222", "Needs acceptance keeps the oldest first (stable, by placed time)");
   ok((await card(page, "444444").getAttribute("class")).includes("is-overdue"), "an order past its ready time is marked overdue (red edge)");
   await page.close();
   const d = await open({ width: 1280 });
-  ok(await d.page.locator(".staff-col:visible").count() === 3 && !(await d.page.locator(".staff-seg").isVisible()), "desktop: three columns side by side, no switch");
+  ok(await d.page.locator('.staff-col[data-col="new"]:visible').count() === 1 && await d.page.locator('.staff-col[data-col="cooking"]:visible').count() === 1 && await d.page.evaluate(() => { const a = document.querySelector('.staff-col[data-col="new"]').getBoundingClientRect(), b = document.querySelector('.staff-col[data-col="cooking"]').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && b.left > a.right; }), "desktop: the two groups side by side");
   await d.page.click("#staffPauseOpen");
   const box = await d.page.locator(".staff-sheet").boundingBox(), btn = await d.page.locator("#staffPauseOpen").boundingBox();
   ok(box && box.width < 400 && box.y >= btn.y + btn.height - 2, "desktop: the pause choices open as a small panel under the button");
@@ -193,9 +207,7 @@ for (const lang of ["fr", "ar"]) {
   const st = await page.locator(".staff-service-state").boundingBox(), sb = await page.locator(".staff-service-sub").boundingBox();
   ok(st && sb && Math.abs((st.y + st.height / 2) - (sb.y + sb.height / 2)) < 8, "desktop: the status line reads on one line");
   ok(/updated \d+ s ago/.test(await page.locator(".staff-service-sub").textContent()), "the status line says how many seconds ago it updated");
-  ok(await page.locator('.staff-shell-nav a[data-staff-view="scheduled"]').count() === 1, "the left rail always offers Scheduled, with its count");
-  await page.click('.staff-shell-nav a[data-staff-view="scheduled"]');
-  ok(/No scheduled orders/.test(await page.locator("#staffScreen-scheduled").textContent()) && await page.locator("#staffScreen-scheduled").isVisible(), "Scheduled with no orders opens a plain empty note, not a dead link");
+  ok(await page.locator('.staff-shell-nav a').count() === 2 && await page.locator(".staff-upcoming").count() === 0, "Request #41: the rail holds Queue and History only; with nothing scheduled there is no upcoming strip");
   await page.close(); }
 { const { page } = await open({ width: 390 });
   ok(!(await page.locator('.staff-shell-nav a[data-staff-view="scheduled"]').isVisible()), "phone: with nothing scheduled the bottom bar keeps Queue and History only (concept)");
@@ -207,12 +219,34 @@ for (const lang of ["fr", "ar"]) {
   ok(calls.some((c) => c[0] === "settle_ready" && c[1].p_branch_slug === "ottawa"), "each load asks the server to move orders past their ready time to Ready");
   const sr = calls.findIndex((c) => c[0] === "settle_ready");
   ok(sr > calls.findIndex((c) => c[0] === "settle") && sr >= 0, "the ready settle runs after the removal settle, before the list is read");
-  ok(await page.locator('.staff-col[data-col="ready"] .staff-order', { hasText: "444444" }).count() === 1, "the order whose ready time passed is in the Ready column, with no tap");
-  ok(await page.locator('.staff-col[data-col="cooking"] .staff-order', { hasText: "333333" }).count() === 1, "an order whose ready time has not come stays in Cooking");
+  ok(await page.locator('.staff-col[data-col="cooking"] .staff-order.is-ready', { hasText: "444444" }).count() === 1, "the order whose ready time passed turns Ready by itself, in In production, with no tap");
+  ok(await page.locator('.staff-col[data-col="cooking"] .staff-order.is-accepted', { hasText: "333333" }).count() === 1, "an order whose ready time has not come stays accepted");
   ok(await card(page, "444444").locator("button", { hasText: /hand over/i }).count() === 1, "Hand over stays a tap for the kitchen");
   await page.close(); }
 { const { page, calls } = await open({ old: true });
   ok(calls.some((c) => c[0] === "settle_ready") && await page.locator(".staff-order").count() > 0, "a server without 0030 (404) still shows the queue");
+  await page.close(); }
+
+// Request #41 slice (a): cancellations stay visible, the header names who paused, a stale board never looks calm.
+{ const { page } = await open({ width: 1280, cancelled: [{ id: "c1", order_code: "898989", user_id: null, fulfilment_status: "cancelled", ready_by: ahead(5), updated_at: ago(2), order_items: [{ quantity: 2, item_name_en_snapshot: "Adeni Chai" }] }] });
+  const c = page.locator(".staff-order.is-cancelled", { hasText: "898989" });
+  ok(await c.count() === 1 && /Cancelled · do not make/.test(await c.textContent()) && await c.locator("button").count() === 0, "a cancelled order stays on the board, marked, with no action (never silently removed)");
+  ok(await page.locator('.staff-col[data-col="cooking"] .staff-order.is-cancelled').count() === 1, "it stays where it was (accepted: In production)");
+  ok(/898989 was cancelled — do not make it/.test(await page.locator(".staff-alarm").textContent()), "and the attention strip names it");
+  await page.close(); }
+{ const { page } = await open({ info: { paused: true, until: ahead(12), reason: "Too busy", paused_at: ago(3), paused_by: "kitchen" } });
+  ok(/Paused · 1[12] min left/.test(await page.locator(".staff-service-state").textContent()), "paused: the countdown leads the status line");
+  ok(/until \d.*paused by Kitchen at \d.*Too busy/.test(await page.locator(".staff-service-sub").textContent()), "paused: the line says until when, who paused (as a role) and when, and why");
+  await page.close(); }
+{ const { page, net } = await open({ empty: true });
+  ok(/All caught up/.test(await page.locator(".staff-empty").textContent()), "connected and empty: All caught up");
+  net.down = true; await page.click("#staffRefresh");
+  await page.waitForFunction(() => /Connection lost/.test(document.querySelector(".staff-service-state")?.textContent || ""));
+  ok(await page.locator(".staff-service.is-stale").count() === 1 && /Last update .* retrying/.test(await page.locator(".staff-service-sub").textContent()), "connection lost: the status line turns red and says when it last updated");
+  ok(!/All caught up/.test(await page.textContent("#staffRoot")) && /may be out of date/.test(await page.textContent("#staffRoot")), "a stale empty board never says All caught up");
+  net.down = false; await page.click("#staffRefresh");
+  await page.waitForFunction(() => /Taking orders/.test(document.querySelector(".staff-service-state")?.textContent || ""));
+  ok(await page.locator(".staff-service.is-stale").count() === 0, "back online: the line is calm again");
   await page.close(); }
 
 await b.close(); srv.close();
