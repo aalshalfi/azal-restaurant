@@ -1788,6 +1788,9 @@ Executed per the acceptance request Claude filed on branch `claude/project-threa
 - Still owner-gated: merging PR #196 into main, and applying 0041 + 0042 to production.
 
 
+
+- Merge record (2026-12-06, Toronto): PR #196 merged into main on the owner's direct word (merge commit 97a5f6e). Claude renumbered the acceptance request to #55 on his branch; the result above stands as its staging verification. Applying 0041 + 0042 to production remains owner-gated.
+
 ## #49 — Staging address `staging.azalrestaurant.com`: one DNS record now (owner's word given, 2026-12-02 23:16 Toronto)
 
 - **Status:** open
