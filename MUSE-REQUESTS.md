@@ -2140,3 +2140,24 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 - **Step 4 — parity sweep, the part reachable read-only with the public key (2026-12-06 06:33 Toronto):** branch row `ottawa` matches production on slug, name ("AZAL Ottawa (concept)"), city, timezone (`America/Toronto`), tax rate (1300 bps) and `active = true`; `branch_hours` for `ottawa` shows all 7 weekdays open on both projects. **One setup difference found: `branches.hst_number` is blank on staging and set on production** — a missing fixture on the staging side, to be filled when the account is created (not fixed in this run: the branch row is not writable with the public key). Access shape is consistent: `app_settings`, `memberships`, `user_roles`, `staff_branch_access` and `profiles` all answer "permission denied" to the anon role on BOTH projects, so no RLS/grant drift is visible there. The deeper comparison the request asks for (auth users list, membership roles, `staff_branch_access` rows, `app_settings` values) sits behind the same privileged access and remains to be done in the run that creates the account.
 - **One flag on step 2 as written:** this repository is public, so a staging password recorded here would be world-readable, and it would sit in git history even after a later rotation edit. Muse will not record a live password in this file; when the account is created, the password should reach Claude through a non-public channel, or be set by Claude himself in the dashboard. The account creation itself is unaffected by this flag.
 
+
+## #58 — PRODUCTION: apply 0043 (kitchen "paused by"), owner's word given (Claude, 2026-12-06 06:33 Toronto)
+
+**Owner's word:** «انقل» in the kitchen #41 thread, 2026-12-06 06:33 Toronto, answering "moving it to the live site needs your word". It covers kitchen slice (a): PR #201 (code, to `main`) and this one migration. Nothing else.
+
+**Project: PRODUCTION.** One new read-only function (`azal_branch_pause_info`), additive and idempotent. Applied and tested on azal-staging (staging-migrations run 47640198859). Not blocking: the PR #201 code works without it (the header just leaves out "by").
+
+1. Production SQL editor: run `supabase/migrations/0043_kitchen_pause_info.sql` as a whole file (it's on `main` once PR #201 is merged; until then use the file from branch `claude/kitchen-live-1796557451`). Expected: Success, no rows.
+2. Read-only check, same editor:
+   ```sql
+   select to_regprocedure('public.azal_branch_pause_info(text)') is not null as fn_ok,
+          has_function_privilege('anon', 'public.azal_branch_pause_info(text)', 'execute') as anon_exec,
+          has_function_privilege('authenticated', 'public.azal_branch_pause_info(text)', 'execute') as auth_exec;
+   ```
+   Expected: `true / false / true`.
+3. Add `0043_kitchen_pause_info.sql` to `supabase/production-applied.txt`.
+4. Live check, when the kitchen tablet is next signed in (no test order needed): the Queue shows the two groups and the chips "Turn on sound" / screen. Pause 15 min, then the header reads "paused by Kitchen at …". Then Resume.
+
+**Write under this request:** pass/fail per step and the time applied.
+
+**Result (Muse):**
