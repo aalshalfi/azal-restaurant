@@ -242,6 +242,7 @@
   const S = {
     en: { kicker: "TEST MODE", title: "Your order", text: "Payment is in test mode: use a test card below. No real money moves.",
       guestName: "Your name", guestEmail: "Email for your receipt and points", phone: "Mobile number (so the kitchen can call you)", phoneMember: "Mobile for this order (so the kitchen can call you)", whoTitle: "How would you like to order?", whoSignIn: "Sign in", whoJoin: "Create an account", whoGuest: "Continue as guest", whoBack: "Have an account? Sign in instead", inSignInGo: "Sign in and continue", inJoinGo: "Create account and continue", inBack: "Back", inToJoin: "New here? Create an account", inToSignIn: "Have an account? Sign in", inWelcome: "You’re signed in. Your order is just as you left it.", inSentTitle: "Check your email", inSent: "We sent a confirmation link to {email}. Open it, then sign in here: your order stays open. Or continue as a guest.", inSentPaid: "We sent a confirmation link to {email}. Open it, then sign in: this order’s points join your account when you do.", inSignInNow: "I’ve confirmed: sign in", whoGuestNote: "As a guest you pay the same and get the same pickup. Points are for members: to collect this order’s points later, join with the same email.", joinBtn: "Join & collect these points", cjEarns: "This order earns", cjPoints: "{n} points", cjTitle: "Keep them: join the Majlis", cjTitleNoPts: "Keep this order’s points: join the Majlis", cjText: "Your points, your orders and “Order again” next time. Your name and mobile are already filled in: only a password is new.", cjOffers: "Send me AZAL offers and news by email and text. Optional.", cjJoinPts: "Join & keep my {n} points", cjLater: "Not now", cjTiny: "You can turn offers off at any time in your Majlis.", e_phone: "Please check your mobile number (10 digits, or + and country code).", e_phone_required: "Please add your mobile number.", e_invalid_phone: "Please check your mobile number (10 digits, or + and country code).", signedAs: "Ordering as {email}",
+      phName: "Your name", phEmail: "Email", hintEmail: "for your receipt", phPhone: "Mobile", hintPhone: "so the kitchen can call you",
       note: "Note for the kitchen (optional)", notePh: "Allergies, less spice, extra bread…",
       card: "Card number (test cards only)", cardHelp: "Test cards: 4242 4242 4242 4242 pays · 4000 0000 0000 0002 is declined · 4000 0000 0000 9995 has insufficient funds.",
       pay: "Pay {total}", payPlain: "Place order and pay", working: "One moment…",
@@ -281,6 +282,7 @@
       rcUnavailable: "The receipt could not be loaded. Your order is placed: the code above is what the counter needs."  },
     fr: { kicker: "MODE TEST", title: "Votre commande", text: "Le paiement est en mode test : utilisez une carte test ci-dessous. Aucun paiement réel n’est effectué.",
       guestName: "Votre nom", guestEmail: "Courriel pour le reçu et les points", phone: "Numéro de cellulaire (pour que la cuisine puisse vous appeler)", phoneMember: "Cellulaire pour cette commande (pour que la cuisine puisse vous appeler)", whoTitle: "Comment souhaitez-vous commander\u00a0?", whoSignIn: "Se connecter", whoJoin: "Créer un compte", whoGuest: "Continuer en invité", whoBack: "Vous avez un compte\u00a0? Connectez-vous plutôt", inSignInGo: "Se connecter et continuer", inJoinGo: "Créer le compte et continuer", inBack: "Retour", inToJoin: "Nouveau\u00a0? Créer un compte", inToSignIn: "Vous avez un compte\u00a0? Se connecter", inWelcome: "Vous êtes connecté. Votre commande est telle que vous l’avez laissée.", inSentTitle: "Vérifiez vos courriels", inSent: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous ici\u00a0: votre commande reste ouverte. Ou continuez en invité.", inSentPaid: "Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous\u00a0: les points de cette commande s’ajouteront alors à votre compte.", inSignInNow: "J’ai confirmé\u00a0: me connecter", whoGuestNote: "En invité, vous payez le même prix et le retrait est le même. Les points sont réservés aux membres\u00a0: pour récupérer ceux de cette commande plus tard, inscrivez-vous avec le même courriel.", joinBtn: "S’inscrire et recevoir ces points", cjEarns: "Cette commande rapporte", cjPoints: "{n} points", cjTitle: "Gardez-les : rejoignez le Majlis", cjTitleNoPts: "Gardez les points de cette commande : rejoignez le Majlis", cjText: "Vos points, vos commandes et « Commander de nouveau » la prochaine fois. Votre nom et votre cellulaire sont déjà remplis : seul un mot de passe est nouveau.", cjOffers: "Envoyez-moi les offres et nouvelles d’AZAL par courriel et texto. Facultatif.", cjJoinPts: "S’inscrire et garder mes {n} points", cjLater: "Pas maintenant", cjTiny: "Vous pouvez désactiver les offres à tout moment dans votre Majlis.", e_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", e_phone_required: "Veuillez indiquer votre numéro de cellulaire.", e_invalid_phone: "Vérifiez votre numéro de cellulaire (10 chiffres, ou + et l’indicatif du pays).", signedAs: "Commande au nom de {email}",
+      phName: "Votre nom", phEmail: "Courriel", hintEmail: "pour votre reçu", phPhone: "Cellulaire", hintPhone: "pour que la cuisine vous appelle",
       note: "Note pour la cuisine (facultatif)", notePh: "Allergies, moins épicé, plus de pain…",
       card: "Numéro de carte (cartes test seulement)", cardHelp: "Cartes test : 4242 4242 4242 4242 paie · 4000 0000 0000 0002 est refusée · 4000 0000 0000 9995 a des fonds insuffisants.",
       pay: "Payer {total}", payPlain: "Commander et payer", working: "Un instant…",
@@ -320,6 +322,7 @@
       rcUnavailable: "Le reçu n’a pas pu être chargé. Votre commande est passée\u00a0: le code ci-dessus est ce qu’il faut au comptoir."  },
     ar: { kicker: "وضع التجربة", title: "طلبك", text: "الدفع هنا تجريبي: استخدم إحدى البطاقات التجريبية أدناه، ولن تُنقل أي أموال حقيقية.",
       guestName: "اسمك", guestEmail: "البريد لإيصالك ونقاطك", phone: "رقم الجوال (ليتصل بك المطبخ عند الحاجة)", phoneMember: "رقم الجوال لهذا الطلب (ليتصل بك المطبخ عند الحاجة)", whoTitle: "كيف تحب أن تطلب؟", whoSignIn: "تسجيل الدخول", whoJoin: "إنشاء حساب", whoGuest: "المتابعة كضيف", whoBack: "لديك حساب؟ سجّل الدخول بدلاً من ذلك", inSignInGo: "سجّل الدخول وتابع", inJoinGo: "أنشئ الحساب وتابع", inBack: "رجوع", inToJoin: "جديد هنا؟ أنشئ حساباً", inToSignIn: "لديك حساب؟ سجّل الدخول", inWelcome: "دخلت إلى حسابك، وطلبك كما تركته.", inSentTitle: "افتح بريدك", inSent: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول هنا، وطلبك يبقى مفتوحاً. أو تابع كضيف.", inSentPaid: "أرسلنا رابط التأكيد إلى {email}. افتحه ثم سجّل الدخول، فتُضاف نقاط هذا الطلب إلى حسابك.", inSignInNow: "أكّدت بريدي: سجّل الدخول", whoGuestNote: "كضيف تدفع السعر نفسه ويصلك الطلب بالطريقة نفسها. النقاط للأعضاء فقط، ولتحصل على نقاط هذا الطلب لاحقاً سجّل عضويتك بالبريد الإلكتروني نفسه.", joinBtn: "انضم واجمع نقاط هذا الطلب", cjEarns: "يكسبك هذا الطلب", cjPoints: "{n} نقطة", cjTitle: "احتفظ بها: انضم إلى المجلس", cjTitleNoPts: "احتفظ بنقاط هذا الطلب: انضم إلى المجلس", cjText: "نقاطك وطلباتك و«اطلب مرة أخرى» في زيارتك القادمة. اسمك ورقم جوالك معبّآن، ولا ينقص إلا كلمة مرور.", cjOffers: "أرسلوا لي عروض أزال وأخبارها بالبريد والرسائل. اختياري.", cjJoinPts: "انضم واحتفظ بـ{n} نقطة", cjLater: "ليس الآن", cjTiny: "تستطيع إيقاف العروض متى شئت من صفحة المجلس.", e_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", e_phone_required: "اكتب رقم جوالك.", e_invalid_phone: "تحقّق من رقم جوالك (10 أرقام، أو + ورمز الدولة).", signedAs: "تطلب بحسابك {email}",
+      phName: "اسمك", phEmail: "البريد الإلكتروني", hintEmail: "لإيصالك", phPhone: "رقم الجوال", hintPhone: "ليتصل بك المطبخ",
       note: "ملاحظة للمطبخ (اختياري)", notePh: "حساسية، حار أقل، خبز إضافي…",
       card: "رقم البطاقة (بطاقات تجريبية فقط)", cardHelp: "بطاقات تجريبية: 4242 4242 4242 4242 تدفع · 4000 0000 0000 0002 تُرفض · 4000 0000 0000 9995 رصيدها غير كافٍ.",
       pay: "ادفع {total}", payPlain: "اطلب وادفع", working: "لحظة…",
@@ -385,8 +388,8 @@
   // as a guest (with the guest's points consequence stated before the fields). Signed-in customers never see it.
   box.innerHTML = '<div id="coFields"><div class="co-sec-head"><span id="coDetailsTitle"></span><button type="button" class="co-who-back" id="coWhoBack" hidden></button></div>' +
     '<p class="co-signed" id="coSigned" hidden></p>' +
-    '<div class="co-guest" id="coGuest" hidden><label for="coName"></label><input id="coName" autocomplete="name" maxlength="80"><label for="coEmail"></label><input id="coEmail" type="email" autocomplete="email" maxlength="254"></div>' +
-    '<label for="coPhone"></label><input id="coPhone" type="tel" dir="ltr" autocomplete="tel" maxlength="24">' +
+    '<div class="co-guest" id="coGuest" hidden><label for="coName" class="visually-hidden"></label><div class="co-in"><input id="coName" autocomplete="name" maxlength="80"><span class="co-in-hint" aria-hidden="true"><span class="co-in-long"></span><span class="co-in-short"></span></span></div><label for="coEmail" class="visually-hidden"></label><div class="co-in"><input id="coEmail" type="email" autocomplete="email" maxlength="254"><span class="co-in-hint" aria-hidden="true"><span class="co-in-long"></span><span class="co-in-short"></span></span></div></div>' +
+    '<label for="coPhone" class="visually-hidden"></label><div class="co-in"><input id="coPhone" type="tel" dir="ltr" autocomplete="tel" maxlength="24"><span class="co-in-hint" aria-hidden="true"><span class="co-in-long"></span><span class="co-in-short"></span></span></div>' +
     '<button type="button" class="co-note-add" id="coNoteAdd" aria-controls="coNoteRow" aria-expanded="false"></button>' +
     '<div class="co-note-row" id="coNoteRow" hidden><label for="coNote"></label><textarea id="coNote" maxlength="500" rows="2"></textarea></div>' +
     '<label for="coCard"></label><input id="coCard" inputmode="numeric" autocomplete="off" maxlength="23" spellcheck="false"><p class="co-help" id="coCardHelp"></p></div>' +
@@ -429,7 +432,10 @@
   const msg = $("checkoutMessage");
   let guestMode = true, busy = false, ptsOpts = null, redeem = 0;
   // D27(c): the points choice is kept for this tab and checked again against the server's options on reopen.
-  try { redeem = Math.max(0, Number(root.sessionStorage.getItem("azal-co-redeem")) || 0); } catch {}
+  // It waits in keptRedeem until the member's options are known, so the loading moment (signed out, no options yet)
+  // hides the line without forgetting the choice.
+  let keptRedeem = null;
+  try { keptRedeem = Math.max(0, Number(root.sessionStorage.getItem("azal-co-redeem")) || 0) || null; } catch {}
   // The pickup choice too (live checkout only: the preview promises to store nothing). script.js checks it again on
   // reopen; a time that has passed is replaced by the nearest one, and the sheet says so.
   try { const k = root.sessionStorage.getItem("azal-co-pickup"); if (k && typeof pickupState !== "undefined" && pickupState.keep == null) pickupState.keep = k; } catch {}
@@ -447,7 +453,7 @@
   let authMode = null, authFrom = "who", lockedEmail = "", authBusy = false, sentTo = "", authGen = 0, welcome = "";
   const nf = () => new Intl.NumberFormat(locOf());
   const subtotalNow = () => { try { return cartTotals([...cart.entries()]).sub; } catch { return 0; } };
-  const setRedeem = (pts, cents) => { redeem = pts; root.AZAL_REDEEM_CENTS = cents; try { root.sessionStorage.setItem("azal-co-redeem", String(pts)); } catch {} try { if (typeof renderCart === "function") renderCart(); } catch {} };
+  const setRedeem = (pts, cents, keep = true) => { redeem = pts; root.AZAL_REDEEM_CENTS = cents; if (keep) { keptRedeem = null; try { root.sessionStorage.setItem("azal-co-redeem", String(pts)); } catch {} } try { if (typeof renderCart === "function") renderCart(); } catch {} };
   // Members only. Every control shown here works: unaffordable rewards are not shown as options (no dead radios), only
   // as the next goal. If the server has no redeem_options (0006 not applied) the section stays hidden.
   // D31 (owner, 2026-12-02): ONE compact line, "Use points · $10.00 / You have 14,750 · using 10,000", with − and + on
@@ -455,11 +461,12 @@
   // buttons say in words what they do; each is disabled at its end. Members only, and only with server options.
   function paintPoints() {
     const fs = $("coPoints"); if (!fs) return;
-    if (guestMode || !ptsOpts) { fs.hidden = true; if (redeem || root.AZAL_REDEEM_CENTS) setRedeem(0, 0); return; }
+    if (guestMode || !ptsOpts) { fs.hidden = true; if (redeem || root.AZAL_REDEEM_CENTS) setRedeem(0, 0, false); return; }
     const v = redeemView(ptsOpts, subtotalNow());
     if (!v.any) { fs.hidden = true; if (redeem || root.AZAL_REDEEM_CENTS) setRedeem(0, 0); return; } // CX-3: never keep a hidden reward
     fs.hidden = false;
     const steps = [{ points: 0, cents: 0 }].concat(v.usable);
+    if (keptRedeem != null) { redeem = keptRedeem; keptRedeem = null; }
     let at = steps.findIndex((x) => x.points === redeem);
     if (at < 0) { at = 0; setRedeem(0, 0); }
     else if ((Number(root.AZAL_REDEEM_CENTS) || 0) !== steps[at].cents) setRedeem(steps[at].points, steps[at].cents);
@@ -576,6 +583,12 @@
     box.querySelector("label[for=coName]").textContent = L("guestName");
     box.querySelector("label[for=coEmail]").textContent = L("guestEmail");
     box.querySelector("label[for=coPhone]").textContent = L(guestMode ? "phone" : "phoneMember");
+    // #48 concept: the field says what it is inside it (the full words stay in the label for screen readers); the
+    // short name stays visible on the right once the field is filled, so a filled field never loses its name.
+    [["coName", "phName", "", "phName"], ["coEmail", "phEmail", "hintEmail", "phEmail"], ["coPhone", "phPhone", "hintPhone", "phPhone"]].forEach(([id, ph, long, short]) => {
+      const el = $(id), wrap = el.parentNode; el.placeholder = L(ph);
+      wrap.querySelector(".co-in-long").textContent = long ? L(long) : ""; wrap.querySelector(".co-in-short").textContent = L(short);
+    });
     box.querySelector("label[for=coNote]").textContent = L("note");
     $("coNote").placeholder = L("notePh");
     box.querySelector("label[for=coCard]").textContent = L("card");
@@ -811,7 +824,7 @@
     // A server without 0031 answers 404 and the confirmation above stays exactly as it was.
     if (msg && o.order_id && typeof root.AZALTrackMount === "function") {
       const t = document.createElement("div"); t.id = "coTrack"; t.className = "co-track"; msg.before(t);
-      trackStop = root.AZALTrackMount(t, o.order_id, guest ? guest.email : null, { member: !guest,
+      trackStop = root.AZALTrackMount(t, o.order_id, guest ? guest.email : null, { member: !guest, noPoints: true,
         onReady: () => { document.body.classList.add("co-tracking"); for (const n of Array.from(msg.childNodes)) if (n.nodeType === 3) n.textContent = ""; },
         fallback: () => { t.remove(); } });
     }

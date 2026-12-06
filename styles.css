@@ -2224,3 +2224,36 @@ html[dir="rtl"] .co-pts-line{padding:6px 12px 6px 6px}
 html[lang="ar"] .page-menu #productGrid .dish-photo-soon-text{letter-spacing:0;font-size:12px}
 .checkout-panel .tray-notice{margin:10px 0 0;background:var(--tagbg);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
 .checkout-panel .co-head{position:sticky;top:0;z-index:4;background:var(--ivory)}
+/* #48 / Decision 29: the guest's points invitation on the private tracking page */
+.trk-points{border:1px solid var(--gold);background:#FBF1E2;border-radius:16px;padding:14px 16px}
+.trk-points .trk-pts-kicker{margin:0;font-size:11px;letter-spacing:.18em;font-weight:700;text-transform:uppercase;color:var(--clay)}
+html[lang="ar"] .trk-points .trk-pts-kicker{letter-spacing:0}
+.trk-points h3{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:20px;margin:4px 0 6px}
+html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgia,serif}
+.trk-points p{margin:0 0 12px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.trk-pts-actions{display:flex;gap:8px;flex-wrap:wrap}
+.trk-pts-go,.trk-pts-later{flex:1 1 140px;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px;font:inherit;font-weight:700;font-size:14.5px;padding:8px 12px;cursor:pointer}
+.trk-pts-go{background:var(--brown);color:var(--ivory);text-decoration:none}
+.trk-pts-later{background:var(--cream);color:var(--brown);border:1px solid var(--line)}
+.trk-pts-go:focus-visible,.trk-pts-later:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* #48 concept frame 1: "More times" sits on the PICKUP TIME line and the chips flow as one row, so a short order hugs. */
+.checkout-panel fieldset.pickup{position:relative}
+.checkout-panel fieldset.pickup legend{padding-inline-end:9em}
+.checkout-panel .pickup-slots{display:contents}
+.checkout-panel .pickup .pickup-more{position:absolute;top:2px;inset-inline-end:0;min-height:44px}
+/* The sticky head and foot never cover a line scrolled into view (keyboard focus, scrollIntoView). */
+.checkout-panel{scroll-padding-top:96px;scroll-padding-bottom:136px}
+/* #48 concept: words inside the field. Empty: placeholder + a quiet hint on the end side. Filled: the short name stays. */
+.checkout-panel .co-in{position:relative}
+.checkout-panel .co-in input{padding-inline-end:7.5em}
+.checkout-panel .co-in-hint{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+.checkout-panel .co-in input:placeholder-shown+.co-in-hint .co-in-short,.checkout-panel .co-in input:not(:placeholder-shown)+.co-in-hint .co-in-long{display:none}
+.checkout-panel .co-in input:placeholder-shown{padding-inline-end:12px}
+.checkout-panel .co-in input:placeholder-shown+.co-in-hint{max-width:62%}
+[dir=rtl] .checkout-panel .co-in #coPhone{text-align:right;padding-right:12px;padding-left:7.5em}
+.checkout-panel .co-guest{gap:8px}
+.checkout-panel #coFields>.co-in{margin-top:8px}
+.checkout-panel .co-in input{margin:0;padding-top:10px;padding-bottom:10px}
+.checkout-panel .co-guest{display:grid;gap:8px}
+.checkout-panel #coFields>.co-in{margin-top:8px}
+.checkout-panel .co-note-add{margin-top:4px}
