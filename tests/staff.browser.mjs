@@ -67,12 +67,10 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
 {
   const { page, acts, requests, summaryCalls } = await open({});
   await page.waitForSelector(".staff-order");
-  ok(await page.locator(".staff-col[data-col='new'] .staff-order").count() === 1 && await page.locator(".staff-col[data-col='ready'] .staff-order").count() === 1, "owner concept 2026-11-30: the two paid orders sit in their columns (New, Ready)");
-  ok(await page.locator(".staff-shell-nav a:visible").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "T-28 shows Queue and History, with no dead Availability or Settings destination");
-  ok(await page.locator(".staff-stage-chip").count() === 3, "owner concept 2026-11-30: the phone queue has one New / Cooking / Ready switch");
-  await page.locator(".staff-stage-chip[data-stage='ready']").click();
-  ok(await page.locator("#staffScreen-queue .staff-order:visible").count() === 1 && /654321/.test(await page.locator("#staffScreen-queue .staff-col.is-current").textContent()), "the switch shows the Ready column on a phone");
-  await page.locator(".staff-stage-chip[data-stage='new']").click();
+  ok(await page.locator(".staff-col[data-col='new'] .staff-order").count() === 1 && await page.locator(".staff-col[data-col='cooking'] .staff-order.is-ready").count() === 1, "Request #41 concept: the new order is in Needs acceptance, the ready one in In production");
+  ok(await page.locator(".staff-shell-nav a:visible").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "the bar shows Queue and History only, with no dead Bookings or Availability destination before they are built");
+  ok(await page.locator(".staff-stage-chip").count() === 0 && await page.locator("#staffScreen-queue .staff-order:visible").count() === 2, "phone: no switch; both groups are on screen at once");
+  ok((await page.locator(".staff-order.is-placed .staff-qty").first().textContent()).trim() === "2" && await page.locator(".staff-order.is-placed .staff-items li .staff-qty + .staff-dish").count() >= 1, "Decision 26: the quantity leads the line in its own column, the dish follows");
   ok(summaryCalls.length===0, "Queue does not poll or fetch the History-only T-26 summary");
   await page.locator(".staff-shell-nav a[href='#history']").click();
   await page.waitForFunction(()=>/\$67\.75/.test(document.querySelector("#staffScreen-history")?.textContent||""));
@@ -95,9 +93,7 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   ok(await page.locator(".staff-order.is-placed .staff-phone").getAttribute("aria-label") === "اتصل على +16135550101", "the Arabic call label stands alone before the number, with no dangling connector");
   await page.evaluate(() => { document.documentElement.lang = "en"; document.documentElement.dir = "ltr"; });
   await page.click(".staff-order.is-placed .staff-act"); await page.waitForFunction(() => /Ready/.test(document.querySelector(".staff-order.is-accepted .staff-act")?.textContent || ""));
-  await page.click(".staff-stage-chip[data-stage='cooking']"); // on a phone the accepted order moved to the Cooking column
   await page.click(".staff-order.is-accepted .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order.is-ready").length === 2);
-  await page.click(".staff-stage-chip[data-stage='ready']");
   await page.click(".staff-order.is-ready >> nth=0 >> .staff-act"); await page.waitForFunction(() => document.querySelectorAll(".staff-order").length === 1);
   ok(JSON.stringify(acts.map((a) => a.p_action)) === '["accept","ready","hand_over"]', "Accept -> Ready -> Hand over, each through staff_update_order");
   await page.screenshot({ path: process.env.SHOT || "/tmp/staff.png" });
@@ -124,8 +120,8 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
 {
   const { page } = await open({ scheduled: true });
   await page.waitForSelector(".staff-order");
-  ok(await page.locator(".staff-shell-nav a[data-staff-view='scheduled']").count() === 1, "Scheduled destination appears only when a future order exists");
-  await page.locator(".staff-shell-nav a[href='#scheduled']").click();
+  ok(await page.locator(".staff-shell-nav a[data-staff-view='scheduled']").count() === 0 && /1 scheduled · enter at/.test(await page.textContent(".staff-upcoming")), "Request #41: a future order shows in the Queue's upcoming strip, not as a separate destination");
+  await page.locator(".staff-upcoming a[href='#scheduled']").click();
   ok(/Future dish/.test(await page.textContent("#staffScreen-scheduled")), "Scheduled screen owns future pickup tickets");
   await page.close();
 }
@@ -144,8 +140,8 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   ok(/Asap dish/.test(queue) && /Late asap dish/.test(queue), "an ASAP order is in the Queue at once, even when its ready time is far ahead (asap flag)");
   ok(/Unflagged asap dish/.test(queue), "without the asap flag, an order due about 20 minutes after it was placed is treated as ASAP");
   ok(!/Chosen dish/.test(queue), "an order for a time the customer chose is not in the Queue");
-  ok(/Scheduled\s*1/.test(await page.textContent(".staff-shell-nav")), "Scheduled counts only the chosen-time order");
-  await page.locator(".staff-shell-nav a[href='#scheduled']").click();
+  ok(/^1 scheduled/.test((await page.textContent(".staff-upcoming")).trim()), "the upcoming strip counts only the chosen-time order");
+  await page.locator(".staff-upcoming a[href='#scheduled']").click();
   ok(/Chosen dish/.test(await page.textContent("#staffScreen-scheduled")) && !/Asap dish/.test(await page.textContent("#staffScreen-scheduled")), "Scheduled holds the chosen-time order only");
   await page.close();
 }

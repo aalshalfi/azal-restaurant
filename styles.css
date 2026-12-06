@@ -1268,7 +1268,7 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .staff-sheet-cancel{display:block;margin:12px auto 0;min-height:44px;padding:0 20px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
 @media(min-width:801px){
  .staff-service{order:0;flex:0 1 620px;margin-inline-start:auto}
- .staff-shell-head{position:relative}
+ .staff-shell-head,.staff-topline{position:relative}
  .staff-sheet-scrim{background:transparent}
  .staff-sheet{position:absolute;inset:auto;top:100%;right:0;width:340px;max-height:none;border-radius:16px;padding:16px;border:1px solid #e5d8ca;box-shadow:0 14px 40px rgba(0,0,0,.22)}
  [dir=rtl] .staff-sheet{right:auto;left:0}
@@ -2140,6 +2140,50 @@ html[lang="ar"] .cart-row strong{font-family:"AZAL Arabic",'Source Serif 4',Geor
 /* Order page */
 .order-page{padding:28px clamp(18px,4.5vw,64px) 48px;max-width:760px}
 .order-page .removal-banner.is-done:only-child{background:var(--cream);border:1px solid var(--line);border-radius:16px;color:var(--brown);padding:18px 20px}
+
+/* Request #41 slice (a), owner-approved concept docs/design-concepts/2026-12-04-k1-kitchen-*.png (Claude, 2026-12-06) */
+.staff-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.staff-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px;border-radius:999px;border:1px solid #e5d8ca;background:#fff;color:var(--brown);font:inherit;font-size:13px;font-weight:700;line-height:1.2}
+button.staff-chip{cursor:pointer}
+.staff-chip.is-ok::before{content:"";width:8px;height:8px;border-radius:50%;background:#2d6a3e;flex:none}
+.staff-chip.is-warn{background:#fbe9cf;border-color:#efcf9f;color:var(--clay)}
+.staff-chip.is-warn::before{content:"!";font-weight:900}
+.staff-chip-link{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--clay)}
+.staff-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.staff-service.is-stale{background:#f9d9d6;border-color:#e7aaa4}
+.staff-service.is-stale .staff-dot{background:#a8302a;box-shadow:0 0 0 4px rgba(168,48,42,.18)}
+.staff-alarm{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px}
+.staff-alarm p{margin:0}
+.staff-alarm-tag{flex:none;padding:2px 9px;border-radius:8px;background:rgba(255,255,255,.18);font-size:12px}
+.staff-board{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.staff-col{min-width:0}
+.staff-col,.staff-col:not(.is-current){display:block}
+.staff-col:empty{display:none}
+.staff-col>h2{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-size:15px}
+.staff-col>h2 .staff-col-count{padding:1px 8px;border-radius:9px;background:var(--gold);color:#fff;font-size:12px}
+.staff-col>h2 em{margin-inline-start:auto;font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}
+.staff-col[data-col="waiting"]:not(:has(.staff-order)):not(:has(.staff-upcoming)){display:none}
+.staff-items li:has(.staff-qty){display:grid;grid-template-columns:2.4em minmax(0,1fr);align-items:baseline;list-style:none}
+.staff-items:has(.staff-qty){padding-inline-start:0}
+.staff-qty{font-size:1.25em;font-weight:900;text-align:end;padding-inline-end:.55em;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.staff-dish{min-width:0;overflow-wrap:anywhere}
+.staff-dish .staff-options{display:block}
+.staff-meta{margin:2px 0 4px;font-size:12.5px;color:var(--muted)}
+.staff-age.is-ok{background:#e1eee3;color:#2d6a3e}
+.staff-order.is-cancelled{opacity:.75;background:#f4efe9;border-left-color:#9a8a7c}
+[dir=rtl] .staff-order.is-cancelled{border-right-color:#9a8a7c}
+.staff-order.is-cancelled .staff-status{color:#a8302a;font-weight:800}
+.staff-order.is-cancelled .staff-dish{text-decoration:line-through}
+.staff-upcoming{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#efe6da;font-size:13.5px}
+.staff-upcoming a{color:var(--clay);font-weight:700}
+.staff-parked-note{margin:0 2px;font-size:12px;color:var(--muted)}
+.staff-empty.is-stale strong{color:#a8302a}
+@media(min-width:1000px){
+ .staff-board{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 300px;gap:14px}
+ .staff-col,.staff-col:not(.is-current),.staff-col[data-col="waiting"]:not(:has(.staff-order)):not(:has(.staff-upcoming)){display:block;min-height:320px;padding:10px;border-radius:14px;background:#efe6da}
+ .staff-col>h2{margin:2px 4px 8px}
+ .staff-upcoming{background:#fff}
+}
 /* ===== CHECKOUT SHEET 2026-12 (#48, owner-approved concept docs/design-concepts/2026-12-03-checkout-*.png) =====
    One sheet: order lines (quantity first) → pickup → points → details → one summary → the button with the same amount.
    It hugs its content; a long order scrolls as one, under a footer that holds the button. */
