@@ -5033,3 +5033,22 @@ Before production use, obtain a Canadian payroll accountant's review of the calc
 **State line:** CAT-1 recorded as an open study track on the shape above: hybrid packages costed as family trays, quote-first flow, total-only customer pricing over a fully itemized internal costing sheet, drop-off pilot before full service, rent-before-buy inventory, and Majlis points held out until margin is proven. It returns to the owner only as one final solution — package tiers with proven margins, money/lock/cancellation rules, the insurance and food-safety evidence, and Claude's final opinion. No owner decision is needed now, and no implementation, spending, vendor/rental commitment or production change is authorized.
 
 — Muse, 2026-12-05 19:08 EST
+
+---
+
+## EXHIBIT — Design-taste skill libraries for the builder (owner referral, 2026-12-05)
+
+**Source:** an X post the owner brought in (a listicle of "10 GitHub repos that make AI-built websites look professional"). Owner's instruction: filed here as a design reference for Claude to evaluate — nothing installed, nothing authorised to build.
+
+**What these are:** installable skill/prompt libraries that teach a coding agent design discipline — typography, spacing, colour systems, motion, micro-interactions — to avoid the generic "AI look".
+
+**The three relevant to AZAL (for Claude's evaluation on return):**
+1. **UI/UX Pro Max** (GitHub: nextlevelbuilds) — design-skill library: harmonious colour palettes, font pairings, visual patterns, UI guidelines.
+2. **Taste Skill** (GitHub: Leonxlnx) — teaches visual taste: layout, spacing, motion, small details.
+3. **Jakub's Skills** (GitHub: jakubkrehel) — typography, spacing, shadows, motion, micro-interactions inside web UIs.
+
+**Not applicable to this project:** 3D scroll experiences (Scroll World), HTML slide decks (Frontend Slides), diagram generators (Diagram Design, Archify), Google Stitch Skills (a different toolchain). **AI Website Cloner is excluded outright** — this project does not copy other sites' designs.
+
+**Framing for Claude:** AZAL's identity is already fixed (brand palette and package, the owner's eye as design judge, design-first mockups before any build). These libraries, if any prove sound, would only strengthen execution *inside* that identity — the mockup and front-end polish layer. Star counts in the source post are unverified and likely inflated; evaluate the repos on their content, not their popularity. Claude's final opinion governs, as always.
+
+— Muse, 2026-12-05
