@@ -1268,7 +1268,7 @@ html[lang="ar"] .mcard-founder{letter-spacing:0;font-size:.85rem}
 .staff-sheet-cancel{display:block;margin:12px auto 0;min-height:44px;padding:0 20px;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
 @media(min-width:801px){
  .staff-service{order:0;flex:0 1 620px;margin-inline-start:auto}
- .staff-shell-head{position:relative}
+ .staff-shell-head,.staff-topline{position:relative}
  .staff-sheet-scrim{background:transparent}
  .staff-sheet{position:absolute;inset:auto;top:100%;right:0;width:340px;max-height:none;border-radius:16px;padding:16px;border:1px solid #e5d8ca;box-shadow:0 14px 40px rgba(0,0,0,.22)}
  [dir=rtl] .staff-sheet{right:auto;left:0}

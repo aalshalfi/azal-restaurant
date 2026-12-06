@@ -337,7 +337,8 @@
       .concat(lateProd.map(r => L("lateProd", { code: code(r) || "—" })), cancelledRows.map(r => L("cancelledStrip", { code: code(r) || "—" })));
     const alarm = (strip.length ? '<div class="staff-alarm" role="alert"><p>' + strip.map(esc).join("<br>") + '</p><span class="staff-alarm-tag">' + esc(L("needsAttention")) + '</span></div>' : "") +
       (sound !== "on" && waitingNew().length ? '<p class="staff-sound-hint">' + esc(sound === "off" ? L("soundHint") : L("soundWarn")) + '</p>' : "");
-    const head = '<div class="staff-topline">' + h + service + '</div>' + chips + sheet + branchPicker + alarm + '<p class="staff-flash" role="status">' + esc(flash) + '</p>';
+    // The Pause sheet sits in the status row, so on a wide screen it opens right under the Pause button.
+    const head = '<div class="staff-topline">' + h + service + sheet + '</div>' + chips + branchPicker + alarm + '<p class="staff-flash" role="status">' + esc(flash) + '</p>';
     const scheduledRows = rows.filter(isScheduled).sort((a, b) => Date.parse(a.scheduled_for) - Date.parse(b.scheduled_for));
     const queueRows = rows.filter(r => !scheduledRows.includes(r));
     if (!["queue","history","scheduled"].includes(activeView)) activeView = "queue";
