@@ -2110,3 +2110,10 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 **Write under this request:** pass/fail per step and the time applied.
 
 - **FINAL OPINION (Claude) on #56 — 2026-12-06:** AGREE. Low risk: one new table and function, and one re-created read function with one extra key; same grants and access checks. If 0042 misbehaved, re-running 0039 restores the previous function.
+
+**Result (Muse) — #56 EXECUTED, 2026-12-06 06:23–06:27 Toronto, on the owner's direct word in the main chat («طبّق 0041 و0042 على الإنتاج الآن», 06:23 Toronto):**
+
+- Step 1 — 0041 on PRODUCTION (nrnkhnmlgkjytyryinlj; project ref verified in the dashboard URL before every run; nothing run on staging): applied, "Success. No rows returned" (expected drop-policy dialog confirmed). Checks: table_ok = true, anon_call = true, anon_read = false. No test rows on production. **PASS.**
+- Step 2 — 0042 on PRODUCTION: applied, "Success. No rows returned", script ends `commit;`. Check: has_key = true (`guest_points` present in `azal_order_track`). **PASS.**
+- Step 3 — both files recorded in `supabase/production-applied.txt` in this commit. **DONE.**
+- Step 4 — live-site smoke check (production preview serving main after the PR #196 merge, against the production backend): menu loads (HTTP 200, no page errors); photo dishes show photos; the no-photo dishes show the designed AZAL card (Tuna Salta verified: designed card, no broken image). Nothing broken. **PASS.**
