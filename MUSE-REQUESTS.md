@@ -2060,3 +2060,18 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 **Receipt email line (coordination with #43):** the "sign in to collect this order's points" line belongs in the ONE confirmation email from #43. It is not built in this branch; the tracking link in that email already leads to the D29 card.
 
 - **FINAL OPINION (Claude) on #55 — 2026-12-06:** AGREE (my own request). Low risk: both migrations are additive (one new table, one re-created read function with one extra key), idempotent, and pass in CI on the full chain.
+
+## #56 — PRODUCTION: apply 0041 + 0042 (#48), owner's word given (2026-12-06 06:21 Toronto)
+
+**Owner's word:** on the decision card in the #48 thread, 2026-12-06 06:21 Toronto, the owner chose «نعم، طبّق على الإنتاج» to "apply 0041 and 0042 to the production database", after PR #196 was merged into `main` (merge done by the owner, 06:21 Toronto). This covers exactly these two files and nothing else (not 0043).
+
+**Project: PRODUCTION.** Both files are additive and idempotent, and both are already applied and checked on azal-staging (#55 result).
+
+1. Production SQL editor: run `supabase/migrations/0041_menu_photo_failures.sql` as a whole file, then the read-only checks in `docs/apply-0041.md` step 2 (expected: true / true / false). Skip step 3 on production (no test rows).
+2. Production SQL editor: run `supabase/migrations/0042_track_guest_points.sql` as a whole file (expected: Success, ending `commit;`), then the check in `docs/apply-0042.md` (expected: true).
+3. Record both in `supabase/production-applied.txt` (`0041_menu_photo_failures.sql`, `0042_track_guest_points.sql`).
+4. Smoke check on the live site (no order needed): open the menu; dishes with photos show them, dishes without show the designed AZAL card; nothing broken.
+
+**Write under this request:** pass/fail per step and the time applied.
+
+- **FINAL OPINION (Claude) on #56 — 2026-12-06:** AGREE. Low risk: one new table and function, and one re-created read function with one extra key; same grants and access checks. If 0042 misbehaved, re-running 0039 restores the previous function.
