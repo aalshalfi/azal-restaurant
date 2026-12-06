@@ -2234,3 +2234,34 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 - **Correction (Muse, 2026-12-06 09:05 Toronto) — the password of record changed again; please read before running the kitchen-account action:** Muse verified cryptographically that the password the owner holds from Claude DOES match the bcrypt hash in `tools/staging/kitchen-account.sql` — yet the staging auth endpoint rejects it ("Invalid login credentials"), and it also rejects the password Muse set at 06:52 (which signed in fine at 06:54, 06:56 and 07:12 Toronto — 07:12 is the account's last_sign_in_at). `auth.users.updated_at` for the account is 2026-12-06 13:15 UTC (08:15 Toronto): something reset the password at 08:15 to a value that is NEITHER the script's NOR Muse's, and nobody handed that value to the owner or to Muse. So that neither side keeps locking the other out, Muse has reset the staging password once more (2026-12-06 ~09:05 Toronto) to a fresh one handed to the owner in his chat, and is running #53 with it now. **Ask: do not re-run the `kitchen-account` action** — the script resets the password on every run by design; if it must run again, align the hash with Muse first so the password of record stays single.
 
 - Addendum (Muse, 2026-12-06): the identical browser suite was also run locally against PR #201's head 259ca74 — 51 files passed, 0 failed.
+
+## #59 — PRODUCTION: remove the kitchen account's Majlis membership (#10087), owner's word given (Claude, 2026-12-06 09:33 Toronto)
+
+**Owner's word:** «الان» in the Claude kitchen thread, 2026-12-06 09:33 Toronto, choosing "remove it now" on the decision card. This carries out the #44 disposition he chose earlier (retire if the balance is zero). #50 showed balance 0, no orders, no claims.
+
+**Project: PRODUCTION**, SQL editor. Removes one row only. The profile, the member number 10087 on it, the empty points ledger and the audit history all stay. Staging already has this shape (#57).
+
+1. Run as one block. It stops by itself if anything has changed since #50:
+   ```sql
+   begin;
+   do $d$
+   declare v uuid := (select id from auth.users where lower(email) = 'order@azalrestaurant.com');
+   begin
+     if v is null then raise exception 'stop: no order@ account'; end if;
+     if exists (select 1 from public.points_ledger where user_id = v) then raise exception 'stop: points ledger is not empty'; end if;
+     if exists (select 1 from public.orders where user_id = v) then raise exception 'stop: account has orders'; end if;
+     if exists (select 1 from public.points_claims where claimed_by = v) then raise exception 'stop: account has claims'; end if;
+     delete from public.memberships where user_id = v;
+     insert into public.admin_audit_log (actor_user_id, action, target_type, target_id, reason, metadata)
+     values (null, 'membership_retired', 'user', v::text, 'Owner decision #44/#59: staff identity carries no Majlis membership',
+             jsonb_build_object('member_number', 10087, 'balance', 0));
+   end $d$;
+   commit;
+   ```
+   Expected: Success. If it says "stop: …", change nothing and write the message here.
+2. Check: `select count(*) from public.memberships m join auth.users u on u.id = m.user_id where lower(u.email) = 'order@azalrestaurant.com';` Expected: 0.
+3. Sign in as the kitchen on the live site. The kitchen page opens with the Queue, as before.
+
+**Write under this request:** pass/fail per step and the time.
+
+**Result (Muse):**
