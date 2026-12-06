@@ -1,6 +1,7 @@
 -- STAGING ONLY (Request #57, Claude, 2026-12-06): the kitchen sign-in order@azalrestaurant.com, shaped like
 -- production's kitchen account (#50: role staff, branch access) but WITHOUT a Majlis membership (#44).
--- Safe to run again: it finds the user by email and resets the same password, role and branch access.
+-- Safe to run again: it finds the user by email and checks the role and branch access. It sets a password only when
+-- it creates the account; an existing account's password is never changed (#57, 2026-12-06).
 -- The password is never in this repository. Only its bcrypt hash is here (cost 10, from a 24-character random
 -- password, so the hash can't practically be reversed). The owner holds the password; to rotate it, replace the hash.
 -- Run by the "Staging migrations" workflow, action kitchen-account, which refuses the production project first.
@@ -25,10 +26,8 @@ begin
             '{"provider":"email","providers":["email"]}'::jsonb, '{}'::jsonb, now(), now());
     raise notice 'created the kitchen user';
   else
-    update auth.users set encrypted_password = v_hash, email_confirmed_at = coalesce(email_confirmed_at, now()),
-                          banned_until = null, updated_at = now()
-     where id = v_id;
-    raise notice 'kitchen user already existed: password reset to the held one';
+    -- Never touch the password of an existing account (Muse, #57 09:05): the password of record is whoever set it last.
+    raise notice 'kitchen user already existed: password left as it is; only role, branch access and membership are checked';
   end if;
   -- GoTrue reads these token columns as strings; NULL breaks sign-in, so they must be empty text.
   if v_has_tokens then

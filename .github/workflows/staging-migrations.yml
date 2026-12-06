@@ -9,6 +9,8 @@ name: Staging migrations
 #   verify     read-only: migration history, the 0022 latch, the payment mode, menu and option counts
 #   kitchen-account  create or reset the staging kitchen sign-in (order@; Request #57). Password hash only; never prints it
 #   shape      read-only: the setup layer (staff accounts, roles, branch access, branch, settings) for the parity sweep
+#   parity-fix fill the setup fixtures staging lacks vs production (Request #57), then print the shape
+#   auth-audit read-only: today's auth events for the staging kitchen account (no tokens or IPs)
 #   stripe-e2e switch staging to stripe_test and run one real guest order through Stripe's hosted TEST page
 #              (test card 4242…, test keys only), then verify the webhook marked it paid
 # Production is never reachable from here: the only credential is STAGING_DB_URL, a secret of the GitHub
@@ -20,7 +22,7 @@ on:
       action:
         description: "plan = list only (safe); apply = apply pending migrations; bootstrap = first run on an empty project; seed-options = load the options seed; verify = read-only checks"
         type: choice
-        options: [plan, apply, bootstrap, seed-options, verify, kitchen-account, shape, stripe-e2e]
+        options: [plan, apply, bootstrap, seed-options, verify, kitchen-account, shape, parity-fix, auth-audit, stripe-e2e]
         default: plan
       site_origin:
         description: "stripe-e2e only: a site origin listed in the function's AZAL_SITE_ORIGINS secret"
@@ -51,7 +53,7 @@ jobs:
           fi
           bash tools/staging/assert-not-production.sh "$STAGING_DB_URL"
       - name: Install PostgreSQL client
-        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' || inputs.action == 'stripe-e2e' || inputs.action == 'kitchen-account' || inputs.action == 'shape' }}
+        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' || inputs.action == 'stripe-e2e' || inputs.action == 'kitchen-account' || inputs.action == 'shape' || inputs.action == 'parity-fix' || inputs.action == 'auth-audit' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
@@ -79,8 +81,14 @@ jobs:
       - name: Kitchen sign-in on staging (Request #57; idempotent)
         if: ${{ inputs.action == 'kitchen-account' }}
         run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/kitchen-account.sql
+      - name: Staging parity fixtures (Request #57; idempotent)
+        if: ${{ inputs.action == 'parity-fix' }}
+        run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/parity-fix.sql
+      - name: Kitchen account auth events (read-only)
+        if: ${{ inputs.action == 'auth-audit' }}
+        run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/auth-audit.sql
       - name: Setup-layer shape (read-only)
-        if: ${{ inputs.action == 'kitchen-account' || inputs.action == 'shape' }}
+        if: ${{ inputs.action == 'kitchen-account' || inputs.action == 'shape' || inputs.action == 'parity-fix' }}
         run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/setup-shape.sql
       - name: Set up Node (stripe-e2e)
         if: ${{ inputs.action == 'stripe-e2e' }}
