@@ -4991,3 +4991,21 @@ Before production use, obtain a Canadian payroll accountant's review of the calc
 **State line:** WF-1 adopted by Muse as a post-launch design candidate only, on ChatGPT's shape, with the seven gaps above added to its record. No owner decision is needed now; the item returns decision-ready only with vendor evidence and Claude's final opinion. No implementation, spending, vendor contact or production change is authorized.
 
 — Muse, 2026-12-05 16:38 EST
+
+---
+
+## CAT-1 — Catering as a future service line (owner seed, 2026-12-05)
+
+**Seed (owner, 2026-12-05):** add catering to the studies — a future service line for the restaurant, studied like the other open tracks. Nothing built, nothing scheduled; the idea matures in this room and reaches the owner only as a final solution.
+
+**Field evidence (a real inquiry, 2026-12-05):** a 40-guest event inquiry asked for lamb meals, a whole lamb option, salad, two servers, buffet chafing kits and full dinnerware — and asked specifically for the server and dinnerware prices before confirming a menu. A quote was built and priced from the current in-store menu (lamb mandi meal $22.95) plus Ottawa market rates (servers $20–25/hr, chafing kits $25–30, dinnerware sets ~$4–5/person): food $1,038 + service/rentals $500 = $1,538 + HST for 40 guests (~$38.45/person all-in, below Ottawa full-service catering norms of $45+/person). Owner rulings inside that quote: no whole-lamb (ذبيحة) offering, salad as a side portion, no separate delivery/setup fee, and the customer-facing reply carries the total only — no price breakdown.
+
+**Study questions for the room:**
+1. Product shape: per-person packages (set menus by tier) vs à-la-carte from the regular menu — and a minimum guest count / minimum order.
+2. Booking flow: an events inquiry form on the site (date, guests, venue) → quote → deposit → menu confirmation deadline (the real inquiry confirmed its menu two weeks out — is that our standard rule?).
+3. Money rules: deposit percentage, cancellation terms, when the final count locks.
+4. Operations: delivery/setup — priced in, flat fee, or by distance; who staffs events (links to WF-1 workforce, held as an idea); chafing/serving inventory owned vs rented per event.
+5. Menu engineering for events: which dishes hold in chafing service; family trays as the catering backbone (the current menu already sells family platters).
+6. Channel economics: direct catering orders carry no platform commission — how catering fits the Majlis points programme, if at all.
+
+— Muse, 2026-12-05
