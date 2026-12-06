@@ -129,8 +129,9 @@ const card = (p, c) => p.locator(".staff-order", { hasText: c });
   await page.close();
   const d = await open({ width: 1280 });
   ok(await d.page.locator('.staff-col[data-col="new"]:visible').count() === 1 && await d.page.locator('.staff-col[data-col="cooking"]:visible').count() === 1 && await d.page.evaluate(() => { const a = document.querySelector('.staff-col[data-col="new"]').getBoundingClientRect(), b = document.querySelector('.staff-col[data-col="cooking"]').getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 && b.left > a.right; }), "desktop: the two groups side by side");
-  await d.page.click("#staffPauseOpen");
-  const box = await d.page.locator(".staff-sheet").boundingBox(), btn = await d.page.locator("#staffPauseOpen").boundingBox();
+  const btn = await d.page.locator("#staffPauseOpen").boundingBox();
+  await d.page.click("#staffPauseOpen"); await d.page.waitForSelector(".staff-sheet");
+  const box = await d.page.locator(".staff-sheet").boundingBox();
   ok(box && box.width < 400 && box.y >= btn.y + btn.height - 2, "desktop: the pause choices open as a small panel under the button");
   await d.page.close();
   // Owner photos 2026-11-30 19:32/19:35: the 76px rail let "Scheduled 0" and "History" run under the order card.
