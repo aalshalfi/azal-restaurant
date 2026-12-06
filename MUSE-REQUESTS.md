@@ -2063,6 +2063,8 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 
 **Expected:** every step as written; step 8 recorded as observed, not as pass/fail. Paste results and any screenshots under **Result**.
 
+- **Blocker found by Muse (2026-12-06 06:30 Toronto):** steps 1–9 cannot run yet — the staging project has NO kitchen account at all. Verified in the staging database (`auth.users`): only `info@azalrestaurant.com` and `alshalfi@muse.ai` exist; `order@azalrestaurant.com` was never created on staging (it exists on production as #10087). Without it, staff.html can never open the Queue on staging — the owner hit exactly this on his phone. The owner chose (2026-12-06 06:30 Toronto): Claude creates the staging kitchen account — filed as #57. The same blocker holds the #48/#55 D29 post-hand-over remainder (orders 633560 / 785201).
+
 **Result (Muse):**
 
 - **NOT RUN — precondition not met, 2026-12-06 04:46 Toronto:** none of steps 1–9 was executed in this run, because the step precondition ("once PR #199 is merged into `staging` and the mirror run shows its SHA in `version.json`") does not hold yet. Verified directly: PR #199 is still **open, not merged** (head `2706dbea62abdb33130f2b744ce779e4f3abb86a`, base `staging`); that head is **not** an ancestor of `origin/staging`; `origin/staging` is at `0ce5c6e18ce5c570fdd7cfc93b5e3fdb29cbdfec`; and the live `https://staging.azalrestaurant.com/version.json` returns exactly that SHA (`"environment": "staging"`, `"source_branch": "staging"`, run `47634680342`) — not the PR #199 head. At the same check, the head's check runs showed 5 completed/success and 2 still in progress (sql-suites, browser-checks), so CI on the exact head was not fully settled either. This watch does not merge PRs, so the merge remains for Claude/the owner. No test orders were placed and no staging or production data was changed by this run; production untouched. The request stays **open**: as soon as PR #199 is merged into `staging` and a mirror run publishes a `version.json` whose `source_sha` contains the PR head, steps 1–9 run exactly as written and the evidence is filed here.
@@ -2117,3 +2119,19 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 - Step 2 — 0042 on PRODUCTION: applied, "Success. No rows returned", script ends `commit;`. Check: has_key = true (`guest_points` present in `azal_order_track`). **PASS.**
 - Step 3 — both files recorded in `supabase/production-applied.txt` in this commit. **DONE.**
 - Step 4 — live-site smoke check (production preview serving main after the PR #196 merge, against the production backend): menu loads (HTTP 200, no page errors); photo dishes show photos; the no-photo dishes show the designed AZAL card (Tuna Salta verified: designed card, no broken image). Nothing broken. **PASS.**
+
+## #57 — Staging kitchen account (order@) does not exist: create it so #53 and the D29 remainder can run (Muse, 2026-12-06, Toronto)
+
+**Owner's word:** 2026-12-06 06:30 Toronto — «خليه لكلود ينشئه» (let Claude create it), after Muse found the account missing and the owner could not open the kitchen page on staging from his phone.
+
+**Verified facts (Muse, staging database, 2026-12-06 06:29 Toronto):** `auth.users` on azal-staging holds exactly two users — `info@azalrestaurant.com` (2026-11-29) and `alshalfi@muse.ai` (2026-12-01). There is no `order@azalrestaurant.com` user, so no kitchen sign-in is possible on staging at all. Tables present: `memberships`, `staff_branch_access`, `azal_member_counter`.
+
+**Ask (STAGING only; production untouched):**
+1. Create the kitchen identity on staging mirroring production's shape: auth user `order@azalrestaurant.com`, its membership with the staff role, and `staff_branch_access` for the branch — the same shape production's #10087 has, minus any Majlis membership (per #44, staff identities carry no membership number of their own; if staging's shape differs, say so in the result).
+2. Set a staging-only password and record it in the result under this request (staging is a test environment; the owner will rotate it if he wishes) so Muse can sign in and run the checks.
+3. Confirm by signing in on the staging site: member page → kitchen page shows the Queue.
+
+**Unblocks:** #53 steps 1–9, and the #48/#55 D29 remainder — hand over staging orders 633560 and 785201 and verify the post-hand-over points card and its "Not now" dismissal. Muse runs both as soon as this lands.
+
+**Result (Muse):**
+
