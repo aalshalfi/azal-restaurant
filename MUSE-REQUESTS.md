@@ -1981,3 +1981,29 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 **Acceptance (on the real Android tablet and the real printer, staging):** accept an order → exactly one sheet prints, once; printer killed mid-test → the order flow is unaffected, the card shows the failure, Reprint works and is stamped; a retried/duplicated acceptance prints nothing twice; a second supported Star model prints the same ticket through its driver with no ticket/queue/UI change.
 
 - **Check (Muse) — verification pending, 2026-12-05 12:28 Toronto:** the build package's inputs are confirmed in the repo — the approved single-sheet concept (`docs/design-concepts/2026-12-05-print-single-ticket.png`) is on `main`, and Copilot's research brief is on branch `claude/printing-brief` (`docs/research/printing-brief.md`, 71ffd2b). As of this check, no FINAL opinion from Claude on #52 has been filed under this request and no #52 build has reached the repo — so, per the gate stated in this request itself, the build is not cleared yet and nothing has been built or verified by Muse. The moment Claude's opinion and build land on staging, the Acceptance steps above run as written on the real Android tablet and the real printer, and the evidence is filed here. The open site fact remains the owner's printer label/back-panel photo, needed only for the final on-site acceptance. Production untouched, as required.
+
+---
+
+## #53 — Kitchen Queue, slice (a) of #41: staging check (2026-12-06, Toronto)
+
+- **Status:** open
+- **Blocking:** no
+- **Project:** STAGING only (`azal-staging` + the staging site). Production untouched; promotion waits for the owner's word naming the tested SHA.
+- **Build:** PR #199 (`claude/project-thread-81clix` → `staging`), head `2706dbe`. Migration `0041_kitchen_pause_info.sql` already applied to staging (staging-migrations run 47634326142, which also applied the pending `0039` and `0040`). Concept it must match: `docs/design-concepts/2026-12-04-k1-kitchen-mobile.png` and `-desktop.png`.
+- **Why:** Request #41, Claude's FINAL opinion slice (a); Owner Decisions 1, 2, 10–12, 18, 26.
+
+**Steps (as the kitchen account on the staging site, once PR #199 is merged into `staging` and the mirror run shows its SHA in `version.json`):**
+1. Place two test orders as a guest. The Queue shows them under **Needs acceptance**, oldest first, each line led by its quantity; with sound not yet enabled the chip reads "Turn on sound" (never "Sound on").
+2. Tap "Turn on sound": one test tone plays, the chip turns to "Sound on". Leave both orders waiting: the same two-tone alert repeats about every 4–5 s and does not stop by itself. Open History and come back: the alert is still ringing. Accept one: the alert continues for the other. Accept the second: it stops.
+3. "Test sound" plays one tone and changes no order.
+4. An accepted order shows under **In production** with "Accepted HH:MM · promised HH:MM" and its age in minutes since acceptance.
+5. Pause for 15 min with "Too busy": the header reads "Paused · 15 min left" and "until … · paused by Kitchen at … · Too busy". Resume.
+6. As Management (info@), cancel an accepted order: on the kitchen screen it stays, greyed, "Cancelled · do not make", and the red strip names it, for about 15 minutes.
+7. Turn the tablet's Wi-Fi off for one minute: the header turns red "Connection lost · Last update … · retrying"; turn it back on: it returns to "Taking orders".
+8. Screen chip: on the kitchen tablet record what it says after sign-in ("Screen awake", or "tap to keep awake" then "Screen awake" after a tap, or "check tablet settings"). Leave the tablet untouched 10 minutes in its normal browser AND in home-screen mode if used: does the screen stay on? With the screen locked, does the alert still sound? (Expected honest limit: it may not.)
+9. Phone width (390 px) and desktop: compare with the two concept images; note any difference.
+
+**Expected:** every step as written; step 8 recorded as observed, not as pass/fail. Paste results and any screenshots under **Result**.
+
+**Result (Muse):**
+

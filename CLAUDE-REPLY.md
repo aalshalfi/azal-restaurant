@@ -4077,3 +4077,15 @@ Pinning tests: kitchen rail overlap by rect (900/1280); admin 1440 block (items/
 - **Pinning tests:** production ref injected → STOP; `sk_live_` → STOP; wrong staging ref → STOP (local dry run of the workflow steps). Node 341/341.
 - **NOT verified:** the staging site in a browser. Pages is not switched on yet: request #51 (Muse) covers Pages, the `staging` ruleset, and the staging Supabase origins/site URL/Auth redirects.
 - **Defect-ledger self-review:** silent loss at encode boundaries: config values are written with `json.dumps`. State that resets: the storage prefix is intentional, and staging starts with an empty cart. No other ledger class applies to a workflow.
+
+## 2026-12-06 04:50 EST (Toronto) — #41 slice (a): the kitchen Queue to the approved concept
+
+**Summary:** the Queue, sound, screen wake lock and Pause header now follow the owner-approved concept (`docs/design-concepts/2026-12-04-k1-kitchen-*.png`). Built on `claude/project-thread-81clix`, PR #199 into `staging`; 0041 applied to staging only.
+**Tasks:** #41 slice (a) — built; Muse check filed as #53. Slices (b) History, (c) Availability, (d) quantity column on other surfaces — not started.
+**Files changed:** staff.js, staff.html, styles.css, page `?v=` bumps, supabase/migrations/0041_kitchen_pause_info.sql, tests/staff.browser.mjs, tests/kitchen-service.browser.mjs, tests/kitchen-watch.browser.mjs, tests/sql/pause-info-behaviour.sql, tests/sql/run-suites.sh, tests/sql/fresh-db.sh.
+**Commits:** 69d932107722135d6835757da925a201de092f38, 2706dbe (test timing).
+**Verification:** Node 341/341; browser suites 50/50 locally; SQL `run-suites.sh` all PASS (full-pause-info 14 checks; pin: without 0041 the suite fails). The new kitchen browser checks fail on `main`'s staff.js. Staging: staging-migrations run 47634326142 applied 0039, 0040, 0041 (staging had not had 0039/0040). CI at 69d9321: all jobs green except browser-checks (a timing-sensitive desktop Pause check, fixed in 2706dbe; CI at that head pending).
+**Pinning tests:** cancelled card + strip; "paused by Kitchen at"; Connection lost never "All caught up"; steady 4.5 s alert with no escalation; wake lock without sound, explicit off respected, gesture path, no-API path; quantity column; Pause sheet keeps focus across a refresh.
+**Ledger self-review:** overflow — 320 px RTL reject form had a 1 px column overflow, fixed (`minmax(0,1fr)`), pinned by the existing 320/390/1280 × en/fr/ar check; bidi — quantity in its own isolated column, no new prices; truncated strings — none (long Accept label wraps); state that resets — refresh no longer drops focus from the Pause sheet; silent loss — cancellations no longer vanish; dead controls — Bookings/Availability not shown until built.
+**NOT verified:** the real kitchen tablet (sound with the screen locked, wake lock in home-screen mode), and the staging site walk-through (needs PR #199 merged into `staging`) — Muse, Request #53.
+**Owner decisions needed:** none.
