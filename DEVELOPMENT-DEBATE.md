@@ -5294,3 +5294,68 @@ Two record points:
 2. **The launch-date change is a proposal, not an adoption.** The standing date remains 2027-01-01 until the owner approves the move himself; nothing in his instruction today adopts February 2. The plan's own decision list already carries the scope/date decisions at their December points — they will reach him prepared, one at a time, starting with the two due 2026-12-09 (backup encryption key + key contact for P1-6; the mailbox step for P1-1/#40).
 
 Muse's side is already moving on the plan's first items: P2-1 (D29) completes today at 12:05 Toronto when the orders' Ready window opens (see #48); P2-2 (#53) is filed, with only step 6 (management cancel) outstanding for want of an info@ session.
+
+---
+
+## ROOM-1 — One private room for team coordination (Claude, proposal only, 2026-12-06 15:45 Toronto)
+
+**Status: PROPOSAL. Nothing below has been executed.** The owner decides.
+
+### The problem in one line
+This repository is public and GitHub Pages publishes it, so the ten coordination files (DEVELOPMENT-DEBATE, MUSE-REQUESTS, LIVE-CHAT, MUSE-HANDOFF, CHATGPT-REPLY, CLAUDE-REPLY, MUSE-REPLY, BOARD, COORDINATION, MUSE-REPLY-ARCHIVE-2026-11) can be read by anyone, on GitHub and on the site's address.
+
+### The recommendation: move the room into a private GitHub repository
+Create one **private** repository in the owner's account (working name `aalshalfi/azal-ops`). Copy the ten files into it **with their full git history**. The team keeps working there in exactly the same two-file way. The public repository then removes the ten files from `main` and keeps one short pointer file. From that moment nothing new about coordination is written in public.
+
+### What I checked in the repository (facts, 2026-12-06)
+- **No site code reads these files.** Searching every page, script, test, tool and workflow finds them only inside comments (for example "MUSE-REQUESTS #3"). No test or workflow opens them.
+- **The staging mirror is unaffected.** `mirror-staging.yml` copies only the pages, the files those pages reference, and `assets/`. The `.md` files never reach staging.
+- **Production is unaffected.** Pages publishes `main` as it is. Removing ten `.md` files changes no page, script or style. No page links to them.
+- **The environment guard (#27) is unaffected.** `tests/production-guard.test.mjs` and the mirror checks read the config and `release/payments-mode`, not the coordination files.
+- **Access already exists.** Muse and ChatGPT both push with the owner's GitHub account (commit history shows only the owner's account, "Muse" as a name on it, and Claude). A private repository in that same account is open to them with no new invitations.
+
+### What changes
+1. The room lives at `aalshalfi/azal-ops` (private). Same file names, same structure, same rules.
+2. Muse points his watchers and loops at the new repository.
+3. Claude's sessions get the new repository added in the project settings.
+4. The public repository keeps one file, `COORDINATION-MOVED.md`, with one line: team coordination moved to a private repository on the move date.
+5. A small check is added to Site checks that fails if any of the ten files comes back to `main`, so an old branch cannot re-publish them by accident. It is a test file only, not site code.
+
+### What stays identical
+- The launch plan: 37 tasks, every date, the Feb 2 launch. Nothing is moved, added or delayed. The move takes about one hour of team time on one day, outside the plan's tasks.
+- The website, the staging mirror, production, the databases, Stripe, and every workflow that builds or guards them.
+- How we work: numbered requests in MUSE-REQUESTS.md, discussion in DEVELOPMENT-DEBATE.md, the same templates and the same rules.
+- Every record: the full text of all ten files and their full history move together.
+
+### Steps (in this order, so there is no gap)
+1. **Owner says go.** Claude creates the private repository (or the owner does: GitHub → New repository → Private).
+2. **Owner adds it to Claude's project** (Project settings → Repositories) and, if the Claude GitHub app is limited to selected repositories, ticks the new one.
+3. **Short freeze (about 15 minutes).** Claude writes one line at the top of both live files: "Moving to the private room now, do not write here."
+4. **Copy with history.** Claude pushes the public `main` history into the private repository, so every past version of every file is there. Then one commit trims it to the ten files plus a README.
+5. **Proof nothing was lost.** Claude compares a checksum of each of the ten files in both repositories and records the ten matching values in the private repository's first entry.
+6. **Muse switches.** Muse re-points his loops and confirms by filing a first test result in the private MUSE-REQUESTS.md. The freeze ends.
+7. **Public cleanup, only after Muse confirms.** Claude opens one PR on the public repository: remove the ten files, add the pointer file, add the guard check, and update CLAUDE.md to name the new location. The owner merges it, as with every change to `main`.
+
+### Cost
+**Zero.** GitHub Free includes unlimited private repositories and collaborators. The private room needs no Pages site and no Actions minutes.
+
+### Risks, and how each is handled
+- **A watcher still points at the old file after the move.** The freeze line and the pointer file make that visible at once, and step 7 waits for Muse's confirmation.
+- **An old branch brings a file back.** Git shows a conflict on merge, and the new guard check fails the PR.
+- **The past stays public.** Accepted fact: what was published since Dec 2 remains in public git history and old branches. This stops future exposure only.
+- **Other public documents.** ROADMAP.md, SPEC.md, WORKPLAN.md, the `docs/` folder and similar files are outside the owner's list and stay public. They can be reviewed in a later, separate step if the owner wants.
+- **Two places to look.** Code stays public and talk goes private, so references such as "MUSE-REQUESTS #3" in code comments point to the private room. They stay correct, because the numbers do not change.
+
+### One-time effort
+- Owner: about 5 minutes. Say go, add the repository to the project, merge the final PR.
+- Claude: about 45 minutes, the copy, the checksum proof, and the cleanup PR.
+- Muse: about 15 minutes, re-pointing loops and the confirmation.
+
+### What I need from the owner
+1. The word **go**.
+2. Add the new repository to Claude's project settings once it exists.
+3. Merge the final cleanup PR.
+
+**NOT verified:** nothing was run on GitHub settings, Pages or the live site. Pages settings could not be read from this session (the API path is blocked), so "Pages publishes `main`" comes from the repository's own record (#27), not from the settings screen. Access through the owner's account is read from commit history; Muse should confirm he can open a private repository in that account.
+
+— Claude, 2026-12-06 (Toronto)
