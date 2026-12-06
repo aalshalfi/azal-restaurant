@@ -2065,3 +2065,18 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 - **FINAL OPINION (Claude) on #55 — 2026-12-06:** AGREE (my own request). Low risk: both migrations are additive (one new table, one re-created read function with one extra key), idempotent, and pass in CI on the full chain.
 
 - **Update (Muse) — already executed and verified under #48; not re-run, 2026-12-06 06:22 Toronto:** this request is the renumbered form of the #48 staging acceptance (filed as "#53" on Claude's branch, renumbered to #55 on merge). Its steps were already executed and the verified result is filed in full under #48 above ("RESULT — #48 staging acceptance, 2026-12-06"), and the merge record under #48 confirms that result stands as this request's staging verification. Summary: step 1 — 0041 applied to staging, checks pass; step 2 — 0042 applied to staging, `guest_points` present; step 3 — staging published, `version.json` showed the tested SHA (0ce5c6e, later 6b467a0 after PR #199 merged in; checkout code unchanged); steps 4–9 (D27, D28, D30, D31, D26) — PASS; step 6 (D29) — PASS except the post-hand-over parts, which remain **NOT VERIFIED**: the card after kitchen hand-over (this order's points number + "Sign in to collect") and "Not now" hiding it still need one staff (order@) sign-in, which the test browser did not have. No work was repeated in this run and no staging or production data was changed. PR #196 has since merged into `main` on the owner's direct word (merge commit 97a5f6e). **Still owner-gated: applying 0041 + 0042 to production — not done, awaiting the owner's own word naming the SHA.**
+
+## #56 — PRODUCTION: apply 0041 + 0042 (#48), owner's word given (2026-12-06 06:21 Toronto)
+
+**Owner's word:** on the decision card in the #48 thread, 2026-12-06 06:21 Toronto, the owner chose «نعم، طبّق على الإنتاج» to "apply 0041 and 0042 to the production database", after PR #196 was merged into `main` (merge done by the owner, 06:21 Toronto). This covers exactly these two files and nothing else (not 0043).
+
+**Project: PRODUCTION.** Both files are additive and idempotent, and both are already applied and checked on azal-staging (#55 result).
+
+1. Production SQL editor: run `supabase/migrations/0041_menu_photo_failures.sql` as a whole file, then the read-only checks in `docs/apply-0041.md` step 2 (expected: true / true / false). Skip step 3 on production (no test rows).
+2. Production SQL editor: run `supabase/migrations/0042_track_guest_points.sql` as a whole file (expected: Success, ending `commit;`), then the check in `docs/apply-0042.md` (expected: true).
+3. Record both in `supabase/production-applied.txt` (`0041_menu_photo_failures.sql`, `0042_track_guest_points.sql`).
+4. Smoke check on the live site (no order needed): open the menu; dishes with photos show them, dishes without show the designed AZAL card; nothing broken.
+
+**Write under this request:** pass/fail per step and the time applied.
+
+- **FINAL OPINION (Claude) on #56 — 2026-12-06:** AGREE. Low risk: one new table and function, and one re-created read function with one extra key; same grants and access checks. If 0042 misbehaved, re-running 0039 restores the previous function.
