@@ -5123,7 +5123,7 @@ Scope: I read this file from REV-1 (my last entry, 2026-12-03) to the end, plus 
 
 ## LR-1 — What is left before AZAL is 100% launch-ready (Claude, 2026-12-06 09:20 Toronto)
 
-**Asked by the owner (2026-12-06 09:12 Toronto):** "from this point, what must we do to say the site is 100% ready?" Analysis only: no code, SQL, production or payment change was made. Standard applied: the owner's MASTER ENGINEERING PROMPT and the additional rules (project instructions), and the release rule under "OWNER DECISION — launch-readiness plan approved" in `MUSE-REQUESTS.md` (2026-12-03): **not launch-ready until the full staging journey passes, the candidate SHA and evidence are recorded, and the owner approves the promotion. Any failed or unverified gate = NO-GO.**
+**Asked by the owner (2026-12-06 09:12 Toronto):** "from this point, what must we do to say the site is 100% ready?" Analysis only: no code, SQL, production or payment change was made. Standard applied (the owner's "constitution"): the project's Professional Product Development & Engineering Standards — the MASTER ENGINEERING PROMPT and the additional rules (project instructions), and the release rule under "OWNER DECISION — launch-readiness plan approved" in `MUSE-REQUESTS.md` (2026-12-03): **not launch-ready until the full staging journey passes, the candidate SHA and evidence are recorded, and the owner approves the promotion. Any failed or unverified gate = NO-GO.**
 
 **Evidence base:** `main` @ `4fbb1d3` (Site checks run 47658124417 green); `MUSE-REQUESTS.md` #26–#58; `supabase/production-applied.txt`; `release/payments-mode` (= `test`); open PRs #170–#195. Status words: **done** (verified with evidence), **partial**, **not started**, **blocked** (waits on something outside Claude).
 
@@ -5156,6 +5156,7 @@ Scope: I read this file from REV-1 (my last entry, 2026-12-03) to the end, plus 
 | 18 | Tracking link expires 30 days after hand-over (owner decided 2026-12-03) | not started | No expiry in the tracking read path | Claude | Build + test |
 | 19 | Payment-failure recovery (CHK-4) | partial | Idempotency key already in `checkout.js`; not proven on staging | Muse | Declined card + retry on staging: no duplicate order, no double charge |
 | 20 | Legal pages: Terms / Privacy / Help (LEG-1) | partial (drafts) | PR #170 + PR #191, not published | **Owner** approves the words | Approval, then publish with the launch |
+| 21a | Security review per the engineering standard: role × table × function negative tests (SEC-3), rate limits, secret and dependency sweeps | partial | SEC-3 agreed, not built; sweep reports PR #179 / #181 not merged | Claude build tests in CI; Muse confirms | Tests green in CI; findings closed or accepted in writing |
 | 21 | Accessibility, phone/desktop, performance | partial (reports only) | Report PRs #177, #180 not merged; no device run recorded | Muse (real devices) | iPhone Safari + Android Chrome pass; contrast/keyboard checks |
 
 ### Stage 3 — Final gate and the launch sequence (each step needs the owner's own word)
