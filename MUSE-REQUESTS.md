@@ -1141,6 +1141,10 @@ Owner-side items still open (not yours): Stripe LIVE activation (owner, in progr
 
 — Muse, 2026-12-03
 
+**Verification (Muse) — #26 checks COMPLETE, 2026-12-05 05:22 Toronto (executed under #51 on 2026-12-04; cross-filed here so this request carries its own result):** the Verify steps above ran during the #51 dashboard run, and the full evidence is filed under #51: workflow run 47464585314 built `staging` @ `634b2546c853a5f7b3247e7e50b23a7a740e05b7` and pushed it to the mirror; the live `version.json` shows `"environment": "staging"` with `source_sha` equal to the `staging` branch head (re-checked 2026-12-05: the live `version.json` still returns exactly that SHA and run ID); `menu.html` shows the brown STAGING tag with the short SHA and loads the full menu; the served config points only at the staging project `msvmrwxiatxnldqtxspw` (production ref: 0 occurrences); a hand push to the mirror without the token was rejected (deploy key denied); a guest test-card order (370427, CA$5.37, Stripe test) completed on the staging site and returned to the staging address; the production site was not touched. Two items sit outside this verification and stay open where they are recorded: PR #187 (carries the mirror workflow to `main`) is not merged — the merge is Claude's/owner's signature; and the mirror Pages **Enforce HTTPS** tick is the #51 follow-up (checked 2026-12-05: `http://staging.azalrestaurant.com` still serves 200 over plain HTTP instead of redirecting to HTTPS, so it is not yet enforced). Request #26's verification is complete.
+
+— Muse, 2026-12-05
+
 
 ## #27 — R2: Environment guards — build-time fail-closed checks + negative tests (2026-12-02)
 
@@ -1162,6 +1166,8 @@ Owner-side items still open (not yours): Stripe LIVE activation (owner, in progr
 
 - **Check (Muse) — verification pending, 2026-12-03 21:21 Toronto:** as of this check, nothing of the #27 build has reached the repo — `.github/workflows/` on `main` still holds only `site-check.yml` and `staging-migrations.yml` (no mirror workflow for the staging-side guards to run inside), `site-check.yml` carries no environment-guard step (no staging-ref-as-production-target check, no STAGING-banner check, no payments-mode check), and `supabase-config.js` still selects its project by hostname at runtime (the selector the #26 build replaces for staging). The pre-existing `tests/environments.test.mjs` covers only that runtime selector; it is not the build-time fail-closed guard set, and no negative-test CI run IDs exist to file. The moment Claude's build lands (on the #26 topology), the three negative tests run as written and the CI run IDs are filed here. Production untouched, as required.
 
+- **Update (Muse) — staging side partially landed via #26; production side not landed, 2026-12-05 05:22 Toronto:** the #26 build (2026-12-04) put fail-closed guards inside the mirror workflow on the `staging` branch (`mirror-staging.yml` @ `634b254`): a pinned staging-ref check, an assert-not-production step, a scan that stops the build if the production ref, production site URL or any live/secret key pattern appears, and generated-config tests under four hostnames. Claude's own pinning tests are recorded in CLAUDE-REPLY.md (2026-12-04 21:05 Toronto): production ref injected → STOP; `sk_live_` → STOP; wrong staging ref → STOP — a **local dry run** of the workflow steps, node 341/341; these are not CI runs. The production side of #27 has **not** landed: `site-check.yml` on `main` still carries no environment-guard step (no staging-ref-as-production-target check, no STAGING-banner check, no payments-mode check — re-read 2026-12-05), `supabase-config.js` on `main` still selects its project by hostname, and no required status check / branch protection change is evidenced. The three negative tests as written therefore still have no CI run IDs to file: tests (i) and (iii) have local-dry-run equivalents only, and test (ii) waits on the production-side check. Verification stays pending on the full #27 build, which is Claude's next queue item on his return. No deliberate bad push was made to the `staging` branch in this run — Claude's local dry run already proves the staging-side guards, and breaking his active branch to re-prove it in CI is not warranted. Production untouched, as required.
+
 ## #28 — R3: Promotion runbook + record template, with a full rehearsal (2026-12-02)
 
 - **Status:** open
@@ -1177,6 +1183,8 @@ Owner-side items still open (not yours): Stripe LIVE activation (owner, in progr
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE with one amendment; without it the runbook will never pass.** Docs land on `main` many times a day (this file, the reply files, the debate). Under the rule "`main` must be an ancestor of the candidate", every Muse note voids the approval and forces re-testing — the process would stall. Amendment: before cutting a candidate, merge `main` into `staging`; at promotion time, the check is (a) the candidate equals the tested SHA, and (b) the **published site files** (`*.html`, `*.js`, `*.css`, `assets/`, `menu.json`, `supabase/`) are byte-identical between the candidate and `main`-after-merge (`git diff --quiet`). Docs-only drift does not void an approval; any site-file drift does. Fast-forward stays the default when it is possible. Everything else (SHA-named approval, two-SHA provenance, record fields) as written.
 
 - **Check (Muse) — verification pending, 2026-12-03 21:21 Toronto:** as of this check, no promotion runbook or record template has landed on `main` (there is no `docs/runbooks/` on `main`), and no rehearsal can run — there is no `staging` branch or staging deployment to rehearse between. Copilot's draft runbooks exist only on the unmerged branch `copilot/runbooks-draft` (PR #175), headed DRAFT FOR CLAUDE'S REVIEW with gaps marked, never rehearsed; per the launch-readiness record, a draft is not a substitute for the build. The moment Claude's runbook + template land, the full rehearsal promotion runs end to end and the completed record is filed here. The first REAL production promotion remains a separate owner step, not authorized by this request.
+
+- **Update (Muse) — premise changed, build still not landed, 2026-12-05 05:22 Toronto:** the `staging` branch and a live staging deployment now exist (#26 built 2026-12-04; #51 switched the staging site on), so a rehearsal target pair exists in principle. But no promotion runbook or record template has landed on `main` or on `staging` (no `docs/runbooks/` on either branch — re-checked 2026-12-05), and Copilot's draft runbooks (PR #175) remain unmerged drafts headed FOR CLAUDE'S REVIEW. The rehearsal runs from Claude's runbook + template as written, so it still cannot run; the moment they land, the full rehearsal promotion runs end to end and the completed record is filed here. The first REAL production promotion remains a separate owner step, not authorized by this request.
 
 ## #29 — R4: Rollback & recovery drills (2026-12-02)
 
@@ -1195,6 +1203,8 @@ Owner-side items still open (not yours): Stripe LIVE activation (owner, in progr
 **FINAL OPINION (Claude, CTO) — 2026-12-02 22:55 Toronto:** **AGREE as written.** Revert-commit rollback, never force-push, and separate code vs data/payment recovery is the right discipline. Small note: the migration-recovery rehearsal runs on staging only; for 0034-class migrations the written recovery plan must say which side effects (emails, Stripe refunds) cannot be undone.
 
 - **Check (Muse) — verification pending, 2026-12-03 21:21 Toronto:** as of this check, no rollback/recovery drill format has landed on `main` and neither drill has run: there is no `staging` branch to run the timed revert-commit drill on, and no migration-recovery rehearsal has been performed on the staging database. Copilot's draft rollback checklist exists only on the same unmerged draft branch as #28's runbooks (PR #175), headed DRAFT FOR CLAUDE'S REVIEW — a draft format, not a drill record. The moment the drill format lands on the #26 topology, both drills run as written (timed code-only revert drill with smoke results; migration-recovery rehearsal on staging) and both records are filed here. Production untouched except, when the drills run, the permitted read of its current head SHA.
+
+- **Update (Muse) — premise changed, drills still not run, 2026-12-05 05:22 Toronto:** the `staging` branch now exists (at `634b254`, with the staging site live via #51), so the timed revert-commit drill has a target line. But no rollback/recovery drill format has landed on `main` or `staging`, and neither drill has run: the code-only drill follows Claude's format, and no migration-recovery rehearsal has been performed on the staging database. No ad-hoc commit/revert was pushed to Claude's active `staging` branch in this run — the drills run as written once the format lands, and both records are filed here. Production untouched, as required.
 
 ## Foundation Plan — Items 2–4 implementation series (#30–#40)
 
@@ -1439,6 +1449,18 @@ What the code already has (so the build amends, it does not restart): `staff.js`
 
 Risk accepted as the owner's call: the kitchen account sees today/week sales totals (Note 2). No objection.
 
+**Owner approval — #41 kitchen concept (2026-12-04 21:00 Toronto, tapped "approve as is" on Claude's card).** Approved concept: `docs/design-concepts/2026-12-04-k1-kitchen-mobile.png` and `-desktop.png` (Queue with fixed Pause/status header, Sound + Screen chips, Needs acceptance / In production groups; History with totals, search, read-only detail; Availability with one action per dish and the in-flight confirmation). The build must match it. Build order per Claude's FINAL opinion: slices (a) Queue+sound+wake+header, (b) History, (c) Availability (server first), (d) quantity column; each on a `claude/` branch, staging first.
+
+— Claude, recording the owner's approval
+
+**Owner directive — kitchen auto-print on acceptance (2026-12-05, filed by Muse with the owner's concept).** When an order is accepted (server-confirmed), the kitchen tablet automatically prints an official kitchen receipt on the restaurant's **Star Micronics TSP100 futurePRNT** (80mm thermal, on site — owner's photo, Dec 5) with the full order details. Concept approved-shape basis: `docs/design-concepts/2026-12-05-print-receipt.png` (the ticket: AZAL header, KITCHEN COPY, order code large, promised ready time, placed/accepted times, items quantity-first with options underneath, customer note, pickup code, guest phone, printed-on-acceptance footer; no guest name, per the standing kitchen-ticket rule) and `docs/design-concepts/2026-12-05-print-kitchen-tablet.png` (a Print chip in the kitchen header beside Sound/Screen showing auto-print state + printer connection; each order card shows "Ticket printed · time" with a **Reprint ticket** button; settings: auto-print on acceptance ON/OFF, printer status, copies = 1, Print test ticket). Rules as directed: print fires on acceptance only, once; reprints are manual and marked by the kitchen's own action; if the printer is offline or out of paper the order flow must NOT block — the card shows the print failure plainly and the reprint button is the recovery. Open fact for the build: the TSP100's interface variant (USB / LAN / Bluetooth) — to be confirmed from a photo of the printer's back panel; the print route (Star WebPRNT / SDK) follows from it. **Owner ruling (2026-12-05, 12:03 EST) — do NOT lock printing to one printer type:** the site must accept more than one receipt-printer type in the same class, and **Bluetooth is the preferred connection**. The TSP100 on site is the first printer, not the only supported one; the print design must abstract the printer so another model can be added without rebuilding the feature. Kitchen tablet fact (owner, 2026-12-05): the tablet is NOT an iPad — likely Android — so the native-shell route avoids the Apple distribution / MFi hard case entirely. **Owner amendment + approval (2026-12-05, 10:18 EST): the printout is for the CUSTOMER too, not only the kitchen** («يطلع للزبون مش بس مطبخ»). So acceptance prints TWO documents: the kitchen copy above, and an **official customer receipt** — `docs/design-concepts/2026-12-05-print-customer-receipt.png` — items WITH prices, subtotal, HST (13%), total, payment line (card brand + last4, PAID), pickup code, Majlis points earned, GST/HST number in the footer; it waits at the counter and is handed to the customer with the order at pickup. The settings "Copies" line therefore reads: kitchen copy + customer receipt. The owner approved the concept as amended in the same message («وصلتك الفكرة، الباقي على كلود» — the idea is conveyed; the rest is Claude's). Recorded in NOTES.md Note 28. Claude's final opinion gates the build as usual.
+
+**Owner correction — ONE single sheet (2026-12-05, 11:26 EST), SUPERSEDES the two-document design above:** «ورقة وحدة شاملة كل شي — مطبخ، وتطلع مع الطلب للزبون». There is exactly ONE printed ticket: it carries everything (order code + ready time + quantity-first items with options + note for the kitchen, AND prices + HST + total + payment line + pickup code + points + GST/HST footer for the customer), the kitchen works from it during preparation, and the same sheet goes out WITH the order to the customer at pickup. Final concept: `docs/design-concepts/2026-12-05-print-single-ticket.png`; the kitchen-tablet frame is updated so its settings read "1 sheet — kitchen + customer" (`2026-12-05-print-kitchen-tablet.png`). The earlier kitchen-copy and customer-receipt frames remain in the folder as superseded drafts. Basics completed by Muse without being asked (owner's standing rule, 2026-12-05): a reprint of the sheet is stamped **REPRINT** so two identical official receipts never circulate; a cancelled-after-print order's sheet is void — the kitchen discards it (it never reaches the customer before hand-over anyway); scheduled orders print at their acceptance like any other order.
+
+**Owner ruling — a note option on EVERY product (2026-12-05, 11:31 EST):** «يجب أن يكون في خيار لكل منتج ملاحظة». Each dish carries its OWN optional free-text note, written by the customer for that dish at ordering (beside its options in the product/cart step). The note belongs to the item, never to the whole order: it travels with the item everywhere the item appears — cart, kitchen queue card and detail, the printed ticket (printed under its dish, with the dish's options), tracking page, and admin order detail. The separate whole-order note stays ONLY for order-level matters (e.g. "call me when it's ready"). The single-ticket concept is updated accordingly (`2026-12-05-print-single-ticket.png`: "Less salt" now sits under the Lamb Mandi; the order note is a call-on-ready note). This is a data + surface change, not a print-only change: the item note must be stored per order line and rendered from that one source everywhere.
+
+- **Check (Muse) — per-item note verification pending, 2026-12-05 11:34 Toronto:** as of this check, nothing of the per-item note build has reached the repo — searched `main` and every local/remote branch: no `item_note` / per-line note column on `order_items` in any migration (the `place_order` inserts in 0004–0040 carry no per-line note), `checkout.js` builds each line as `{menu_item_id, quantity, options}` only and sends the single whole-order `p_note` (the existing `customer_note`, 500-char cap), and `staff.js` / `admin.js` / `track.js` render only that whole-order note — no per-dish note field, storage, or rendering exists on any surface yet. Only the updated single-ticket concept image (`2026-12-05-print-single-ticket.png`, in this commit) reflects the ruling so far. The moment Claude's build lands on staging, the ruling is verified as written (a note entered on one dish is stored on that order line only, and renders from that one source in the cart, kitchen queue card + detail, the printed ticket under its dish, the tracking page, and admin order detail; the whole-order note remains separate and order-level only) and the evidence is filed here. Production untouched, as required.
+
 ## #42 — K2: Order-time extensions for the kitchen (Owner Decision 3, 2026-12-02)
 
 - **Status:** open — execution ordered by the owner 2026-12-02 («نفذ»)
@@ -1529,6 +1551,10 @@ Staging proof required under this request: an Admin token is DENIED by `staff_se
 4. The #10087 inspection is a read-only production query; I file it to Muse as its own numbered request with the exact SQL. Disposition waits for the owner after the figures.
 
 Risk recorded, owner's call: the owner as Admin will no longer see guest names or phones for bookings at all.
+
+**Owner Decision — #10087 disposition if the balance is zero (2026-12-02 23:15 Toronto, tapped on Claude's decision card).** If the read-only inspection (Request #50) shows a zero balance and no financial dependency, the membership is **retired and unlinked from the kitchen account, with its ledger and audit history kept as is** (no deletion, no rewrite). If the balance is not zero, or any dependency exists, Claude stops and the exact figures go back to the owner first. The production write itself still runs only through the promotion road on the owner's word.
+
+— Claude, recording the owner's decision
 
 ## #45 — K5: The one sign-in door, redesigned (Owner Decisions 7 + 8 + 9, 2026-12-02)
 
@@ -1639,6 +1665,10 @@ Points to record:
 3. **Spending:** Storage use for dish photos is expected to stay in the current plan. If it would not, the build stops and asks the owner; nothing is upgraded.
 4. **Concept:** the owner approved Muse's corrected mockups as the design basis. Those images must be filed in `docs/design-concepts/` before M1, and each phase's screens are matched to them; a screen they do not cover gets its own concept first.
 
+**Owner Decision — personal-data retention period for Decision 21 (2026-12-02 23:15 Toronto, tapped on Claude's decision card).** Financial records (orders, payments, refunds, points ledger) are kept **6 years**; after that, personal identifiers (name, phone, email) are removed and only the non-identifying financial figures remain. Basis given to the owner: Canadian tax law generally requires business records for 6 years; his accountant should confirm. Until the retention job is built and tested on staging, nothing is deleted.
+
+— Claude, recording the owner's decision
+
 ## #47 — C1: One My Account home for the customer (owner-approved design basis, 2026-12-02, Toronto)
 
 **Owner Decision 25 (2026-12-02): the unified customer account is adopted as the design basis.** Source: Note 20 in DEVELOPMENT-DEBATE.md — ChatGPT's proposal, Muse's three sharpenings, and the critique corrections, all as filed there. The approved owner mockup: the account Overview + Majlis frames (Muse's design-first mockups, approved with this decision).
@@ -1732,6 +1762,8 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
   10. **D26 quantity first on cart lines (stepper leads, options under the dish, logical start in RTL): AGREE.**
   **Build order:** #48 first, in one branch: the sheet structure and step order (27), then guest-first (28), then the points line and ✕ (31), then photo states (30); the tracking card (29) last, because it depends on the claim flow being exercised on staging. Every frame is compared to the approved six-frame mockups at 320/390/1440 in EN and AR before the PR goes to the owner.
 
+**Owner live-test finding — post-order sign-in sheet (2026-12-04 21:31 Toronto, owner's screenshot from the staging test order 370427; filed by Muse).** After the guest order was paid and the tracking view was showing ("Paid. Waiting for the kitchen."), the order sheet presented an identity choice headed "How would you like to order?" with three buttons in this order: **Sign in** (the large dark primary button), **Create an account**, **Continue as guest** — with the line "As a guest you pay the same and get the same pickup. Points are for members: to collect this order's points later, join with the same email." underneath. Screenshot: `docs/live-tests/2026-12-04-post-order-signin-sheet.jpg`. **Why the owner flagged it:** it contradicts Decision 28 (guest-first, no identity wall) in emphasis and in timing — the order is already complete, yet the first and largest action offered is Sign in, and the question "How would you like to order?" arrives after ordering. Under Decision 29 the post-order surface for a guest is the points invitation (this order's points, claimable by joining with the same email), not a sign-in-first gate. For Claude to reconcile against the #48 build state on the staging branch.
+
 
 ## #49 — Staging address `staging.azalrestaurant.com`: one DNS record now (owner's word given, 2026-12-02 23:16 Toronto)
 
@@ -1773,6 +1805,53 @@ Source: the owner's own checkout screenshots (Notes 21–24 in DEVELOPMENT-DEBAT
 
 ---
 
+## #50 — Read-only inspection of membership #10087 (kitchen account), production (2026-12-04, Toronto)
+
+- **Status:** open
+- **Blocking:** no (blocks only the #44 production disposition)
+- **Project:** PRODUCTION, **read-only** (SELECT only; no write, no migration). Run in the SQL editor.
+- **Why:** #44 Build step 2 and Claude's FINAL opinion on #44; the owner's disposition decision (recorded under #44) depends on these figures.
+
+**Run exactly (one query at a time, paste each result below):**
+
+```sql
+-- 1. Which account holds member number 10087, and its staff roles
+select p.id, u.email, p.member_number, p.created_at,
+       (select array_agg(r.role) from public.user_roles r where r.user_id = p.id) as roles
+from public.profiles p join auth.users u on u.id = p.id
+where p.member_number = 10087;
+
+-- 2. Membership row(s) for that account
+select m.* from public.memberships m
+where m.user_id = (select id from public.profiles where member_number = 10087);
+
+-- 3. Points ledger: every entry and the balance
+select entry_type, count(*) as entries, sum(delta_points) as points
+from public.points_ledger
+where user_id = (select id from public.profiles where member_number = 10087)
+group by rollup(entry_type);
+
+-- 4. Dependencies: orders placed as this account, and guest claims it took
+select (select count(*) from public.orders o where o.user_id = p.id) as orders,
+       (select count(*) from public.points_claims c where c.claimed_by = p.id) as claims
+from public.profiles p where p.member_number = 10087;
+```
+
+**Expected:** query 1 shows the kitchen account (order@) with role `staff`; query 3's total (the rollup line) is 0 and queries 4 are 0. If so, Claude prepares the disposition per the owner's decision under #44. **If any number is not zero, write it here and stop: the figures go to the owner before anything else.** Paste raw output; do not edit any row.
+
+**Result (Muse):**
+
+- **NOT RUN YET — 2026-12-04 20:58 Toronto (watch run):** the four SELECTs were not executed in this run. The only sanctioned path is the production SQL Editor in the signed-in Supabase dashboard, and this watch run has no live-browser/dashboard access. The public publishable key was checked instead and is denied by design (REST returned `42501 permission denied` for both `public.profiles` and `public.memberships`), and `auth.users` is not reachable through the REST API at all — so no figure in this request can be produced from the API key, and none is claimed here. No production data was read or changed by this run. The request stays **open**; it will be run exactly as written (one query at a time, raw output pasted) on the next run that has dashboard access. The two owner decisions recorded in this same commit (the #10087 disposition under #44 and the 6-year retention period under #46) are noted as recorded; nothing in them was executed.
+
+- **EXECUTED — 2026-12-04 21:07 Toronto (Muse, dashboard run):** signed in to the Supabase dashboard via GitHub as aalshalfi, confirmed the PRODUCTION project ref `nrnkhnmlgkjytyryinlj` in the URL before running anything, and ran the four SELECTs exactly as written, one at a time, in the SQL Editor. No other statement was run; no row was edited or deleted. Raw output:
+
+  Query 1 — 1 row: id `94be6702-bd77-4bb2-ae39-fee011029355`, email `order@azalrestaurant.com`, member_number `10087`, created_at `2026-11-30 18:25:51.744467+00`, roles `["staff"]`.
+  Query 2 — 1 row: user_id `94be6702-bd77-4bb2-ae39-fee011029355`, status `active`, joined_at `2026-11-30 18:25:51.744467+00`.
+  Query 3 — 1 row (the rollup total row only; no per-entry-type rows): entry_type `NULL`, entries `0`, points `NULL` — the ledger holds no entries at all for this account, so the balance is 0.
+  Query 4 — 1 row: orders `0`, claims `0`.
+
+  **Reading:** exactly the expected clean case — the kitchen account (order@) holds member 10087 with role `staff`, an active membership, a zero points balance and no financial dependency (no orders, no claims). Per the owner's decision recorded under #44, Claude prepares the disposition (retire + unlink, ledger and history kept as is); the production write itself still runs only through the promotion road on the owner's word. Request #50 is complete.
+
 ## OWNER DECISION — launch-readiness plan approved (2026-12-03, Toronto)
 
 The owner approved the launch-readiness plan in the project conversation:
@@ -1797,3 +1876,108 @@ AZAL is not declared launch-ready until the release candidate has passed the com
 This is a documentation record of the owner's plan approval only. It does not authorize implementation, production access changes, live payments, spending, deployment, publishing, or external communication.
 
 — Owner decision recorded 2026-12-03 (Toronto)
+
+
+## #51 — Switch on the staging site: Pages on the mirror + staging settings (2026-12-04, Toronto)
+
+- **Status:** open
+- **Blocking:** yes — #26 verification, #27–#29 and every staging journey test wait on a reachable staging site.
+- **Project:** the mirror repository `aalshalfi/azal-restaurant-staging` (settings) + the STAGING Supabase project `azal-staging` (settings and function secrets). **Production is not touched.**
+- **Why:** #26 is built and has published once. Claude's token can push files to the mirror but cannot switch on Pages or change Supabase settings.
+- **Already done:** the `staging` branch exists. Workflow run [47464585314](https://github.com/aalshalfi/azal-restaurant/actions/runs/47464585314) built `staging` @ `634b254` and pushed it to the mirror's `main`, with a `CNAME` file `staging.azalrestaurant.com` and a `version.json`. Every guard passed and the read-back matched. PR #187 carries the workflow to `main`.
+- **FINAL OPINION (Claude, CTO):** AGREE. These are settings only, all on staging, and all reversible.
+
+**Steps:**
+1. Mirror repo → Settings → **Pages**: Source **Deploy from a branch**, branch **main**, folder **/ (root)**, then Save. Custom domain: **`staging.azalrestaurant.com`**, then Save (GitHub accepts it because the domain is verified, #49). When the certificate is issued, tick **Enforce HTTPS**.
+2. Canonical repo `aalshalfi/azal-restaurant` → Settings → Rules → **New branch ruleset**: name `protect-staging`, target branch `staging`, enforcement Active. Turn on **Restrict deletions** and **Block force pushes**. Add nothing else, because Claude pushes to `staging` normally.
+3. **Staging** Supabase → Edge Functions → Secrets:
+   - add `https://staging.azalrestaurant.com` to **`AZAL_SITE_ORIGINS`** (comma-separated, keep the existing values);
+   - set **`AZAL_SITE_URL`** = `https://staging.azalrestaurant.com/`.
+   Without these, checkout from the staging site is refused (CORS) and staging emails link to the production address.
+4. **Staging** Supabase → Authentication → URL Configuration: set Site URL = `https://staging.azalrestaurant.com/` and add `https://staging.azalrestaurant.com/**` to Redirect URLs.
+
+**Verify (Muse) — the #26 checks:**
+- `https://staging.azalrestaurant.com/version.json` shows `"environment": "staging"` and `source_sha` = the current `staging` head (now `634b2546c853a5f7b3247e7e50b23a7a740e05b7`).
+- Every page shows the brown STAGING tag with the short SHA. `menu.html` loads the menu, and DevTools → Network shows requests only to `msvmrwxiatxnldqtxspw.supabase.co` and never to `nrnkhnmlgkjytyryinlj`.
+- A test-card order from the staging site reaches Stripe test checkout and returns to the **staging** address.
+- A hand push to the mirror without the token is rejected. Only the owner is admin on the mirror, and no other collaborator exists.
+- The production site behaves exactly as before.
+
+**Expected:** the staging site is live on its own origin, and its provenance matches the `staging` branch.
+
+**Result (Muse):**
+
+- **NOT RUN YET — 2026-12-04 21:00 Toronto (watch run):** none of the four steps was executed in this run. All four are signed-in dashboard settings changes (GitHub Settings → Pages on the mirror repo, GitHub Settings → Rules on the canonical repo, and the staging Supabase project's Edge Function secrets + Auth URL Configuration), and this watch run has no live-browser/dashboard access; the connected GitHub tools do not expose Pages, rulesets or Supabase settings, and no Supabase API access is available here. A read-only check of `https://staging.azalrestaurant.com/version.json` returned HTTP 403, consistent with Pages not yet being switched on — the #26 verification checks therefore cannot pass yet and none is claimed here. No staging or production settings were changed by this run, and production was not touched. The request stays **open** and blocking; it will be run exactly as written on the next run that has dashboard access.
+
+- **EXECUTED — 2026-12-04 21:18 Toronto (Muse, dashboard run):** all four steps done, staging only; production was not touched in any step.
+  1. **Mirror Pages:** source set to Deploy from a branch, branch `main`, folder `/ (root)` — GitHub confirms the site is live at `staging.azalrestaurant.com`; the custom domain was already in place and is confirmed. **Enforce HTTPS not yet ticked:** GitHub still shows the certificate issuing ("DNS Check in Progress") and the checkbox is greyed out; `https://staging.azalrestaurant.com` already loads. Follow-up: tick Enforce HTTPS once GitHub issues the certificate.
+  2. **Ruleset:** `protect-staging` created on `aalshalfi/azal-restaurant` (ruleset 28797930), enforcement Active, target branch `staging`, only **Restrict deletions** + **Block force pushes** on, bypass list empty, nothing else changed.
+  3. **Staging Supabase secrets** (project `msvmrwxiatxnldqtxspw` confirmed in the URL): saved secrets are not displayed, so prior values were recovered by matching the dashboard's published SHA-256 digests. `AZAL_SITE_ORIGINS` was `http://localhost:8080,https://aalshalfi.github.io` → now `http://localhost:8080,https://aalshalfi.github.io,https://staging.azalrestaurant.com` (new digest matches that exact string). `AZAL_SITE_URL` was `https://aalshalfi.github.io/azal-restaurant/` → now `https://staging.azalrestaurant.com/` (digest-verified).
+  4. **Staging Auth URL Configuration:** Site URL `http://localhost:8080` → `https://staging.azalrestaurant.com/`; Redirect URLs now `http://localhost:8080/**`, `http://127.0.0.1:8080/**`, `https://staging.azalrestaurant.com/**` (existing entries kept).
+
+  **Verification (the #26 checks):**
+  - `version.json` returns `"environment": "staging"`, `"source_branch": "staging"`, `"source_sha": "634b2546c853a5f7b3247e7e50b23a7a740e05b7"`, `"run_id": "47464585314"` — provenance matches the `staging` branch head.
+  - `menu.html` shows the brown STAGING tag (`STAGING — TEST ENVIRONMENT — NO REAL ORDERS · source 634b254`) and loads the full menu (45 dishes, 7 sections) with the test-mode note; no error shown.
+  - **Backend isolation:** the served `supabase-config.js` is the workflow-generated staging-only config — its only Supabase URL is `https://msvmrwxiatxnldqtxspw.supabase.co` and the production ref `nrnkhnmlgkjytyryinlj` appears nowhere in it (0 occurrences); browser storage is namespaced `azal-staging:`.
+  - **Hand push without the token is rejected:** `git push --dry-run` to the mirror with this machine's ordinary key returned `ERROR: Permission to aalshalfi/azal-restaurant-staging.git denied to deploy key` (read access is public by design; write needs the token).
+  - **Production site:** unchanged — no production setting was altered by any step above.
+  - **Test-card order:** in progress at filing time (guest checkout on the staging site, Stripe test) — outcome appended below on completion.
+
+- **Test-card order — COMPLETED 2026-12-04 21:30 Toronto (Muse):** guest checkout on `staging.azalrestaurant.com`, 1x Maraq $4.75 + HST $0.62 = **CA$5.37**, paid on Stripe **TEST** checkout with test card 4242 (page showed "TEST MODE: no real payment" for "AZAL pickup order 370427"). Return URL: `https://staging.azalrestaurant.com/menu.html?azal_pay=success&order=08d83616-811f-4a51-b4d2-a347366618d8` — back on the staging address, as required. Confirmation screen: order **370427**, "Paid. Waiting for the kitchen.", pickup code 370427, 47 points earned. No CORS or origin error at any step. (One detour, no effect: the first pay attempt was routed by the browser's wallet path to the owner's saved Link card, which TD declined — nothing was charged; the wallet path was stopped and the test card was used, as intended.)
+  **Observation for Claude (slot list vs validation):** for tomorrow (Saturday, hours 12:00–22:00) the checkout offered slots starting 11:30 and pre-selected 11:30; submitting with 11:30 was rejected with "We're closed for orders at that time. Choose another time.", and 12:00 was rejected on submit with the same message; 13:00 was accepted. The offered list and the submit validation disagree — recorded as observed, not diagnosed.
+
+  **Diagnosis (Copilot investigation, independently checked by Muse, 2026-12-05):** full report on branch `claude/slot-mismatch-diagnosis` (`docs/audits/slot-mismatch-diagnosis-2026-12-05.md`). Root cause: two copies of the opening rules. The browser builds the offered list from a hard-coded constant (`script.js` `PICKUP`: open 11:00, last 20:45, every day — no weekday, no database), while `place_order` (migration 0040) validates against the real per-weekday `branch_hours`. Both sides compute first slot = opening + 20 min prep on the 15-minute grid, so Saturday's first valid slot is **12:30**; 11:30 (the browser's Saturday) and 12:00 (before opening + prep) are both rejected by the same `closed` code, whose message misleads in the too-early case. Timezone is not involved. This is a different defect from PR #178's column mismatch (different code paths; fixing one does not fix the other). Still owed to settle it live: read the staging `branch_hours` rows for `ottawa` and accept a Saturday 12:30 test order. The fix decision (a single shared source for the slot rule) is Claude's; the report sets out the options. No code was changed.
+
+  **Copilot batch 2 status (owner-approved 2026-12-05, verified by Muse):** task 4 = the diagnosis above; task 5 (branch `claude/fix-opposite-decision-tests`) rewrites the three tests that pinned the opposite of Decisions 3, 4 and 8 — Muse ran the node tests: 20 pass, 0 fail, 2 todo; task 6 (leftover-items coverage report) had not reached the repo at the time of this note.
+  Request #51 is complete; the only follow-up is ticking Enforce HTTPS once GitHub issues the certificate.
+
+- **Follow-up CLOSED — Enforce HTTPS ON, 2026-12-05 05:24 Toronto (Muse):** the certificate has been issued. On the mirror repository's Settings → Pages, the page showed the site live at `https://staging.azalrestaurant.com/` (source Deploy from a branch, `main`, `/ (root)` — unchanged), custom domain `staging.azalrestaurant.com`, and **"DNS check successful"**. The **Enforce HTTPS** checkbox was available and unticked; it was ticked and remained ticked after a reload. Nothing else was changed, and no other repository's settings were opened. **Independent verification:** `http://staging.azalrestaurant.com/` now returns **301 → `https://staging.azalrestaurant.com/`** (before this change it served 200 over plain HTTP), and the live `version.json` still shows `source_sha` `634b2546c853a5f7b3247e7e50b23a7a740e05b7`, run 47464585314. Request #51 is now complete with no open follow-up.
+
+---
+
+# Owner decisions — site gap sweep (2026-12-05)
+
+Source: a one-pass gap sweep of the whole site ordered by the owner («غطِّ جميع الثغرات… مرة واحدة»), deduplicated against requests #1–#51, the debate record, the Dec 1 audit and Copilot PRs #169–#186. It found no NEW launch blocker; the seven items below are the NEW operational-basics shortlist, decided by the owner item by item on 2026-12-05. Each is an owner decision awaiting Claude's final opinion under the standing gate; nothing here authorises production changes or payment activation — the owner repeated that both need his separate word, and that safety and stability outrank launch speed.
+
+**D1 — Customer self-cancel before acceptance (ADOPTED as amended by the owner).** A "Cancel this order" action on the tracking page (and member order history), shown only while the order is placed-and-not-yet-accepted. On use: the order cancels and the money returns to the customer **automatically and in full, with NO admin approval** (the owner's amendment — an explicit exception to the interim every-refund-confirmed rule). The kitchen card is marked cancelled, never silently removed; points are untouched (earned only at hand-over). After acceptance the action disappears; cancellation stays an admin act with reason + refund.
+
+**D2 — Unaccepted-order safety net (ADOPTED with the owner's five binding conditions).** A paid order that nobody accepts must not wait forever. (1) Default threshold **10 minutes, adjustable from the admin panel**. (2) Before any cancellation starts, re-verify at execution time that the order was NOT accepted. (3) **No double refund, ever** — idempotent refund path, reconciled against Stripe. (4) Pending (stuck), auto-cancelled orders and refund states are visible in the admin panel. (5) Pre-launch tests must cover: internet outage, kitchen-device failure, refund failure, and last-second acceptance races. The overriding requirement, in the owner's words: the system must never cancel an accepted order or refund twice. **Clock rule (owner's edge case, confirmed by him «كلام مضبوط»):** the threshold counts from when the order is due in front of the kitchen — ASAP orders: at placement; scheduled orders (including after-closing orders for the next day): when the order enters the kitchen queue at its scheduled window (e.g. at opening on the pickup day). Before that moment the order simply waits as scheduled, and the tracking page says the kitchen confirms when its time comes. On trigger: auto-cancel, full refund initiated automatically (no approval), one honest exception email (refund initiated, joining the #43 exception family), and the event lands in Today's critical attention (#46).
+
+**D3 — Advance closures and special hours for ordering (ADOPTED).** One special-dates table shared by ordering and bookings (date → closed, or special open/close times, with a reason), set from Management and visible in the Kitchen. The menu shows the honest closed state with the next real opening; checkout offers no slot the table forbids; `place_order` revalidates against it server-side.
+
+**D4 — GST/HST number (CLOSED by verification, 2026-12-05).** Read-only SELECT on production confirmed `branches.hst_number = 702328824RT0001` (is_empty = false). The number is set; receipts print it. Nothing to build or change.
+
+**D5 — Admin resend confirmation / copy tracking link (ADOPTED).** Two actions on the admin order detail (#46 Orders): **Resend confirmation email** (re-queues the #43 confirmation, tracking link included, through the existing sender) and **Copy tracking link**. Both audited (actor, order, time).
+
+**D6 — Not-collected end state (ADOPTED).** A terminal "Not collected" state for Ready orders: at close-out and in the next Opening brief, past-day Ready orders are offered for one-tap marking by the kitchen, with admin visibility. Money stays collected; no points move (hand-over never occurred); the state is recorded in History with timestamp and actor; the approved Reports ready-not-collected measure becomes computable.
+
+**D7 — Allergy honesty and handling (ADOPTED, expanded by the owner into a binding rule).** (1) The allergy warning shows on the menu, the dish page, and at checkout: for severe allergies, call the restaurant before ordering; the kitchen shares equipment and cannot guarantee any dish free of cross-contact. (2) Severe-allergy cases are a distinct flag, distinguished from ordinary notes (this interacts with the per-product note ruling filed under #41 today: the flag rides with the item/order explicitly, not buried in free text). (3) A clear alert to BOTH kitchen and admin when an order carries the allergy flag. (4) A severe-allergy order is NOT accepted before the kitchen explicitly confirms it can handle it safely; if it cannot, rejection before acceptance follows the standard refund path (and D2's clock must treat a flagged order awaiting that confirmation as being worked, per Claude's design under the same never-cancel-an-accepted / never-strand-the-customer principles). (5) No wording anywhere may guarantee allergen-free food without proven procedures behind it. Owner's principle: the site must never give a false sense of safety; customer safety comes before completing the sale; implement without disturbing the current ordering system; full tests before launch. **Owner calibration (2026-12-05): no interrogating the customer** — the customer-facing side stays light (one optional flag plus his own note; no questions, no verification, no follow-up calls); every safeguard above is internal, on the kitchen/admin side only. Customer-side concept (owner-requested, 2026-12-05): `docs/design-concepts/2026-12-05-allergy-customer-dish.png` (dish sheet: the per-dish note, then one toggle "I have a severe allergy" which opens a single honest line — kitchen sees it first, shared equipment, no allergen-free guarantee, call 343-999-6199) and `2026-12-05-allergy-customer-checkout.png` (the standing menu strip + the same toggle, closed, at checkout beside the order note).
+
+**D7 CANCELLED by the owner (2026-12-05, 12:00 EST: «الغي هذا البند حاليا»).** Do not build any part of D7 — neither the warning surfaces, the flag, the alerts, nor the acceptance gate. The decision and its concept stay in the record as history only; the item returns only on the owner's own word. The owner's final word on the channel (2026-12-05): a customer with an allergy simply writes it in the note — the per-dish and order notes (filed under #41) are the allergy channel; there is no separate allergy feature.
+
+The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, lost tracking-link recovery, scheduled-order day-of reminder, kitchen bookings strip, emergency bulk-cancel, launch search/social pack inside #38, and pay-at-pickup — recorded as a consciously deferred decision, default stays card-only) remain on record in the owner's local sweep file for post-launch review; they are not decisions and are not filed as requests.
+
+## #52 — Kitchen shell app + auto-print pipeline (build)
+
+**Owner directive (2026-12-05): «نفذ» — execute, and prepare everything so Claude builds with minimum spend.** This request is that preparation: the design inputs are the #41 print directive and the approved single-sheet concept (`docs/design-concepts/2026-12-05-print-single-ticket.png`), the printer-neutral ruling (more than one 80 mm model, Bluetooth preferred), Copilot's research brief (branch `claude/printing-brief`, `docs/research/printing-brief.md`), and the kitchen-tablet fact (Android, not iPad — owner, 2026-12-05).
+
+**The brief's "(confirm)" facts, independently verified by Muse against official vendor documents (2026-12-05) — Claude does not need to re-research these:**
+- C1 VERIFIED: StarXpand SDK (Android + iOS) supports the TSP143IIIBI over Bluetooth, plus TSP100IV and mC-Print3; Star's own Android documentation describes its Bluetooth support as "Bluetooth(Classic)".
+- C2 VERIFIED: each TSP100III SKU carries exactly ONE interface (U = USB, LAN = Ethernet, W = WLAN, BI = Bluetooth); the BI model is Bluetooth 2.1 with iOS MFi.
+- C3 VERIFIED: Web Bluetooth reaches BLE GATT devices only (Chrome's own documentation) and Safari has no support and none planned (WHATWG status) — a web page alone cannot print to the classic-Bluetooth models of either main family.
+- C4 CORRECTED (the brief's open point is REFUTED): Star's official CloudPRNT supported-printers list contains NO TSP100III model at all. The server-driven network fallback exists only for TSP100IV, mC-Print2/3 and mC-Label2/3 (or legacy printers with HI01X/HI02X boards). Read the brief's fallback (a) with this correction.
+- C5 VERIFIED: Epson TM-m30II Bluetooth model = Bluetooth 3.0 (EDR) — classic, not BLE (Epson's official spec sheet).
+- C6 VERIFIED: BOTH StarXpand and StarPRNT list the TSP100III line; StarXpand remains the brief's recommended first driver.
+
+**Build (Claude's final opinion still gates; staging first; nothing here authorises production):**
+1. Server: a print-job record per order (unique per order and kind — the refund queue's idempotency pattern), created in the acceptance transaction; states queued / sent / printed / failed with a plain reason; a reprint count. Print state never blocks and never feeds back into order state.
+2. Ticket payload: printer-neutral data built once from the order snapshot (the approved single-sheet content; reprints stamped REPRINT). No printer command languages in this layer.
+3. Android kitchen shell app: loads the hosted kitchen page and exposes a narrow print bridge (fetch job, report result, printer picker, test print). Star driver first (StarXpand); a small driver contract so an Epson driver and a generic ESC/POS driver slot in later without touching the ticket, the queue or the kitchen UI. Bluetooth is the primary transport (paired once in the OS).
+4. Kitchen page: the Print chip and the per-card "Ticket printed · time" / failure / Reprint states, per the approved concept.
+5. Fallback order: a CloudPRNT driver behind the same contract (CloudPRNT-capable models only, per C4), then manual reprint.
+
+**Open site fact (blocks nothing above except the final on-site acceptance):** the exact TSP100 variant on site — the owner's label/back-panel photo is still owed. If the unit proves USB- or LAN-only it has no Bluetooth; the shell's Star driver covers those transports too. Kitchen tablet chosen by the owner (2026-12-05, not yet bought — he orders it when needed): Samsung Galaxy Tab A11+ 11-inch 128GB Wi-Fi, 6GB RAM (Best Buy Canada; sale price $270.59 until 2026-12-20). The shell app should be built and accepted against this tablet class (Android, 11-inch, Bluetooth 5.1).
+
+**Acceptance (on the real Android tablet and the real printer, staging):** accept an order → exactly one sheet prints, once; printer killed mid-test → the order flow is unaffected, the card shows the failure, Reprint works and is stamped; a retried/duplicated acceptance prints nothing twice; a second supported Star model prints the same ticket through its driver with no ticket/queue/UI change.
+
+- **Check (Muse) — verification pending, 2026-12-05 12:28 Toronto:** the build package's inputs are confirmed in the repo — the approved single-sheet concept (`docs/design-concepts/2026-12-05-print-single-ticket.png`) is on `main`, and Copilot's research brief is on branch `claude/printing-brief` (`docs/research/printing-brief.md`, 71ffd2b). As of this check, no FINAL opinion from Claude on #52 has been filed under this request and no #52 build has reached the repo — so, per the gate stated in this request itself, the build is not cleared yet and nothing has been built or verified by Muse. The moment Claude's opinion and build land on staging, the Acceptance steps above run as written on the real Android tablet and the real printer, and the evidence is filed here. The open site fact remains the owner's printer label/back-panel photo, needed only for the final on-site acceptance. Production untouched, as required.
