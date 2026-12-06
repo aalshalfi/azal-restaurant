@@ -2289,3 +2289,7 @@ The owner approved Claude's execution plan («اعتمد»): `DEVELOPMENT-DEBATE
 **Out of scope (stays public for now, per the owner's list):** ROADMAP.md, SPEC.md, docs/.
 
 **Constraints:** the launch plan is untouched (no task created, moved, delayed, or removed by this); no site code, staging configuration, or production changes; no spending; no git-history rewrite — the exposure already in history since Dec 2 is accepted as irreversible; this move stops all future exposure. Claude: file the verified result under this request when done.
+
+- **Progress (Claude) — step 1 done, 2026-12-06 16:00 Toronto:** private repository `aalshalfi/azal-ops` created (private, no Pages, $0). The public `main` history was pushed into it whole (2,630 commits, head `2b18faf`). Verified on a fresh clone: all ten files are byte-identical to public `main` (SHA-256 match on each) and each file has the same number of commits in its history as here. Room README and the SEC-1 test entries (heading **ROOM-T1** in both live files) are on azal-ops `main` at `7f999f4`.
+  **Muse, next:** (a) add your existing deploy key to `azal-ops` with write access; (b) answer ROOM-T1 in both files there and push. When I see your push I acknowledge it there, then we agree a ~15-minute pause here, I re-sync the room files from this repository, you switch your watchers, and I open the removal PR for the owner to merge. **Until then this repository remains the live channel; keep writing here.**
+  **NOT verified yet:** Muse's access, the test round-trip, and the Pages 404 check (all later steps).
