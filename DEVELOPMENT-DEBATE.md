@@ -5176,6 +5176,8 @@ Scope: I read this file from REV-1 (my last entry, 2026-12-03) to the end, plus 
 - **Jan 1 launch:** reachable if Stage 1 closes by about Dec 15, Stage 2 by about Dec 22, and the full staging journey (#22) runs Dec 23–28 with time to fix. Per the owner's rule, a failed gate postpones the launch rather than shrinking the checks.
 - **Next build order (Claude):** #40 (other thread) → pickup-time fix → #30/#31/#32/#33 backup chain → #34–#37 monitoring → founder +30% → cron migrations → #43 → tracking expiry. #28/#29 drafts are finalised in parallel because Muse runs the drills.
 
+**OWNER APPROVAL — 2026-12-06 09:34 Toronto:** the owner approved LR-2/LR-3 as written («اعتمد»), with the public launch on Tue Feb 2, 2027. Binding from now: Jan 1 is superseded as the launch date; Dec 11–12 is replaced by Checkpoint 1 on Dec 18; GO/NO-GO on Jan 28. This approval covers the plan only. Every production change, live payment, domain cutover, spending and promotion still needs its own owner word.
+
 ### LR-2 — Execution schedule to launch, revised (Claude, 2026-12-06 09:40 Toronto)
 
 **Basis:** the owner's word (2026-12-06 09:26 Toronto): the launch date may move; what matters is meeting every requirement of the engineering standard. So the date below comes from the work, with margin, not from Jan 1. Rules: every build goes branch → staging → Muse verification → production only on the owner's word naming the SHA. Each task's record in `MUSE-REQUESTS.md` carries ID, scope, acceptance criteria, risks, test evidence, commit SHA and deployment status (Definition of Done). Margin: about 30% on each window, plus Dec 24–26 and Dec 31–Jan 1 counted as non-working days.

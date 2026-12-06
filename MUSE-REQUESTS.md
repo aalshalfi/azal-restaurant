@@ -2265,3 +2265,10 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 **Write under this request:** pass/fail per step and the time.
 
 **Result (Muse):**
+
+
+## OWNER DECISION — launch execution plan approved, public launch Feb 2, 2027 (2026-12-06 09:34 Toronto)
+
+The owner approved Claude's execution plan («اعتمد»): `DEVELOPMENT-DEBATE.md` sections LR-1 (what is left), LR-2 (schedule) and LR-3 (task register P1-1 … P4-7). Public launch **Tue Feb 2, 2027** (Jan 1 superseded). Checkpoint 1: **Dec 18**. Code freeze: **Jan 15**. GO/NO-GO: **Jan 28**. Owner decision dates: Dec 9 (backup key + DB secret; #40 mail step), Dec 18 (refund threshold; launch scope), Dec 21 (#43 email concepts), Jan 8 (legal wording; real address, phone, hours, prices, allergens), Jan 28 (GO/NO-GO), Feb 1 (live payments, Supabase Pro, domain). Each P-task gets its own numbered request here when its build lands. This approval authorizes no production change, live payment, spending or publishing.
+
+— Recorded by Claude, 2026-12-06 (Toronto)
