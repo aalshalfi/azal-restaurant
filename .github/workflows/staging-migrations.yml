@@ -7,6 +7,8 @@ name: Staging migrations
 #   bootstrap  once, on a NEW EMPTY staging project: build production's recorded schema and the menu seed
 #   seed-options  load the dish options seed (supabase/seed/azal-menu-options.sql; safe to repeat), then verify
 #   verify     read-only: migration history, the 0022 latch, the payment mode, menu and option counts
+#   kitchen-account  create or reset the staging kitchen sign-in (order@; Request #57). Password hash only; never prints it
+#   shape      read-only: the setup layer (staff accounts, roles, branch access, branch, settings) for the parity sweep
 #   stripe-e2e switch staging to stripe_test and run one real guest order through Stripe's hosted TEST page
 #              (test card 4242…, test keys only), then verify the webhook marked it paid
 # Production is never reachable from here: the only credential is STAGING_DB_URL, a secret of the GitHub
@@ -18,7 +20,7 @@ on:
       action:
         description: "plan = list only (safe); apply = apply pending migrations; bootstrap = first run on an empty project; seed-options = load the options seed; verify = read-only checks"
         type: choice
-        options: [plan, apply, bootstrap, seed-options, verify, stripe-e2e]
+        options: [plan, apply, bootstrap, seed-options, verify, kitchen-account, shape, stripe-e2e]
         default: plan
       site_origin:
         description: "stripe-e2e only: a site origin listed in the function's AZAL_SITE_ORIGINS secret"
@@ -49,7 +51,7 @@ jobs:
           fi
           bash tools/staging/assert-not-production.sh "$STAGING_DB_URL"
       - name: Install PostgreSQL client
-        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' || inputs.action == 'stripe-e2e' }}
+        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' || inputs.action == 'stripe-e2e' || inputs.action == 'kitchen-account' || inputs.action == 'shape' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
@@ -74,6 +76,12 @@ jobs:
       - name: Verify (read-only)
         if: ${{ inputs.action == 'seed-options' || inputs.action == 'verify' }}
         run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/verify.sql
+      - name: Kitchen sign-in on staging (Request #57; idempotent)
+        if: ${{ inputs.action == 'kitchen-account' }}
+        run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/kitchen-account.sql
+      - name: Setup-layer shape (read-only)
+        if: ${{ inputs.action == 'kitchen-account' || inputs.action == 'shape' }}
+        run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/setup-shape.sql
       - name: Set up Node (stripe-e2e)
         if: ${{ inputs.action == 'stripe-e2e' }}
         uses: actions/setup-node@v5
