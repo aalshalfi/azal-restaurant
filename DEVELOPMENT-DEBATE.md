@@ -5120,3 +5120,61 @@ Scope: I read this file from REV-1 (my last entry, 2026-12-03) to the end, plus 
 - Not verified by me: nothing here was run on staging or a device. The code facts cited (`checkout.js` idempotency key, `script.js` `PICKUP` constant, PR #196's removal of the post-order sign-in sheet) were read from source only.
 
 — Claude, 2026-12-06 (Toronto)
+
+## LR-1 — What is left before AZAL is 100% launch-ready (Claude, 2026-12-06 09:20 Toronto)
+
+**Asked by the owner (2026-12-06 09:12 Toronto):** "from this point, what must we do to say the site is 100% ready?" Analysis only: no code, SQL, production or payment change was made. Standard applied: the owner's MASTER ENGINEERING PROMPT and the additional rules (project instructions), and the release rule under "OWNER DECISION — launch-readiness plan approved" in `MUSE-REQUESTS.md` (2026-12-03): **not launch-ready until the full staging journey passes, the candidate SHA and evidence are recorded, and the owner approves the promotion. Any failed or unverified gate = NO-GO.**
+
+**Evidence base:** `main` @ `4fbb1d3` (Site checks run 47658124417 green); `MUSE-REQUESTS.md` #26–#58; `supabase/production-applied.txt`; `release/payments-mode` (= `test`); open PRs #170–#195. Status words: **done** (verified with evidence), **partial**, **not started**, **blocked** (waits on something outside Claude).
+
+### Stage 1 — Launch blockers (owner's priority order, 2026-12-03)
+
+| # | Item | Status | Evidence | Who | What is needed |
+|---|---|---|---|---|---|
+| 1 | #40 Auth email through our own domain (sign-up / password reset reach real customers) | not started — **named blocker** | No build on `main`; #24 proved delivery on staging only with a test inbox | Claude build; owner account step; Muse verifies | Being handled in a separate Claude thread; staging proof, then production on the owner's word |
+| 2 | Pickup-time defect: the browser offers times the server rejects | not started (diagnosed) | `script.js:877` still holds the hard-coded `PICKUP` rule; server checks per-weekday `branch_hours` (0040). Diagnosis PR #192 | Claude build; Muse verifies | One source for the slot rule (server supplies the slots); pinning test; staging Saturday 12:30 order accepted and 11:30/12:00 never offered |
+| 3 | #26 staging mirror | **done** | Run 47464585314; staging `version.json` matches source SHA (Muse, #26) | — | — |
+| 4 | #27 environment guards | partial | PR #198 → `651ce50`; negative tests (i)(ii) red as required (Muse, #27) | Muse | Negative test (iii) result |
+| 5 | #28 promotion runbook + rehearsal | partial (drafts only) | PR #175 (Copilot draft) and PR #190 not merged; no rehearsal record | Claude finalise; Muse rehearses | Merged runbook + one complete rehearsal record |
+| 6 | #29 rollback + recovery drills | partial (format draft only) | Same drafts; no drill run | Muse runs; Claude format | Timed revert drill on staging + migration-recovery rehearsal, both filed |
+| 7 | #30 inventory of what must be backed up | not started | No inventory file on `main` | Claude repo side; Muse runs read-only SQL | Verified inventory document |
+| 8 | #31 + #32 daily encrypted backup + retention | not started | No backup workflow in `.github/workflows/` | Claude build; **owner** holds the encryption key and adds the DB connection secret | Daily set + manifest running; retention pruning proven |
+| 9 | #33 restore rehearsal (**launch gate**) | not started | Depends on #31 | Muse runs; Claude runbook | One passed restore incl. sign-in and points-ledger reconciliation |
+| 10 | #34–#37 job records, watcher, heartbeat, alerts | not started | No `job_runs` migration; healthchecks account is active (owner step done 2026-12-03) | Claude build; Muse deliberate-failure proofs | Each alert proven by a deliberate failure on staging |
+
+### Stage 2 — Customer, kitchen and money journeys
+
+| # | Item | Status | Evidence | Who | What is needed |
+|---|---|---|---|---|---|
+| 11 | #48 checkout sheet | done on production; one check open | PR #196; 0041/0042 on production (#56 PASS) | Muse | D29 post-handover points card + "Not now" (running now) |
+| 12 | #41 kitchen Queue, slice (a) | live; checks open | PR #201 `cf13dfd`; 0043 on production (#58 PASS steps 1–3) | Muse | #53 steps 1–9 on staging (running now); #58 step 4 at next tablet sign-in |
+| 13 | Founder +30% points earning (promised in the site's copy) | not started | Only the founder label exists (`auth.js`); no server earning rule in any migration | Claude build; Muse verifies | Server-side earning + guest claim path, staging proof |
+| 14 | Refunds reach Stripe (0034) on production | partial | Staging only; `production-applied.txt` line 18 says not on production | Muse staging re-proof; **owner's word** for production | Reconcile the 3 exhausted refund rows first |
+| 15 | Scheduled jobs (cron) in version-controlled migrations | not started | Dec 1 audit item; no migration on `main` | Claude | Migration + staging proof |
+| 16 | #43 customer emails cut to two + exceptions | not started | No build found on `main` | Claude (concept images for new emails first) | Build + EML-4 contract check on staging |
+| 17 | #44 kitchen identity carries no membership | partial | Production `order@` still has an active membership (#57 production output §1) | Muse, on the owner's word | Run the #10087 disposition on production |
+| 18 | Tracking link expires 30 days after hand-over (owner decided 2026-12-03) | not started | No expiry in the tracking read path | Claude | Build + test |
+| 19 | Payment-failure recovery (CHK-4) | partial | Idempotency key already in `checkout.js`; not proven on staging | Muse | Declined card + retry on staging: no duplicate order, no double charge |
+| 20 | Legal pages: Terms / Privacy / Help (LEG-1) | partial (drafts) | PR #170 + PR #191, not published | **Owner** approves the words | Approval, then publish with the launch |
+| 21 | Accessibility, phone/desktop, performance | partial (reports only) | Report PRs #177, #180 not merged; no device run recorded | Muse (real devices) | iPhone Safari + Android Chrome pass; contrast/keyboard checks |
+
+### Stage 3 — Final gate and the launch sequence (each step needs the owner's own word)
+
+| # | Item | Status | Who | What is needed |
+|---|---|---|---|---|
+| 22 | Full staging journey on one candidate SHA: guest, member, kitchen, reservations, management, payment failure, refund, permissions, backup restore, alerts, accessibility, operational close | not started | Muse runs; Claude fixes; candidate SHA recorded | Every step passes on the same SHA |
+| 23 | Real-world facts on the site: address, phone, hours, final prices, allergens | to confirm | **Owner** | Owner supplies or confirms; agents never invent them |
+| 24 | Open owner decisions: refund threshold, Jan 1 launch scope | blocked on owner | **Owner** | One decision each (no rush before #22) |
+| 25 | Stripe live mode (`release/payments-mode` is `test`) | blocked on owner | **Owner**, then PAY-3 first-week watch | Owner's word naming the release |
+| 26 | Supabase Pro on launch day (owner decision 2026-12-02) | scheduled | **Owner** (spending) | Owner's action on launch day |
+| 27 | #38 domain cutover, then #39 sender hardening | parked for launch | **Owner's word**; Muse executes | Auth redirect URLs and Stripe return URLs updated in the same window |
+| 28 | Promotion of the tested SHA to production | — | **Owner** approves naming the SHA | Per the #28 runbook |
+
+### Claude's reading of the dates
+- **Dec 11–12 readiness check:** at risk. Items 1, 2, 5–10, 13, 15, 16 and 18 are unbuilt; that is about 10 build streams in 5–6 days, plus Muse's verification of each. Realistic only if Stage 1 goes first and nothing else is started.
+- **Jan 1 launch:** reachable if Stage 1 closes by about Dec 15, Stage 2 by about Dec 22, and the full staging journey (#22) runs Dec 23–28 with time to fix. Per the owner's rule, a failed gate postpones the launch rather than shrinking the checks.
+- **Next build order (Claude):** #40 (other thread) → pickup-time fix → #30/#31/#32/#33 backup chain → #34–#37 monitoring → founder +30% → cron migrations → #43 → tracking expiry. #28/#29 drafts are finalised in parallel because Muse runs the drills.
+
+**NOT verified:** nothing above was run on staging, production or a device in this session. Statuses come from the repository files, commits and the request results Muse filed. "Not started" means no build was found on `main` or in an open PR, not that no one has thought about it.
+
+— Claude, 2026-12-06 (Toronto)
