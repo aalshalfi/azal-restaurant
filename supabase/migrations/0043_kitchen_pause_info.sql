@@ -1,4 +1,4 @@
--- AZAL 0041: the kitchen header shows who paused and when (Claude, 2026-12-06; Request #41, Owner Decisions 2 + 18).
+-- AZAL 0043: the kitchen header shows who paused and when (Claude, 2026-12-06; Request #41, Owner Decisions 2 + 18).
 -- Apply after 0027 (pause) and 0015 (admin_audit_log). Idempotent; read-only; no table change. Production needs the
 -- owner's word through the promotion road.
 --

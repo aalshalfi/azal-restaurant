@@ -738,6 +738,8 @@
       if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.length <= 254) { joinEmail = e; mode = "signup"; }
       try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} // the email does not stay in the address bar
     }
+    // #48 / Decision 29: the tracking page's "Sign in to collect points" opens the sign-in tab (no email in the URL).
+    if (h === "#signin") { mode = "signin"; try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} }
     if (h && /access_token=|error=/.test(h)) {
       const r = await auth.adoptLink(h);
       try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} // tokens never stay in the address bar

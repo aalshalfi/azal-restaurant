@@ -1,5 +1,5 @@
--- 0041 kitchen pause info: behaviour tests (Claude, 2026-12-06; Request #41, Owner Decisions 2 + 18).
--- Run on a FRESH db: the full chain, then 0041 twice. Output lines start with PASS/FAIL. Synthetic users only.
+-- 0043 kitchen pause info: behaviour tests (Claude, 2026-12-06; Request #41, Owner Decisions 2 + 18).
+-- Run on a FRESH db: the full chain, then 0043 twice. Output lines start with PASS/FAIL. Synthetic users only.
 --
 -- What these pin: the kitchen header can learn who started the pause in force (as a ROLE, never a name or email)
 -- and when; no pause, a lapsed pause and a resume all read as not paused; only the branch's own staff/manager/Admin

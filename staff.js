@@ -96,8 +96,8 @@
           return (Array.isArray(list) ? list : []).filter(r => r && r.fulfilment_status === "cancelled"); }
         catch (e) { if (e.status === 400 || e.status === 404) return []; throw e; }
       },
-      // 0041: the pause in force with when it started and who started it (as a role, never a name). Null on a server
-      // without 0041 (the header then shows the pause without "by").
+      // 0043: the pause in force with when it started and who started it (as a role, never a name). Null on a server
+      // without 0043 (the header then shows the pause without "by").
       async pauseInfo() {
         try { const r = await call("/rest/v1/rpc/azal_branch_pause_info", { method: "POST", body: { p_branch_slug: branch } }); return r && typeof r === "object" ? r : null; }
         catch (e) { if (e.status === 400 || e.status === 404) return null; throw e; }

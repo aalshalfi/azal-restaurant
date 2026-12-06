@@ -20,7 +20,8 @@
       removed: "taken out, refunded", keep: "This page updates by itself. Come back to it any time.", copy: "Copy link", copied: "Link copied", copyFail: "Keep this link:",
       guestNote: "The same link is yours to keep: save it or copy it now.", memberNote: "It is also in your Majlis.",
       notFound: "We couldn’t open this order. Use the link you kept, or the email used for the order.", email: "Email used for the order", open: "Open my order",
-      error: "We couldn’t refresh just now. Trying again…", pageTitle: "Your order", trackLink: "Track and receipt", decideShort: "Choose below on the order page." },
+      error: "We couldn’t refresh just now. Trying again…", pageTitle: "Your order", trackLink: "Track and receipt", decideShort: "Choose below on the order page.",
+      ptKicker: "Majlis AZAL", ptTitle: "Collect points from this order", ptReady: "This order earned {n} points. Sign in or create an account to add them to your points balance.", ptPending: "Points pending: they are counted when you pick up this order. Sign in or create an account to add them to your points balance.", ptSignIn: "Sign in to collect points", ptLater: "Not now" },
     fr: { order: "Commande {code}", live: "En direct", paid: "Payée. En attente de la cuisine.", paidSub: "La cuisine accepte d’habitude en quelques minutes.",
       cooking: "La cuisine prépare votre commande.", acceptedAt: "Acceptée à {time}", ready: "Prête à emporter.", readySince: "Prête depuis {time}",
       done: "Récupérée à {time}. Merci.", doneSub: "Bon appétit.", cancelled: "Cette commande a été annulée.", refunded: "Le montant est remboursé sur votre carte.",
@@ -32,7 +33,8 @@
       removed: "retiré, remboursé", keep: "Cette page se met à jour seule. Revenez-y quand vous voulez.", copy: "Copier le lien", copied: "Lien copié", copyFail: "Gardez ce lien :",
       guestNote: "Ce lien est à vous : enregistrez-le ou copiez-le maintenant.", memberNote: "Elle est aussi dans votre Majlis.",
       notFound: "Impossible d’ouvrir cette commande. Utilisez le lien gardé ou le courriel de la commande.", email: "Courriel utilisé pour la commande", open: "Ouvrir ma commande",
-      error: "Actualisation impossible pour l’instant. Nouvel essai…", pageTitle: "Votre commande", trackLink: "Suivi et reçu", decideShort: "Choisissez sur la page de la commande." },
+      error: "Actualisation impossible pour l’instant. Nouvel essai…", pageTitle: "Votre commande", trackLink: "Suivi et reçu", decideShort: "Choisissez sur la page de la commande.",
+      ptKicker: "Majlis AZAL", ptTitle: "Récupérez les points de cette commande", ptReady: "Cette commande vous a rapporté {n} points. Connectez-vous ou créez un compte pour les ajouter à votre solde.", ptPending: "Points en attente : ils sont comptés quand vous récupérez cette commande. Connectez-vous ou créez un compte pour les ajouter à votre solde.", ptSignIn: "Me connecter pour récupérer les points", ptLater: "Plus tard" },
     ar: { order: "الطلب {code}", live: "مباشر", paid: "تم الدفع. بانتظار المطبخ.", paidSub: "عادةً يقبل المطبخ الطلب خلال دقائق.",
       cooking: "المطبخ يحضّر طلبك.", acceptedAt: "قُبل الساعة {time}", ready: "جاهز للاستلام.", readySince: "جاهز منذ {time}",
       done: "استُلم الساعة {time}. شكراً لك.", doneSub: "بالهناء والعافية.", cancelled: "أُلغي هذا الطلب.", refunded: "يُعاد المبلغ إلى بطاقتك.",
@@ -44,7 +46,8 @@
       removed: "حُذف وأُعيد ثمنه", keep: "هذه الصفحة تتحدّث وحدها. ارجع إليها متى شئت.", copy: "انسخ الرابط", copied: "نُسخ الرابط", copyFail: "احتفظ بهذا الرابط:",
       guestNote: "هذا الرابط لك: احفظه أو انسخه الآن.", memberNote: "وتجده أيضاً في صفحة المجلس.",
       notFound: "تعذّر فتح هذا الطلب. استخدم الرابط المحفوظ أو البريد المستخدم في الطلب.", email: "البريد المستخدم في الطلب", open: "افتح طلبي",
-      error: "تعذّر التحديث الآن. نحاول مجدداً…", pageTitle: "طلبك", trackLink: "التتبع والإيصال", decideShort: "اختر في صفحة الطلب." }
+      error: "تعذّر التحديث الآن. نحاول مجدداً…", pageTitle: "طلبك", trackLink: "التتبع والإيصال", decideShort: "اختر في صفحة الطلب.",
+      ptKicker: "مجلس أزال", ptTitle: "اجمع نقاط هذا الطلب", ptReady: "كسب هذا الطلب {n} نقطة. سجّل دخولك أو أنشئ حساباً لتُضاف إلى رصيد نقاطك.", ptPending: "النقاط قيد الاحتساب: تُحسب عند استلامك هذا الطلب. سجّل دخولك أو أنشئ حساباً لتُضاف إلى رصيد نقاطك.", ptSignIn: "سجّل دخولك لتجمع النقاط", ptLater: "ليس الآن" }
   };
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const CLOSED = ["handed_over", "cancelled"];
@@ -156,6 +159,15 @@
       const keep = CLOSED.includes(data.status) ? "" :
         '<div class="trk-card trk-keep"><p>' + esc(L("keep")) + (opts.member ? " " + esc(L("memberNote")) : "") + '</p><button type="button" class="trk-copy">' + esc(copyState === "ok" ? L("copied") : L("copy")) + '</button>' +
         (copyState === "fail" && copyText ? '<p class="trk-linktext">' + esc(L("copyFail")) + ' <input readonly value="' + esc(copyText) + '" aria-label="' + esc(L("copy")) + '"></p>' : "") + '</div>';
+      // #48 / Owner Decision 29: on the private tracking page, every paid guest order gets the same card: this order's
+      // own points (or "pending" with no number until pickup), never a balance, never anything that depends on whether
+      // the email has an account. Not on a member's view, not on the checkout confirmation (opts.noPoints).
+      const gp = data.guest_points, ptKey = "azal-pts-later-" + id;
+      let later = false; try { later = root.localStorage.getItem(ptKey) === "1"; } catch {}
+      const ptsCard = opts.member || opts.noPoints || later || !gp || (gp.state !== "pending" && gp.state !== "ready") ? "" :
+        '<section class="trk-card trk-points" aria-labelledby="trkPts-' + esc(id) + '"><p class="trk-pts-kicker">' + esc(L("ptKicker")) + '</p><h3 id="trkPts-' + esc(id) + '">' + esc(L("ptTitle")) + '</h3>' +
+        '<p>' + esc(gp.state === "ready" && Number(gp.points) > 0 ? L("ptReady", { n: new Intl.NumberFormat(loc()).format(Number(gp.points)) }) : L("ptPending")) + '</p>' +
+        '<div class="trk-pts-actions"><a class="trk-pts-go" href="member.html#signin">' + esc(L("ptSignIn")) + '</a><button type="button" class="trk-pts-later">' + esc(L("ptLater")) + '</button></div></section>';
       // The view keeps the removal choice node across repaints (it has its own state and polling).
       if (removalBox && removalBox.parentNode) removalBox.parentNode.removeChild(removalBox);
       box.innerHTML = '<div class="trk' + (big ? " is-ready" : "") + '" data-status="' + esc(data.status) + '">' +
@@ -163,7 +175,7 @@
         (CLOSED.includes(data.status) ? "" : '<span class="trk-live"><i aria-hidden="true"></i>' + esc(L("live")) + '</span>') + '</div>' +
         '<h2 class="trk-state" tabindex="-1">' + esc(head) + '</h2>' + (sub ? '<p class="trk-sub">' + esc(sub) + '</p>' : "") + bar +
         '<div class="trk-slot"></div>' + time + (big ? "" : keep) + '</div>' +
-        '<div class="trk-side">' + code + receipt + (big ? keep : "") + '</div>' +
+        '<div class="trk-side">' + code + ptsCard + receipt + (big ? keep : "") + '</div>' +
         (err ? '<p class="trk-error" role="status">' + esc(L("error")) + '</p>' : "") + '</div>';
       const slot = box.querySelector(".trk-slot");
       if (data.removal_state === "pending" && data.status === "placed" && typeof root.AZALRemovalMount === "function") {
@@ -185,6 +197,7 @@
       const t = e.target.closest && e.target.closest("button");
       if (!t || !box.contains(t)) return;
       if (t.classList.contains("trk-toggle")) { open = !open; paint(); return; }
+      if (t.classList.contains("trk-pts-later")) { try { root.localStorage.setItem("azal-pts-later-" + id, "1"); } catch {} paint(); return; }
       if (t.classList.contains("trk-copy")) {
         try {
           const r = await tr.link(id, secret);

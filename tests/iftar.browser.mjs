@@ -23,7 +23,7 @@ async function at(iso, path, lang = "en") {
   await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2]]));
    await p.reload(); await p.waitForTimeout(250);
   await p.click(".iftar-order"); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => document.getElementById("cartDrawer").getAttribute("aria-hidden")) === "false", "Order for iftar opens the cart when it has items");
+  ok(await p.evaluate(() => document.getElementById("checkoutModal").classList.contains("open")), "Order for iftar opens the order sheet when it has items");
   await p.evaluate(() => document.getElementById("checkoutButton").click()); await p.waitForTimeout(200);
   const chosen = await p.evaluate(() => pickupState.choice);
   ok(chosen === "1050", `pickup pre-selected at 17:30, the last 15-min slot at or before iftar 17:39 (got ${chosen})`);
@@ -36,7 +36,7 @@ async function at(iso, path, lang = "en") {
 { const p = await at("2027-02-20T19:00:00Z", "/menu.html");
   await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 1]]));
    await p.reload(); await p.waitForTimeout(250);
-  await p.click(".iftar-order"); await p.evaluate(() => { const plan = { day: "today", slots: [1080, 1095], asap: null, status: "open" }; const orig = renderPickup; window.renderPickup = function () { pickupState.plan = plan; return orig.apply(this, arguments); }; });
+  await p.evaluate(() => { const plan = { day: "today", slots: [1080, 1095], asap: null, status: "open" }; const orig = renderPickup; window.renderPickup = function () { pickupState.plan = plan; return orig.apply(this, arguments); }; }); await p.click(".iftar-order");
   await p.evaluate(() => document.getElementById("checkoutButton").click()); await p.waitForTimeout(200);
   const ch = await p.evaluate(() => pickupState.choice);
   ok(/No pickup time before sunset/.test(await p.textContent("#cartStatus")) && !/closest available time before sunset/.test(await p.textContent("#cartStatus")), `no slot before sunset: iftar pre-selects nothing and says so (page default stays ${ch})`); await p.close(); }

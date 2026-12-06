@@ -66,18 +66,18 @@ const calls = (sent, re) => sent.filter((s) => re.test(s.u));
   await p.close(); }
 
 { const { p, sent } = await member();
-  await p.click(`#mha-${DONE}`); await p.waitForSelector("#cartDrawer.open"); await p.waitForTimeout(200);
+  await p.click(`#mha-${DONE}`); await p.waitForSelector("#checkoutModal.open"); await p.waitForTimeout(200);
   const cart = await p.evaluate(() => JSON.parse(localStorage.getItem("azal-demo-cart-v1")));
   const keys = cart.map(([k]) => k);
   ok(cart.some(([k, q]) => k === dishId(MANDI) && q === 2), "Order again: the Mandi goes back in the tray, same quantity");
   ok(keys.some((k) => k.startsWith(dishId(CHICKEN) + "~") && k.includes(HALF) && k.includes(ONIONS)), "…the Chicken Mandi with the same choices (Half, Fried Onions)");
-  ok(!keys.includes(GONE) && /Not on today’s menu, so it was left out: Old bread/.test(await p.textContent("#trayNotice")), "a dish no longer on the menu is named in the tray, never dropped silently");
+  ok(!keys.includes(GONE) && /Not on today’s menu, so it was left out: Old bread/.test(await p.textContent("#coTrayNotice")), "a dish no longer on the menu is named in the tray, never dropped silently");
   ok(/In your order/.test(await p.textContent(`#mha-${DONE}`)) && calls(sent, /place_order|pay_order/).length === 0, "nothing is ordered or paid: the guest reviews and checks out as usual");
   ok(JSON.parse(calls(sent, /azal_reorder_lines/)[0].body ? JSON.stringify(calls(sent, /azal_reorder_lines/)[0].body) : "{}").p_order === DONE, "the server is asked for that order's own lines");
   await p.close(); }
 
 { const { p } = await member({ rpc404: true });
-  await p.click(`#mha-${DONE}`); await p.waitForSelector("#cartDrawer.open"); await p.waitForTimeout(200);
+  await p.click(`#mha-${DONE}`); await p.waitForSelector("#checkoutModal.open"); await p.waitForTimeout(200);
   const cart = await p.evaluate(() => JSON.parse(localStorage.getItem("azal-demo-cart-v1")));
   ok(cart.some(([k, q]) => k === dishId(FAHSA) && q === 1), "server before 0032: the order's plain lines are read instead (no dead button)");
   await p.close(); }
@@ -148,7 +148,7 @@ for (const [lang, w] of [["ar", 320], ["fr", 390], ["en", 1280]]) {
   await p.close(); }
 
 // After paying as a guest: the join card (concept member-v2-join).
-const ORDER = { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-30T21:25:00Z", subtotal_cents: 5598, tax_cents: 728, total_cents: 6326, status: "placed", payment_status: "unpaid" };
+const ORDER = { order_id: "9f3c2a10-0000-4000-8000-000000000001", pickup_at: "2026-11-30T21:25:00Z", subtotal_cents: 5510, tax_cents: 716, total_cents: 6226, status: "placed", payment_status: "unpaid" };
 async function guest({ confirm = false } = {}) {
   const p = await b.newPage({ viewport: { width: 390, height: 900 } }); const sent = [];
   await p.clock.setFixedTime(new Date("2026-11-30T21:00:00Z"));
@@ -156,7 +156,7 @@ async function guest({ confirm = false } = {}) {
   await p.route("https://fake.supabase.co/**", (r) => {
     const u = decodeURIComponent(r.request().url()); let body = null; try { body = r.request().postDataJSON(); } catch {} sent.push({ u, body });
     if (u.endsWith("/rpc/place_order")) return r.fulfill({ json: ORDER });
-    if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: body.p_order, outcome: "paid", total_cents: 6326 } });
+    if (u.endsWith("/rpc/pay_order_test")) return r.fulfill({ json: { order_id: body.p_order, outcome: "paid", total_cents: 6226 } });
     if (u.endsWith("/auth/v1/signup")) return r.fulfill({ json: confirm ? { id: "u9", email: "amal@example.invalid" } : { access_token: "A9", refresh_token: "R9", expires_in: 3600, user: { id: "u9", email: "amal@example.invalid" } } });
     if (u.endsWith("/rpc/azal_set_offers")) return r.fulfill({ json: { offers_email: true, offers_sms: true } });
     if (u.includes("claim_guest_points")) return r.fulfill({ json: { points_added: 559 } });
@@ -170,32 +170,12 @@ async function guest({ confirm = false } = {}) {
   await p.evaluate(() => document.getElementById("checkoutButton").click()); await p.waitForSelector("#placeOrder", { state: "attached" }); await p.waitForTimeout(300);
   if (await p.locator("#coWhoGuest").isVisible()) await p.click("#coWhoGuest");
   await p.fill("#coName", "Amal"); await p.fill("#coEmail", "amal@example.invalid"); await p.fill("#coPhone", "(343) 999-0002"); await p.fill("#coCard", "4242 4242 4242 4242");
-  await p.click("#placeOrder"); await p.waitForSelector("#coJoinCard");
+  await p.click("#placeOrder"); await p.waitForFunction(() => /Paid/.test(document.getElementById("checkoutMessage").textContent) || document.getElementById("coTrack"));
   return { p, sent };
 }
-{ const { p, sent } = await guest();
-  const t = await p.textContent("#coJoinCard");
-  ok(/This order earns/.test(t) && /559 points/.test(t) && /Join & keep my 559 points/.test(await p.textContent("#coJoin")), "join card: what this order earns (10 points per dollar, from the order's own subtotal)");
-  ok(/amal@example\.invalid/.test(t) && !(await p.isChecked("#coOffers")), "…the order's email, and the offers box unticked (express consent only)");
-  await p.locator("#coJoinCard").scrollIntoViewIfNeeded(); await p.screenshot({ path: "/tmp/member-v2-join.png" });
-  await p.check("#coOffers"); await p.click("#coJoin");
-  ok(await p.locator("#coJoinCard").isHidden() && await p.inputValue("#coAuthName") === "Amal" && await p.inputValue("#coAuthPhone") === "+13439990002", "Join: the form opens with name and mobile filled in, only the password is new");
-  await p.fill("#coAuthPassword", "longenough"); await p.click("#coAuthSubmit"); await p.waitForTimeout(600);
-  const c = calls(sent, /azal_set_offers/);
-  ok(c.length === 1 && c[0].body.p_email === true && c[0].body.p_sms === true && c[0].body.p_source === "join_after_order", "the ticked box becomes the member's recorded consent, marked as given after the order");
-  await p.close(); }
-{ const { p, sent } = await guest({ confirm: true });
-  await p.check("#coOffers"); await p.click("#coJoin"); await p.fill("#coAuthPassword", "longenough"); await p.click("#coAuthSubmit"); await p.waitForTimeout(600);
-  const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("azal-offers-pending") || "null"));
-  ok(calls(sent, /azal_set_offers/).length === 0 && kept && kept.email === "amal@example.invalid", "email confirmation needed: the choice waits in this browser for that email");
-  await p.close(); }
-{ const { p, sent } = await guest();
-  await p.click("#coJoin"); await p.fill("#coAuthPassword", "longenough"); await p.click("#coAuthSubmit"); await p.waitForTimeout(600);
-  ok(calls(sent, /azal_set_offers/).length === 0, "box left unticked: no consent is sent or recorded");
-  await p.close(); }
-{ const { p } = await guest();
-  await p.click("#coJoinLater");
-  ok(await p.locator("#coJoinCard").count() === 0, "Not now closes the card");
+{ // Decision 29 (owner, 2026-12-02): the confirmation carries no join card; the invitation is on the private tracking page
+  const { p } = await guest();
+  ok(await p.locator("#coJoinCard, #coJoin, #coOffers").count() === 0, "paid guest: no join card, join button or offers box on the confirmation");
   await p.close(); }
 
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);
