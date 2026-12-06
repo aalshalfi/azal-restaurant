@@ -55,3 +55,4 @@
 0040_no_slot_cap.sql
 0041_menu_photo_failures.sql
 0042_track_guest_points.sql
+0043_kitchen_pause_info.sql

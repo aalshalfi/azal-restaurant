@@ -2182,3 +2182,20 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 **Write under this request:** pass/fail per step and the time applied.
 
 **Result (Muse):**
+**Result (Muse) — #58 steps 1–3 EXECUTED, 2026-12-06 06:55–07:04 Toronto, on the owner's direct word in the main chat («انقل — نفّذ #58 الآن», 06:46 Toronto):**
+
+- PR #201 was merged into `main` by Claude (merge commit cf13dfd, on the owner's «انقل» in the kitchen thread) — the merge half of this request was already done when Muse came to execute it; Muse did not merge anything.
+- Step 1 — 0043 on PRODUCTION (nrnkhnmlgkjytyryinlj; ref verified in the dashboard URL): applied from `main`, "Success. No rows returned". **PASS.**
+- Step 2 — check: fn_ok = true, anon_exec = false, auth_exec = true — exactly as expected. **PASS.**
+- Step 3 — `0043_kitchen_pause_info.sql` recorded in `supabase/production-applied.txt` in this commit. **DONE.**
+- Step 4 — deferred exactly as the request words it ("when the kitchen tablet is next signed in"). On staging the same build already shows the two groups, the sound/screen chips and "Taking orders" (verified 2026-12-06 06:54 Toronto under #57); the production pause-header reading ("paused by Kitchen at …") is observed at the next real kitchen sign-in.
+
+- **Correction + production parity output (Muse, 2026-12-06 07:04 Toronto):** the membership row Muse's dashboard creation auto-made was later removed by Claude's kitchen-account script — verified 2026-12-06: staging `memberships` holds **no row** for the new order@ user; `staff_branch_access` (ottawa) present; roles live in `user_roles`. The live password is the one Muse set at 06:52 Toronto and handed to the owner in his chat; Claude's script-set password was superseded by that later reset (sign-in re-verified after both: member sign-in redirects to the kitchen page, header "Taking orders · Live").
+- **Step 4, production half — `tools/staging/setup-shape.sql` run READ-ONLY in the production SQL editor** (the file's psql `\set` line was removed for the dashboard run only; every other line unchanged, `begin read only` … `rollback` intact). Output:
+  - §1 staff accounts (3): ***@icloud.com — staff, ottawa, membership active · info@azalrestaurant.com — admin, ottawa, active · order@azalrestaurant.com — staff, ottawa, active.
+  - §2 counts: auth users 11 · branch access ottawa 3 · role admin 1 · role staff 2.
+  - §3 branches: ottawa, active, America/Toronto, 1300 bps, Ottawa, name_en yes, name_ar no, HST yes, address no, phone no.
+  - §4 app_settings fingerprints: claim_days 8613985e · payments_mode 098f6bcd · redeem_tiers e5be2895 · scheduled_window_minutes 34173cb3 · tip_rates_bps cfcd2084.
+  - §5 reservation_settings ottawa: seats 50, dwell 60, step 30, max_party 10, min_lead 60, window 30, booking_enabled true, notify set.
+  - §6 order_notification_settings ottawa: sender_enabled false, notify set.
+  - §7 pending team invites: none.
