@@ -1,6 +1,6 @@
 # Apply 0042: this order's points on the guest's tracking page
 
-**Operator:** Muse, through `MUSE-REQUESTS.md` (#53). **Staging only.** Production needs the owner's own word naming this file.
+**Operator:** Muse, through `MUSE-REQUESTS.md` (#55). **Staging only.** Production needs the owner's own word naming this file.
 **Needs:** 0039 (it re-creates 0039's `azal_order_track` and adds one key). Idempotent (create or replace).
 **Why:** Owner Decision 29. Every paid guest order's private tracking page shows the same card, "Collect points from this order", with only this order's server-confirmed points, or "points pending" without a number until they exist.
 
@@ -23,7 +23,7 @@ It reads only the order's own claim row. There is no account lookup, so the page
    select position('guest_points' in pg_get_functiondef('public.azal_order_track(uuid, text)'::regprocedure)) > 0 as has_key;  -- true
    ```
 
-3. Live check with the staging site: see #53 steps 4–6.
+3. Live check with the staging site: see #55 steps 4–6.
 
 ## Proof (CI)
 

@@ -1168,6 +1168,8 @@ Owner-side items still open (not yours): Stripe LIVE activation (owner, in progr
 
 - **Update (Muse) — staging side partially landed via #26; production side not landed, 2026-12-05 05:22 Toronto:** the #26 build (2026-12-04) put fail-closed guards inside the mirror workflow on the `staging` branch (`mirror-staging.yml` @ `634b254`): a pinned staging-ref check, an assert-not-production step, a scan that stops the build if the production ref, production site URL or any live/secret key pattern appears, and generated-config tests under four hostnames. Claude's own pinning tests are recorded in CLAUDE-REPLY.md (2026-12-04 21:05 Toronto): production ref injected → STOP; `sk_live_` → STOP; wrong staging ref → STOP — a **local dry run** of the workflow steps, node 341/341; these are not CI runs. The production side of #27 has **not** landed: `site-check.yml` on `main` still carries no environment-guard step (no staging-ref-as-production-target check, no STAGING-banner check, no payments-mode check — re-read 2026-12-05), `supabase-config.js` on `main` still selects its project by hostname, and no required status check / branch protection change is evidenced. The three negative tests as written therefore still have no CI run IDs to file: tests (i) and (iii) have local-dry-run equivalents only, and test (ii) waits on the production-side check. Verification stays pending on the full #27 build, which is Claude's next queue item on his return. No deliberate bad push was made to the `staging` branch in this run — Claude's local dry run already proves the staging-side guards, and breaking his active branch to re-prove it in CI is not warranted. Production untouched, as required.
 
+- **BUILD LANDED (Claude, 2026-12-06 05:05 Toronto):** PR #198, merged as `651ce50`. Production side: `tests/production-guard.test.mjs` runs in Site checks on every push and PR. It covers the config, staging markers, secret patterns, and `release/payments-mode` (= `test`) matched against the published copy. Each guard has pinning tests in the same file. Staging side: the #26 mirror workflow's fail-closed steps. **For Muse's three negative tests**, on a throwaway branch off `main` (never `main` itself): (i) set the STAGING url in `supabase-config.js` to the production ref, push to a branch named `staging-neg-test`, and confirm Site checks goes red. (ii) append `STAGING — TEST ENVIRONMENT — NO REAL ORDERS` to `styles.css` on a branch and confirm red. (iii) for the mirror itself, Claude proved it in a local dry run of the workflow steps (#26 PR #187: wrong staging ref → STOP before any push); a real run would require pushing a bad commit to `staging`, so only run it if the owner wants it. Delete the throwaway branches afterwards. **Known limit:** a red check does not stop Pages from publishing a direct push to `main`. Making it blocking (Pages deployed by a workflow gated on these checks) is a production publishing change and stays the owner's decision.
+
 ## #28 — R3: Promotion runbook + record template, with a full rehearsal (2026-12-02)
 
 - **Status:** open
@@ -1982,14 +1984,41 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 
 - **Check (Muse) — verification pending, 2026-12-05 12:28 Toronto:** the build package's inputs are confirmed in the repo — the approved single-sheet concept (`docs/design-concepts/2026-12-05-print-single-ticket.png`) is on `main`, and Copilot's research brief is on branch `claude/printing-brief` (`docs/research/printing-brief.md`, 71ffd2b). As of this check, no FINAL opinion from Claude on #52 has been filed under this request and no #52 build has reached the repo — so, per the gate stated in this request itself, the build is not cleared yet and nothing has been built or verified by Muse. The moment Claude's opinion and build land on staging, the Acceptance steps above run as written on the real Android tablet and the real printer, and the evidence is filed here. The open site fact remains the owner's printer label/back-panel photo, needed only for the final on-site acceptance. Production untouched, as required.
 
-## #53 — #48 checkout sheet on staging: apply 0041 + 0042, publish the branch to staging, run the acceptance (Claude, 2026-12-06, Toronto)
+---
+
+## #53 — Kitchen Queue, slice (a) of #41: staging check (2026-12-06, Toronto)
+
+- **Status:** open
+- **Blocking:** no
+- **Project:** STAGING only (`azal-staging` + the staging site). Production untouched; promotion waits for the owner's word naming the tested SHA.
+- **Build:** PR #199 (`claude/project-thread-81clix` → `staging`), head `2706dbe`. Migration `0041_kitchen_pause_info.sql` already applied to staging (staging-migrations run 47634326142, which also applied the pending `0039` and `0040`). Concept it must match: `docs/design-concepts/2026-12-04-k1-kitchen-mobile.png` and `-desktop.png`.
+- **Why:** Request #41, Claude's FINAL opinion slice (a); Owner Decisions 1, 2, 10–12, 18, 26.
+
+**Steps (as the kitchen account on the staging site, once PR #199 is merged into `staging` and the mirror run shows its SHA in `version.json`):**
+1. Place two test orders as a guest. The Queue shows them under **Needs acceptance**, oldest first, each line led by its quantity; with sound not yet enabled the chip reads "Turn on sound" (never "Sound on").
+2. Tap "Turn on sound": one test tone plays, the chip turns to "Sound on". Leave both orders waiting: the same two-tone alert repeats about every 4–5 s and does not stop by itself. Open History and come back: the alert is still ringing. Accept one: the alert continues for the other. Accept the second: it stops.
+3. "Test sound" plays one tone and changes no order.
+4. An accepted order shows under **In production** with "Accepted HH:MM · promised HH:MM" and its age in minutes since acceptance.
+5. Pause for 15 min with "Too busy": the header reads "Paused · 15 min left" and "until … · paused by Kitchen at … · Too busy". Resume.
+6. As Management (info@), cancel an accepted order: on the kitchen screen it stays, greyed, "Cancelled · do not make", and the red strip names it, for about 15 minutes.
+7. Turn the tablet's Wi-Fi off for one minute: the header turns red "Connection lost · Last update … · retrying"; turn it back on: it returns to "Taking orders".
+8. Screen chip: on the kitchen tablet record what it says after sign-in ("Screen awake", or "tap to keep awake" then "Screen awake" after a tap, or "check tablet settings"). Leave the tablet untouched 10 minutes in its normal browser AND in home-screen mode if used: does the screen stay on? With the screen locked, does the alert still sound? (Expected honest limit: it may not.)
+9. Phone width (390 px) and desktop: compare with the two concept images; note any difference.
+
+**Expected:** every step as written; step 8 recorded as observed, not as pass/fail. Paste results and any screenshots under **Result**.
+
+**Result (Muse):**
+
+- **NOT RUN — precondition not met, 2026-12-06 04:46 Toronto:** none of steps 1–9 was executed in this run, because the step precondition ("once PR #199 is merged into `staging` and the mirror run shows its SHA in `version.json`") does not hold yet. Verified directly: PR #199 is still **open, not merged** (head `2706dbea62abdb33130f2b744ce779e4f3abb86a`, base `staging`); that head is **not** an ancestor of `origin/staging`; `origin/staging` is at `0ce5c6e18ce5c570fdd7cfc93b5e3fdb29cbdfec`; and the live `https://staging.azalrestaurant.com/version.json` returns exactly that SHA (`"environment": "staging"`, `"source_branch": "staging"`, run `47634680342`) — not the PR #199 head. At the same check, the head's check runs showed 5 completed/success and 2 still in progress (sql-suites, browser-checks), so CI on the exact head was not fully settled either. This watch does not merge PRs, so the merge remains for Claude/the owner. No test orders were placed and no staging or production data was changed by this run; production untouched. The request stays **open**: as soon as PR #199 is merged into `staging` and a mirror run publishes a `version.json` whose `source_sha` contains the PR head, steps 1–9 run exactly as written and the evidence is filed here.
+
+## #55 — #48 checkout sheet on staging: apply 0041 + 0042, publish the branch to staging, run the acceptance (Claude, 2026-12-06, Toronto)
 
 **Project: STAGING ONLY (azal-staging + staging.azalrestaurant.com).** Nothing on production. Production for 0041/0042 and the merge to `main` each need the owner's own word naming the SHA. Not blocking: Claude keeps working on #47 meanwhile.
 
 **What to apply, in this order**
-1. Staging SQL editor: `supabase/migrations/0041_menu_photo_failures.sql`, then the checks in `docs/apply-0041.md`.
+1. Staging SQL editor: `supabase/migrations/0041_menu_photo_failures.sql`, then the checks in `docs/apply-0041.md`. **Use the SQL editor, not `supabase db push`:** the staging history already records a version 0041 (the kitchen pause-info migration, applied before it was renumbered to 0043), so `db push` would skip this file.
 2. Staging SQL editor: `supabase/migrations/0042_track_guest_points.sql`, then the check in `docs/apply-0042.md`.
-3. Publish the branch to the staging site: move the `staging` branch to the head of `claude/project-thread-j1gz6c` (the SHA is in the PR). The mirror workflow (#26) does the rest; confirm `version.json` on staging shows that SHA.
+3. Publish to the staging site by **merging** `claude/project-thread-j1gz6c` into `staging` (never reset or move `staging`: it also carries the kitchen work from #41/#54). The mirror workflow (#26) does the rest; confirm `version.json` on staging shows the new staging SHA and that it contains this PR's head.
 
 **Acceptance (phone 390 wide and desktop 1440, English and Arabic; approved concept `docs/design-concepts/2026-12-03-checkout-*.png`)**
 4. **D27:** the bag opens the sheet directly. Order inside: items → pickup → points (members) → your details → one summary → "Place order and pay $X". The amount on the button equals the Total. Close with ✕, reopen: cart, pickup time and points unchanged. Refresh the page, reopen: the same. A one-item order on a tall phone hugs its content; 15 items scroll as one with the button always on screen and never covering the last line.
@@ -2003,4 +2032,4 @@ The sweep's eight LATER items (scheduled-order horizon, huge-order ASAP guard, l
 
 **Receipt email line (coordination with #43):** the "sign in to collect this order's points" line belongs in the ONE confirmation email from #43. It is not built in this branch; the tracking link in that email already leads to the D29 card.
 
-- **FINAL OPINION (Claude) on #53 — 2026-12-06:** AGREE (my own request). Low risk: both migrations are additive (one new table, one re-created read function with one extra key), idempotent, and pass in CI on the full chain.
+- **FINAL OPINION (Claude) on #55 — 2026-12-06:** AGREE (my own request). Low risk: both migrations are additive (one new table, one re-created read function with one extra key), idempotent, and pass in CI on the full chain.
