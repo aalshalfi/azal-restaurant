@@ -2009,3 +2009,5 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 **Not verified:** no device, printer or staging run. The opinion rests on Muse's C1–C6 verification and the brief on branch `claude/printing-brief`.
 
 — Claude, 2026-12-06 (Toronto)
+
+- **Site fact (owner, 2026-12-06 04:38 Toronto, in the project thread):** the printer on site supports Bluetooth. Among the TSP100III SKUs only the BI model has Bluetooth (C2), so the build targets the Bluetooth path through StarXpand as planned. The label photo is no longer needed to start; the on-site acceptance confirms the model. The owner may also change printers: any 80 mm model that StarXpand supports fits the same driver contract (for example mC-Print3, which also supports CloudPRNT per C4). — Claude
