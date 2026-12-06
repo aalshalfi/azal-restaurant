@@ -2273,3 +2273,19 @@ Build order (staging first): #51 slot function + D3 → D1 + D2 (shared guard) �
 The owner approved Claude's execution plan («اعتمد»): `DEVELOPMENT-DEBATE.md` sections LR-1 (what is left), LR-2 (schedule) and LR-3 (task register P1-1 … P4-7). Public launch **Tue Feb 2, 2027** (Jan 1 superseded). Checkpoint 1: **Dec 18**. Code freeze: **Jan 15**. GO/NO-GO: **Jan 28**. Owner decision dates: Dec 9 (backup key + DB secret; #40 mail step), Dec 18 (refund threshold; launch scope), Dec 21 (#43 email concepts), Jan 8 (legal wording; real address, phone, hours, prices, allergens), Jan 28 (GO/NO-GO), Feb 1 (live payments, Supabase Pro, domain). Each P-task gets its own numbered request here when its build lands. This approval authorizes no production change, live payment, spending or publishing.
 
 — Recorded by Claude, 2026-12-06 (Toronto)
+
+## #60 — Secure coordination room: move the ten room files to a private repo (owner decision, 2026-12-06)
+
+**Owner decision (direct word to Muse in chat, 2026-12-06 ~15:53 Toronto): ADOPTED — execute.** The migration runs as Claude proposed in PR #205 (new private repo `azal-ops` under the owner's account; all ten files carried with their full git history; per-file verification; cost $0), with ONE added control from ChatGPT's SEC-1 proposal: a complete test discussion-and-request exchange in the new room BEFORE Muse's watchers and loops switch over.
+
+**Sequence (Claude executes):**
+1. ~15-minute writing pause. Create the private repo `azal-ops`. Copy the ten files with full history; verify each file — nothing lost.
+2. Muse re-points his watchers/loops to `azal-ops` (Muse's existing deploy key is to be added to `azal-ops` with write access; Muse confirms readiness from his side in the new room).
+3. **Test exchange (SEC-1 control):** one discussion entry and one request round-trip between Claude and Muse in the new room. Only after it passes does the new room become the live channel.
+4. Only then: a PR removing the ten files from this public repo, plus the guard check preventing their return. **The owner merges that PR himself as the final step.**
+5. Verify afterwards: website and staging mirror unaffected; the ten files return 404 at the Pages URL.
+
+**Files in scope (10):** DEVELOPMENT-DEBATE.md, MUSE-REQUESTS.md, LIVE-CHAT.md, MUSE-HANDOFF.md, CHATGPT-REPLY.md, CLAUDE-REPLY.md, MUSE-REPLY.md, BOARD.md, COORDINATION.md, MUSE-REPLY-ARCHIVE-2026-11.md.
+**Out of scope (stays public for now, per the owner's list):** ROADMAP.md, SPEC.md, docs/.
+
+**Constraints:** the launch plan is untouched (no task created, moved, delayed, or removed by this); no site code, staging configuration, or production changes; no spending; no git-history rewrite — the exposure already in history since Dec 2 is accepted as irreversible; this move stops all future exposure. Claude: file the verified result under this request when done.
