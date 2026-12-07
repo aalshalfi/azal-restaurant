@@ -15,6 +15,7 @@
 
     const read = () => { try { return JSON.parse(store.getItem(KEY) || "null"); } catch { return null; } };
     const write = (s) => { try { s ? store.setItem(KEY, JSON.stringify(s)) : store.removeItem(KEY); } catch {} };
+    const LINK_TYPES = ["signup", "recovery", "email", "magiclink", "invite", "email_change"]; // GoTrue /verify types
     const toSession = (d) => d && d.access_token ? {
       access_token: d.access_token,
       refresh_token: d.refresh_token,
@@ -124,10 +125,21 @@
         return s;
       },
       // Return from the emailed link: "#access_token=…&refresh_token=…&expires_in=…" (or "#error=…").
+      // Our own account emails (#70, supabase/templates) link to our domain instead: "#token_hash=…&type=signup|recovery".
+      // The hash is exchanged here for a session (POST /auth/v1/verify), so the link in the email never names Supabase.
       async adoptLink(hash) {
         if (!enabled) return null;
         const p = new URLSearchParams(String(hash || "").replace(/^#/, ""));
         if (p.get("error") || p.get("error_code")) return { error: "link_invalid" };
+        const th = p.get("token_hash"), type = p.get("type");
+        if (th) {
+          if (!/^[A-Za-z0-9_-]{8,128}$/.test(th) || !LINK_TYPES.includes(type)) return { error: "link_invalid" };
+          let s = null;
+          try { s = toSession(await call("/auth/v1/verify", { method: "POST", body: { type, token_hash: th } })); } catch { return { error: "link_invalid" }; }
+          if (!s) return { error: "link_invalid" };
+          write(s);
+          return { session: s, recovery: type === "recovery" };
+        }
         const at = p.get("access_token"), rt = p.get("refresh_token");
         if (!at || !rt) return null;
         let user = null;
@@ -745,13 +757,20 @@
     }
     // #48 / Decision 29: the tracking page's "Sign in to collect points" opens the sign-in tab (no email in the URL).
     if (h === "#signin") { mode = "signin"; try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} }
-    if (h && /access_token=|error=/.test(h)) {
-      const r = await auth.adoptLink(h);
-      try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} // tokens never stay in the address bar
-      if (r && r.session && r.recovery) { mode = "newpass"; codeSentTo = ""; message = ""; return refresh(); }
-      if (r && r.session) { mode = "signin"; codeSentTo = ""; message = ""; return refresh(true); }
-      if (r && r.error) message = tr("authLinkInvalid");
-    }
+    if (await takeLink(h)) return;
     refresh();
   })();
+  // The emailed link (#…access_token / #token_hash / #error). Also on "hashchange": when this page is already open in the
+  // tab, opening the link changes only the hash and the page does not reload (#71, owner's test: a member already signed
+  // in landed on the account with no password form).
+  async function takeLink(h) {
+    if (!(h && /access_token=|token_hash=|error=/.test(h))) return false;
+    try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} // tokens never stay in the address bar
+    const r = await auth.adoptLink(h);
+    if (r && r.session && r.recovery) { mode = "newpass"; codeSentTo = ""; message = ""; refresh(); return true; }
+    if (r && r.session) { mode = "signin"; codeSentTo = ""; message = ""; refresh(true); return true; }
+    if (r && r.error) { message = tr("authLinkInvalid"); if (mode === "newpass") mode = "signin"; refresh(); return true; }
+    return false;
+  }
+  root.addEventListener("hashchange", () => { takeLink(root.location.hash); });
 })(typeof window !== "undefined" ? window : globalThis);

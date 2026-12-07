@@ -20,6 +20,9 @@ async function open(path, { lang = "en", width = 390, userOk = true } = {}) {
     const q = r.request(), u = q.url(), m = q.method(); const body = m === "GET" ? null : q.postDataJSON();
     calls.push([m, u.replace("https://fake.supabase.co", ""), body, q.headers().authorization || ""]);
     if (u.includes("/auth/v1/recover")) return r.fulfill({ json: {} });
+    if (u.includes("/auth/v1/verify")) return body && body.token_hash === "goodhash_123"
+      ? r.fulfill({ json: { access_token: "VT", refresh_token: "VR", expires_in: 3600, user: { id: "u1", email: "amal@example.invalid" } } })
+      : r.fulfill({ status: 403, json: { error_code: "otp_expired", msg: "Email link is invalid or has expired" } });
     if (u.includes("/auth/v1/user")) return userOk ? r.fulfill({ json: { id: "u1", email: "amal@example.invalid" } }) : r.fulfill({ status: 401, json: { msg: "invalid JWT" } });
     if (u.includes("/auth/v1/token")) return r.fulfill({ status: 400, json: { error_description: "Invalid login credentials" } });
     return r.fulfill({ json: [] });
@@ -57,6 +60,30 @@ async function open(path, { lang = "en", width = 390, userOk = true } = {}) {
   const put = p.calls.find((c) => c[0] === "PUT");
   ok(put && put[1] === "/auth/v1/user" && put[2].password === "longpassword1" && put[3] === "Bearer AT", "saves the new password with the link's session");
   ok(await p.locator("#authNewPw").count() === 0 && (await p.locator("#authPwSaved").count() === 1 || await p.locator(".member-card").count() === 1), "the card leaves the new-password form after saving");
+  ok(p.errs.length === 0, "no script errors " + p.errs.join(" | "));
+  await p.close(); }
+
+// #70: our own branded email links to our domain with "#token_hash=…&type=recovery"; the page exchanges it at /verify.
+{ const p = await open("member.html#token_hash=goodhash_123&type=recovery");
+  const v = p.calls.find((c) => c[1].startsWith("/auth/v1/verify"));
+  ok(v && v[0] === "POST" && v[2].type === "recovery" && v[2].token_hash === "goodhash_123", "our email link: the hash is exchanged at /auth/v1/verify");
+  ok(/Choose a new password/.test(await p.textContent(".auth-title")), "our email link opens “Choose a new password”");
+  ok(!/token_hash/.test(await p.evaluate(() => location.hash)), "the hash leaves the address bar");
+  await p.fill("#authNewPw", "longpassword1"); await p.fill("#authNewPw2", "longpassword1"); await p.click("#authSubmit"); await p.waitForTimeout(500);
+  const put = p.calls.find((c) => c[0] === "PUT");
+  ok(put && put[3] === "Bearer VT", "saves the new password with the session from the hash");
+  ok(p.errs.length === 0, "no script errors " + p.errs.join(" | "));
+  await p.close(); }
+{ const p = await open("member.html#token_hash=usedhash_456&type=recovery");
+  ok(/expired or was already used/.test(await p.textContent("#authMessage")) && await p.locator("#authNewPw").count() === 0, "a used or expired link: clear message, no new-password form");
+  await p.close(); }
+
+// #71 owner's test: the member page is already open in the tab, so the emailed link only changes the hash (no reload).
+{ const p = await open("member.html");
+  await p.evaluate(() => { location.hash = "#token_hash=goodhash_123&type=recovery"; }); await p.waitForTimeout(600);
+  ok(p.calls.some((c) => c[1].startsWith("/auth/v1/verify")), "link opened on an already-open page: the hash is still exchanged");
+  ok(/Choose a new password/.test(await p.textContent(".auth-title")) && await p.locator("#authNewPw").count() === 1, "link opened on an already-open page: “Choose a new password” appears");
+  ok(!/token_hash/.test(await p.evaluate(() => location.hash)), "the hash leaves the address bar");
   ok(p.errs.length === 0, "no script errors " + p.errs.join(" | "));
   await p.close(); }
 
