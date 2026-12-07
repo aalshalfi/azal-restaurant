@@ -11,6 +11,7 @@ name: Staging migrations
 #   shape      read-only: the setup layer (staff accounts, roles, branch access, branch, settings) for the parity sweep
 #   parity-fix fill the setup fixtures staging lacks vs production (Request #57), then print the shape
 #   kitchen-password  set the one password the owner holds on the staging kitchen account (hash only)
+#   info-password     set the one password the owner holds on the staging Management account info@ (hash only)
 #   auth-audit read-only: today's auth events for the staging kitchen account (no tokens or IPs)
 #   stripe-e2e switch staging to stripe_test and run one real guest order through Stripe's hosted TEST page
 #              (test card 4242…, test keys only), then verify the webhook marked it paid
@@ -23,7 +24,7 @@ on:
       action:
         description: "plan = list only (safe); apply = apply pending migrations; bootstrap = first run on an empty project; seed-options = load the options seed; verify = read-only checks"
         type: choice
-        options: [plan, apply, bootstrap, seed-options, verify, kitchen-account, shape, parity-fix, auth-audit, kitchen-password, stripe-e2e]
+        options: [plan, apply, bootstrap, seed-options, verify, kitchen-account, shape, parity-fix, auth-audit, kitchen-password, info-password, stripe-e2e]
         default: plan
       site_origin:
         description: "stripe-e2e only: a site origin listed in the function's AZAL_SITE_ORIGINS secret"
@@ -54,7 +55,7 @@ jobs:
           fi
           bash tools/staging/assert-not-production.sh "$STAGING_DB_URL"
       - name: Install PostgreSQL client
-        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' || inputs.action == 'stripe-e2e' || inputs.action == 'kitchen-account' || inputs.action == 'shape' || inputs.action == 'parity-fix' || inputs.action == 'auth-audit' || inputs.action == 'kitchen-password' }}
+        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' || inputs.action == 'stripe-e2e' || inputs.action == 'kitchen-account' || inputs.action == 'shape' || inputs.action == 'parity-fix' || inputs.action == 'auth-audit' || inputs.action == 'kitchen-password' || inputs.action == 'info-password' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
@@ -88,6 +89,9 @@ jobs:
       - name: Kitchen account password (staging; hash only)
         if: ${{ inputs.action == 'kitchen-password' }}
         run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/kitchen-password.sql
+      - name: Set the owner's staging Management password (hash only)
+        if: ${{ inputs.action == 'info-password' }}
+        run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/info-password.sql
       - name: Kitchen account auth events (read-only)
         if: ${{ inputs.action == 'auth-audit' }}
         run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/auth-audit.sql
