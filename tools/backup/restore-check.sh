@@ -44,6 +44,8 @@ diffs = []
 for k in ("table_rows", "orders", "points_ledger", "refund_requests", "storage_objects_by_bucket"):
     if k == "table_rows":
         for t in sorted(set(a[k]) | set(b[k])):
+            if t in ("auth.schema_migrations", "storage.migrations"):
+                continue   # platform migration history: the target's own, not restored
             if t in a[k] and a[k].get(t) != b[k].get(t):
                 diffs.append(f"{t}: set {a[k].get(t)} restored {b[k].get(t)}")
     elif a.get(k) != b.get(k):

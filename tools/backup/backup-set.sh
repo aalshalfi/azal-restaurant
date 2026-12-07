@@ -33,7 +33,10 @@ python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$work/counts.json"
 pg_dump "$db" --format=custom --no-owner --no-privileges \
   --schema=public --schema=supabase_migrations --file="$work/app.dump"
 pg_dump "$db" --format=custom --no-owner --no-privileges --data-only \
-  --schema=auth --schema=storage --file="$work/auth.dump"
+  --schema=auth --schema=storage \
+  --exclude-table-data=auth.schema_migrations --exclude-table-data=storage.migrations \
+  --file="$work/auth.dump"
+# (Supabase's own migration-history rows for auth and storage are left out: the target writes its own.)
 pg_restore --list "$work/app.dump" > /dev/null    # both dumps must be readable before they are encrypted
 pg_restore --list "$work/auth.dump" > /dev/null
 end="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
