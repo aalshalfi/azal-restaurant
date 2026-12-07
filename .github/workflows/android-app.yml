@@ -1,0 +1,39 @@
+name: Kitchen tablet app (staging test build)
+
+# PRINT-APP-1 step S2. Builds the Android kitchen app that opens the STAGING kitchen page. The APK is kept as a
+# run artifact only: nothing is published to a store or a public release. No secrets are used.
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android-app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Build the test APK (staging)
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+      - name: Guard: the app points at staging only
+        run: |
+          set -e
+          grep -q 'staging.azalrestaurant.com' android/app/build.gradle.kts
+          if grep -rn 'nrnkhnmlgkjytyryinlj' android/; then echo "::error::production project ref found in the app"; exit 1; fi
+          ls -la android/app/build/outputs/apk/debug/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azal-kitchen-staging-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

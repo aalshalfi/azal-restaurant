@@ -28,7 +28,7 @@ async function open({ board, width = 390, lang = "en", app = false, reprintError
   const calls = [];
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
   await page.addInitScript((l) => localStorage.setItem("azal-language", l), lang);
-  if (app) await page.addInitScript(() => { window.AzalPrintBridge = { version: 0 }; });
+  if (app) await page.addInitScript((cfg) => { window.__opened = 0; window.AzalPrintBridge = { status: () => JSON.stringify(cfg), openPrinterSettings: () => { window.__opened++; } }; }, app === true ? { configured: true, printer: "ready" } : app);
   await page.route("https://fake.supabase.co/**", async (r) => {
     const u = decodeURIComponent(r.request().url());
     if (u.includes("azal_print_board")) { calls.push(["board", r.request().postDataJSON()]); return board ? r.fulfill({ json: board }) : r.fulfill({ status: 404, json: {} }); }
@@ -100,6 +100,14 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
   await page.click("#staffReprintGo");
   await page.waitForFunction(() => !document.getElementById("staffReprintSheet"));
   ok(calls.filter((c) => c[0] === "reprint").length === 1 && calls.find((c) => c[0] === "reprint")[1].p_order === "a3", "Reprint asks the server once, for that order");
+  await page.close(); }
+
+// 3b. The app before setup: the chip invites setup even with no ticket yet, and opens the app's printer screen.
+{ const { page } = await open({ board: { stations: [], jobs: [] }, app: { configured: false, printer: "unknown" } });
+  ok(/Printer: set up/.test(await page.locator("#staffPrinter").textContent()) && await page.locator("#staffPrinter").evaluate((n) => n.tagName) === "BUTTON", "app, not set up: a Printer: set up button");
+  await page.click("#staffPrinter");
+  ok(await page.evaluate(() => window.__opened) === 1, "...which opens the app's printer setup");
+  ok(await page.locator(".staff-print").count() === 0, "...and no print lines before the first station registers");
   await page.close(); }
 
 // 4. Printer offline (frame 4) and out of paper (frame 5).
