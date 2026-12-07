@@ -2428,8 +2428,8 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
 
 /* Kitchen tablet app, landscape (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-tablet-app.png):
    no big title, tabs + service line + printer on one row, the three columns side by side. The app owns sound and
-   screen-awake, so those two chips are hidden there. Phone and computer browsers are unchanged. */
-@media (min-width:900px){
+   screen-awake, so those two chips are hidden there. Phone and computer browsers are unchanged. 700px: the tablet is about 850 CSS px wide in landscape. */
+@media (min-width:700px){
  .is-kitchen-app .page-staff .site-header{min-height:0;height:50px;padding-block:0}
  .is-kitchen-app .page-staff .site-header .brand-logo{height:34px!important;width:auto}
  .is-kitchen-app #staffRoot.staff{max-width:none;margin:0;padding:8px 14px 14px}
@@ -2453,3 +2453,10 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
  .is-kitchen-app .staff-col[data-col="waiting"]:not(:has(.staff-order)):not(:has(.staff-upcoming)){display:block}
  .is-kitchen-app .staff-order{padding:12px 14px}
 }
+/* Kitchen tablet app: the sign-in page is the staff sign-in form only (no site menu, cart, Majlis banner, join tab or footer). */
+.is-kitchen-app .page-member .nav,.is-kitchen-app .page-member .header-quick,.is-kitchen-app .page-member .cart-open,
+.is-kitchen-app .page-member .menu-toggle,.is-kitchen-app .page-member .member-banner,.is-kitchen-app .page-member .auth-tabs,
+.is-kitchen-app .page-member .footer,.is-kitchen-app .page-member .cart-drawer,.is-kitchen-app .page-member .cart-backdrop{display:none!important}
+.is-kitchen-app .page-member .site-header{pointer-events:none}
+.is-kitchen-app .page-member .member-preview{padding-top:24px;display:flex;justify-content:center}
+.is-kitchen-app .page-member .member-card{width:min(520px,100%)}

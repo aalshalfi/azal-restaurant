@@ -3,6 +3,8 @@
    the same place the official client keeps them; nothing else about the visitor is stored. */
 (function (root) {
   "use strict";
+  // Inside the kitchen tablet app the sign-in page shows the sign-in form only (owner, 2026-12-07: kitchen only).
+  try { if (root && root.AzalPrintBridge && root.document) root.document.documentElement.classList.add("is-kitchen-app"); } catch (_) { /* not a browser */ }
   const KEY = "azal-auth-v1";
 
   function createAuth(opts) {
