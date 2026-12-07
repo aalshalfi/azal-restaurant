@@ -66,6 +66,23 @@ test("expired access token is refreshed once; failed refresh signs out", async (
   assert.equal(st2.getItem(KEY), null);
 });
 
+test("stays signed in: a network failure, a 5xx or a 429 on refresh keeps the session; concurrent callers share one refresh", async () => {
+  for (const fail of [async () => { throw new Error("offline"); }, async () => json(503, { message: "upstream" }), async () => json(429, { message: "rate limit" })]) {
+    const st = mem(); const saved = JSON.stringify({ access_token: "OLD", refresh_token: "R1", expires_at: 5, user: { id: "u-1" } }); st.setItem(KEY, saved);
+    const a = createAuth({ config: CFG, fetch: server([[/grant_type=refresh_token/, fail]]).fetch, storage: st, now: () => 1e12 });
+    await assert.rejects(a.session(), { code: "network" });
+    assert.equal(st.getItem(KEY), saved, "the stored session survives a transient failure");
+    assert.deepEqual(await a.state(), { status: "signed_out" }, "state() does not throw while offline");
+    assert.equal(st.getItem(KEY), saved);
+  }
+  const st = mem(); st.setItem(KEY, JSON.stringify({ access_token: "OLD", refresh_token: "R1", expires_at: 5, user: { id: "u-1" } }));
+  const s = server([[/grant_type=refresh_token/, () => json(200, tok({ access_token: "NEW" }))]]);
+  const a = createAuth({ config: CFG, fetch: s.fetch, storage: st, now: () => 1e12 });
+  const [x, y, z] = await Promise.all([a.session(), a.session(), a.session()]);
+  assert.equal(x.access_token, "NEW"); assert.equal(y.access_token, "NEW"); assert.equal(z.access_token, "NEW");
+  assert.equal(s.calls.filter((c) => /refresh_token/.test(c.url)).length, 1, "one refresh for three callers");
+});
+
 test("sign up with email confirmation on: no session, confirm=true", async () => {
   const st = mem();
   const a = createAuth({ config: CFG, fetch: server([[/signup/, () => json(200, { id: "u-2", email: "b@example.invalid" })]]).fetch, storage: st });

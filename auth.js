@@ -50,16 +50,29 @@
       return data;
     }
 
+    // Staying signed in (owner, 2026-12-07: the kitchen tablet must not ask for the password every time).
+    // Only the server saying the refresh token is no good signs out. A network failure, a server error or a
+    // rate limit (Wi-Fi not back yet after the tablet wakes) keeps the stored session and throws, so the next
+    // try refreshes it. Concurrent callers share one refresh, so one rotation is never raced by another.
+    let refreshing = null;
     async function session() {
       if (!enabled) return null;
       const s = read();
       if (!s) return null;
       if (s.expires_at > now()) return s;
-      try {
-        const fresh = toSession(await call("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh_token } }));
-        write(fresh);
-        return fresh;
-      } catch { write(null); return null; }
+      if (refreshing) return refreshing;
+      refreshing = (async () => {
+        try {
+          const fresh = toSession(await call("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: s.refresh_token } }));
+          write(fresh);
+          return fresh;
+        } catch (e) {
+          const transient = e && (e.code === "network" || e.code === "rate_limited" || Number(e.status) >= 500);
+          if (transient) throw Object.assign(new Error("network"), { code: "network" });
+          write(null); return null;
+        }
+      })();
+      try { return await refreshing; } finally { refreshing = null; }
     }
 
     return {
@@ -176,7 +189,8 @@
       session,
       async state() {
         if (!enabled) return { status: "inert" };
-        const s = await session();
+        let s = null;
+        try { s = await session(); } catch { /* offline: shown signed out for now, the stored session is kept */ }
         if (!s) return { status: "signed_out" };
         const uid = s.user && s.user.id;
         const q = (p) => call(p, { token: s.access_token });
