@@ -30,7 +30,12 @@ begin
   v := public.place_order(v_branch, v_items, null, 'No onions please. Extra napkins and spoons for four.',
          'print-test-' || pg_catalog.md5(pg_catalog.clock_timestamp()::text), 'Print Test', 'print-test@example.invalid', 0, '(343) 999-0101');
   v_id := (v->>'order_id')::uuid;
-  update public.orders set payment_status = 'paid', paid_at = pg_catalog.now() where id = v_id;
+  -- Same steps as the test-payment path (0022): a test payment event, then the paid status.
+  insert into public.payment_events (order_id, provider, provider_event_id, event_type, amount_cents)
+  values (v_id, 'azal-test', 'test_' || pg_catalog.gen_random_uuid(), 'payment_succeeded', (select total_cents from public.orders where id = v_id));
+  update public.orders set payment_status = 'paid', updated_at = pg_catalog.now() where id = v_id;
+  insert into public.order_events (order_id, actor_user_id, event_type, from_status, to_status, details)
+  values (v_id, null, 'paid', 'unpaid', 'paid', pg_catalog.jsonb_build_object('provider', 'azal-test', 'note', 'print test'));
   raise notice 'test order placed and paid (test): code=% dishes=% branch=%',
     (select order_code from public.orders where id = v_id), v_n, v_branch;
 end $t$;
