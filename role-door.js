@@ -41,7 +41,7 @@
     box.setAttribute("aria-label", L("kicker"));
     const go = (href, text, cls) => { const a = el("a", cls, text); a.href = href; return a; };
     const acts = el("div", "role-door-actions");
-    if (role === "admin") acts.append(go("admin.html", L("adminGo"), "button button-gold"), go("staff.html", L("kitchen"), "text-link"));
+    if (role === "admin") acts.append(go("admin.html", L("adminGo"), "button button-gold")); // #44: no Admin-to-Kitchen link
     else if (role === "manager") acts.append(go("admin.html", L("managerGo"), "button button-gold"));
     else acts.append(go("staff.html", L("staffGo"), "button button-gold"));
     box.replaceChildren(el("div", "section-kicker", L("kicker")), el("p", "role-door-text", L(role === "admin" ? "admin" : role === "manager" ? "manager" : "staff")), acts);

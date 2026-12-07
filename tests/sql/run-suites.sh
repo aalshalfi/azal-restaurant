@@ -87,7 +87,8 @@ suite prod-reservation-emails tests/sql/reservation-emails-behaviour.sql  0002 0
 suite full-reservation-emails tests/sql/reservation-emails-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 tests/sql/reservation-emails-seed.sql 0037
 # 0038: the Management "Bookings" screen (host list, close a day, manager may seat).
 suite prod-reservation-host tests/sql/reservation-host-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0036 0021 0022 0023 0005 0037 0038 0038
-suite full-reservation-host tests/sql/reservation-host-behaviour.sql  full
+# The 0038 suite pins 0038 as built (Admin and manager could host). 0044 moves hosting to the kitchen, so it runs on the chain up to 0043.
+suite full-reservation-host tests/sql/reservation-host-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043
 suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0032
 suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
 suite full-track-options  tests/sql/track-options-behaviour.sql  full 0039
@@ -96,6 +97,9 @@ suite full-photo-fail    tests/sql/photo-failures-behaviour.sql  full 0041
 suite full-guest-points  tests/sql/track-guest-points-behaviour.sql  full 0042
 # 0043: the kitchen header learns who paused (as a role) and when (Request #41, Decision 18).
 suite full-pause-info    tests/sql/pause-info-behaviour.sql   full 0043
+# 0044: bookings move into the Kitchen; Management keeps a report (Request #44, Decision 17).
+suite full-kitchen-bookings tests/sql/kitchen-bookings-behaviour.sql  full 0044
+# 0045: Management can set a team member password; the owner changes their own (owner, 2026-12-07).
 suite full-team-password tests/sql/team-password-behaviour.sql full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
@@ -256,6 +260,18 @@ elif grep -q 'FAIL  anon can log a failure for a real dish' "$log"; then
   echo "PASS  without 0041, logging a failed menu photo is refused (no such function)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the photo-failure suite failed without 0041, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0044 the kitchen-bookings suite must FAIL (Admin can still host and phones are open)"
+db=azal_suite_pin44
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/kitchen-bookings-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the kitchen-bookings suite passed WITHOUT 0044, so it does not pin the change"; fails=$((fails+1))
+elif grep -q 'FAIL  Admin (with branch access) cannot read the kitchen list' "$log" && grep -q 'FAIL  a line has the last four digits' "$log"; then
+  echo "PASS  without 0044, an Admin token still reads the kitchen bookings and phones are open in the list"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the kitchen-bookings suite failed without 0044, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 
