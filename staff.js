@@ -4,6 +4,8 @@
    the guarded function. Inert while window.AZAL_SUPABASE is null. */
 (function (root) {
   "use strict";
+  // Inside the kitchen tablet app: the compact landscape layout (owner-approved docs/design-concepts/2026-12-07-kitchen-tablet-app.png).
+  try { if (root && root.AzalPrintBridge && root.document) root.document.documentElement.classList.add("is-kitchen-app"); } catch (_) { /* not a browser */ }
 
   const NEXT = { placed: "accept", accepted: "ready", preparing: "ready", ready: "hand_over" };
   const code = (order) => { const value = String(order && order.order_code != null ? order.order_code : ""); return /^\d{6}$/.test(value) ? value : ""; };

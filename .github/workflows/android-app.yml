@@ -64,3 +64,9 @@ jobs:
             --title "AZAL Kitchen tablet app — STAGING test build ${GITHUB_RUN_NUMBER}" \
             --notes "Staging test build for the restaurant's own kitchen tablet. Talks to the STAGING system only (test data, no real orders). Not for customers."
           echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/azal-kitchen-staging.apk" >> "$GITHUB_STEP_SUMMARY"
+          # One fixed link that always holds the newest build (owner, 2026-12-07: "ارسل رابط نهائي").
+          gh release view kitchen-staging --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create kitchen-staging --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "AZAL kitchen app (staging) - latest" \
+              --notes "Always the newest staging test build for the restaurant's own kitchen tablet. Staging only, no real orders."
+          gh release upload kitchen-staging azal-kitchen-staging.apk --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Fixed link: https://github.com/$GITHUB_REPOSITORY/releases/download/kitchen-staging/azal-kitchen-staging.apk" >> "$GITHUB_STEP_SUMMARY"

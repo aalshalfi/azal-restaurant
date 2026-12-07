@@ -2425,3 +2425,31 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
   .staff-sheet.staff-reprint-sheet{position:fixed;inset:0 0 0 auto;top:0;width:380px;max-width:100%;max-height:none;border-radius:0;border:0;padding:24px 22px;box-shadow:-10px 0 40px rgba(0,0,0,.2)}
   [dir=rtl] .staff-sheet.staff-reprint-sheet{inset:0 auto 0 0}
 }
+
+/* Kitchen tablet app, landscape (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-tablet-app.png):
+   no big title, tabs + service line + printer on one row, the three columns side by side. The app owns sound and
+   screen-awake, so those two chips are hidden there. Phone and computer browsers are unchanged. */
+@media (min-width:900px){
+ .is-kitchen-app .page-staff .site-header{min-height:0;height:50px;padding-block:0}
+ .is-kitchen-app .page-staff .site-header .brand-logo{height:34px!important;width:auto}
+ .is-kitchen-app #staffRoot.staff{max-width:none;margin:0;padding:8px 14px 14px}
+ .is-kitchen-app #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;align-items:center}
+ .is-kitchen-app #staffRoot .staff-shell-nav{position:static;grid-column:1;grid-row:1;display:flex;gap:4px;min-height:0;min-width:0;margin:0;padding:3px;border:0;border-radius:10px;background:#efe6da}
+ .is-kitchen-app #staffRoot .staff-shell-nav a{min-height:34px;padding:4px 16px;border:0;border-radius:8px;font-size:14px}
+ .is-kitchen-app #staffRoot .staff-shell-nav a[aria-current=page]{background:#fff;color:var(--clay)}
+ .is-kitchen-app #staffRoot .staff-shell-head{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px;margin:0}
+ .is-kitchen-app #staffRoot .staff-shell-content{grid-column:1 / -1;grid-row:2;margin:0;width:100%;padding:0}
+ .is-kitchen-app .staff-topline{display:flex;flex:1;min-width:0;align-items:center;gap:10px;margin:0}
+ .is-kitchen-app .staff-title{display:none}
+ .is-kitchen-app .staff-service{flex:1;min-height:0;margin:0;padding:4px 6px 4px 14px}
+ .is-kitchen-app .staff-service .staff-pill{min-height:36px;padding:0 16px}
+ .is-kitchen-app .staff-chips{flex:none;flex-wrap:nowrap;margin:0}
+ .is-kitchen-app #staffSound,.is-kitchen-app #staffWake,.is-kitchen-app .staff-sound-hint{display:none}
+ .is-kitchen-app .staff-seg{display:none}
+ .is-kitchen-app .staff-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+ .is-kitchen-app .staff-col,.is-kitchen-app .staff-col:not(.is-current){display:block;min-height:420px;padding:8px;border-radius:12px;background:#efe6da}
+ .is-kitchen-app .staff-col>h2{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;font-size:14px}
+ .is-kitchen-app .staff-col>h2 em{display:none}
+ .is-kitchen-app .staff-col[data-col="waiting"]:not(:has(.staff-order)):not(:has(.staff-upcoming)){display:block}
+ .is-kitchen-app .staff-order{padding:12px 14px}
+}
