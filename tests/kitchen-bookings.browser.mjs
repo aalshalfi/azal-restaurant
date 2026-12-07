@@ -16,8 +16,9 @@ function fresh() { return [
   { id: "k4", code: "DDDD2345", name: "Yusuf R.", phone: "+16135550144", party: 2, starts_at: at(20, 0), status: "confirmed", created_at: at(9, 0, 6), events: [] },
   { id: "k5", code: "EEEE2345", name: "Lina", phone: "+16135550155", party: 3, starts_at: at(19, 0, 8), status: "confirmed", created_at: at(9, 0, 6), events: [] } ]; }
 
-async function open({ lang = "en", width = 390, live = true, hash = "#bookings", denied = false } = {}) {
-  const page = await b.newPage({ viewport: { width, height: 900 } }); const errs = []; page.on("pageerror", (e) => errs.push(e.message));
+async function open({ lang = "en", width = 390, live = true, hash = "#bookings", denied = false, app = false, height = 900 } = {}) {
+  const page = await b.newPage({ viewport: { width, height } });
+  if (app) await page.addInitScript(() => { window.AzalPrintBridge = { status: () => JSON.stringify({ configured: true, printer: "ready" }), openPrinterSettings() {} }; }); const errs = []; page.on("pageerror", (e) => errs.push(e.message));
   const db = fresh(); const calls = [];
   await page.clock.setFixedTime(new Date(NOW));
   await page.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
@@ -101,6 +102,23 @@ const card = (p, name) => p.locator(".kb-card", { hasText: name });
 
 { const { page } = await open({ denied: true });
   ok(/cannot run bookings/.test(await page.textContent(".kb")), "a non-kitchen account gets a plain message, not a broken list"); await page.close(); }
+
+// Kitchen tablet app (concept 2026-12-07-kitchen-pro, panel 3): a "Now" line in tonight's list and, with nothing
+// selected, what to prepare for: guests still to come (confirmed, not past the 15-minute no-show line), next, largest.
+{ const { page, errs } = await open({ app: true, width: 853, height: 480 });
+  const order = await page.evaluate(() => [...document.querySelectorAll(".kb-list .kb-now, .kb-list .kb-card .kb-n")].map((e) => e.classList.contains("kb-now") ? "NOW" : e.textContent).join("|"));
+  ok(order === "Sara M.|Omar K.|NOW|Hana A.|Yusuf R.", "app: the Now line sits between the past and the coming bookings (" + order + ")");
+  ok(/Now 7:27/.test(await page.textContent(".kb-now")), "app: the Now line shows the time");
+  const prep = (await page.innerText(".kb-prep")).replace(/\s+/g, " ");
+  ok(/Guests still to come 10 /.test(prep) && /Next booking 7:30 · 6 guests/.test(prep) && /Largest table 7:30 · 6 guests/.test(prep), "app: prep panel counts 10 guests to come, next and largest 7:30 · 6 (" + prep + ")");
+  const g = await page.evaluate(() => { const a = document.querySelector(".kb-list").getBoundingClientRect(), d = document.querySelector(".kb-prep").getBoundingClientRect(); return d.left >= a.right && d.width > 150; });
+  ok(g && !(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "app @853: prep panel on the right, no sideways scroll");
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + "/kitchen-bookings-app.png" });
+  await card(page, "Hana A.").click();
+  ok(/7:30 · Hana A\./.test(await page.textContent(".kb-detail")), "app: tapping a booking still opens its detail");
+  ok(errs.length === 0, "app: no script errors"); await page.close(); }
+{ const { page } = await open({ width: 853 });
+  ok(await page.locator(".kb-now").count() === 0 && await page.locator(".kb-prep").count() === 0, "outside the app: no Now line and no prep panel (unchanged)"); await page.close(); }
 
 for (const lang of ["en", "fr", "ar"]) for (const width of [320, 390]) {
   const { page, errs } = await open({ lang, width });

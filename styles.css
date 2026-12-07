@@ -2523,6 +2523,18 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
  .is-kitchen-app .staff-tops{margin:0;padding:0;list-style:none}
  .is-kitchen-app .staff-tops li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f0e6da;font-size:14px}
  .is-kitchen-app .staff-tops b{font-variant-numeric:tabular-nums}
+ .is-kitchen-app .kb-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+ .is-kitchen-app .kb-detail{display:block;align-self:start;position:sticky;top:12px;padding:14px 16px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+ .is-kitchen-app .kb-detail h3{margin:0;font-size:20px}
+ .is-kitchen-app .kb-prep h3{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#7a6455;font-family:inherit}
+ .is-kitchen-app .kb-prep-l{margin:10px 0 2px;font-size:13px;color:#7a6455}
+ .is-kitchen-app .kb-prep-big{margin:0;font-size:34px;font-weight:700;line-height:1.1;color:#42220E}
+ .is-kitchen-app .kb-prep-v{margin:0;font-size:17px;font-weight:700;color:#42220E}
+ .is-kitchen-app .kb-card{margin:0 0 8px;padding:10px 14px;border-top:0;border-bottom:0;border-inline-end:0;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+ .is-kitchen-app .kb-card .kb-t{font:700 20px/1 ui-monospace,"DejaVu Sans Mono",monospace}
+ .is-kitchen-app .kb-card.is-done{opacity:.6}
+ .is-kitchen-app .kb-now{display:flex;align-items:center;gap:8px;margin:4px 0 8px;color:#b3261e;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+ .is-kitchen-app .kb-now::after{content:"";flex:1;height:2px;background:#b3261e}
  .is-kitchen-app .staff-newalert{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(66,34,14,.9)}
  .is-kitchen-app .staff-newalert-card{width:min(470px,90vw);padding:24px 26px;border-top:10px solid #CD8E2D;border-radius:20px;background:#fff;text-align:center}
  .is-kitchen-app .staff-newalert-k{margin:0;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#CD8E2D}
