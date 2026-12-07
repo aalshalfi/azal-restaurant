@@ -70,7 +70,10 @@ class KitchenService : Service() {
         if (!AppState.hasToken()) return
         var station = prefs.stationId
         if (station == null) { station = api.register(prefs.branch, prefs.stationName); prefs.stationId = station }
-        if (System.currentTimeMillis() - lastPrinterCheck > 60_000) checkPrinter()
+        // The TSP100LAN takes one connection at a time (9100 Multi Session: DISABLE) and Uber prints to it too, so a
+        // network printer is only probed every 5 minutes; printing itself also reports its status.
+        val every = if ((prefs.printerAddress ?: "").startsWith("tcp:")) 300_000 else 60_000
+        if (System.currentTimeMillis() - lastPrinterCheck > every) checkPrinter()
         val hb = try { api.heartbeat(station, AppState.printerStatus, prefs.printerName) }
         catch (e: Api.ApiError) { if (e.code == "not_allowed") prefs.stationId = null; throw e }
         AppState.newOrders = hb.optInt("new_orders", 0)
