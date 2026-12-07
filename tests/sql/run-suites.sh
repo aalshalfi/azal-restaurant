@@ -96,6 +96,7 @@ suite full-photo-fail    tests/sql/photo-failures-behaviour.sql  full 0041
 suite full-guest-points  tests/sql/track-guest-points-behaviour.sql  full 0042
 # 0043: the kitchen header learns who paused (as a role) and when (Request #41, Decision 18).
 suite full-pause-info    tests/sql/pause-info-behaviour.sql   full 0043
+suite full-team-password tests/sql/team-password-behaviour.sql full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
