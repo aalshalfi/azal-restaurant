@@ -1,11 +1,8 @@
 package com.azal.kitchen
 
 import android.app.Activity
-import android.app.PendingIntent
 import android.content.Intent
-import android.content.pm.PackageInstaller
 import android.net.Uri
-import android.provider.Settings
 import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
@@ -13,7 +10,7 @@ import java.net.URL
 /**
  * Self-update (owner, 2026-12-07: "ما ينفع يكون في تحديث تلقائي"). Each hour the app looks at the repository's
  * public test releases (kitchen-staging-<run>); when one is newer than this build it downloads the APK and hands it
- * to Android's installer, which asks for one tap ("Update"). Android allows no silent install outside an app store.
+ * offers it with one tap ("Update"), which opens the fixed download link. Android allows no silent install outside an app store.
  */
 object Updater {
     private const val RELEASES = "https://api.github.com/repos/aalshalfi/azal-restaurant/releases?per_page=20"
@@ -21,6 +18,8 @@ object Updater {
     private const val ASSET = "azal-kitchen-staging.apk"
     const val ACTION_STATUS = "com.azal.kitchen.UPDATE_STATUS"
     @Volatile private var busy = false
+    @Volatile private var offered = 0
+    private const val FIXED = "https://github.com/aalshalfi/azal-restaurant/releases/download/kitchen-staging/azal-kitchen-staging.apk"
 
     /** Off the main thread. */
     fun check(a: Activity) {
@@ -49,30 +48,22 @@ object Updater {
             }
         }
         if (best <= BuildConfig.VERSION_CODE || url == null) return
-        // First time only: Android asks the owner to let this app install its own updates.
-        if (!a.packageManager.canRequestPackageInstalls()) {
-            a.runOnUiThread { try { a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName))) } catch (_: Exception) {} }
-            return
-        }
-        val installer = a.packageManager.packageInstaller
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-        val id = installer.createSession(params)
-        installer.openSession(id).use { s ->
-            val d = URL(url).openConnection() as HttpURLConnection
-            d.instanceFollowRedirects = true; d.connectTimeout = 15000; d.readTimeout = 60000
-            if (d.responseCode != 200) { s.abandon(); return }
-            s.openWrite("azal.apk", 0, -1).use { out -> d.inputStream.use { it.copyTo(out) }; s.fsync(out) }
-            val pi = PendingIntent.getActivity(a, 7, Intent(a, MainActivity::class.java).setAction(ACTION_STATUS),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
-            s.commit(pi.intentSender)
+        if (best == offered) return
+        offered = best
+        // One tap: open the fixed download link in the browser, which already may install apps on this tablet.
+        // (Installing from inside the app needed REQUEST_INSTALL_PACKAGES, and the tablet refused every build that
+        // asked for it: "App not installed", owner 2026-12-07 08:35. Build 9 without it installed.)
+        a.runOnUiThread {
+            if (a.isFinishing) return@runOnUiThread
+            android.app.AlertDialog.Builder(a)
+                .setTitle("New version of the kitchen app")
+                .setMessage("Version $best is ready. Tap Update, then open the download and tap Install. Your printer settings stay.")
+                .setPositiveButton("Update") { _, _ -> try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(FIXED))) } catch (_: Exception) {} }
+                .setNegativeButton("Later", null)
+                .show()
         }
     }
 
-    /** The installer reports back here; when it needs the owner's tap, show its screen. */
-    fun onStatus(a: Activity, i: Intent) {
-        if (i.getIntExtra(PackageInstaller.EXTRA_STATUS, -99) == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-            @Suppress("DEPRECATION") val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
-            a.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }
-    }
+    /** Kept for intents from older builds; nothing to do now. */
+    fun onStatus(a: Activity, i: Intent) {}
 }
