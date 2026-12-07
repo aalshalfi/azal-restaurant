@@ -808,13 +808,20 @@
     }
     // #48 / Decision 29: the tracking page's "Sign in to collect points" opens the sign-in tab (no email in the URL).
     if (h === "#signin") { mode = "signin"; try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} }
-    if (h && /access_token=|token_hash=|error=/.test(h)) {
-      const r = await auth.adoptLink(h);
-      try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} // tokens never stay in the address bar
-      if (r && r.session && r.recovery) { mode = "newpass"; codeSentTo = ""; message = ""; return refresh(); }
-      if (r && r.session) { mode = "signin"; codeSentTo = ""; message = ""; return refresh(true); }
-      if (r && r.error) message = tr("authLinkInvalid");
-    }
+    if (await takeLink(h)) return;
     refresh();
   })();
+  // The emailed link (#…access_token / #token_hash / #error). Also on "hashchange": when this page is already open in the
+  // tab, opening the link changes only the hash and the page does not reload (#71, owner's test: a member already signed
+  // in landed on the account with no password form).
+  async function takeLink(h) {
+    if (!(h && /access_token=|token_hash=|error=/.test(h))) return false;
+    try { root.history.replaceState(null, "", root.location.pathname + root.location.search); } catch {} // tokens never stay in the address bar
+    const r = await auth.adoptLink(h);
+    if (r && r.session && r.recovery) { mode = "newpass"; codeSentTo = ""; message = ""; refresh(); return true; }
+    if (r && r.session) { mode = "signin"; codeSentTo = ""; message = ""; refresh(true); return true; }
+    if (r && r.error) { message = tr("authLinkInvalid"); if (mode === "newpass") mode = "signin"; refresh(); return true; }
+    return false;
+  }
+  root.addEventListener("hashchange", () => { takeLink(root.location.hash); });
 })(typeof window !== "undefined" ? window : globalThis);

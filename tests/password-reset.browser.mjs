@@ -78,6 +78,15 @@ async function open(path, { lang = "en", width = 390, userOk = true } = {}) {
   ok(/expired or was already used/.test(await p.textContent("#authMessage")) && await p.locator("#authNewPw").count() === 0, "a used or expired link: clear message, no new-password form");
   await p.close(); }
 
+// #71 owner's test: the member page is already open in the tab, so the emailed link only changes the hash (no reload).
+{ const p = await open("member.html");
+  await p.evaluate(() => { location.hash = "#token_hash=goodhash_123&type=recovery"; }); await p.waitForTimeout(600);
+  ok(p.calls.some((c) => c[1].startsWith("/auth/v1/verify")), "link opened on an already-open page: the hash is still exchanged");
+  ok(/Choose a new password/.test(await p.textContent(".auth-title")) && await p.locator("#authNewPw").count() === 1, "link opened on an already-open page: “Choose a new password” appears");
+  ok(!/token_hash/.test(await p.evaluate(() => location.hash)), "the hash leaves the address bar");
+  ok(p.errs.length === 0, "no script errors " + p.errs.join(" | "));
+  await p.close(); }
+
 for (const lang of ["en", "ar"]) {
   const p = await open("member.html#access_token=AT&refresh_token=RT&expires_in=3600&type=recovery", { lang, width: 320 });
   ok(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, `${lang} new password @320: no sideways scroll`);
