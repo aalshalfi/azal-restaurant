@@ -918,7 +918,7 @@ values ('a7a10000-0000-4000-8000-000000000136', (select id from public.menu_cate
   'Knafeh', 'Knafeh', 'كنافة',
   'Crispy spun pastry soaked in fragrant sugar syrup and layered with rich, gooey cheese.', 'Pâte filée croustillante imbibée d’un sirop parfumé, en couches avec un fromage riche et fondant.', 'عجينة شعيرية مقرمشة منقوعة في قطر معطّر وطبقات من جبن غني ذائب.',
   '', '', '',
-  '', '', '', '', '', '', 'assets/dishes/knafeh.jpg', true)
+  '', '', '', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -1006,7 +1006,7 @@ values ('a7a10000-0000-4000-8000-000000000140', (select id from public.menu_cate
   'Ayran Yogurt Drink', 'Ayran (boisson au yaourt)', 'عيران (شراب زبادي)',
   'A traditional, refreshing yogurt drink served chilled.', 'Une boisson au yaourt traditionnelle et rafraîchissante, servie bien fraîche.', 'شراب زبادي تقليدي منعش يُقدَّم بارداً.',
   '', '', '',
-  '', '', '', '', '', '', 'assets/dishes/ayran-yogurt-drink.jpg', true)
+  '', '', '', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -1028,7 +1028,7 @@ values ('a7a10000-0000-4000-8000-000000000141', (select id from public.menu_cate
   'Soft Drinks', 'Boissons gazeuses', 'مشروبات غازية',
   'Choose from our selection of chilled soft drinks.', 'Choisissez parmi notre sélection de boissons gazeuses bien fraîches.', 'اختر من تشكيلتنا من المشروبات الغازية المبرّدة.',
   '', '', '',
-  '', '', '', '', '', '', 'assets/dishes/soft-drinks.jpg', true)
+  '', '', '', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,
@@ -1050,7 +1050,7 @@ values ('a7a10000-0000-4000-8000-000000000008', (select id from public.menu_cate
   'Adeni Chai', 'Thé adéni', 'شاي عدني',
   'Traditional Adeni tea brewed with black tea, milk, and aromatic Yemeni spices. Contains milk.', 'Thé adéni traditionnel infusé de thé noir, de lait et d’épices yéménites aromatiques. Contient du lait.', 'شاي عدني تقليدي يُطبخ من الشاي الأسود والحليب والبهارات اليمنية العطرية. يحتوي على الحليب.',
   'AH-deh-nee chai', 'A-dé-ni tchaï', '',
-  'Aden’s tea: strong black tea with milk and warm spices, the way the port city starts and ends a meal.', 'Le thé d’Aden : un thé noir corsé au lait et aux épices douces, comme on commence et finit un repas dans la ville portuaire.', 'شاي عدن: شاي أسود ثقيل بالحليب والبهارات الدافئة، يُشرب في عدن قبل الأكل وبعده.', '', '', '', 'assets/dishes/adeni-chai.jpg', true)
+  'Aden’s tea: strong black tea with milk and warm spices, the way the port city starts and ends a meal.', 'Le thé d’Aden : un thé noir corsé au lait et aux épices douces, comme on commence et finit un repas dans la ville portuaire.', 'شاي عدن: شاي أسود ثقيل بالحليب والبهارات الدافئة، يُشرب في عدن قبل الأكل وبعده.', '', '', '', '', true)
 on conflict (slug) do update set category_id = excluded.category_id,
   name_en = excluded.name_en, name_fr = excluded.name_fr, name_ar = excluded.name_ar,
   description_en = excluded.description_en, description_fr = excluded.description_fr,

@@ -310,7 +310,7 @@
       `<p class="mj-use">${esc(tr("mjUsePoints"))} <button type="button" class="mj-more" id="mjPtsToggle" aria-expanded="false" aria-controls="mjLedger" hidden>${esc(tr("mjDetails"))}</button></p>` +
       `<p class="mcard-next" id="authCardNext"${nextText(st) ? "" : " hidden"}>${esc(nextText(st))}</p>` +
       `<div class="mj-ledger" id="mjLedger" hidden></div>` +
-      (isFounder(st) ? `<p class="auth-founder-note mj-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "") + `</section>`;
+      (showFounderNote(st) ? `<p class="auth-founder-note mj-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "") + `</section>`;
   }
   // Behind the profile icon: the membership card, compact (number, since, barcode for the counter).
   function panelCard(st) {
@@ -340,6 +340,11 @@
       `<p class="auth-note">${esc(tr("offersNote"))}</p></div>`;
   }
   const isFounder = (st) => Number.isSafeInteger(st && st.memberNumber) && st.memberNumber >= 10001 && st.memberNumber <= 10100;
+  // Owner decision 2026-12-06: the founders' +30% points promise (authFounderNote) stays hidden until its points
+  // system is built (plan phase 2). The EN/FR/AR wording stays in script.js; flip this to true only when the bonus
+  // is really credited. The "Founding member" mark itself promises nothing and still shows.
+  const FOUNDER_BONUS_SHOWN = false;
+  const showFounderNote = (st) => FOUNDER_BONUS_SHOWN && isFounder(st);
 
   // V-1: the next reward, from checkout's own redeemView rule applied to THIS balance (st.points, the one source).
   // Stored as numbers, formatted at paint time, so a language switch re-words it.
@@ -479,7 +484,7 @@
         (pending || st.membership !== "active" ? `<div class="member-stats"><div class="member-stat"><span>${tr("memberStatusLabel")}</span><strong>${pending ? tr("authSettingUp") : tr("authMemberNone")}</strong></div></div>` : "") +
         (st.claimed ? `<p class="auth-claimed" role="status">${esc(tr("authClaimed").replace("{points}", fmtPoints(st.claimed)))}</p>` : "") +
         (st.claimFailed ? `<p class="auth-claimed auth-claim-failed" role="alert">${esc(tr("authClaimFailed"))} <button type="button" class="text-link dark-link" id="authClaimRetry">${esc(tr("authClaimRetry"))}</button></p>` : "") +
-        (pending && isFounder(st) ? `<p class="auth-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "");
+        (pending && showFounderNote(st) ? `<p class="auth-founder-note" id="authFounderNote">${esc(tr("authFounderNote"))}</p>` : "");
       try { document.dispatchEvent(new CustomEvent("azal:card-painted")); } catch {} // member-history.js re-attaches its parts
       dock();
       return;

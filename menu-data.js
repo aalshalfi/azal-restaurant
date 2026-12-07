@@ -3122,7 +3122,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 1795,
    "available": true,
    "sortOrder": 390,
-   "image": "assets/dishes/knafeh.jpg",
+   "image": "",
    "name": {
     "en": "Knafeh",
     "fr": "Knafeh",
@@ -3258,7 +3258,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 395,
    "available": true,
    "sortOrder": 430,
-   "image": "assets/dishes/ayran-yogurt-drink.jpg",
+   "image": "",
    "name": {
     "en": "Ayran Yogurt Drink",
     "fr": "Ayran (boisson au yaourt)",
@@ -3292,7 +3292,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 295,
    "available": true,
    "sortOrder": 440,
-   "image": "assets/dishes/soft-drinks.jpg",
+   "image": "",
    "name": {
     "en": "Soft Drinks",
     "fr": "Boissons gazeuses",
@@ -3430,7 +3430,7 @@ window.AZAL_MENU_DOC = {
    "priceCents": 475,
    "available": true,
    "sortOrder": 450,
-   "image": "assets/dishes/adeni-chai.jpg",
+   "image": "",
    "name": {
     "en": "Adeni Chai",
     "fr": "Thé adéni",

@@ -53,15 +53,16 @@ const back = (p) => p.evaluate(() => document.dispatchEvent(new Event("visibilit
 { const { p } = await open({ options: false });
   ok(/2,824/.test(await p.textContent("#authCardPoints")) && await p.locator("#authCardNext").isHidden(), "no rewards info from the server: the balance shows, no next line (nothing invented)");
   await p.close(); }
-{ // F-OWN-26: founders (numbers 10001-10100) carry the mark and are told what it means; others see nothing extra
+{ // F-OWN-26: founders (numbers 10001-10100) carry the mark; others see nothing extra.
+  // Owner decision 2026-12-06: the +30% promise line stays hidden until the bonus is built, in every language.
   const { p } = await open({ num: 10100 });
-  ok(await p.textContent("#authFounderMark") === "Founding member" && await p.locator(".mj-hi").evaluate(el => { const c=[...el.children]; return c.findIndex(x=>x.tagName==="B") < c.findIndex(x=>x.id==="authFounderMark"); }) && /first 100 members.*30% extra points on every order, for life.*starts when Majlis points open in full at launch/.test(await p.textContent("#authFounderNote")), "T-23C: founder badge is directly below the member name and the approved note remains");
+  ok(await p.textContent("#authFounderMark") === "Founding member" && await p.locator(".mj-hi").evaluate(el => { const c=[...el.children]; return c.findIndex(x=>x.tagName==="B") < c.findIndex(x=>x.id==="authFounderMark"); }) && await p.locator("#authFounderNote").count() === 0 && !/30\s?%|extra points/i.test(await p.textContent("main")), "T-23C: founder badge sits right after the member name; the +30% promise is hidden until built");
   await p.close();
   const o = await open({ num: 10101 });
   ok(await o.p.locator("#authFounderMark, #authFounderNote").count() === 0, "member 10101: no mark, nothing extra");
   await o.p.close();
   const a = await open({ num: 10001, lang: "ar", w: 320 });
-  ok(await a.p.textContent("#authFounderMark") === "عضو مؤسس" && /أول 100 عضو/.test(await a.p.textContent("#authFounderNote")) && await a.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Arabic @320: the mark and its line, no sideways scroll");
+  ok(await a.p.textContent("#authFounderMark") === "عضو مؤسس" && await a.p.locator("#authFounderNote").count() === 0 && !/30\s?%|٪/.test(await a.p.textContent("main")) && await a.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Arabic @320: the mark, no 30% promise, no sideways scroll");
   await a.p.close(); }
 for (const [lang, w, re] of [["ar", 320, /باقي 7,176 نقطة على خصم\u00a0\u2066/], ["fr", 390, /Encore 7\s176 points pour 10,00\s\$ de rabais/]]) {
   const { p } = await open({ lang, w });
