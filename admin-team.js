@@ -47,6 +47,165 @@
   const auditLabel = (a) => S.en["audit_"+a] ? L("audit_"+a) : L("auditOther")+" ("+a+")";
   const el = (tag, cls, value) => { const n=document.createElement(tag); if(cls)n.className=cls; if(value!=null)n.textContent=String(value); return n; };
   const label = (text, control) => { const l=el("label","admin-team-label",text); l.append(control); return l; };
+  // Owner 2026-12-07 «لازم يكون في خيار تغير كلمه السر من داخل الإدارة»; approved concept
+  // docs/design-concepts/2026-12-07-admin-password-mobile.png and -desktop.png.
+  const PW = {
+    en: { pw:"Password", pwTitle:"New password for {name}", pwSub:"{email} · the old password stops working at once.", pwNew:"New password", pwMake:"Make one for me", pwCopy:"Copy", pwCopied:"Copied",
+      pwShow:"Show", pwHide:"Hide", pwWhy:"Why", r_forgot:"Forgot it", r_left:"Someone left", r_routine:"Routine change", r_other:"Other", pwOtherPh:"Say why", pwNote:"At least 12 characters. Tell them in person. Access history keeps who, when and why, never the password.",
+      pwKeep:"Keep old", pwSet:"Set password", pwDone:"{name}’s password was changed · {time}", pwShort:"Use at least 12 characters.", pwNoReason:"Choose a reason.",
+      mine:"My account", mineYou:"You", mineSub:"Admin · the account you are signed in with", mineBtn:"Change my password", mineTitle:"Change my password", mineLead:"For the account you are signed in with.",
+      mineCur:"Current password", mineNew2:"New password again", mineNote:"At least 12 characters. You stay signed in here.", mineCancel:"Cancel", mineSave:"Save", mineDone:"Your password was changed · {time}",
+      mineWrong:"The current password is not right.", mineMismatch:"The two new passwords are not the same.", mineSame:"Choose a password different from the current one.", close:"Close" },
+    fr: { pw:"Mot de passe", pwTitle:"Nouveau mot de passe pour {name}", pwSub:"{email} · l’ancien mot de passe cesse de fonctionner aussitôt.", pwNew:"Nouveau mot de passe", pwMake:"En créer un pour moi", pwCopy:"Copier", pwCopied:"Copié",
+      pwShow:"Afficher", pwHide:"Masquer", pwWhy:"Pourquoi", r_forgot:"Oublié", r_left:"Départ d’une personne", r_routine:"Changement régulier", r_other:"Autre", pwOtherPh:"Précisez", pwNote:"Au moins 12 caractères. Communiquez-le en personne. L’historique garde qui, quand et pourquoi, jamais le mot de passe.",
+      pwKeep:"Garder l’ancien", pwSet:"Enregistrer", pwDone:"Le mot de passe de {name} a été changé · {time}", pwShort:"Utilisez au moins 12 caractères.", pwNoReason:"Choisissez un motif.",
+      mine:"Mon compte", mineYou:"Vous", mineSub:"Admin · le compte connecté", mineBtn:"Changer mon mot de passe", mineTitle:"Changer mon mot de passe", mineLead:"Pour le compte avec lequel vous êtes connecté.",
+      mineCur:"Mot de passe actuel", mineNew2:"Nouveau mot de passe (encore)", mineNote:"Au moins 12 caractères. Vous restez connecté ici.", mineCancel:"Annuler", mineSave:"Enregistrer", mineDone:"Votre mot de passe a été changé · {time}",
+      mineWrong:"Le mot de passe actuel est incorrect.", mineMismatch:"Les deux nouveaux mots de passe diffèrent.", mineSame:"Choisissez un mot de passe différent de l’actuel.", close:"Fermer" },
+    ar: { pw:"كلمة السر", pwTitle:"كلمة سر جديدة لـ {name}", pwSub:"{email} · تتوقف كلمة السر القديمة فوراً.", pwNew:"كلمة السر الجديدة", pwMake:"اصنع واحدة لي", pwCopy:"نسخ", pwCopied:"نُسخت",
+      pwShow:"إظهار", pwHide:"إخفاء", pwWhy:"السبب", r_forgot:"نسيها", r_left:"غادر أحد", r_routine:"تغيير دوري", r_other:"آخر", pwOtherPh:"اكتب السبب", pwNote:"12 حرفاً على الأقل. أخبرهم بها شخصياً. سجل الصلاحيات يحفظ من وكيف ولماذا، ولا يحفظ كلمة السر.",
+      pwKeep:"إبقاء القديمة", pwSet:"تعيين كلمة السر", pwDone:"تم تغيير كلمة سر {name} · {time}", pwShort:"استخدم 12 حرفاً على الأقل.", pwNoReason:"اختر سبباً.",
+      mine:"حسابي", mineYou:"أنت", mineSub:"مدير النظام · الحساب المسجَّل به الآن", mineBtn:"تغيير كلمة سري", mineTitle:"تغيير كلمة سري", mineLead:"للحساب الذي سجّلت الدخول به.",
+      mineCur:"كلمة السر الحالية", mineNew2:"كلمة السر الجديدة مرة أخرى", mineNote:"12 حرفاً على الأقل. تبقى مسجّلاً هنا.", mineCancel:"إلغاء", mineSave:"حفظ", mineDone:"تم تغيير كلمة سرك · {time}",
+      mineWrong:"كلمة السر الحالية غير صحيحة.", mineMismatch:"كلمتا السر الجديدتان غير متطابقتين.", mineSame:"اختر كلمة سر مختلفة عن الحالية.", close:"إغلاق" }
+  };
+  for (const [k,v] of [["team_password_reset_requested",["Password change started","Changement de mot de passe lancé","بدأ تغيير كلمة السر"]],["team_password_reset_completed",["Password changed","Mot de passe changé","تم تغيير كلمة السر"]],["team_password_reset_failed",["Password change failed","Échec du changement de mot de passe","فشل تغيير كلمة السر"]],["own_password_changed",["Admin changed own password","L’Admin a changé son mot de passe","غيّر المدير كلمة سره"]]]) {
+    S.en["audit_"+k]=v[0]; S.fr["audit_"+k]=v[1]; S.ar["audit_"+k]=v[2];
+  }
+  const P = (k, vars) => String(PW[lang()][k] || PW.en[k]).replace(/\{(\w+)\}/g, (_, n) => vars && vars[n] != null ? vars[n] : "");
+  const PW_MIN = 12;
+  const nowTime = () => new Intl.DateTimeFormat(loc(), { timeZone:"America/Toronto", timeStyle:"short" }).format(new Date());
+  // Four words and four digits from the browser's secure random source, e.g. "Tamr-Qahwa-4821-Sahn-Najm".
+  const WORDS = ["Tamr","Qahwa","Sahn","Najm","Bunn","Laban","Khubz","Asal","Fanar","Ward","Hail","Zaatar","Samn","Tin","Rumman","Nakhl",
+    "Bahr","Jabal","Wadi","Qamar","Shams","Ghaim","Matar","Rih","Nahr","Bustan","Dalla","Finjan","Saj","Tannur","Qidr","Majlis",
+    "Sufra","Bab","Dar","Suq","Khan","Qasr","Burj","Sahil","Rimal","Nakhla","Zahr","Yasmin","Rayhan","Kamun","Filfil","Milh",
+    "Sukkar","Hab","Jawz","Lawz","Fustuq","Ruzz","Adas","Hummus","Zayt","Khall","Atr","Misk","Ud","Kanz","Lulu","Marjan"];
+  function makePassword() {
+    const c = root.crypto || globalThis.crypto; const r = new Uint32Array(5); c.getRandomValues(r);
+    const w = i => WORDS[r[i] % WORDS.length];
+    return [w(0), w(1), String(1000 + r[4] % 9000), w(2), w(3)].join("-");
+  }
+  function pwField(id, labelText, opts) {
+    const wrap = el("div","ap-field"); const l = el("label",null,labelText); l.htmlFor = id;
+    const box = el("div","ap-input"); const input = document.createElement("input");
+    input.id = id; input.type = opts && opts.visible ? "text" : "password"; input.autocomplete = opts && opts.current ? "current-password" : "new-password";
+    input.minLength = opts && opts.current ? 1 : PW_MIN; input.maxLength = 128; input.required = true; input.spellcheck = false; input.setAttribute("autocapitalize","off");
+    const t = el("button","ap-toggle", input.type === "password" ? P("pwShow") : P("pwHide")); t.type = "button"; t.setAttribute("aria-controls", id);
+    t.addEventListener("click", () => { input.type = input.type === "password" ? "text" : "password"; t.textContent = input.type === "password" ? P("pwShow") : P("pwHide"); input.focus(); });
+    box.append(input, t); wrap.append(l, box); return { wrap, input, toggle:t };
+  }
+  // One sheet at a time: a bottom sheet on phones, a side panel from 1100px (CSS). Escape and the backdrop close it.
+  function openSheet(build, opener) {
+    closeSheet();
+    const wrap = el("div","ap-wrap"); wrap.id = "adminPwSheet";
+    const back = el("div","ap-back"); back.addEventListener("click", () => closeSheet());
+    const sheet = el("section","ap-sheet"); sheet.setAttribute("role","dialog"); sheet.setAttribute("aria-modal","true");
+    sheet.append(el("div","ap-grab"));
+    wrap.append(back, sheet); document.body.append(wrap);
+    wrap._opener = opener || null;
+    wrap._key = (e) => { if (e.key === "Escape") { e.preventDefault(); closeSheet(); } };
+    document.addEventListener("keydown", wrap._key);
+    build(sheet);
+    const first = sheet.querySelector("input"); if (first) first.focus();
+    return sheet;
+  }
+  function closeSheet() {
+    const w = document.getElementById("adminPwSheet"); if (!w) return;
+    document.removeEventListener("keydown", w._key); w.remove();
+    if (w._opener && w._opener.isConnected) w._opener.focus();
+  }
+  function done(text) {
+    const panel = document.getElementById("adminTeamPanel"); if (!panel) return;
+    let n = panel.querySelector("#adminPwDone");
+    if (!n) { n = el("p","ap-done"); n.id = "adminPwDone"; panel.querySelector("h2").after(n); }
+    n.textContent = "✓ " + text; n.setAttribute("role","status");
+  }
+  function memberPasswordSheet(member, opener) {
+    const who = member.name || member.email || "";
+    openSheet(sheet => {
+      const h = el("h2",null,P("pwTitle",{name:who})); h.id = "adminPwTitle"; sheet.setAttribute("aria-labelledby","adminPwTitle");
+      const form = el("form","ap-form"); form.noValidate = true;
+      const f = pwField("adminPwNew", P("pwNew"), { visible:true });
+      const tools = el("div","ap-acts");
+      const make = el("button","button admin-detail-button",P("pwMake")); make.type = "button"; make.id = "adminPwMake";
+      const copy = el("button","button admin-detail-button",P("pwCopy")); copy.type = "button";
+      make.addEventListener("click", () => { f.input.value = makePassword(); f.input.type = "text"; f.toggle.textContent = P("pwHide"); msg.textContent = ""; });
+      copy.addEventListener("click", async () => { if (!f.input.value) return; try { await root.navigator.clipboard.writeText(f.input.value); copy.textContent = P("pwCopied"); setTimeout(() => { copy.textContent = P("pwCopy"); }, 1500); } catch { f.input.select(); } });
+      tools.append(make, copy);
+      const why = el("fieldset","ap-why"); why.append(el("legend",null,P("pwWhy")));
+      const chips = el("div","ap-chips"); let picked = "";
+      const other = document.createElement("input"); other.type = "text"; other.maxLength = 200; other.placeholder = P("pwOtherPh"); other.className = "ap-other"; other.hidden = true; other.id = "adminPwOther";
+      for (const k of ["r_forgot","r_left","r_routine","r_other"]) {
+        const b = el("button","ap-chip",P(k)); b.type = "button"; b.dataset.reason = k; b.setAttribute("aria-pressed","false");
+        b.addEventListener("click", () => { picked = k; for (const x of chips.children) x.setAttribute("aria-pressed", String(x === b)); other.hidden = k !== "r_other"; if (k === "r_other") other.focus(); msg.textContent = ""; });
+        chips.append(b);
+      }
+      why.append(chips, other);
+      const note = el("p","ap-note",P("pwNote"));
+      const msg = el("p","ap-msg"); msg.setAttribute("role","alert");
+      const acts = el("div","ap-acts");
+      const keep = el("button","button admin-detail-button",P("pwKeep")); keep.type = "button"; keep.addEventListener("click", () => closeSheet());
+      const go = el("button","button button-gold",P("pwSet")); go.type = "submit"; go.id = "adminPwSet";
+      acts.append(keep, go);
+      form.append(f.wrap, tools, why, note, msg, acts);
+      form.addEventListener("submit", async e => {
+        e.preventDefault(); if (go.disabled) return;
+        const pw = f.input.value;
+        if (pw.length < PW_MIN || pw.length > 128) { msg.textContent = P("pwShort"); f.input.focus(); return; }
+        const reason = picked === "r_other" ? other.value.trim() : picked ? PW.en[picked] : "";
+        if (!reason) { msg.textContent = P("pwNoReason"); (picked === "r_other" ? other : chips.firstChild).focus(); return; }
+        go.disabled = true; busy = true;
+        try {
+          await edge("team_password", { user_id: member.user_id, password: pw, reason: picked === "r_other" ? "Other: " + reason : reason });
+          f.input.value = ""; closeSheet(); done(P("pwDone",{ name: who, time: nowTime() }));
+          await refreshTeam(document.getElementById("adminTeamPanel")).catch(() => {});
+        } catch { msg.textContent = L("error"); go.disabled = false; }
+        finally { busy = false; }
+      });
+      sheet.append(h, el("p","ap-sub",P("pwSub",{ email: member.email || "" })), form);
+    }, opener);
+  }
+  function ownPasswordSheet(opener) {
+    openSheet(sheet => {
+      const h = el("h2",null,P("mineTitle")); h.id = "adminPwTitle"; sheet.setAttribute("aria-labelledby","adminPwTitle");
+      const form = el("form","ap-form"); form.noValidate = true;
+      const cur = pwField("adminPwCur", P("mineCur"), { current:true }), nw = pwField("adminPwMine", P("pwNew")), again = pwField("adminPwMine2", P("mineNew2"));
+      const note = el("p","ap-note",P("mineNote")), msg = el("p","ap-msg"); msg.setAttribute("role","alert");
+      const acts = el("div","ap-acts");
+      const cancel = el("button","button admin-detail-button",P("mineCancel")); cancel.type = "button"; cancel.addEventListener("click", () => closeSheet());
+      const go = el("button","button button-gold",P("mineSave")); go.type = "submit"; go.id = "adminPwMineSave";
+      acts.append(cancel, go);
+      form.append(cur.wrap, nw.wrap, again.wrap, note, msg, acts);
+      form.addEventListener("submit", async e => {
+        e.preventDefault(); if (go.disabled) return;
+        const c = cur.input.value, a = nw.input.value, b = again.input.value;
+        if (!c) { msg.textContent = P("mineWrong"); cur.input.focus(); return; }
+        if (a.length < PW_MIN || a.length > 128) { msg.textContent = P("pwShort"); nw.input.focus(); return; }
+        if (a !== b) { msg.textContent = P("mineMismatch"); again.input.focus(); return; }
+        if (a === c) { msg.textContent = P("mineSame"); nw.input.focus(); return; }
+        go.disabled = true; busy = true;
+        try {
+          const s = await session();
+          const email = s.user && s.user.email;
+          // Re-check the current password first, so an unattended signed-in screen cannot change it.
+          try { await auth.signIn(email, c); } catch { msg.textContent = P("mineWrong"); cur.input.focus(); go.disabled = false; return; }
+          await auth.updatePassword(a);
+          await request("/rest/v1/rpc/azal_admin_own_password_changed", {}).catch(() => {});
+          closeSheet(); done(P("mineDone",{ time: nowTime() }));
+          await refreshTeam(document.getElementById("adminTeamPanel")).catch(() => {});
+        } catch { msg.textContent = L("error"); go.disabled = false; }
+        finally { busy = false; }
+      });
+      sheet.append(h, el("p","ap-sub",P("mineLead")), form);
+    }, opener);
+  }
+  function mineCard() {
+    const card = el("article","admin-record ap-mine"); card.id = "adminPwMineCard";
+    const b = el("button","button button-dark ap-mine-btn",P("mineBtn")); b.type = "button"; b.id = "adminPwMineBtn";
+    b.addEventListener("click", () => ownPasswordSheet(b));
+    card.append(el("strong",null,P("mineYou")), el("span","admin-record-meta",P("mineSub")), b);
+    return card;
+  }
   let token = "", role = "none", branches = [], lastRoot = null, busy = false, mountBusy = false, mountAgain = false;
 
   async function session() {
@@ -146,6 +305,7 @@
     filters.append(label(L("teamSearch"),search),label(L("teamRole"),roleFilter),label(L("teamBranch"),branchFilter),label(L("teamStatus"),statusFilter));panel.append(filters);
     for(const control of [search,roleFilter,branchFilter,statusFilter])control.addEventListener(control===search?"input":"change",()=>applyTeamFilters(panel));
     const members=el("div","admin-team-members"); members.id="adminTeamMembers"; panel.append(members);
+    const mineTitle=el("h3",null,P("mine"));mineTitle.id="adminPwMineTitle";panel.append(mineTitle,mineCard());
     const invitesTitle=el("h3",null,L("teamPending"));invitesTitle.id="adminTeamInvitesTitle";panel.append(invitesTitle);
     const invites=el("div","admin-team-invites"); invites.id="adminTeamInvites"; panel.append(invites);
     panel.append(el("h3",null,L("orders")));
@@ -175,6 +335,9 @@
         form.scrollIntoView({block:"center"});form.querySelector("[name=display_name]").focus();
       });
       card.append(edit);
+      const pwb=el("button","button admin-detail-button ap-pw-btn",P("pw")); pwb.type="button"; pwb.dataset.userId=member.user_id||"";
+      pwb.addEventListener("click",()=>memberPasswordSheet(member,pwb));
+      card.append(pwb);
       const remove=el("button","button admin-detail-button",L("remove")); remove.type="button";
       remove.addEventListener("click",()=>{
         if(card.querySelector(".admin-team-revoke"))return;
@@ -317,7 +480,7 @@
     new MutationObserver(()=>{if(!busy)mount();}).observe(rootEl,{childList:true,subtree:true});
     mount();
   }
-  if(typeof module!=="undefined"&&module.exports){module.exports={};return;}
+  if(typeof module!=="undefined"&&module.exports){module.exports={makePassword,PW,PW_MIN};return;}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",observe);else observe();
   new MutationObserver(observe).observe(document.documentElement,{childList:true,subtree:true});
 })(typeof window!=="undefined"?window:globalThis);

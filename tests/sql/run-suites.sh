@@ -99,6 +99,8 @@ suite full-guest-points  tests/sql/track-guest-points-behaviour.sql  full 0042
 suite full-pause-info    tests/sql/pause-info-behaviour.sql   full 0043
 # 0044: bookings move into the Kitchen; Management keeps a report (Request #44, Decision 17).
 suite full-kitchen-bookings tests/sql/kitchen-bookings-behaviour.sql  full 0044
+# 0045: Management can set a team member password; the owner changes their own (owner, 2026-12-07).
+suite full-team-password tests/sql/team-password-behaviour.sql full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
