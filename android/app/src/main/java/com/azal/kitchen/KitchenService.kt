@@ -115,7 +115,7 @@ class KitchenService : Service() {
         busyPrinting = true
         try {
             p.connect()
-            p.send(Ticket.test(prefs.printerName ?: addr, "Bluetooth", lang, prefs.widthMm, prefs.stationName, if (prefs.widthMm == 58) 384 else 576))
+            p.send(Ticket.test(prefs.printerName ?: addr, if (addr.startsWith("tcp:")) "Network (port 9100)" else "Bluetooth", lang, prefs.widthMm, prefs.stationName, if (prefs.widthMm == 58) 384 else 576))
             AppState.printerStatus = "ready"; AppState.lastError = "test_sent"
         } catch (e: Exception) { AppState.printerStatus = "offline"; AppState.lastError = "test_failed:" + (e.message ?: "") }
         finally { p.close(); busyPrinting = false }

@@ -21,9 +21,17 @@ class Printer(private val address: String, private val language: String) {
 
     private val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     private var socket: BluetoothSocket? = null
+    private var tcp: java.net.Socket? = null
 
     @SuppressLint("MissingPermission")
     fun connect() {
+        // Network printers (e.g. Star TSP143 LAN): raw TCP on port 9100, address stored as "tcp:<ip>".
+        if (address.startsWith("tcp:")) {
+            val host = address.removePrefix("tcp:").trim()
+            tcp = try { java.net.Socket().also { it.connect(java.net.InetSocketAddress(host, 9100), 4000); it.soTimeout = 8000 } }
+                  catch (e: Exception) { throw NotSent("offline") }
+            return
+        }
         val adapter = BluetoothAdapter.getDefaultAdapter() ?: throw NotSent("no_bluetooth")
         if (!adapter.isEnabled) throw NotSent("bluetooth_off")
         val dev = try { adapter.getRemoteDevice(address) } catch (e: Exception) { throw NotSent("bad_address") }
@@ -38,7 +46,7 @@ class Printer(private val address: String, private val language: String) {
 
     fun send(bitmap: Bitmap) {
         val bytes = if (language == "star") star(bitmap) else escpos(bitmap)
-        val out = socket?.outputStream ?: throw NotSent("not_connected")
+        val out = tcp?.getOutputStream() ?: socket?.outputStream ?: throw NotSent("not_connected")
         try {
             var i = 0
             while (i < bytes.size) { val n = minOf(1024, bytes.size - i); out.write(bytes, i, n); out.flush(); i += n; Thread.sleep(8) }
@@ -46,7 +54,7 @@ class Printer(private val address: String, private val language: String) {
         } catch (e: Exception) { throw Unconfirmed("link_lost") }
     }
 
-    fun close() { try { socket?.close() } catch (_: Exception) {}; socket = null }
+    fun close() { try { socket?.close() } catch (_: Exception) {}; try { tcp?.close() } catch (_: Exception) {}; socket = null; tcp = null }
 
     /** 1 bit per pixel, MSB first, black = 1. */
     private fun rows(b: Bitmap): Pair<Int, Array<ByteArray>> {

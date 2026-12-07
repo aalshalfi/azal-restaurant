@@ -32,6 +32,8 @@ class Prefs(ctx: Context) {
     /** The printer language actually used: Star for Star printers (name says Star/TSP/mC-), otherwise ESC/POS. */
     fun effectiveLanguage(): String {
         if (language != "auto") return language
+        // This restaurant's network printer is a Star TSP143 LAN (owner's label photo, 2026-12-07).
+        if ((printerAddress ?: "").startsWith("tcp:")) return "star"
         val n = (printerName ?: "").uppercase()
         return if (n.contains("STAR") || n.startsWith("TSP") || n.contains("TSP1") || n.contains("MC-PRINT") || n.contains("MCP")) "star" else "escpos"
     }

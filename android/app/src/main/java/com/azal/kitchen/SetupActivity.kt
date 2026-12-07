@@ -45,7 +45,24 @@ class SetupActivity : Activity() {
                 setOnClickListener { prefs.printerAddress = d.address; prefs.printerName = d.name ?: d.address; refreshLanguage() }
             })
         }
+        // Network printer (concept tabletA frame 2: "Network printer… Wi-Fi / cable · enter its IP address").
+        val ipBox = android.widget.EditText(this).apply {
+            hint = "Printer IP address, e.g. 192.168.1.50"; inputType = android.text.InputType.TYPE_CLASS_PHONE
+            setText((prefs.printerAddress ?: "").takeIf { it.startsWith("tcp:") }?.removePrefix("tcp:") ?: "")
+        }
+        list.addView(RadioButton(this).apply {
+            id = 1999; text = "Network printer…\nWi-Fi / cable · enter its IP address"; textSize = 16f; setPadding(12, 18, 12, 18)
+            isChecked = (prefs.printerAddress ?: "").startsWith("tcp:")
+            setOnClickListener { ipBox.requestFocus() }
+        })
         col.addView(list)
+        col.addView(ipBox)
+        col.addView(Button(this).apply { text = "Use this network printer"; setOnClickListener {
+            val ip = ipBox.text.toString().trim()
+            if (!Regex("^\\d{1,3}(\\.\\d{1,3}){3}$").matches(ip)) { status.text = "Enter the IP address from the printer's settings slip."; return@setOnClickListener }
+            prefs.printerAddress = "tcp:$ip"; prefs.printerName = "Network printer $ip"; list.check(1999); refreshLanguage(); status.text = "Saved: network printer $ip"
+        } })
+        col.addView(note("The IP address is printed on the settings slip: printer off, hold FEED, turn it on, release."))
         if (devices.isEmpty()) col.addView(note("No paired Bluetooth devices."))
         col.addView(note("Not in the list? Pair it in Android Settings → Bluetooth (PIN is usually 1234 or 0000), then come back."))
         col.addView(Button(this).apply { text = "Open Bluetooth settings"; setOnClickListener { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } })
