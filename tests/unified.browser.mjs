@@ -32,7 +32,9 @@ for (const pg of ["index", "menu", "story", "member", "reserve", "404"]) {
   ok(await radius(p, ".majlis-card .button") === "12px" && await radius(p, ".cook-card") === "16px", "story: buttons 12px, cards 16px");
   await p.close(); }
 
-{ const p = await page(390, "en", [[id("lamb-mandi"), 1], [id("adeni-chai"), 2]]); await p.goto(`${base}/menu.html`); await p.waitForTimeout(300);
+{ const p = await page(390, "en", [[id("lamb-mandi"), 1], [id("adeni-chai"), 2]]);
+  await p.clock.setFixedTime(new Date("2026-11-26T17:00:00Z")); // 12:00 Toronto: open, so pickup chips exist at any real hour
+  await p.goto(`${base}/menu.html`); await p.waitForTimeout(300);
   await p.evaluate(() => document.getElementById("cartOpen").click()); await p.waitForTimeout(300);
   const q = await p.evaluate(() => { const c = getComputedStyle(document.querySelector(".quantity-controls")), btn = getComputedStyle(document.querySelector(".quantity-controls button")), go = getComputedStyle(document.getElementById("checkoutButton")); return [c.borderTopLeftRadius, btn.borderTopLeftRadius, go.borderTopLeftRadius, go.textTransform, go.backgroundColor]; });
   ok(q[0] === "999px" && q[1] === "50%" && q[2] === "12px" && q[3] === "none" && q[4] === "rgb(66, 34, 14)", `bag: round quantity controls and the brown sentence-case Continue (${q.join(" ")})`);

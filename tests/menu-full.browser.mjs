@@ -26,9 +26,9 @@ const open = async (w, h, lang) => {
   const tabs = await p.$$eval("#categoryTabs button", (bs) => bs.map((x) => x.dataset.category));
   ok(JSON.stringify(tabs) === JSON.stringify(sections), "the section bar lists the same seven sections");
   const srcs = await p.$$eval("#productGrid img", (im) => im.map((x) => x.getAttribute("src")));
-  ok(srcs.length === 42 && srcs.every((u) => /^assets\/dishes\/[a-z0-9-]+\.jpg$/.test(u)), `42 dishes show the restaurant's own photo from assets/dishes/, none from another host (${srcs.length})`);
+  ok(srcs.length === 38 && srcs.every((u) => /^assets\/dishes\/[a-z0-9-]+\.jpg$/.test(u)), `38 dishes show the restaurant's own photo from assets/dishes/, none from another host (${srcs.length})`);
   const soon = await p.$$eval(".dish-photo-soon", (e) => e.map((x) => x.closest(".product-card").dataset.slug).sort());
-  ok(JSON.stringify(soon) === JSON.stringify(["chicken-mandi-special-deal", "shrimp-mandi-burrito", "tuna-salta"]), "the three dishes without a photo show a quiet placeholder: " + soon.join(", "));
+  ok(JSON.stringify(soon) === JSON.stringify(["adeni-chai", "ayran-yogurt-drink", "chicken-mandi-special-deal", "knafeh", "shrimp-mandi-burrito", "soft-drinks", "tuna-salta"]), "the seven dishes without a photo (three never had one, four hidden by the owner 2026-12-06) show a quiet placeholder: " + soon.join(", "));
   ok(await p.evaluate(async () => { const im = [...document.querySelectorAll("#productGrid img")].slice(0, 6); await Promise.all(im.map((x) => x.decode().catch(() => {}))); return im.every((x) => x.naturalWidth === 1200); }), "the photos load (1200 px originals)");
   const mandi = await p.locator('.product-card[data-slug="chicken-mandi"]').textContent();
   ok(/from\s*\$15\.55/.test(mandi) && /quarter · half · whole/.test(mandi), "Chicken Mandi reads 'from $15.55 · quarter · half · whole'");
