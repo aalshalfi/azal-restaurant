@@ -1,0 +1,146 @@
+name: Backup check
+
+# #31/#32/#33: proves the encrypted backup pipeline in tools/backup/ before the private azal-backups repository
+# runs it on production. Two jobs:
+#   pipeline       no secrets. A throwaway Postgres with the stub schema and test rows: build a set, check the
+#                  ciphertext names one post-quantum recipient, decrypt with a throwaway key, restore into an
+#                  empty database, compare counts; plus the refusals (tampered file, wrong key, non-empty target).
+#   staging-proof  STAGING only (environment "staging"): the same set built from the staging database over the
+#                  session pooler, then restored into a LOCAL Supabase stack inside this runner and recounted.
+#                  The throwaway key lives only in this run. Nothing is uploaded; the log shows counts only.
+# Production is never reachable from here: the only database secret is STAGING_DB_URL.
+
+on:
+  push:
+    branches: ["**"]
+    paths: ["tools/backup/**", ".github/workflows/backup-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AGE_VERSION: v1.4.0
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SRC: postgresql://postgres:postgres@localhost:5432/src
+      DST: postgresql://postgres:postgres@localhost:5432/dst
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - name: Install age (Go module checksum database verifies the source)
+        run: |
+          go install "filippo.io/age/cmd/...@${AGE_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Source database (stub schema + recorded schema + test rows)
+        run: |
+          psql postgresql://postgres:postgres@localhost:5432/postgres -Xqc 'create database src' -c 'create database dst'
+          STAGING_DB_URL="$SRC" bash tools/staging/bootstrap.sh --stub
+          psql "$SRC" -Xq -v ON_ERROR_STOP=1 <<'SQL'
+          insert into auth.users (id, email) values ('11111111-1111-1111-1111-111111111111','a@example.test'),('22222222-2222-2222-2222-222222222222','b@example.test');
+          insert into public.profiles (id) select id from auth.users on conflict do nothing;
+          insert into public.points_ledger (user_id, event_key, entry_type, delta_points, reason) values
+           ('11111111-1111-1111-1111-111111111111','t1','earn',120,'test'),
+           ('11111111-1111-1111-1111-111111111111','t2','redeem',-50,'test'),
+           ('22222222-2222-2222-2222-222222222222','t3','earn',30,'test');
+          SQL
+          psql "$DST" -Xq -f tests/sql/supabase-stub.sql > /dev/null
+      - name: Build a set (throwaway post-quantum key)
+        run: |
+          age --version
+          age-keygen -o "$RUNNER_TEMP/k.txt" 2> "$RUNNER_TEMP/pub.txt"
+          export AZAL_BACKUP_RECIPIENT="$(grep -o 'age1[a-z0-9]*' "$RUNNER_TEMP/pub.txt")"
+          [[ "$AZAL_BACKUP_RECIPIENT" == age1pq1* ]] || { echo "::error::age-keygen did not make a post-quantum key"; exit 1; }
+          BACKUP_DB_URL="$SRC" AZAL_BACKUP_EXPECT_STANZA=mlkem768x25519 bash tools/backup/backup-set.sh test "$RUNNER_TEMP/out"
+      - name: Restore into an empty database and compare
+        run: |
+          AGE_IDENTITY="$RUNNER_TEMP/k.txt" RESTORE_DB_URL="$DST" \
+            bash tools/backup/restore-check.sh "$RUNNER_TEMP"/out/*.tar.age "$RUNNER_TEMP"/out/*.manifest.json
+      - name: Refusals (each must stop)
+        run: |
+          set +e
+          f=$(ls "$RUNNER_TEMP"/out/*.tar.age); m=$(ls "$RUNNER_TEMP"/out/*.manifest.json)
+          expect_stop() { desc="$1"; shift; "$@" > "$RUNNER_TEMP/r.log" 2>&1; rc=$?
+            if [ $rc -eq 0 ]; then echo "::error::$desc did NOT stop"; cat "$RUNNER_TEMP/r.log"; exit 1; fi
+            echo "stopped as expected ($desc, exit $rc): $(grep -m1 STOP "$RUNNER_TEMP/r.log")"; }
+          # 1. target already restored (not empty)
+          expect_stop "non-empty target" env AGE_IDENTITY="$RUNNER_TEMP/k.txt" RESTORE_DB_URL="$DST" bash tools/backup/restore-check.sh "$f" "$m"
+          # 2. hosted Supabase target
+          expect_stop "hosted target" env AGE_IDENTITY="$RUNNER_TEMP/k.txt" RESTORE_DB_URL="postgresql://x@aws-0-ca-central-1.pooler.supabase.com:5432/postgres" bash tools/backup/restore-check.sh "$f" "$m"
+          # 3. one flipped byte in the encrypted file
+          cp "$f" "$RUNNER_TEMP/t.tar.age"; printf 'X' | dd of="$RUNNER_TEMP/t.tar.age" bs=1 seek=5000 conv=notrunc 2>/dev/null
+          mkdir -p "$RUNNER_TEMP/t"; cp "$RUNNER_TEMP/t.tar.age" "$RUNNER_TEMP/t/$(basename "$f")"
+          expect_stop "tampered file" env AGE_IDENTITY="$RUNNER_TEMP/k.txt" RESTORE_DB_URL="$DST" bash tools/backup/restore-check.sh "$RUNNER_TEMP/t/$(basename "$f")" "$m"
+          # 4. a different key cannot decrypt (checked with age directly: the checksum gate passes, decryption must fail)
+          age-keygen -o "$RUNNER_TEMP/other.txt" 2>/dev/null || exit 1
+          expect_stop "wrong key" age -d -i "$RUNNER_TEMP/other.txt" -o /dev/null "$f"
+          # 5. two recipients are refused by the ciphertext check
+          age -r "$(grep -o 'age1[a-z0-9]*' "$RUNNER_TEMP/pub.txt")" -R <(age-keygen -y "$RUNNER_TEMP/other.txt") -o "$RUNNER_TEMP/two.age" "$m" || exit 1
+          expect_stop "two recipients" bash tools/backup/check-ciphertext.sh "$RUNNER_TEMP/two.age"
+          # 6. a legacy (non post-quantum) recipient is refused when the type is pinned
+          printf 'x' | age -r age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p -o "$RUNNER_TEMP/legacy.age" || exit 1
+          expect_stop "legacy recipient" env AZAL_BACKUP_EXPECT_STANZA=mlkem768x25519 bash tools/backup/check-ciphertext.sh "$RUNNER_TEMP/legacy.age"
+          rm -f "$RUNNER_TEMP"/k.txt "$RUNNER_TEMP"/other.txt
+
+  staging-proof:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Refuse anything that is not staging
+        run: |
+          [ -n "$STAGING_DB_URL" ] || { echo "::error::STAGING_DB_URL is not set"; exit 1; }
+          bash tools/staging/assert-not-production.sh "$STAGING_DB_URL"
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - name: Install age and the PostgreSQL 17 client
+        run: |
+          go install "filippo.io/age/cmd/...@${AGE_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Build a set from STAGING over the session pooler (throwaway key)
+        run: |
+          age-keygen -o "$RUNNER_TEMP/k.txt" 2> "$RUNNER_TEMP/pub.txt"
+          export AZAL_BACKUP_RECIPIENT="$(grep -o 'age1[a-z0-9]*' "$RUNNER_TEMP/pub.txt")"
+          BACKUP_DB_URL="$STAGING_DB_URL" AZAL_BACKUP_EXPECT_STANZA=mlkem768x25519 \
+            bash tools/backup/backup-set.sh staging "$RUNNER_TEMP/out"
+          python3 - "$RUNNER_TEMP"/out/*.manifest.json <<'PY'
+          import json, sys
+          m = json.load(open(sys.argv[1])); c = m["counts"]
+          print("server", c["server_version"], "| window", m["capture_window_utc"], "| tables", len(c["table_rows"]),
+                "| rows", sum(c["table_rows"].values()), "| encrypted bytes", list(m["files"].values())[0]["bytes"])
+          print("points ledger rows", (c["points_ledger"] or {}).get("rows"), "| storage buckets with objects",
+                sorted(k for k, v in (c["storage_objects_by_bucket"] or {}).items() if v))
+          print("stated gaps:", *m["stated_gaps"], sep="\n  ")
+          PY
+      - name: Start a local Supabase stack (database + auth + storage only)
+        run: |
+          mkdir -p "$RUNNER_TEMP/stack" && cd "$RUNNER_TEMP/stack"
+          npx --yes supabase@latest init --force > /dev/null
+          npx --yes supabase@latest start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta,postgrest,mailpit
+      - name: Restore the staging set into the local stack and compare
+        run: |
+          AGE_IDENTITY="$RUNNER_TEMP/k.txt" RESTORE_DB_URL="postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres" \
+            bash tools/backup/restore-check.sh "$RUNNER_TEMP"/out/*.tar.age "$RUNNER_TEMP"/out/*.manifest.json
+          rm -f "$RUNNER_TEMP/k.txt"
