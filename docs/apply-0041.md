@@ -1,6 +1,6 @@
 # Apply 0041: menu photo failures, seen by the owner
 
-**Operator:** Muse, through `MUSE-REQUESTS.md` (#53). **Staging only.** Production needs the owner's own word naming this file.
+**Operator:** Muse, through `MUSE-REQUESTS.md` (#55). **Staging only.** Production needs the owner's own word naming this file.
 **Needs:** 0015 (`azal_is_admin`). Independent of 0016–0040. Idempotent (safe to run twice).
 **Why:** Owner Decision 30. When a dish photo fails to load in a guest's browser (after one retry), the menu shows the designed no-photo card and records the failure once, so the owner can see which dish photos break.
 
