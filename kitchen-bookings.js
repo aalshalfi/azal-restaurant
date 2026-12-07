@@ -129,7 +129,8 @@
       const s = lineState(b, now); const start = Date.parse(b.starts_at);
       const log = [[b.created_at, L("e_confirmed")], [b.starts_at, L("time")]];
       if (b.status === "confirmed") log.push([new Date(start + NO_SHOW_MS).toISOString(), L("noShowFrom")]);
-      (b.events || []).forEach((e) => log.push([e.at, L("e_" + e.to) + (e.reason ? " · " + e.reason : "")]));
+      // The booking's own "confirmed" event is already the first line (created_at): listed once, not twice.
+      (b.events || []).filter((e) => e.to !== "confirmed").forEach((e) => log.push([e.at, L("e_" + e.to) + (e.reason ? " · " + e.reason : "")]));
       log.sort((x, y) => Date.parse(x[0]) - Date.parse(y[0]));
       return '<aside class="kb-detail"><h3>' + esc(hm(b.starts_at, tz())) + " · " + esc(b.name) + "</h3>" +
         '<p class="kb-sub">' + esc(party(b.party)) + " · " + esc(L("booked", { d: dayLabel(b.created_at, tz()) })) + "</p>" +

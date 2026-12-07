@@ -35,6 +35,9 @@ class SetupActivity : Activity() {
         fun h(t: String) = TextView(this).apply { text = t; setTextColor(clay); typeface = Typeface.DEFAULT_BOLD; textSize = 13f; setPadding(0, 28, 0, 10) }
         fun note(t: String) = TextView(this).apply { text = t; setTextColor(Color.DKGRAY); textSize = 13f; setPadding(0, 8, 0, 8) }
 
+        // Owner, 2026-12-07: «مافي زر ارجع وراء». A back arrow in the bar and a plain button at the top.
+        actionBar?.setDisplayHomeAsUpEnabled(true)
+        col.addView(Button(this).apply { text = "← Back to the kitchen"; setOnClickListener { finish() } })
         col.addView(h("1 · CHOOSE THE PRINTER"))
         val list = RadioGroup(this)
         val devices = try { BluetoothAdapter.getDefaultAdapter()?.bondedDevices?.toList() ?: emptyList() } catch (e: SecurityException) { emptyList() }
@@ -136,5 +139,10 @@ class SetupActivity : Activity() {
                     "• Cut-off text: switch the paper width (80 ↔ 58 mm).\n" +
                     "• Nothing at all: send a photo of the result to Claude.").setPositiveButton("OK", null).show()
             }.show()
+    }
+
+    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
+        if (item.itemId == android.R.id.home) { finish(); return true }
+        return super.onOptionsItemSelected(item)
     }
 }
