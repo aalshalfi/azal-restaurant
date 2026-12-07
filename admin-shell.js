@@ -123,7 +123,8 @@
     const content=make("div","admin-shell-content");
     const hasMenu=!!(root.AZALAdminMenu&&root.AZALAdminMenu.panel);
     // Bookings (0038) appears only once table booking is live (both switches in reservation-config.js).
-    const hasBookings=!!(root.AZALAdminBookings&&root.AZALAdminBookings.panel&&root.AZALAdminBookings.live());
+    // #44: Management keeps a bookings REPORT only (Admin); running bookings is the Kitchen's. A manager has no bookings screen.
+    const hasBookings=role==="admin"&&!!(root.AZALAdminBookings&&root.AZALAdminBookings.panel&&root.AZALAdminBookings.live());
     const destinations=role==="admin"?["home","orders",...(hasBookings?["bookings"]:[]),...(hasMenu?["menu"]:[]),"customers","reports","more"]:["orders",...(hasBookings?["bookings"]:[]),...(hasMenu?["menu"]:[]),"reports"];
     const screens={};
     for(const id of destinations){
@@ -134,7 +135,7 @@
       nav.append(link);content.append(screen);
     }
     if(hasBookings){
-      screens.bookings.append(root.AZALAdminBookings.panel(role,role==="admin"?[]:(root.AZALAdminAccess&&root.AZALAdminAccess.branches||[])));
+      screens.bookings.append(root.AZALAdminBookings.panel());
       if(screens.customers&&screens.more){const c=make("a","admin-more-link admin-more-customers",L("customers"));c.href="#customers";screens.more.append(c);}
     }
     if(role==="admin"){

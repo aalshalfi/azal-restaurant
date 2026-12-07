@@ -68,7 +68,7 @@ async function open({ staff = true, session = true, scheduled = false, historyOv
   const { page, acts, requests, summaryCalls } = await open({});
   await page.waitForSelector(".staff-order");
   ok(await page.locator(".staff-col[data-col='new'] .staff-order").count() === 1 && await page.locator(".staff-col[data-col='cooking'] .staff-order.is-ready").count() === 1, "Request #41 concept: the new order is in Needs acceptance, the ready one in In production");
-  ok(await page.locator(".staff-shell-nav a:visible").count() === 2 && /Queue/.test(await page.textContent(".staff-shell-nav")) && /History/.test(await page.textContent(".staff-shell-nav")), "the bar shows Queue and History only, with no dead Bookings or Availability destination before they are built");
+  ok(JSON.stringify(await page.locator(".staff-shell-nav a:visible").allTextContents()) === JSON.stringify(["Queue", "Bookings", "History"]), "the bar shows Queue, Bookings (#44, booking is live) and History, with no dead Availability destination before it is built");
   ok(await page.locator(".staff-stage-chip").count() === 0 && await page.locator("#staffScreen-queue .staff-order:visible").count() === 2, "phone: no switch; both groups are on screen at once");
   ok((await page.locator(".staff-order.is-placed .staff-qty").first().textContent()).trim() === "2" && await page.locator(".staff-order.is-placed .staff-items li .staff-qty + .staff-dish").count() >= 1, "Decision 26: the quantity leads the line in its own column, the dish follows");
   ok(summaryCalls.length===0, "Queue does not poll or fetch the History-only T-26 summary");

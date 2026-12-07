@@ -335,7 +335,7 @@
     if (paused && paused.length) { kline.classList.add("is-paused"); const until = paused.map((x) => Date.parse(x.until)).sort((x, y) => y - x)[0];
       kline.append(el("span", "admin-kitchen-dot"), el("b", null, Object.keys(ov.byBranch).length > 1 || paused.length > 1 ? L("kitchenPausedSome", { branches: paused.map((x) => branchName(x.slug)).join(", "), time: clock(new Date(until).toISOString()) }) : L("kitchenPaused", { time: clock(new Date(until).toISOString()) }))); }
     else kline.append(el("span", "admin-kitchen-dot"), el("b", null, paused ? L("kitchenOn") : L("kitchen")));
-    kline.append(link("staff.html", L("openKitchen"), "admin-kitchen-open"));
+    // #44 (Decision 17): no doorway from Management into the Kitchen; the line reports the kitchen state only.
     const h2 = el("h2", "admin-today-label", L("overview")); h2.id = "admOverview";
     sec.append(kline);
     const hero = el("div", "admin-hero"); hero.append(h2, el("p", "admin-since", L("since")));
