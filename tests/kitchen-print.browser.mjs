@@ -124,8 +124,9 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
   if (shots) await page.screenshot({ path: shots + "/print-mobile-offline.png", fullPage: true });
   await page.close(); }
 { const board = { stations: [station("paper_out")], jobs: [{ job_id: 2, order_id: "a4", kind: "order", reprint_no: 0, state: "queued", position: 1, created_at: ago(2) }] };
-  const { page } = await open({ board, app: true, lang: "fr" });
-  ok(/Plus de papier/.test(await page.locator("#staffPrinter").textContent()) && /Plus de papier · 1 en attente/.test(await page.locator(".staff-print-banner").textContent()), "FR paper out: chip and banner");
+  // The tablet app is English only (owner, 2026-12-07), so French is checked on the kitchen page in a browser.
+  const { page } = await open({ board, lang: "fr" });
+  ok(/plus de papier/.test(await page.locator("#staffPrinter").textContent()) && /Plus de papier · 1 en attente/.test(await page.locator(".staff-print-banner").textContent()), "FR paper out: chip and banner");
   ok(/En attente de papier/.test(await card(page, "444444").locator(".staff-print").textContent()), "FR paper out: the card waits for paper");
   await page.close(); }
 
@@ -152,10 +153,26 @@ const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth 
   await page.close(); }
 
 // 6. Arabic: the print line and the chip are translated, right to left.
-{ const { page } = await open({ board: normal(), app: true, lang: "ar" });
-  ok(/الطابعة جاهزة/.test(await page.locator("#staffPrinter").textContent()) && /طُبعت التذكرة/.test(await card(page, "333333").locator(".staff-print").textContent()), "Arabic: chip and print line");
+{ const { page } = await open({ board: normal(), lang: "ar" });
+  ok(/جاهزة/.test(await page.locator("#staffPrinter").textContent()) && /طُبعت على تابلت المطبخ/.test(await card(page, "333333").locator(".staff-print").textContent()), "Arabic (browser; the app is English only): chip and print line");
   ok(await noOverflow(page), "Arabic mobile: no horizontal overflow");
   await page.close(); }
+
+// Kitchen tablet app Settings (owner-approved 2026-12-07, without a language choice: the app is English only).
+{ const { page } = await open({ board: { stations: [station("ready")], jobs: [] }, width: 853, lang: "fr", app: { configured: true, printer: "ready", version: "0.1.20" } });
+  ok(await page.evaluate(() => document.documentElement.lang) === "en", "app: English only, even when the browser had French saved");
+  await page.click('a[data-staff-view="settings"]');
+  const txt = await page.locator("#staffScreen-settings").innerText();
+  ok(/order@example\.invalid/.test(txt) && /Printer ready/.test(txt) && /App v0\.1\.20/.test(txt) && !/English|Français|العربية/.test(txt), "app Settings: account, printer state and version; no language card");
+  await page.click("#staffSettingsPrinter");
+  ok(await page.evaluate(() => window.__opened) === 1, "app Settings: Printer and ticket settings opens the app's printer screen");
+  // (This harness re-seeds the session on every page load, so the sign-out is checked by its server call and the page.)
+  let loggedOut = 0; page.on("request", (q) => { if (q.url().includes("/auth/v1/logout")) loggedOut++; });
+  await page.click("#staffSignOutApp"); await page.waitForURL(/member\.html/, { timeout: 5000 }).catch(() => {});
+  ok(/member\.html/.test(page.url()) && loggedOut === 1, "app Settings: Sign out ends the session and goes to the sign-in page");
+  await page.close(); }
+{ const { page } = await open({ board: { stations: [station("ready")], jobs: [] } });
+  ok(await page.locator('a[data-staff-view="settings"]').count() === 0, "browser outside the app: no Settings destination (unchanged)"); await page.close(); }
 
 await b.close(); srv.close();
 if (fails) { console.log(fails + " failing"); process.exit(1); } else console.log("all passed");

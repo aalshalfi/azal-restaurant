@@ -2494,6 +2494,19 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
  .is-kitchen-app .staff-kpi.is-main{grid-column:1 / -1}
  .is-kitchen-app .staff-sales-row{grid-template-columns:minmax(0,1fr)}
 }
+.is-kitchen-app .staff-settings-h{margin:0 0 10px;font:700 12px/1.4 inherit;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7a6455}
+.is-kitchen-app .staff-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.is-kitchen-app .staff-set-card{display:flex;flex-direction:column;padding:13px 15px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.is-kitchen-app .staff-set-k{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#7a6455}
+.is-kitchen-app .staff-set-v{display:flex;align-items:center;gap:6px;margin:0;font-size:16px;font-weight:700;color:#42220E;overflow-wrap:anywhere}
+.is-kitchen-app .staff-set-s{margin:2px 0 0;font-size:13px;color:#7a6455}
+.is-kitchen-app .staff-set-ver{margin-top:12px}
+.is-kitchen-app .staff-set-dot{width:9px;height:9px;border-radius:50%;background:#e0a34a}
+.is-kitchen-app .staff-set-dot.is-ok{background:#2e7d4f}
+.is-kitchen-app .staff-set-btn{margin-top:auto;min-height:48px;border-radius:12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.is-kitchen-app .staff-set-card>.staff-set-btn{margin-top:12px}
+.is-kitchen-app .staff-set-btn.is-out{border:2px solid #d8c6b4;background:#fff;color:#914820}
+.is-kitchen-app .staff-set-btn.is-dark{border:0;background:#42220E;color:#fff}
 /* Kitchen tablet app, landscape (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-pro.png, which
    supersedes 2026-12-07-kitchen-tablet-app.png): a brown side rail (logo, Orders with its count, Bookings, Sales,
    Settings), a top bar (taking orders + Pause, printer, clock), then New order (one in full) beside In the kitchen

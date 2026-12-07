@@ -505,7 +505,8 @@ const translations = {
 // Full menu page (owner-approved concept, 2026-12-01): the real menu, 45 dishes in 7 sections, real prices.
 // A page may lock its language (management is English only, owner 2026-11-29): <html data-lang-lock="en">.
 // A locked page neither reads nor writes the guest's saved choice, so the public site keeps its own language.
-const LANG_LOCK=document.documentElement.dataset.langLock||"";
+// The kitchen tablet app is English only (owner, 2026-12-07: «اللغة إنكليزي فقط»).
+const LANG_LOCK=document.documentElement.dataset.langLock||(typeof window.AzalPrintBridge==="object"&&window.AzalPrintBridge?"en":"");
 let language=LANG_LOCK||(()=>{try{const v=localStorage.getItem("azal-language");return v==="fr"||v==="ar"?v:"en"}catch{return "en"}})();
 const t=key=>translations[language][key]||translations.en[key]||key;
 // The menu's three languages now travel with the dish itself, from menu.json (generated from the
