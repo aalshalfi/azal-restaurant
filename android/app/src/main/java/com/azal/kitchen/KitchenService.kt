@@ -70,7 +70,10 @@ class KitchenService : Service() {
         if (!AppState.hasToken()) return
         var station = prefs.stationId
         if (station == null) { station = api.register(prefs.branch, prefs.stationName); prefs.stationId = station }
-        if (System.currentTimeMillis() - lastPrinterCheck > 60_000) checkPrinter()
+        // The TSP100LAN takes one connection at a time (9100 Multi Session: DISABLE) and Uber prints to it too, so a
+        // network printer is only probed every 5 minutes; printing itself also reports its status.
+        val every = if ((prefs.printerAddress ?: "").startsWith("tcp:")) 300_000 else 60_000
+        if (System.currentTimeMillis() - lastPrinterCheck > every) checkPrinter()
         val hb = try { api.heartbeat(station, AppState.printerStatus, prefs.printerName) }
         catch (e: Api.ApiError) { if (e.code == "not_allowed") prefs.stationId = null; throw e }
         AppState.newOrders = hb.optInt("new_orders", 0)
@@ -86,6 +89,9 @@ class KitchenService : Service() {
         AppState.printerStatus = try { p.connect(); "ready" } catch (e: Exception) { "offline" } finally { p.close() }
     }
 
+    private val logo: android.graphics.Bitmap? by lazy {
+        try { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.ticket_logo) } catch (_: Exception) { null }
+    }
     @Volatile private var busyPrinting = false
     private fun printWaiting(station: String) {
         repeat(5) { // at most 5 tickets per tick; the next tick carries on
@@ -94,7 +100,7 @@ class KitchenService : Service() {
             val p = Printer(prefs.printerAddress!!, prefs.effectiveLanguage())
             busyPrinting = true
             try {
-                val bmp = Ticket.render(job, if (prefs.widthMm == 58) 384 else 576)
+                val bmp = Ticket.render(job, if (prefs.widthMm == 58) 384 else 576, logo, prefs.ticketAddress, prefs.ticketPhone)
                 try { p.connect() } catch (e: Printer.NotSent) {
                     AppState.printerStatus = "offline"
                     api.report(id, station, "failed_before_send", e.message); return
@@ -115,7 +121,7 @@ class KitchenService : Service() {
         busyPrinting = true
         try {
             p.connect()
-            p.send(Ticket.test(prefs.printerName ?: addr, "Bluetooth", lang, prefs.widthMm, prefs.stationName, if (prefs.widthMm == 58) 384 else 576))
+            p.send(Ticket.test(prefs.printerName ?: addr, if (addr.startsWith("tcp:")) "Network (port 9100)" else "Bluetooth", lang, prefs.widthMm, prefs.stationName, if (prefs.widthMm == 58) 384 else 576))
             AppState.printerStatus = "ready"; AppState.lastError = "test_sent"
         } catch (e: Exception) { AppState.printerStatus = "offline"; AppState.lastError = "test_failed:" + (e.message ?: "") }
         finally { p.close(); busyPrinting = false }

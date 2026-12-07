@@ -1,11 +1,17 @@
 name: Kitchen tablet app (staging test build)
 
 # PRINT-APP-1 step S2. Builds the Android kitchen app that opens the STAGING kitchen page. The APK is kept as a
-# run artifact only: nothing is published to a store or a public release. No secrets are used.
+# run artifact. On a manual run with public_link=true (owner's request 2026-12-07 05:58 Toronto: a link the tablet
+# can open without an account) it is also attached to a GitHub PRE-release. Staging only. No secrets are used.
 on:
   push:
     paths: ["android/**", ".github/workflows/android-app.yml"]
   workflow_dispatch:
+    inputs:
+      public_link:
+        description: "Also publish the APK as a public pre-release download (owner asked, 2026-12-07)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -37,3 +43,30 @@ jobs:
           name: azal-kitchen-staging-apk
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  public-link:
+    needs: apk
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.public_link }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: azal-kitchen-staging-apk
+      - name: Publish a staging pre-release with the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="kitchen-staging-${GITHUB_RUN_NUMBER}"
+          cp app-debug.apk azal-kitchen-staging.apk
+          gh release create "$tag" azal-kitchen-staging.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "AZAL Kitchen tablet app — STAGING test build ${GITHUB_RUN_NUMBER}" \
+            --notes "Staging test build for the restaurant's own kitchen tablet. Talks to the STAGING system only (test data, no real orders). Not for customers."
+          echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/azal-kitchen-staging.apk" >> "$GITHUB_STEP_SUMMARY"
+          # One fixed link that always holds the newest build (owner, 2026-12-07: "ارسل رابط نهائي").
+          gh release view kitchen-staging --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create kitchen-staging --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "AZAL kitchen app (staging) - latest" \
+              --notes "Always the newest staging test build for the restaurant's own kitchen tablet. Staging only, no real orders."
+          gh release upload kitchen-staging azal-kitchen-staging.apk --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Fixed link: https://github.com/$GITHUB_REPOSITORY/releases/download/kitchen-staging/azal-kitchen-staging.apk" >> "$GITHUB_STEP_SUMMARY"

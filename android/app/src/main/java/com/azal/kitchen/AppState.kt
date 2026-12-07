@@ -27,11 +27,17 @@ class Prefs(ctx: Context) {
     var autoPrint: Boolean get() = p.getBoolean("auto_print", true); set(v) = p.edit().putBoolean("auto_print", v).apply()
     var branch: String get() = p.getString("branch", "ottawa")!!; set(v) = p.edit().putString("branch", v).apply()
     var stationName: String get() = p.getString("station_name", "Kitchen tablet")!!; set(v) = p.edit().putString("station_name", v).apply()
+    /** Printed under the logo. Kept on the tablet only, never in the public repository. */
+    var ticketAddress: String get() = p.getString("ticket_address", "")!!; set(v) = p.edit().putString("ticket_address", v).apply()
+    /** The restaurant's public number, as on the website. */
+    var ticketPhone: String get() = p.getString("ticket_phone", "+1 (343) 999-6199")!!; set(v) = p.edit().putString("ticket_phone", v).apply()
     var stationId: String? get() = p.getString("station_id", null); set(v) = p.edit().putString("station_id", v).apply()
 
     /** The printer language actually used: Star for Star printers (name says Star/TSP/mC-), otherwise ESC/POS. */
     fun effectiveLanguage(): String {
         if (language != "auto") return language
+        // This restaurant's network printer is a Star TSP143 LAN (owner's label photo, 2026-12-07).
+        if ((printerAddress ?: "").startsWith("tcp:")) return "star"
         val n = (printerName ?: "").uppercase()
         return if (n.contains("STAR") || n.startsWith("TSP") || n.contains("TSP1") || n.contains("MC-PRINT") || n.contains("MCP")) "star" else "escpos"
     }

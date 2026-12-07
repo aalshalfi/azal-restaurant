@@ -48,7 +48,16 @@ class MainActivity : Activity() {
         if (savedInstanceState == null) web.loadUrl(BuildConfig.SITE_URL) else web.restoreState(savedInstanceState)
         askPermissions()
         ui.post(tokenLoop)
+        ui.postDelayed(updateLoop, 20000)
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == Updater.ACTION_STATUS) Updater.onStatus(this, intent)
+    }
+
+    /** Hourly: is there a newer test build? (one tap to install it). */
+    private val updateLoop = object : Runnable { override fun run() { Updater.check(this@MainActivity); ui.postDelayed(this, 3600_000) } }
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
 

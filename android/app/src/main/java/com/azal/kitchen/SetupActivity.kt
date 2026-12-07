@@ -45,7 +45,24 @@ class SetupActivity : Activity() {
                 setOnClickListener { prefs.printerAddress = d.address; prefs.printerName = d.name ?: d.address; refreshLanguage() }
             })
         }
+        // Network printer (concept tabletA frame 2: "Network printer… Wi-Fi / cable · enter its IP address").
+        val ipBox = android.widget.EditText(this).apply {
+            hint = "Printer IP address, e.g. 192.168.1.50"; inputType = android.text.InputType.TYPE_CLASS_PHONE
+            setText((prefs.printerAddress ?: "").takeIf { it.startsWith("tcp:") }?.removePrefix("tcp:") ?: "")
+        }
+        list.addView(RadioButton(this).apply {
+            id = 1999; text = "Network printer…\nWi-Fi / cable · enter its IP address"; textSize = 16f; setPadding(12, 18, 12, 18)
+            isChecked = (prefs.printerAddress ?: "").startsWith("tcp:")
+            setOnClickListener { ipBox.requestFocus() }
+        })
         col.addView(list)
+        col.addView(ipBox)
+        col.addView(Button(this).apply { text = "Use this network printer"; setOnClickListener {
+            val ip = ipBox.text.toString().trim()
+            if (!Regex("^\\d{1,3}(\\.\\d{1,3}){3}$").matches(ip)) { status.text = "Enter the IP address from the printer's settings slip."; return@setOnClickListener }
+            prefs.printerAddress = "tcp:$ip"; prefs.printerName = "Network printer $ip"; list.check(1999); refreshLanguage(); status.text = "Saved: network printer $ip"
+        } })
+        col.addView(note("The IP address is printed on the settings slip: printer off, hold FEED, turn it on, release."))
         if (devices.isEmpty()) col.addView(note("No paired Bluetooth devices."))
         col.addView(note("Not in the list? Pair it in Android Settings → Bluetooth (PIN is usually 1234 or 0000), then come back."))
         col.addView(Button(this).apply { text = "Open Bluetooth settings"; setOnClickListener { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) } })
@@ -63,6 +80,14 @@ class SetupActivity : Activity() {
         col.addView(width)
         col.addView(Switch(this).apply { text = "Auto-print on acceptance"; textSize = 15f; isChecked = prefs.autoPrint; setPadding(0, 20, 0, 20); setOnCheckedChangeListener { _, v -> prefs.autoPrint = v } })
         col.addView(note("Copies: 1 sheet · kitchen + customer"))
+        col.addView(h("3 · ON THE TICKET"))
+        val addrBox = android.widget.EditText(this).apply { hint = "Restaurant street address"; setText(prefs.ticketAddress); textSize = 15f }
+        val phoneBox = android.widget.EditText(this).apply { hint = "Restaurant phone"; setText(prefs.ticketPhone); textSize = 15f; inputType = android.text.InputType.TYPE_CLASS_PHONE }
+        col.addView(addrBox); col.addView(phoneBox)
+        col.addView(Button(this).apply { text = "Save ticket details"; setOnClickListener {
+            prefs.ticketAddress = addrBox.text.toString().trim(); prefs.ticketPhone = phoneBox.text.toString().trim()
+            android.widget.Toast.makeText(this@SetupActivity, "Saved. The next ticket uses them.", android.widget.Toast.LENGTH_SHORT).show()
+        } })
 
         status = TextView(this).apply { textSize = 15f; setPadding(0, 20, 0, 12); typeface = Typeface.DEFAULT_BOLD }
         col.addView(status)
