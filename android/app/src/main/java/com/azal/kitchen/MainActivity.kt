@@ -37,12 +37,18 @@ class MainActivity : Activity() {
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.addJavascriptInterface(Bridge(), "AzalPrintBridge")
         web.webViewClient = object : WebViewClient() {
+            // Kitchen only (owner, 2026-12-07: "ابغي التطبيق فقط دخول للمطبخ لا يفتح المواقع"): the kitchen screen, and
+            // the sign-in page while signed out. Any other page or site goes back to the kitchen screen.
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
-                val host = req.url.host ?: return true
-                if (host == Uri.parse(BuildConfig.SITE_URL).host) return false
-                startActivity(Intent(Intent.ACTION_VIEW, req.url)); return true
+                if (allowed(req.url)) return false
+                view.loadUrl(BuildConfig.SITE_URL); return true
             }
-            override fun onPageFinished(view: WebView, url: String) { readToken() }
+            override fun onPageFinished(view: WebView, url: String) {
+                readToken()
+                if (!allowed(Uri.parse(url))) { view.loadUrl(BuildConfig.SITE_URL); return }
+                // Signed in on the sign-in page: straight back to the kitchen.
+                if (Uri.parse(url).path?.endsWith("/member.html") == true) ui.postDelayed({ readToken(); ui.postDelayed({ if (AppState.hasToken() && web.url?.contains("/member.html") == true) web.loadUrl(BuildConfig.SITE_URL) }, 400) }, 600)
+            }
         }
         setContentView(web)
         if (savedInstanceState == null) web.loadUrl(BuildConfig.SITE_URL) else web.restoreState(savedInstanceState)
@@ -84,7 +90,17 @@ class MainActivity : Activity() {
     }
 
     /** Every 15 s: copy the kitchen session's current token from the page's own storage (the page keeps it fresh). */
-    private val tokenLoop = object : Runnable { override fun run() { readToken(); ui.postDelayed(this, 15000) } }
+    private val tokenLoop = object : Runnable { override fun run() {
+        readToken()
+        if (AppState.hasToken() && web.url?.contains("/member.html") == true) web.loadUrl(BuildConfig.SITE_URL)
+        ui.postDelayed(this, if (web.url?.contains("/member.html") == true) 2000 else 15000)
+    } }
+    private fun allowed(u: Uri): Boolean {
+        if (u.scheme != "https" || u.host != Uri.parse(BuildConfig.SITE_URL).host) return false
+        val path = u.path ?: "/"
+        return path.endsWith("/staff.html") || path.endsWith("/member.html")
+    }
+
     private fun readToken() {
         web.evaluateJavascript("(function(){try{return localStorage.getItem('azal-auth-v1')}catch(e){return null}})()") { v ->
             try {
