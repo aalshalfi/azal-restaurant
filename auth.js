@@ -553,6 +553,25 @@
       return;
     }
     const isUp = mode === "signup";
+    // Kitchen tablet app (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-login.png): a brand panel
+    // (logo, Kitchen, printer state, app version) beside one sign-in form with Show password and the note that the
+    // tablet stays signed in (auth.session keeps the session through network failures).
+    if (!isUp && root.document.documentElement.classList.contains("is-kitchen-app")) {
+      kitchenBrand(card);
+      card.innerHTML =
+        `<h2 class="auth-title">${tr("kAppTitle")}</h2><p class="kapp-sub">${tr("kAppSub")}</p>` +
+        `<form class="auth-form" id="authForm" novalidate>` +
+        `<label for="authEmail">${tr("authEmail")}</label><input id="authEmail" name="email" type="email" autocomplete="username" required>` +
+        `<label for="authPassword">${tr("authPassword")}</label>` +
+        `<div class="kapp-pw"><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" required>` +
+        `<button type="button" class="kapp-show" id="kappShow" aria-controls="authPassword" aria-pressed="false">${tr("kAppShow")}</button></div>` +
+        `<p class="kapp-stay"><span aria-hidden="true">✓</span>${tr("kAppStay")}</p>` +
+        `<p class="auth-message" id="authMessage" role="status" aria-live="polite">${esc(message)}</p>` +
+        `<button class="button button-gold" type="submit" id="authSubmit">${tr("memberSignIn")}</button>` +
+        `</form>` +
+        `<button class="text-link auth-forgot kapp-forgot" type="button" id="authForgot">${tr("authForgot")}</button>`;
+      return;
+    }
     card.innerHTML =
       // Unified pages 2026-12 (owner-approved concept): Join and Sign in are two tabs on one card. The other tab keeps
       // the id authSwitch, so the switch works exactly as the old "New here? / Already a member?" link did.
@@ -575,6 +594,22 @@
       `<div class="auth-links"><button class="text-link dark-link auth-switch" type="button" id="authUseCode">${tr("authUseCode")}</button></div>` +
       `<p class="auth-note">${tr("authPrivacy")}</p>`;
   }
+
+  function kitchenBrand(card) {
+    const host = card.parentElement; if (!host || host.querySelector(".kapp-brand")) return;
+    let st = {}; try { st = JSON.parse(root.AzalPrintBridge.status()) || {}; } catch {}
+    const a = root.document.createElement("aside"); a.className = "kapp-brand";
+    a.innerHTML = `<img src="assets/azal-logo-white.svg" alt="AZAL"><p class="kapp-k">${tr("kAppKitchen")}</p>` +
+      `<p class="kapp-st"><span class="${st.printer === "ready" ? "is-ok" : "is-warn"}">${tr(st.printer === "ready" ? "kAppPrinterReady" : "kAppPrinterCheck")}</span>` +
+      (st.version ? `<span dir="ltr">${esc(tr("kAppVersion").replace("{v}", "v" + st.version))}</span>` : "") + `</p>`;
+    host.insertBefore(a, card); host.classList.add("kapp-host");
+  }
+  root.document.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest && e.target.closest("#kappShow"); if (!b) return;
+    const i = root.document.getElementById("authPassword"); if (!i) return;
+    const show = i.type === "password"; i.type = show ? "text" : "password";
+    b.setAttribute("aria-pressed", String(show)); b.textContent = tr(show ? "kAppHide" : "kAppShow");
+  });
 
   // A guest who ticked "Send me offers" on the confirmation, then joined: if the account needed an email
   // confirmation first, the choice waited in this browser for that same email. It is applied once, then forgotten.

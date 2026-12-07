@@ -2512,3 +2512,37 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
 .is-kitchen-app .page-member .site-header{pointer-events:none}
 .is-kitchen-app .page-member .member-preview{padding-top:24px;display:flex;justify-content:center}
 .is-kitchen-app .page-member .member-card{width:min(520px,100%)}
+/* Kitchen sign-in (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-login.png): brand panel + form,
+   side by side in landscape, stacked in portrait. */
+.is-kitchen-app .page-member:has(.kapp-host) .site-header{display:none}
+.is-kitchen-app .page-member .member-preview.kapp-host{display:grid;justify-content:stretch;justify-items:stretch;align-items:stretch;grid-template-rows:auto 1fr;min-height:100vh;margin:0;padding:0;max-width:none;width:100%}
+.is-kitchen-app .kapp-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 16px 18px;background:radial-gradient(circle at 50% 42%,rgba(205,142,45,.22),transparent 55%),#42220E;color:#e9d8c3;text-align:center}
+.is-kitchen-app .kapp-brand img{width:96px;max-width:60%;height:auto}
+.is-kitchen-app .kapp-k{margin:0;color:#CD8E2D;font-size:14px;font-weight:700;letter-spacing:6px;text-transform:uppercase}
+.is-kitchen-app .kapp-st{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:8px 0 0;font-size:12px;color:#cdb79f}
+.is-kitchen-app .kapp-st .is-ok::before,.is-kitchen-app .kapp-st .is-warn::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:6px;border-radius:50%;background:#6fcf97}
+.is-kitchen-app .kapp-st .is-warn::before{background:#e0a34a}
+.is-kitchen-app .kapp-host .member-card{width:100%;max-width:none;margin:0;padding:24px 28px;border:0;border-radius:0;box-shadow:none;background:#F8F1E7;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.is-kitchen-app .kapp-host .member-card>*{width:100%;max-width:470px;margin-inline:auto}
+.is-kitchen-app .kapp-host .auth-title{margin-bottom:4px;font-size:30px}
+.is-kitchen-app .kapp-sub{margin:0 auto 16px;color:#7a6455;font-size:15px}
+.is-kitchen-app .kapp-host .auth-form input{min-height:54px;border:2px solid #dccab7;border-radius:12px;font-size:18px;padding-inline:16px}
+.is-kitchen-app .kapp-host .auth-form input:focus{border-color:#CD8E2D;box-shadow:0 0 0 4px rgba(205,142,45,.15);outline:0}
+.is-kitchen-app .kapp-pw{position:relative}
+.is-kitchen-app .kapp-pw input{width:100%;padding-inline-end:96px!important}
+.is-kitchen-app .kapp-show{position:absolute;top:0;bottom:0;inset-inline-end:6px;min-width:76px;border:0;background:none;color:#914820;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.is-kitchen-app .kapp-stay{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:15px;font-weight:700;color:#42220E}
+.is-kitchen-app .kapp-stay span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:#2e7d4f;color:#fff;font-size:15px}
+.is-kitchen-app .kapp-host #authSubmit{width:100%;min-height:58px;border-radius:14px;background:#42220E;border-color:#42220E;color:#fff;font-size:19px}
+.is-kitchen-app .kapp-forgot{display:block;margin:14px auto 0;text-align:center;font-size:15px}
+@media (min-width:700px) and (orientation:landscape){
+ .is-kitchen-app .page-member .member-preview.kapp-host{grid-template-columns:1fr 1.15fr;grid-template-rows:1fr;height:100vh;min-height:0}
+ .is-kitchen-app .kapp-host .member-card{overflow:auto}
+ .is-kitchen-app .kapp-host .auth-form label{margin-top:8px}
+ .is-kitchen-app .kapp-host .auth-form input{min-height:50px}
+ .is-kitchen-app .kapp-sub{margin-bottom:8px}
+ .is-kitchen-app .kapp-brand{padding:20px;position:relative}
+ .is-kitchen-app .kapp-brand img{width:140px}
+ .is-kitchen-app .kapp-st{position:absolute;bottom:14px;inset-inline:0}
+ .is-kitchen-app .kapp-host .member-card{padding:20px 46px}
+}
