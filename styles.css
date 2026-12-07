@@ -2426,32 +2426,121 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
   [dir=rtl] .staff-sheet.staff-reprint-sheet{inset:0 auto 0 0}
 }
 
-/* Kitchen tablet app, landscape (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-tablet-app.png):
-   no big title, tabs + service line + printer on one row, the three columns side by side. The app owns sound and
-   screen-awake, so those two chips are hidden there. Phone and computer browsers are unchanged. 700px: the tablet is about 850 CSS px wide in landscape. */
+/* Kitchen tablet app, landscape (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-pro.png, which
+   supersedes 2026-12-07-kitchen-tablet-app.png): a brown side rail (logo, Orders with its count, Bookings, Sales,
+   Settings), a top bar (taking orders + Pause, printer, clock), then New order (one in full) beside In the kitchen
+   (one row per order with a time bar). The app owns sound and screen-awake, so those chips are hidden there. Phone and
+   computer browsers are unchanged. 700px: the tablet is about 850 CSS px wide in landscape. */
 @media (min-width:700px){
- .is-kitchen-app .page-staff .site-header{min-height:0;height:50px;padding-block:0}
- .is-kitchen-app .page-staff .site-header .brand-logo{height:34px!important;width:auto}
- .is-kitchen-app #staffRoot.staff{max-width:none;margin:0;padding:8px 14px 14px}
- .is-kitchen-app #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;align-items:center}
- .is-kitchen-app #staffRoot .staff-shell-nav{position:static;grid-column:1;grid-row:1;display:flex;gap:4px;min-height:0;min-width:0;margin:0;padding:3px;border:0;border-radius:10px;background:#efe6da}
- .is-kitchen-app #staffRoot .staff-shell-nav a{min-height:34px;padding:4px 16px;border:0;border-radius:8px;font-size:14px}
- .is-kitchen-app #staffRoot .staff-shell-nav a[aria-current=page]{background:#fff;color:var(--clay)}
- .is-kitchen-app #staffRoot .staff-shell-head{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px;margin:0}
- .is-kitchen-app #staffRoot .staff-shell-content{grid-column:1 / -1;grid-row:2;margin:0;width:100%;padding:0}
- .is-kitchen-app .staff-topline{display:flex;flex:1;min-width:0;align-items:center;gap:10px;margin:0}
+ .is-kitchen-app .page-staff .site-header,.is-kitchen-app .page-staff .footer{display:none}
+ .is-kitchen-app .page-staff{background:#F8F1E7}
+ .is-kitchen-app #staffRoot.staff{max-width:none;margin:0;padding:0}
+ .is-kitchen-app #staffRoot:has(.staff-shell-nav){display:grid;grid-template-columns:78px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;gap:0}
+ .is-kitchen-app #staffRoot .staff-shell-nav{box-sizing:border-box;width:78px;min-width:0;position:sticky;top:0;grid-column:1;grid-row:1 / 3;height:100vh;display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;padding:10px 0;border:0;border-radius:0;background:#42220E;overflow:hidden auto}
+ .is-kitchen-app #staffRoot .staff-shell-nav::before{content:"";flex:none;width:46px;height:50px;margin-bottom:8px;background:url(assets/azal-logo-white.svg) center/contain no-repeat;opacity:.92}
+ .is-kitchen-app #staffRoot .staff-shell-nav a,.is-kitchen-app .staff-rail-settings{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:66px;min-height:64px;padding:4px 2px;border:0;border-radius:12px;background:none;color:#e9d8c3;font:inherit;font-size:11.5px;font-weight:700;line-height:1.1;text-align:center;text-decoration:none;cursor:pointer}
+ .is-kitchen-app .staff-rail-settings{margin-top:auto}
+ .is-kitchen-app #staffRoot .staff-shell-nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 3px 0 0 #CD8E2D}
+ [dir=rtl] .is-kitchen-app #staffRoot .staff-shell-nav a[aria-current=page]{box-shadow:inset -3px 0 0 #CD8E2D}
+ .is-kitchen-app .staff-rail-ico{width:24px;height:24px}
+ .is-kitchen-app .staff-rail-n{position:absolute;top:5px;inset-inline-end:7px;min-width:18px;padding:0 5px;border-radius:9px;background:#CD8E2D;color:#fff;font-size:11px;line-height:18px}
+ .is-kitchen-app #staffRoot .staff-shell-head{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;padding:6px 14px;min-height:50px;border-bottom:1px solid #e6d9c9;background:#fffaf3}
+ .is-kitchen-app #staffRoot .staff-shell-content{grid-column:2;grid-row:2;margin:0;width:100%;padding:12px 14px;min-width:0}
+ .is-kitchen-app .staff-topline{display:flex;flex:1 1 320px;min-width:0;align-items:center;gap:10px;margin:0}
+ .is-kitchen-app .staff-shell-head>.staff-alarm,.is-kitchen-app .staff-shell-head>.staff-flash:not(:empty),.is-kitchen-app .staff-shell-head>.staff-print-banner{flex:1 0 100%;order:5;margin:0}
+ .is-kitchen-app .staff-service{display:flex;align-items:center;gap:10px}
+ .is-kitchen-app .staff-service-text{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
+ .is-kitchen-app .staff-service:not(.is-stale) .staff-service-sub{display:none}
+ .is-kitchen-app #staffTestSound{display:none}
  .is-kitchen-app .staff-title{display:none}
- .is-kitchen-app .staff-service{flex:1;min-height:0;margin:0;padding:4px 6px 4px 14px}
+ .is-kitchen-app .staff-service{flex:1;min-height:0;margin:0;padding:2px 6px 2px 12px;background:none;border:0;box-shadow:none}
  .is-kitchen-app .staff-service .staff-pill{min-height:36px;padding:0 16px}
  .is-kitchen-app .staff-chips{flex:none;flex-wrap:nowrap;margin:0}
+ .is-kitchen-app .staff-clock{flex:none;font:700 20px/1 ui-monospace,"DejaVu Sans Mono",monospace;letter-spacing:.5px;color:#42220E;font-variant-numeric:tabular-nums}
  .is-kitchen-app #staffSound,.is-kitchen-app #staffWake,.is-kitchen-app .staff-sound-hint{display:none}
  .is-kitchen-app .staff-seg{display:none}
- .is-kitchen-app .staff-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
- .is-kitchen-app .staff-col,.is-kitchen-app .staff-col:not(.is-current){display:block;min-height:420px;padding:8px;border-radius:12px;background:#efe6da}
- .is-kitchen-app .staff-col>h2{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;font-size:14px}
+ .is-kitchen-app .staff-board{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 12px;align-items:start}
+ .is-kitchen-app .staff-col,.is-kitchen-app .staff-col:not(.is-current){display:block;min-height:0;padding:0;border:0;border-radius:0;background:none}
+ .is-kitchen-app .staff-col[data-col="new"]{grid-column:1;grid-row:1 / 3}
+ .is-kitchen-app .staff-col[data-col="cooking"]{grid-column:2;grid-row:1}
+ .is-kitchen-app .staff-col[data-col="waiting"]{grid-column:2;grid-row:2}
+ .is-kitchen-app .staff-col[data-col="waiting"]:not(:has(.staff-order)):not(:has(.staff-upcoming)){display:none}
+ .is-kitchen-app .staff-col>h2{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;font:700 12px/1.4 inherit;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#7a6455}
  .is-kitchen-app .staff-col>h2 em{display:none}
- .is-kitchen-app .staff-col[data-col="waiting"]:not(:has(.staff-order)):not(:has(.staff-upcoming)){display:block}
- .is-kitchen-app .staff-order{padding:12px 14px}
+ .is-kitchen-app .staff-col-count{min-width:22px;padding:0 8px;border-radius:9px;background:#CD8E2D;color:#fff;letter-spacing:0;text-align:center}
+ .is-kitchen-app .staff-order{padding:13px 15px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+ .is-kitchen-app .staff-col[data-col="new"] .staff-order.is-placed{border-inline-start:6px solid #CD8E2D}
+ .is-kitchen-app .staff-col[data-col="new"] .staff-code{font-size:30px;letter-spacing:2px}
+ .is-kitchen-app .staff-col[data-col="new"] .staff-items{font-size:18px;line-height:1.45}
+ .is-kitchen-app .staff-prep-chips{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:14px}
+ .is-kitchen-app .staff-prep-chip{min-width:44px;min-height:34px;padding:0 10px;border:1.5px solid #d8c6b4;border-radius:8px;background:#fff;color:#42220E;font:inherit;font-weight:700;cursor:pointer}
+ .is-kitchen-app .staff-prep-chip[aria-pressed=true]{background:#CD8E2D;border-color:#CD8E2D;color:#fff}
+ .is-kitchen-app .staff-col[data-col="new"] footer{display:flex;gap:8px;margin-top:10px}
+ .is-kitchen-app .staff-col[data-col="new"] footer .button{min-height:52px;border-radius:12px;font-size:15px}
+ .is-kitchen-app .staff-col[data-col="new"] footer .staff-act{flex:1.6;font-size:17px;white-space:nowrap}
+ .is-kitchen-app .staff-partial-link.button{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:8px 0 0;border:2px solid #d8c6b4;border-radius:12px;background:#fff;color:#914820;font-size:15px;text-decoration:none}
+ .is-kitchen-app .staff-next{margin:8px 0 0;padding:7px 10px;border:1.5px dashed #d8c6b4;border-radius:10px;color:#7a6455;font-size:13px;text-align:center}
+ .is-kitchen-app .staff-row{display:flex;align-items:center;gap:10px;margin:0 0 7px;padding:9px 11px;border-radius:12px;border-inline-start:5px solid #e0cdb8;cursor:pointer}
+ .is-kitchen-app .staff-row.is-overdue{border-inline-start-color:#b3261e}
+ .is-kitchen-app .staff-row.is-ready{border-inline-start-color:#2e7d4f}
+ .is-kitchen-app .staff-row .staff-code{flex:none;font-size:19px}
+ .is-kitchen-app .staff-row-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:#7a6455;line-height:1.3}
+ .is-kitchen-app .staff-row-info b{color:#42220E}
+ .is-kitchen-app .staff-row.is-overdue .staff-row-info b{color:#b3261e}
+ .is-kitchen-app .staff-row.is-ready .staff-row-info b{color:#2e7d4f}
+ .is-kitchen-app .staff-row-info .staff-print{display:flex;align-items:center;gap:8px;min-height:0;margin:0;padding:0;border:0;font-size:11px}
+ .is-kitchen-app .staff-row-info .staff-print-link{min-height:0;padding:0;font-size:11px}
+ .is-kitchen-app .staff-col[data-col="new"] .staff-print{margin-top:8px;padding-top:6px}
+ .is-kitchen-app .staff-row-bar{display:block;height:4px;border-radius:2px;background:#eee3d6;overflow:hidden}
+ .is-kitchen-app .staff-row-bar i{display:block;height:100%;background:#CD8E2D}
+ .is-kitchen-app .staff-row.is-overdue .staff-row-bar i{background:#b3261e}
+ .is-kitchen-app .staff-row .staff-act{flex:none;width:auto;min-width:0;margin:0;min-height:44px;padding:0 14px;border-radius:10px;font-size:14px;background:#42220E;border-color:#42220E;color:#fff}
+ .is-kitchen-app .staff-row.is-ready .staff-act{background:#2e7d4f;border-color:#2e7d4f}
+ .is-kitchen-app .staff-col[data-col="new"] .staff-status{display:none}
+ .is-kitchen-app .staff-row-hint{margin:4px 2px 0;font-size:12px;color:#7a6455}
+ .is-kitchen-app .staff-sales{margin:0 0 14px}
+ .is-kitchen-app .staff-summary-panel[hidden]{display:none}
+ .is-kitchen-app .staff-sales-seg{display:inline-flex;gap:3px;padding:3px;border-radius:10px;background:#efe4d6}
+ .is-kitchen-app .staff-sales-seg button{min-height:38px;padding:0 20px;border:0;border-radius:8px;background:none;color:#7a6455;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+ .is-kitchen-app .staff-sales-seg button[aria-pressed=true]{background:#fff;color:#42220E;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+ .is-kitchen-app .staff-kpis{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;margin:10px 0}
+ .is-kitchen-app .staff-kpi{display:flex;flex-direction:column;gap:2px;padding:11px 13px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+ .is-kitchen-app .staff-kpi span{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#7a6455}
+ .is-kitchen-app .staff-kpi b{font-size:25px;line-height:1.15;color:#42220E;font-variant-numeric:tabular-nums}
+ .is-kitchen-app .staff-kpi.is-main{background:#42220E}
+ .is-kitchen-app .staff-kpi.is-main span{color:#e3cdb3}
+ .is-kitchen-app .staff-kpi.is-main b{font-size:30px;color:#fff}
+ .is-kitchen-app .staff-kpi em{font-style:normal;font-size:12px;font-weight:700;color:#f1d39b}
+ .is-kitchen-app .staff-kpi em.is-down{color:#f3b0a8}
+ .is-kitchen-app .staff-sales-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+ .is-kitchen-app .staff-sales-card{padding:12px 14px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+ .is-kitchen-app .staff-sales-card h3{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#7a6455}
+ .is-kitchen-app .staff-bars{display:flex;align-items:flex-end;gap:6px;height:120px;border-bottom:1px solid #e6d9c9}
+ .is-kitchen-app .staff-bar{flex:1;min-width:0;border-radius:5px 5px 0 0;background:#e7d3bb}
+ .is-kitchen-app .staff-bar.is-now{background:#CD8E2D}
+ .is-kitchen-app .staff-bar-labels{display:flex;gap:6px;padding-top:4px}
+ .is-kitchen-app .staff-bar-labels span{flex:1;min-width:0;overflow:hidden;text-align:center;font-size:11px;font-weight:700;color:#7a6455;white-space:nowrap}
+ .is-kitchen-app .staff-tops{margin:0;padding:0;list-style:none}
+ .is-kitchen-app .staff-tops li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f0e6da;font-size:14px}
+ .is-kitchen-app .staff-tops b{font-variant-numeric:tabular-nums}
+ .is-kitchen-app .kb-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+ .is-kitchen-app .kb-detail{display:block;align-self:start;position:sticky;top:12px;padding:14px 16px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+ .is-kitchen-app .kb-detail h3{margin:0;font-size:20px}
+ .is-kitchen-app .kb-prep h3{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#7a6455;font-family:inherit}
+ .is-kitchen-app .kb-prep-l{margin:10px 0 2px;font-size:13px;color:#7a6455}
+ .is-kitchen-app .kb-prep-big{margin:0;font-size:34px;font-weight:700;line-height:1.1;color:#42220E}
+ .is-kitchen-app .kb-prep-v{margin:0;font-size:17px;font-weight:700;color:#42220E}
+ .is-kitchen-app .kb-card{margin:0 0 8px;padding:10px 14px;border-top:0;border-bottom:0;border-inline-end:0;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+ .is-kitchen-app .kb-card .kb-t{font:700 20px/1 ui-monospace,"DejaVu Sans Mono",monospace}
+ .is-kitchen-app .kb-card.is-done{opacity:.6}
+ .is-kitchen-app .kb-now{display:flex;align-items:center;gap:8px;margin:4px 0 8px;color:#b3261e;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+ .is-kitchen-app .kb-now::after{content:"";flex:1;height:2px;background:#b3261e}
+ .is-kitchen-app .staff-newalert{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(66,34,14,.9)}
+ .is-kitchen-app .staff-newalert-card{width:min(470px,90vw);padding:24px 26px;border-top:10px solid #CD8E2D;border-radius:20px;background:#fff;text-align:center}
+ .is-kitchen-app .staff-newalert-k{margin:0;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#CD8E2D}
+ .is-kitchen-app .staff-newalert-code{margin:6px 0 2px;font:700 46px/1.1 ui-monospace,"DejaVu Sans Mono",monospace;letter-spacing:2px;color:#42220E}
+ .is-kitchen-app .staff-newalert-meta{margin:8px 0 0;font-size:13px;color:#7a6455}
+ .is-kitchen-app .staff-newalert-open{display:block;width:100%;min-height:60px;margin-top:14px;border-radius:12px;background:#42220E;border-color:#42220E;color:#fff;font-size:20px}
 }
 /* Kitchen tablet app: the sign-in page is the staff sign-in form only (no site menu, cart, Majlis banner, join tab or footer). */
 .is-kitchen-app .page-member .nav,.is-kitchen-app .page-member .header-quick,.is-kitchen-app .page-member .cart-open,
@@ -2460,3 +2549,37 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
 .is-kitchen-app .page-member .site-header{pointer-events:none}
 .is-kitchen-app .page-member .member-preview{padding-top:24px;display:flex;justify-content:center}
 .is-kitchen-app .page-member .member-card{width:min(520px,100%)}
+/* Kitchen sign-in (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-login.png): brand panel + form,
+   side by side in landscape, stacked in portrait. */
+.is-kitchen-app .page-member:has(.kapp-host) .site-header{display:none}
+.is-kitchen-app .page-member .member-preview.kapp-host{display:grid;justify-content:stretch;justify-items:stretch;align-items:stretch;grid-template-rows:auto 1fr;min-height:100vh;margin:0;padding:0;max-width:none;width:100%}
+.is-kitchen-app .kapp-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 16px 18px;background:radial-gradient(circle at 50% 42%,rgba(205,142,45,.22),transparent 55%),#42220E;color:#e9d8c3;text-align:center}
+.is-kitchen-app .kapp-brand img{width:96px;max-width:60%;height:auto}
+.is-kitchen-app .kapp-k{margin:0;color:#CD8E2D;font-size:14px;font-weight:700;letter-spacing:6px;text-transform:uppercase}
+.is-kitchen-app .kapp-st{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:8px 0 0;font-size:12px;color:#cdb79f}
+.is-kitchen-app .kapp-st .is-ok::before,.is-kitchen-app .kapp-st .is-warn::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:6px;border-radius:50%;background:#6fcf97}
+.is-kitchen-app .kapp-st .is-warn::before{background:#e0a34a}
+.is-kitchen-app .kapp-host .member-card{width:100%;max-width:none;margin:0;padding:24px 28px;border:0;border-radius:0;box-shadow:none;background:#F8F1E7;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.is-kitchen-app .kapp-host .member-card>*{width:100%;max-width:470px;margin-inline:auto}
+.is-kitchen-app .kapp-host .auth-title{margin-bottom:4px;font-size:30px}
+.is-kitchen-app .kapp-sub{margin:0 auto 16px;color:#7a6455;font-size:15px}
+.is-kitchen-app .kapp-host .auth-form input{min-height:54px;border:2px solid #dccab7;border-radius:12px;font-size:18px;padding-inline:16px}
+.is-kitchen-app .kapp-host .auth-form input:focus{border-color:#CD8E2D;box-shadow:0 0 0 4px rgba(205,142,45,.15);outline:0}
+.is-kitchen-app .kapp-pw{position:relative}
+.is-kitchen-app .kapp-pw input{width:100%;padding-inline-end:96px!important}
+.is-kitchen-app .kapp-show{position:absolute;top:0;bottom:0;inset-inline-end:6px;min-width:76px;border:0;background:none;color:#914820;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.is-kitchen-app .kapp-stay{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:15px;font-weight:700;color:#42220E}
+.is-kitchen-app .kapp-stay span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:7px;background:#2e7d4f;color:#fff;font-size:15px}
+.is-kitchen-app .kapp-host #authSubmit{width:100%;min-height:58px;border-radius:14px;background:#42220E;border-color:#42220E;color:#fff;font-size:19px}
+.is-kitchen-app .kapp-forgot{display:block;margin:14px auto 0;text-align:center;font-size:15px}
+@media (min-width:700px) and (orientation:landscape){
+ .is-kitchen-app .page-member .member-preview.kapp-host{grid-template-columns:1fr 1.15fr;grid-template-rows:1fr;height:100vh;min-height:0}
+ .is-kitchen-app .kapp-host .member-card{overflow:auto}
+ .is-kitchen-app .kapp-host .auth-form label{margin-top:8px}
+ .is-kitchen-app .kapp-host .auth-form input{min-height:50px}
+ .is-kitchen-app .kapp-sub{margin-bottom:8px}
+ .is-kitchen-app .kapp-brand{padding:20px;position:relative}
+ .is-kitchen-app .kapp-brand img{width:140px}
+ .is-kitchen-app .kapp-st{position:absolute;bottom:14px;inset-inline:0}
+ .is-kitchen-app .kapp-host .member-card{padding:20px 46px}
+}

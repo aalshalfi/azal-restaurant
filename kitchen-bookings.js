@@ -21,7 +21,7 @@
       e_bad_transition: "That step is not possible now. The list is updated.", e_not_found: "This account cannot run bookings.", e_not_allowed: "This account cannot run bookings.",
       e_reason_required: "Choose a reason first.", booked: "Booked {d}", time: "Booking time", noShowFrom: "No-show available (15 min rule)", reason: "Reason", status: "Status",
       selectHint: "Choose a booking to see it here.", log: "Phone views are recorded with the time and this kitchen account. Management never sees names or phones.",
-      e_seated: "Seated", e_completed: "Completed", e_cancelled: "Cancelled", e_no_show: "No-show", e_confirmed: "Booked online · confirmed" },
+      e_seated: "Seated", e_completed: "Completed", e_cancelled: "Cancelled", e_no_show: "No-show", e_confirmed: "Booked online · confirmed", nowAt: "Now {t}", prepTitle: "Prep for tonight", toCome: "Guests still to come", nextB: "Next booking", largest: "Largest table", none: "None" },
     fr: { tonight: "Ce soir", tomorrow: "Demain", week: "7 prochains jours", bookings: "Réservations", guests: "Personnes", seated: "Installés", late: "En retard",
       guestsN: "{n} personnes", guests1: "1 personne", seatedAt: "Installés {t}", completedAt: "Terminée {t}", cancelledTag: "Annulée", noShowTag: "Absents",
       inMin: "Dans {n} min", lateMin: "Retard {n} min", confirmed: "Confirmée", notArrived: "pas arrivés", bookedOnline: "réservé en ligne",
@@ -34,7 +34,7 @@
       e_bad_transition: "Cette étape n’est pas possible maintenant. La liste est à jour.", e_not_found: "Ce compte ne gère pas les réservations.", e_not_allowed: "Ce compte ne gère pas les réservations.",
       e_reason_required: "Choisissez d’abord un motif.", booked: "Réservé {d}", time: "Heure réservée", noShowFrom: "Absence possible (règle des 15 min)", reason: "Motif", status: "Statut",
       selectHint: "Choisissez une réservation pour la voir ici.", log: "Chaque affichage du téléphone est enregistré avec l’heure et ce compte cuisine. La gestion ne voit ni noms ni téléphones.",
-      e_seated: "Installés", e_completed: "Terminée", e_cancelled: "Annulée", e_no_show: "Absents", e_confirmed: "Réservé en ligne · confirmée" },
+      e_seated: "Installés", e_completed: "Terminée", e_cancelled: "Annulée", e_no_show: "Absents", e_confirmed: "Réservé en ligne · confirmée", nowAt: "Maintenant {t}", prepTitle: "À préparer ce soir", toCome: "Personnes encore attendues", nextB: "Prochaine réservation", largest: "Plus grande table", none: "Aucune" },
     ar: { tonight: "الليلة", tomorrow: "غداً", week: "الأيام السبعة", bookings: "الحجوزات", guests: "الضيوف", seated: "جلسوا", late: "متأخرون",
       guestsN: "{n} ضيوف", guests1: "ضيف واحد", seatedAt: "جلسوا {t}", completedAt: "انتهى {t}", cancelledTag: "ملغى", noShowTag: "لم يحضروا",
       inMin: "بعد {n} د", lateMin: "متأخر {n} د", confirmed: "مؤكَّد", notArrived: "لم يصلوا", bookedOnline: "حُجز عبر الموقع",
@@ -47,7 +47,7 @@
       e_bad_transition: "هذه الخطوة غير ممكنة الآن. حدّثنا القائمة.", e_not_found: "هذا الحساب لا يدير الحجوزات.", e_not_allowed: "هذا الحساب لا يدير الحجوزات.",
       e_reason_required: "اختر السبب أولاً.", booked: "حُجز {d}", time: "وقت الحجز", noShowFrom: "يمكن تسجيل عدم الحضور (قاعدة 15 دقيقة)", reason: "السبب", status: "الحالة",
       selectHint: "اختر حجزاً ليظهر هنا.", log: "كل إظهار للهاتف يُسجَّل بالوقت وحساب المطبخ. الإدارة لا ترى الأسماء ولا الهواتف.",
-      e_seated: "جلسوا", e_completed: "انتهى", e_cancelled: "ملغى", e_no_show: "لم يحضروا", e_confirmed: "حُجز عبر الموقع · مؤكَّد" }
+      e_seated: "جلسوا", e_completed: "انتهى", e_cancelled: "ملغى", e_no_show: "لم يحضروا", e_confirmed: "حُجز عبر الموقع · مؤكَّد", nowAt: "الآن {t}", prepTitle: "تجهيز الليلة", toCome: "ضيوف قادمون", nextB: "الحجز التالي", largest: "أكبر طاولة", none: "لا يوجد" }
   };
   const REASONS = ["r_called", "r_rebook", "r_issue", "r_other"];
   const NO_SHOW_MS = 15 * 60000, SOON_MS = 30 * 60000;
@@ -109,8 +109,22 @@
         '<div class="kb-h"><span class="kb-t">' + esc(hm(b.starts_at, tz())) + '</span><span class="kb-n">' + esc(b.name) + '</span><span class="kb-p">' + esc(party(b.party)) + "</span></div>" +
         '<div class="kb-meta">' + tagHtml(b, s) + "</div>" + (b.status === "confirmed" ? phoneHtml(b) : "") + (open ? actsHtml(b, s) : "") + "</article>";
     }
+    // Kitchen tablet app (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-pro.png, panel 3): with
+    // nothing selected tonight, the right side tells the kitchen what to prepare for: guests still to come, the next
+    // booking and the largest table. Browsers outside the app keep the hint.
+    const inApp = () => document.documentElement.classList.contains("is-kitchen-app");
+    function prep(now) {
+      const due = rows().filter((x) => x.status === "confirmed");
+      const coming = due.filter((x) => Date.parse(x.starts_at) >= now - NO_SHOW_MS);
+      const next = coming.filter((x) => Date.parse(x.starts_at) >= now)[0] || coming[0];
+      const big = coming.slice().sort((x, y) => (Number(y.party) - Number(x.party)) || (Date.parse(x.starts_at) - Date.parse(y.starts_at)))[0];
+      const line = (x) => x ? esc(hm(x.starts_at, tz())) + " · " + esc(party(x.party)) : esc(L("none"));
+      return '<aside class="kb-detail kb-prep"><h3>' + esc(L("prepTitle")) + '</h3><p class="kb-prep-l">' + esc(L("toCome")) + '</p><p class="kb-prep-big">' + esc(coming.reduce((a, x) => a + (Number(x.party) || 0), 0)) + '</p>' +
+        '<p class="kb-prep-l">' + esc(L("nextB")) + '</p><p class="kb-prep-v">' + line(next) + '</p><p class="kb-prep-l">' + esc(L("largest")) + '</p><p class="kb-prep-v">' + line(big) + '</p></aside>';
+    }
     function detail(now) {
       const b = rows().find((x) => x.id === st.selected);
+      if (!b && inApp() && st.view === "today") return prep(now);
       if (!b) return '<aside class="kb-detail"><p class="kb-note">' + esc(L("selectHint")) + "</p></aside>";
       const s = lineState(b, now); const start = Date.parse(b.starts_at);
       const log = [[b.created_at, L("e_confirmed")], [b.starts_at, L("time")]];
@@ -146,10 +160,11 @@
       else if (st.error && !st.data) body = '<p class="kb-note is-error">' + esc(L(st.error)) + "</p>";
       else if (!list.length) body = '<p class="kb-note">' + esc(L("empty_" + st.view)) + "</p>";
       else {
-        let lastDay = "";
+        let lastDay = "", nowDrawn = !(inApp() && st.view === "today");
         for (const b of list) {
           const d = dayLabel(b.starts_at, tz());
           if (d !== lastDay) { body += '<h2 class="kb-sec">' + esc((st.view === "today" ? L("tonight") + " · " : "") + d) + "</h2>"; lastDay = d; }
+          if (!nowDrawn && Date.parse(b.starts_at) > now) { body += '<p class="kb-now"><span>' + esc(L("nowAt", { t: hm(new Date(now).toISOString(), tz()) })) + "</span></p>"; nowDrawn = true; }
           body += card(b, now);
         }
       }

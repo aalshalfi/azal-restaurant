@@ -103,6 +103,8 @@ suite full-kitchen-bookings tests/sql/kitchen-bookings-behaviour.sql  full 0044
 suite full-team-password tests/sql/team-password-behaviour.sql full
 # 0046: kitchen print jobs, step S1 of PRINT-APP-1 (Request #52): one ticket per accepted order, leases, reprints.
 suite full-print-jobs    tests/sql/print-jobs-behaviour.sql   full 0046
+# 0047: the kitchen's Sales section: today, this week and this month (owner, 2026-12-07).
+suite full-kitchen-sales tests/sql/kitchen-sales-behaviour.sql full 0047
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
