@@ -157,6 +157,26 @@ test("emailed link: requestCode passes redirect_to; adoptLink stores the session
   assert.equal(await a.adoptLink("#menu"), null);
 });
 
+test("#70 our own email link: #token_hash is exchanged at /auth/v1/verify; recovery opens the new-password step", async () => {
+  const seen = [];
+  const s = server([[/\/auth\/v1\/verify/, (u, i) => { const b = JSON.parse(i.body); seen.push(b);
+    return b.token_hash === "goodhash_123" ? json(200, { access_token: "VA", refresh_token: "VR", expires_in: 3600, user: { id: "u-7", email: "v@example.invalid" } })
+      : json(403, { error_code: "otp_expired", msg: "Email link is invalid or has expired" }); }]]);
+  const a = createAuth({ config: CFG, fetch: s.fetch, storage: mem(), now: () => 1e12 });
+  const r = await a.adoptLink("#token_hash=goodhash_123&type=recovery");
+  assert.deepEqual(seen[0], { type: "recovery", token_hash: "goodhash_123" });
+  assert.equal(r.recovery, true);
+  assert.equal((await a.session()).access_token, "VA");
+  assert.equal((await a.adoptLink("#token_hash=goodhash_123&type=signup")).recovery, false);
+  // expired / used link: refused, no session change
+  assert.deepEqual(await a.adoptLink("#token_hash=usedhash_456&type=recovery"), { error: "link_invalid" });
+  // malformed hash or unknown type never reaches the server
+  const before = s.calls.length;
+  assert.deepEqual(await a.adoptLink("#token_hash=bad%20hash&type=recovery"), { error: "link_invalid" });
+  assert.deepEqual(await a.adoptLink("#token_hash=goodhash_123&type=admin"), { error: "link_invalid" });
+  assert.equal(s.calls.length, before);
+});
+
 test("F-OWN-2: mobile rule matches reservations and 0008 azal_phone(); sign-up needs name, email, mobile, password", () => {
   const { normalizePhone: n, signUpProblem: p } = require("../auth.js");
   assert.deepEqual(["(343) 999-0001", "1 343 999 0001", "+44 20 7946 0958", "343-999", "+0 123 456 7890", "", null].map(n), ["+13439990001", "+13439990001", "+442079460958", null, null, null, null]);
