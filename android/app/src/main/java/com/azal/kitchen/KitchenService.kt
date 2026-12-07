@@ -89,6 +89,9 @@ class KitchenService : Service() {
         AppState.printerStatus = try { p.connect(); "ready" } catch (e: Exception) { "offline" } finally { p.close() }
     }
 
+    private val logo: android.graphics.Bitmap? by lazy {
+        try { android.graphics.BitmapFactory.decodeResource(resources, R.drawable.ticket_logo) } catch (_: Exception) { null }
+    }
     @Volatile private var busyPrinting = false
     private fun printWaiting(station: String) {
         repeat(5) { // at most 5 tickets per tick; the next tick carries on
@@ -97,7 +100,7 @@ class KitchenService : Service() {
             val p = Printer(prefs.printerAddress!!, prefs.effectiveLanguage())
             busyPrinting = true
             try {
-                val bmp = Ticket.render(job, if (prefs.widthMm == 58) 384 else 576)
+                val bmp = Ticket.render(job, if (prefs.widthMm == 58) 384 else 576, logo, prefs.ticketAddress, prefs.ticketPhone)
                 try { p.connect() } catch (e: Printer.NotSent) {
                     AppState.printerStatus = "offline"
                     api.report(id, station, "failed_before_send", e.message); return

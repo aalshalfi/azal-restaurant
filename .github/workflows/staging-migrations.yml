@@ -11,6 +11,7 @@ name: Staging migrations
 #   shape      read-only: the setup layer (staff accounts, roles, branch access, branch, settings) for the parity sweep
 #   parity-fix fill the setup fixtures staging lacks vs production (Request #57), then print the shape
 #   clear-queue       close staging test orders older than 3 min so the kitchen screen is empty
+#   test-order        place one large paid (test) order so the kitchen tablet prints a full ticket
 #   kitchen-password  set the one password the owner holds on the staging kitchen account (hash only)
 #   info-password     set the one password the owner holds on the staging Management account info@ (hash only)
 #   auth-audit read-only: today's auth events for the staging kitchen account (no tokens or IPs)
@@ -25,7 +26,7 @@ on:
       action:
         description: "plan = list only (safe); apply = apply pending migrations; bootstrap = first run on an empty project; seed-options = load the options seed; verify = read-only checks"
         type: choice
-        options: [plan, apply, bootstrap, seed-options, verify, kitchen-account, shape, parity-fix, auth-audit, kitchen-password, info-password, stripe-e2e, clear-queue]
+        options: [plan, apply, bootstrap, seed-options, verify, kitchen-account, shape, parity-fix, auth-audit, kitchen-password, info-password, stripe-e2e, clear-queue, test-order]
         default: plan
       site_origin:
         description: "stripe-e2e only: a site origin listed in the function's AZAL_SITE_ORIGINS secret"
@@ -56,7 +57,7 @@ jobs:
           fi
           bash tools/staging/assert-not-production.sh "$STAGING_DB_URL"
       - name: Install PostgreSQL client
-        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' || inputs.action == 'stripe-e2e' || inputs.action == 'kitchen-account' || inputs.action == 'shape' || inputs.action == 'parity-fix' || inputs.action == 'auth-audit' || inputs.action == 'kitchen-password' || inputs.action == 'info-password' || inputs.action == 'clear-queue' }}
+        if: ${{ inputs.action == 'bootstrap' || inputs.action == 'seed-options' || inputs.action == 'verify' || inputs.action == 'stripe-e2e' || inputs.action == 'kitchen-account' || inputs.action == 'shape' || inputs.action == 'parity-fix' || inputs.action == 'auth-audit' || inputs.action == 'kitchen-password' || inputs.action == 'info-password' || inputs.action == 'clear-queue' || inputs.action == 'test-order' }}
         run: |
           sudo apt-get update
           sudo apt-get install -y postgresql-client
@@ -87,6 +88,9 @@ jobs:
       - name: Staging parity fixtures (Request #57; idempotent)
         if: ${{ inputs.action == 'parity-fix' }}
         run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/parity-fix.sql
+      - name: Place one large test order
+        if: ${{ inputs.action == 'test-order' }}
+        run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/test-order.sql
       - name: Clear old test orders from the staging kitchen
         if: ${{ inputs.action == 'clear-queue' }}
         run: psql "$STAGING_DB_URL" -X -v ON_ERROR_STOP=1 -f tools/staging/clear-queue.sql

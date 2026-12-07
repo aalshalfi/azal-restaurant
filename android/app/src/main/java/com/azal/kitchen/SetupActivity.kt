@@ -80,6 +80,14 @@ class SetupActivity : Activity() {
         col.addView(width)
         col.addView(Switch(this).apply { text = "Auto-print on acceptance"; textSize = 15f; isChecked = prefs.autoPrint; setPadding(0, 20, 0, 20); setOnCheckedChangeListener { _, v -> prefs.autoPrint = v } })
         col.addView(note("Copies: 1 sheet · kitchen + customer"))
+        col.addView(h("3 · ON THE TICKET"))
+        val addrBox = android.widget.EditText(this).apply { hint = "Restaurant street address"; setText(prefs.ticketAddress); textSize = 15f }
+        val phoneBox = android.widget.EditText(this).apply { hint = "Restaurant phone"; setText(prefs.ticketPhone); textSize = 15f; inputType = android.text.InputType.TYPE_CLASS_PHONE }
+        col.addView(addrBox); col.addView(phoneBox)
+        col.addView(Button(this).apply { text = "Save ticket details"; setOnClickListener {
+            prefs.ticketAddress = addrBox.text.toString().trim(); prefs.ticketPhone = phoneBox.text.toString().trim()
+            android.widget.Toast.makeText(this@SetupActivity, "Saved. The next ticket uses them.", android.widget.Toast.LENGTH_SHORT).show()
+        } })
 
         status = TextView(this).apply { textSize = 15f; setPadding(0, 20, 0, 12); typeface = Typeface.DEFAULT_BOLD }
         col.addView(status)
