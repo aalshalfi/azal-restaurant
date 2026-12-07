@@ -26,7 +26,7 @@ jobs:
       - name: Build the test APK (staging)
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - name: Guard: the app points at staging only
+      - name: "Guard - the app points at staging only"
         run: |
           set -e
           grep -q 'staging.azalrestaurant.com' android/app/build.gradle.kts
