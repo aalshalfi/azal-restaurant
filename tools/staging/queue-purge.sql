@@ -12,6 +12,11 @@ create temp table q_target on commit drop as
     and not exists (select 1 from public.payment_events e where e.order_id = o.id and e.provider <> 'azal-test');
 
 select fulfilment_status, payment_status, count(*) as orders from public.orders group by 1, 2 order by 1, 2;
+-- Queue orders the script will NOT touch, with why (codes and payment providers only).
+select o.order_code, o.fulfilment_status, o.payment_status, o.placed_at::date as placed,
+       (select string_agg(e.provider || ':' || e.event_type, ', ' order by e.id) from public.payment_events e where e.order_id = o.id) as payment_events
+from public.orders o
+where o.fulfilment_status in ('placed', 'ready') and o.id not in (select id from q_target);
 
 do $q$
 declare
