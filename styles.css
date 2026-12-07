@@ -2498,8 +2498,8 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
    supersedes 2026-12-07-kitchen-tablet-app.png): a brown side rail (logo, Orders with its count, Bookings, Sales,
    Settings), a top bar (taking orders + Pause, printer, clock), then New order (one in full) beside In the kitchen
    (one row per order with a time bar). The app owns sound and screen-awake, so those chips are hidden there. Phone and
-   computer browsers are unchanged. 700px: the tablet is about 850 CSS px wide in landscape. */
-@media (min-width:700px){
+   computer browsers are unchanged. Owner, 2026-12-07: upright is the same design, sized to fit (no width condition). */
+@media all{
  .is-kitchen-app .page-staff .site-header,.is-kitchen-app .page-staff .footer{display:none}
  .is-kitchen-app .page-staff{background:#F8F1E7}
  .is-kitchen-app #staffRoot.staff{max-width:none;margin:0;padding:0}
@@ -2548,17 +2548,17 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
  .is-kitchen-app .kb-detail{display:block;align-self:start;position:sticky;top:12px;padding:14px 16px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.07)}
  .is-kitchen-app .kb-detail h3{margin:0;font-size:20px}
 }
-/* Kitchen tablet app held upright (owner photo 2026-12-07): the same destinations as a bottom bar, icon over label,
-   Settings as the last tab; the app owns sound and screen-awake, so those chips and the big title are hidden. */
+/* Kitchen tablet app held upright (owner, 2026-12-07: «نفس الشكل لكن يضبط المقاس»): the same rail and top bar,
+   the columns stack, the sales tiles go two by two. */
 @media (max-width:699px){
- .is-kitchen-app .page-staff .site-header{min-height:0;height:46px;padding-block:0}
- .is-kitchen-app .page-staff .site-header .brand-logo{height:30px!important;width:auto}
- .is-kitchen-app .staff-title,.is-kitchen-app #staffSound,.is-kitchen-app #staffWake,.is-kitchen-app #staffTestSound,.is-kitchen-app .staff-sound-hint{display:none}
- .is-kitchen-app #staffRoot .staff-shell-nav a,.is-kitchen-app .staff-rail-settings{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:54px;padding:4px 2px;border:0;border-top:3px solid transparent;background:none;color:var(--brown);font:inherit;font-size:12px;font-weight:700;line-height:1.1;text-align:center;cursor:pointer}
- .is-kitchen-app .staff-rail-ico{width:22px;height:22px;flex:none}
- .is-kitchen-app .staff-rail-n{position:absolute;top:2px;inset-inline-start:calc(50% + 6px);min-width:18px;padding:0 5px;border-radius:9px;background:#CD8E2D;color:#fff;font-size:11px;line-height:18px}
- .is-kitchen-app .staff-clock{font:700 15px/1 ui-monospace,"DejaVu Sans Mono",monospace;color:#42220E}
- .is-kitchen-app .staff-shell-content{padding-bottom:84px}
+ .is-kitchen-app #staffRoot .staff-shell-head{gap:8px;padding:6px 10px}
+ .is-kitchen-app .staff-topline{flex-basis:100%}
+ .is-kitchen-app .staff-chips{flex:1}
+ .is-kitchen-app .staff-board{grid-template-columns:minmax(0,1fr)}
+ .is-kitchen-app .staff-col[data-col="new"],.is-kitchen-app .staff-col[data-col="cooking"],.is-kitchen-app .staff-col[data-col="waiting"]{grid-column:1;grid-row:auto}
+ .is-kitchen-app .kb-grid{grid-template-columns:minmax(0,1fr)}
+ .is-kitchen-app .kb-detail{position:static}
+ .is-kitchen-app .kb-prep{order:-1}
 }
 /* Kitchen tablet app: the sign-in page is the staff sign-in form only (no site menu, cart, Majlis banner, join tab or footer). */
 .is-kitchen-app .page-member .nav,.is-kitchen-app .page-member .header-quick,.is-kitchen-app .page-member .cart-open,
