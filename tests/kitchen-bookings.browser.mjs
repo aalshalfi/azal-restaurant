@@ -11,7 +11,7 @@ const NOW = Date.parse("2026-12-08T00:27:00Z"); // 7:27 p.m. Toronto, Sunday Dec
 const at = (h, m, d = 7) => new Date(Date.UTC(2026, 11, d, h + 5, m)).toISOString();
 function fresh() { return [
   { id: "k1", code: "AAAA2345", name: "Sara M.", phone: "+13435550111", party: 4, starts_at: at(19, 0), status: "seated", created_at: at(9, 0, 6), events: [{ to: "seated", at: at(19, 4) }] },
-  { id: "k2", code: "BBBB2345", name: "Omar K.", phone: "+16135554821", party: 2, starts_at: at(19, 15), status: "confirmed", created_at: at(16, 10, 6), events: [] },
+  { id: "k2", code: "BBBB2345", name: "Omar K.", phone: "+16135554821", party: 2, starts_at: at(19, 15), status: "confirmed", created_at: at(16, 10, 6), events: [{ to: "confirmed", at: at(16, 10, 6) }] },
   { id: "k3", code: "CCCC2345", name: "Hana A.", phone: "+16135550133", party: 6, starts_at: at(19, 30), status: "confirmed", created_at: at(9, 0, 6), events: [] },
   { id: "k4", code: "DDDD2345", name: "Yusuf R.", phone: "+16135550144", party: 2, starts_at: at(20, 0), status: "confirmed", created_at: at(9, 0, 6), events: [] },
   { id: "k5", code: "EEEE2345", name: "Lina", phone: "+16135550155", party: 3, starts_at: at(19, 0, 8), status: "confirmed", created_at: at(9, 0, 6), events: [] } ]; }
@@ -98,7 +98,8 @@ const card = (p, name) => p.locator(".kb-card", { hasText: name });
   await card(page, "Omar K.").click();
   ok(await page.locator(".kb-detail:visible").count() === 1 && /7:15 · Omar K\./.test(await page.textContent(".kb-detail")) && /No-show available \(15 min rule\)/.test(await page.textContent(".kb-detail")), "desktop: the selected booking opens on the right with its log");
   const g = await page.evaluate(() => { const a = document.querySelector(".kb-list").getBoundingClientRect(), d = document.querySelector(".kb-detail").getBoundingClientRect(); return d.left > a.right - 1 && Math.abs(a.top - d.top) < 80; });
-  ok(g, "desktop: list on the left, detail on the right"); await page.close(); }
+  ok(g, "desktop: list on the left, detail on the right");
+  ok((await page.textContent(".kb-log")).split("Booked online · confirmed").length === 2, "the booking's own confirmed event is listed once, not twice (owner photo 2026-12-07)"); await page.close(); }
 
 { const { page } = await open({ denied: true });
   ok(/cannot run bookings/.test(await page.textContent(".kb")), "a non-kitchen account gets a plain message, not a broken list"); await page.close(); }
