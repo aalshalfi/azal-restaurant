@@ -132,7 +132,9 @@ object Ticket {
         if (t.optBoolean("member") && t.optInt("points_on_pickup") > 0) pen.center("Majlis points on pickup: " + t.optInt("points_on_pickup"), 26f * k)
         pen.dashes()
         pen.center("Thank you", 24f * k)
-        pen.center((if (job.optString("kind") == "reprint") "Reprinted · " else "Printed on acceptance · ") + now, 20f * k)
+        // Two short lines: one line ran off the 80 mm edge on the first real ticket (owner's photo, 2026-12-07 06:36).
+        pen.center(if (job.optString("kind") == "reprint") "Reprinted" else "Printed on acceptance", 20f * k)
+        pen.center(now, 20f * k)
         pen.space(40)
         return pen.draw()
     }
