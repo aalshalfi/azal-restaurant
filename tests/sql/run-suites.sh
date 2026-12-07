@@ -101,6 +101,8 @@ suite full-pause-info    tests/sql/pause-info-behaviour.sql   full 0043
 suite full-kitchen-bookings tests/sql/kitchen-bookings-behaviour.sql  full 0044
 # 0045: Management can set a team member password; the owner changes their own (owner, 2026-12-07).
 suite full-team-password tests/sql/team-password-behaviour.sql full
+# 0046: kitchen print jobs, step S1 of PRINT-APP-1 (Request #52): one ticket per accepted order, leases, reprints.
+suite full-print-jobs    tests/sql/print-jobs-behaviour.sql   full 0046
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -262,6 +264,44 @@ else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the photo-failure suite failed without 0041, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
+
+echo "===== pinning: without the accept trigger of 0046 the print-jobs suite must FAIL (an accepted order gets no ticket)"
+db=azal_suite_pin46
+bash tests/sql/fresh-db.sh "$db" full >/dev/null 2>&1
+psql -d "$db" -X -q -c "drop trigger orders_print_on_accept on public.orders" >/dev/null
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/print-jobs-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the print-jobs suite passed WITHOUT the accept trigger, so it does not pin it"; fails=$((fails+1))
+elif grep -q 'FAIL  ...exactly one queued order ticket  (got none' "$log"; then
+  echo "PASS  without the accept trigger, an accepted order has no ticket"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the print-jobs suite failed without the trigger, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== race: two print stations claim the one waiting ticket at the same moment (0046)"
+db=azal_suite_race46
+bash tests/sql/fresh-db.sh "$db" full >/dev/null 2>&1
+psql -d "$db" -X -q -v ON_ERROR_STOP=1 >/dev/null <<'SQL'
+insert into public.branches(slug,name_en,name_fr,city,timezone,tax_rate_bps) values ('pjrace','R','R','Ottawa','America/Toronto',1300);
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-0000000000e1','pjrace@example.invalid');
+insert into public.user_roles(user_id,role) values ('00000000-0000-0000-0000-0000000000e1','staff');
+insert into public.staff_branch_access(user_id,branch_slug) values ('00000000-0000-0000-0000-0000000000e1','pjrace');
+insert into public.print_stations(id,branch_slug,name,created_by) values
+ ('00000000-0000-0000-0000-00000000e5a1','pjrace','Tablet A','00000000-0000-0000-0000-0000000000e1'),
+ ('00000000-0000-0000-0000-00000000e5a2','pjrace','Tablet B','00000000-0000-0000-0000-0000000000e1');
+insert into public.profiles(id) values ('00000000-0000-0000-0000-0000000000e1') on conflict do nothing;
+SQL
+oid=$(psql -d "$db" -X -At -c "insert into public.orders(branch_slug,user_id,idempotency_key,request_hash,subtotal_cents,tax_rate_bps,tax_cents,total_cents) values ('pjrace','00000000-0000-0000-0000-0000000000e1','pj-race-key-0000001',repeat('a',64),1000,1300,130,1130) returning id" | head -1)
+psql -d "$db" -X -q -c "insert into public.print_jobs(order_id,branch_slug,kind,reprint_no) values ('$oid','pjrace','order',0)" >/dev/null
+claim() { psql -d "$db" -X -q -At -c "begin; set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',false); select 'got:' || coalesce(public.azal_print_claim('$1')->>'job_id','none'); select pg_sleep($2); commit;" | grep '^got:'; }
+ra=$(mktemp); rb=$(mktemp)
+claim 00000000-0000-0000-0000-00000000e5a1 1 >"$ra" & sleep 0.4; claim 00000000-0000-0000-0000-00000000e5a2 0 >"$rb"; wait
+if grep -q '^got:[0-9]' "$ra" && grep -q '^got:none' "$rb" && [[ "$(psql -d "$db" -X -At -c "select count(*) from public.print_jobs where state='claimed'")" == 1 ]]; then
+  echo "PASS  race: tablet A claimed the ticket, tablet B got none (one print)"
+else
+  echo "FAIL  race: A=$(cat "$ra") B=$(cat "$rb")"; fails=$((fails+1))
+fi
+rm -f "$ra" "$rb"; dropdb --if-exists "$db"
 
 echo "===== pinning: without 0044 the kitchen-bookings suite must FAIL (Admin can still host and phones are open)"
 db=azal_suite_pin44
