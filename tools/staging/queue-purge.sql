@@ -1,4 +1,4 @@
--- STAGING ONLY. Removes the November azal-test orders stuck in the kitchen queue (#53, owner decision 2026-12-06 21:02 Toronto).
+-- STAGING ONLY. Removes the November test-paid orders (azal-test, plus one refunded Stripe TEST order) stuck in the kitchen queue (#53, owner decision 2026-12-06 21:02 Toronto).
 -- The admin "Cancel and refund" path refuses them by design (0022 latch: the azal-test stub is off once a real-provider
 -- payment exists), so they are deleted with everything that hangs from them, in one transaction.
 -- Run with -v do_commit=false (scan: everything runs, then rolls back) or -v do_commit=true (purge).
@@ -8,8 +8,10 @@ begin;
 create temp table q_target on commit drop as
   select o.id from public.orders o
   where o.fulfilment_status in ('placed', 'ready')
-    and exists (select 1 from public.payment_events e where e.order_id = o.id and e.provider = 'azal-test')
-    and not exists (select 1 from public.payment_events e where e.order_id = o.id and e.provider <> 'azal-test');
+    and exists (select 1 from public.payment_events e where e.order_id = o.id)
+    and not exists (select 1 from public.payment_events e where e.order_id = o.id and e.provider not in ('azal-test', 'stripe_test'))
+    -- a Stripe TEST order goes only once it is fully refunded (397336: paid and refunded in test mode, left in the queue)
+    and (o.payment_status = 'refunded' or not exists (select 1 from public.payment_events e where e.order_id = o.id and e.provider = 'stripe_test'));
 
 select fulfilment_status, payment_status, count(*) as orders from public.orders group by 1, 2 order by 1, 2;
 -- Queue orders the script will NOT touch, with why (codes and payment providers only).
@@ -20,14 +22,14 @@ where o.fulfilment_status in ('placed', 'ready') and o.id not in (select id from
 
 do $q$
 declare
-  exp_orders int := 47;   -- 43 placed + 4 ready, Muse's count at 2026-12-06 21:0x Toronto
+  exp_orders int := 47;   -- 43 placed + 4 ready (Muse, 2026-12-06 21:0x Toronto): 46 azal-test + 1 refunded Stripe TEST order
   n int; s jsonb := '{}'; r record;
   before_other int := (select count(*) from public.orders where id not in (select id from q_target));
 begin
   if (select count(*) from q_target) <> exp_orders then
-    raise exception 'stop: % azal-test orders in placed/ready, expected %', (select count(*) from q_target), exp_orders; end if;
+    raise exception 'stop: % test-paid orders in placed/ready, expected %', (select count(*) from q_target), exp_orders; end if;
   if exists (select 1 from public.orders where fulfilment_status in ('placed','ready') and id not in (select id from q_target)) then
-    raise exception 'stop: a placed/ready order is not azal-test-only; not touching it'; end if;
+    raise exception 'stop: a placed/ready order has a live payment or an unrefunded Stripe test payment; not touching it'; end if;
   -- Any child table this script does not know about must hold no rows for the targets.
   for r in
     select c.conrelid::regclass::text as child, a.attname as col
