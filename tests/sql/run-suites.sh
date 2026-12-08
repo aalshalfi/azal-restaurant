@@ -107,9 +107,24 @@ suite full-print-jobs    tests/sql/print-jobs-behaviour.sql   full 0046
 suite full-kitchen-sales tests/sql/kitchen-sales-behaviour.sql full 0047
 # 0048: the Kitchen's order actions refuse a Management-only (Admin) identity (Request #44 remainder).
 suite full-kitchen-admin-deny tests/sql/kitchen-admin-deny-behaviour.sql full
+# 0050: one rule for pickup times; the checkout's list comes from pickup_plan (launch plan P1-2, PR #192).
+suite full-pickup-slots  tests/sql/pickup-slots-behaviour.sql  full
+suite twice-pickup-slots tests/sql/pickup-slots-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0050 0050
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
+
+echo "===== pinning: without 0050 the pickup-slots suite must FAIL (the page has no server list; Saturday 11:30 offered)"
+db=azal_suite_pin50
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/pickup-slots-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the pickup-slots suite passed WITHOUT 0050, so it does not pin the fix"; fails=$((fails+1))
+elif grep -q 'ERROR:  function public.azal_pickup_plan_at(text, timestamp with time zone) does not exist' "$log"; then
+  echo "PASS  without 0050, there is no server list for the checkout (the page falls back to 11:00-21:00 every day)"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the pickup-slots suite failed without 0050, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
 
 echo "===== pinning: without 0022 the guard suite must FAIL (a fake token pays a real order)"
 db=azal_suite_pin22
