@@ -63,3 +63,31 @@
 }
 /* 320px: the shell grew to its widest child and the page scrolled sideways (also on Orders before this file). */
 @media(max-width:800px){.admin-shell-layout,.admin-shell-content{min-width:0;max-width:100%}}
+
+/* #44: Management keeps a bookings REPORT only (concept docs/design-concepts/2026-12-07-k44-bookings-desktop.png, frame 2). */
+.ab-report .ab-ranges{max-width:none;flex:1 1 auto;flex-wrap:wrap;gap:4px}
+.ab-report .ab-ranges .ab-tab{flex:0 1 auto;padding:0 14px}
+.ab-report .ab-csv{margin-inline-start:auto;background:#fff;border:1px solid var(--ab-line)}
+.ab-report .ab-csv:disabled{opacity:.5;cursor:not-allowed}
+.ab-custom{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}
+.ab-custom input{min-height:44px;padding:8px 10px;border:1px solid #b9a99a;border-radius:10px;background:#fff;color:var(--brown);font:inherit}
+.ab-report .ab-report-kpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px}
+.ab-report .ab-report-kpis .ab-kpi{display:flex;text-align:center;align-items:center}
+.ab-report .ab-report-kpis .ab-kpi strong{font-size:24px}
+.ab-chart{margin:0 0 12px;background:#fff;border:1px solid var(--ab-line);border-radius:16px;padding:14px}
+.ab-chart figcaption{font-weight:800;margin-bottom:10px}
+.ab-bars{display:flex;align-items:flex-end;gap:clamp(3px,1.2vw,16px);height:150px}
+.ab-bar{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;text-align:center;font-size:12px;color:var(--ab-muted)}
+.ab-bar i{display:block;background:var(--gold);border-radius:6px 6px 0 0;min-height:2px}
+.ab-bar span{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.ab-report .ab-table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--ab-line);border-radius:16px}
+.ab-report .ab-report-table td{font-variant-numeric:tabular-nums}
+.ab-report .ab-rday{font-weight:700;white-space:nowrap}
+.ab-report-note{margin:12px 0 0;background:#fff8e6;border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-size:14px;color:#6b4a12}
+@media(max-width:800px){
+  .ab-report .ab-report-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ab-report .ab-report-kpis .ab-kpi{display:flex;padding:8px}
+  .ab-report .ab-table{display:table}.ab-report .ab-table thead{display:table-header-group}.ab-report .ab-table tbody{display:table-row-group}
+  .ab-report .ab-table th,.ab-report .ab-table td{padding:8px 6px;font-size:13px}
+  .ab-report .ab-csv{margin-inline-start:0}
+}

@@ -119,8 +119,8 @@ for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
 for(const lang of ["en","fr","ar"])for(const width of [320,390,768,1280]){
  const {page,requests}=await open({role:"manager",lang,width});
  const managerDestinations=await page.locator("#adminRoot .admin-shell-link").allTextContents();
- const expectedManagerDestinations=["Orders","Bookings","Menu","Reports"]; // Bookings: live since 2026-12-01 (0038 lets the branch manager seat guests)
- check(managerDestinations.length===4&&expectedManagerDestinations.every(x=>managerDestinations.includes(x)),lang+" "+width+": Manager sees only authorized Orders, Bookings, Menu (own branch, 0024) and Reports destinations");
+ const expectedManagerDestinations=["Orders","Menu","Reports"]; // #44 (0044): bookings run in the Kitchen; Management keeps an Admin-only report, so a manager has no Bookings
+ check(managerDestinations.length===3&&expectedManagerDestinations.every(x=>managerDestinations.includes(x)),lang+" "+width+": Manager sees only authorized Orders, Menu (own branch, 0024) and Reports destinations (no Bookings, #44)");
  await page.locator('.admin-shell-nav a[href="#reports"]').click();
  await page.waitForSelector(".admin-report-form select");
  check(await page.locator(".admin-report-form select option").count()===2&&await page.locator(".admin-report-form select option").first().textContent()==="All assigned branches"&&await page.locator(".admin-report-form select option").nth(1).textContent()==="ottawa",lang+" "+width+": Manager can choose all assigned branches or the authorized Ottawa branch");

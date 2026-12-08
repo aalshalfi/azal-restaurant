@@ -1,0 +1,3 @@
+<resources>
+    <!-- app_name comes from the flavor (build.gradle.kts): "AZAL Kitchen (staging)" or "AZAL Kitchen". -->
+</resources>

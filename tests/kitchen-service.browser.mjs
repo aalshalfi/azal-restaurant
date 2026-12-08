@@ -211,10 +211,10 @@ for (const lang of ["fr", "ar"]) {
   const st = await page.locator(".staff-service-state").boundingBox(), sb = await page.locator(".staff-service-sub").boundingBox();
   ok(st && sb && Math.abs((st.y + st.height / 2) - (sb.y + sb.height / 2)) < 8, "desktop: the status line reads on one line");
   ok(/updated \d+ s ago/.test(await page.locator(".staff-service-sub").textContent()), "the status line says how many seconds ago it updated");
-  ok(await page.locator('.staff-shell-nav a').count() === 2 && await page.locator(".staff-upcoming").count() === 0, "Request #41: the rail holds Queue and History only; with nothing scheduled there is no upcoming strip");
+  ok(await page.locator('.staff-shell-nav a').count() === 3 && await page.locator(".staff-upcoming").count() === 0, "Requests #41/#44: the rail holds Queue, Bookings (booking is live) and History; with nothing scheduled there is no upcoming strip");
   await page.close(); }
 { const { page } = await open({ width: 390 });
-  ok(!(await page.locator('.staff-shell-nav a[data-staff-view="scheduled"]').isVisible()), "phone: with nothing scheduled the bottom bar keeps Queue and History only (concept)");
+  ok(!(await page.locator('.staff-shell-nav a[data-staff-view="scheduled"]').isVisible()), "phone: with nothing scheduled the bottom bar has no Scheduled tab (concept)");
   ok(/Live · updated \d+ s ago/.test(await page.locator(".staff-service-sub").textContent()), "phone: the second line reads Live · updated n s ago");
   await page.close(); }
 

@@ -87,7 +87,8 @@ suite prod-reservation-emails tests/sql/reservation-emails-behaviour.sql  0002 0
 suite full-reservation-emails tests/sql/reservation-emails-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 tests/sql/reservation-emails-seed.sql 0037
 # 0038: the Management "Bookings" screen (host list, close a day, manager may seat).
 suite prod-reservation-host tests/sql/reservation-host-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0036 0021 0022 0023 0005 0037 0038 0038
-suite full-reservation-host tests/sql/reservation-host-behaviour.sql  full
+# The 0038 suite pins 0038 as built (Admin and manager could host). 0044 moves hosting to the kitchen, so it runs on the chain up to 0043.
+suite full-reservation-host tests/sql/reservation-host-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043
 suite prod-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0032
 suite full-offers-reorder tests/sql/member-offers-reorder-behaviour.sql  full
 suite full-track-options  tests/sql/track-options-behaviour.sql  full 0039
@@ -96,6 +97,16 @@ suite full-photo-fail    tests/sql/photo-failures-behaviour.sql  full 0041
 suite full-guest-points  tests/sql/track-guest-points-behaviour.sql  full 0042
 # 0043: the kitchen header learns who paused (as a role) and when (Request #41, Decision 18).
 suite full-pause-info    tests/sql/pause-info-behaviour.sql   full 0043
+# 0044: bookings move into the Kitchen; Management keeps a report (Request #44, Decision 17).
+suite full-kitchen-bookings tests/sql/kitchen-bookings-behaviour.sql  full 0044
+# 0045: Management can set a team member password; the owner changes their own (owner, 2026-12-07).
+suite full-team-password tests/sql/team-password-behaviour.sql full
+# 0046: kitchen print jobs, step S1 of PRINT-APP-1 (Request #52): one ticket per accepted order, leases, reprints.
+suite full-print-jobs    tests/sql/print-jobs-behaviour.sql   full 0046
+# 0047: the kitchen's Sales section: today, this week and this month (owner, 2026-12-07).
+suite full-kitchen-sales tests/sql/kitchen-sales-behaviour.sql full 0047
+# 0048: the Kitchen's order actions refuse a Management-only (Admin) identity (Request #44 remainder).
+suite full-kitchen-admin-deny tests/sql/kitchen-admin-deny-behaviour.sql full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -255,6 +266,68 @@ elif grep -q 'FAIL  anon can log a failure for a real dish' "$log"; then
   echo "PASS  without 0041, logging a failed menu photo is refused (no such function)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the photo-failure suite failed without 0041, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without the accept trigger of 0046 the print-jobs suite must FAIL (an accepted order gets no ticket)"
+db=azal_suite_pin46
+bash tests/sql/fresh-db.sh "$db" full >/dev/null 2>&1
+psql -d "$db" -X -q -c "drop trigger orders_print_on_accept on public.orders" >/dev/null
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/print-jobs-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the print-jobs suite passed WITHOUT the accept trigger, so it does not pin it"; fails=$((fails+1))
+elif grep -q 'FAIL  ...exactly one queued order ticket  (got none' "$log"; then
+  echo "PASS  without the accept trigger, an accepted order has no ticket"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the print-jobs suite failed without the trigger, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== race: two print stations claim the one waiting ticket at the same moment (0046)"
+db=azal_suite_race46
+bash tests/sql/fresh-db.sh "$db" full >/dev/null 2>&1
+psql -d "$db" -X -q -v ON_ERROR_STOP=1 >/dev/null <<'SQL'
+insert into public.branches(slug,name_en,name_fr,city,timezone,tax_rate_bps) values ('pjrace','R','R','Ottawa','America/Toronto',1300);
+insert into auth.users(id,email) values ('00000000-0000-0000-0000-0000000000e1','pjrace@example.invalid');
+insert into public.user_roles(user_id,role) values ('00000000-0000-0000-0000-0000000000e1','staff');
+insert into public.staff_branch_access(user_id,branch_slug) values ('00000000-0000-0000-0000-0000000000e1','pjrace');
+insert into public.print_stations(id,branch_slug,name,created_by) values
+ ('00000000-0000-0000-0000-00000000e5a1','pjrace','Tablet A','00000000-0000-0000-0000-0000000000e1'),
+ ('00000000-0000-0000-0000-00000000e5a2','pjrace','Tablet B','00000000-0000-0000-0000-0000000000e1');
+insert into public.profiles(id) values ('00000000-0000-0000-0000-0000000000e1') on conflict do nothing;
+SQL
+oid=$(psql -d "$db" -X -At -c "insert into public.orders(branch_slug,user_id,idempotency_key,request_hash,subtotal_cents,tax_rate_bps,tax_cents,total_cents) values ('pjrace','00000000-0000-0000-0000-0000000000e1','pj-race-key-0000001',repeat('a',64),1000,1300,130,1130) returning id" | head -1)
+psql -d "$db" -X -q -c "insert into public.print_jobs(order_id,branch_slug,kind,reprint_no) values ('$oid','pjrace','order',0)" >/dev/null
+claim() { psql -d "$db" -X -q -At -c "begin; set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000e1',false); select 'got:' || coalesce(public.azal_print_claim('$1')->>'job_id','none'); select pg_sleep($2); commit;" | grep '^got:'; }
+ra=$(mktemp); rb=$(mktemp)
+claim 00000000-0000-0000-0000-00000000e5a1 1 >"$ra" & sleep 0.4; claim 00000000-0000-0000-0000-00000000e5a2 0 >"$rb"; wait
+if grep -q '^got:[0-9]' "$ra" && grep -q '^got:none' "$rb" && [[ "$(psql -d "$db" -X -At -c "select count(*) from public.print_jobs where state='claimed'")" == 1 ]]; then
+  echo "PASS  race: tablet A claimed the ticket, tablet B got none (one print)"
+else
+  echo "FAIL  race: A=$(cat "$ra") B=$(cat "$rb")"; fails=$((fails+1))
+fi
+rm -f "$ra" "$rb"; dropdb --if-exists "$db"
+
+echo "===== pinning: without 0048 the kitchen-admin suite must FAIL (Admin can still accept and pause in the Kitchen)"
+db=azal_suite_pin48
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/kitchen-admin-deny-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the kitchen-admin suite passed WITHOUT 0048, so it does not pin the change"; fails=$((fails+1))
+elif grep -q 'FAIL  Admin cannot accept an order' "$log" && grep -q 'FAIL  Admin cannot pause the branch' "$log"; then
+  echo "PASS  without 0048, an Admin token still accepts orders and pauses the kitchen"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the kitchen-admin suite failed without 0048, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0044 the kitchen-bookings suite must FAIL (Admin can still host and phones are open)"
+db=azal_suite_pin44
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/kitchen-bookings-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the kitchen-bookings suite passed WITHOUT 0044, so it does not pin the change"; fails=$((fails+1))
+elif grep -q 'FAIL  Admin (with branch access) cannot read the kitchen list' "$log" && grep -q 'FAIL  a line has the last four digits' "$log"; then
+  echo "PASS  without 0044, an Admin token still reads the kitchen bookings and phones are open in the list"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the kitchen-bookings suite failed without 0044, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 

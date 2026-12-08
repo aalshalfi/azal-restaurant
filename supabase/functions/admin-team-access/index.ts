@@ -167,6 +167,31 @@ Deno.serve(async (req: Request) => {
       return reply(200, data || { status: "linked" });
     }
 
+    // Owner, 2026-12-07: set a new password for a team member (staff or manager) from Management. The audit RPC
+    // refuses Admins, the caller's own account and anyone outside the team before the password is touched.
+    if (action === "team_password") {
+      const userId = clean(body.user_id, 64);
+      const password = typeof body.password === "string" ? body.password : "";
+      const reason = clean(body.reason, 500);
+      if (!/^[0-9a-f-]{36}$/i.test(userId) || password.length < 12 || password.length > 128 || !reason) {
+        return reply(400, { error: "user_12_character_password_and_reason_required" });
+      }
+      const { error: requestAuditError } = await caller.rpc("azal_admin_team_password_audit", {
+        p_user_id: userId, p_phase: "requested", p_reason: reason
+      });
+      if (requestAuditError) return reply(400, { error: requestAuditError.message });
+      const { error: updateError } = await service.auth.admin.updateUserById(userId, { password });
+      if (updateError) {
+        await caller.rpc("azal_admin_team_password_audit", { p_user_id: userId, p_phase: "failed", p_reason: reason });
+        return reply(502, { error: "team_password_reset_failed" });
+      }
+      const { error: completedAuditError } = await caller.rpc("azal_admin_team_password_audit", {
+        p_user_id: userId, p_phase: "completed", p_reason: reason
+      });
+      if (completedAuditError) return reply(500, { error: "password_changed_completion_audit_pending" });
+      return reply(200, { status: "password_reset" });
+    }
+
     if (action === "orders_reset") {
       const branch = clean(body.branch_slug, 80);
       const password = typeof body.password === "string" ? body.password : "";

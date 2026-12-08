@@ -1,74 +1,76 @@
-/* Management "Bookings" (Claude, 2026-12-01). Owner-approved concept: docs/design-concepts/2026-12-01-reservations-{mobile,desktop}.png.
-   Tonight's tables and guests first, then one line per booking with one action: Seat, then Done; No-show from 15 minutes after the
-   time. Today / Upcoming / History. Admin or the branch's manager can close a day for online booking.
-   Server: 0038 azal_host_bookings, azal_host_close_day, azal_host_reopen_day; 0005 staff_set_reservation_status.
-   Shown only when table booking is live (both switches in reservation-config.js): before that there is nothing to host.
-   Every value is rendered with textContent. */
+/* Management "Bookings report" (Claude, 2026-12-07; Request #44, Decision 17 and the owner's note «في الإدارة يكون فقط تقرير حجوزات»).
+   Owner-approved concept: docs/design-concepts/2026-12-07-k44-bookings-desktop.png (frame 2). Counts only: no guest names,
+   phones, emails or codes, and no booking actions (those live in the Kitchen). Closing a day for online booking and the read-only
+   booking settings stay here: they are booking-hours settings, not booking actions.
+   Server: 0044 azal_bookings_report (Admin only); 0038 azal_host_close_day / azal_host_reopen_day.
+   Shown only when table booking is live (both switches in reservation-config.js). Every value is rendered with textContent. */
 (function (root) {
   "use strict";
   const S = {
-    en: { title: "Bookings", branch: "Branch", today: "Today", upcoming: "Upcoming", history: "History", tonight: "TONIGHT · {day}", tablesGuests: "{t} tables · {g} guests",
-      tablesGuests1: "1 table · {g} guests", busiest: "Busiest at {time}: {n} of {seats} seats", busiestShort: "Busiest", seated: "Seated", noShow: "No-show", cancelled: "Cancelled",
-      confirmed: "Confirmed", completed: "Done", seat: "Seat", done: "Done", late: "{n} min late", bookedAgo: "Booked {when}", byGuest: "Cancelled",
-      cancel: "Cancel", cancelAsk: "Cancel this booking? The guest gets an email.", keep: "Keep", cancelBooking: "Cancel booking", cancelChanged: "Already changed — reload",
-      th_time: "Time", th_guest: "Guest", th_people: "People", th_phone: "Phone", th_code: "Code", th_status: "Status", th_day: "Day",
+    en: { title: "Bookings report", branch: "Branch", today: "Today", thisWeek: "This week", lastWeek: "Last week", thisMonth: "This month", custom: "Custom range",
+      from: "From", to: "To", apply: "Show", csv: "Download CSV", bookings: "Bookings", guests: "Guests", seated: "Seated", noShows: "No-shows", cancelled: "Cancelled",
+      chart: "Guests booked per day", th_day: "Day", th_avg: "Avg party", soFar: "(so far)",
+      note: "Report only: counts, no guest names or phone numbers. Booking actions (seat, cancel, no-show) are in the Kitchen.",
       closeDay: "Close a day for bookings", closeShort: "Close a day", settings: "Booking settings", day: "Day", reason: "Reason (optional)", close: "Close the day", reopen: "Open again",
-      closedDays: "Closed for online booking", noneClosed: "No day is closed.", closedNote: "Closed {day}.", closedWith: "Closed {day}. {n} booking(s) already stand on that day: call them.",
+      closedDays: "Closed for online booking", noneClosed: "No day is closed.", closedNote: "Closed {day}.", closedWith: "Closed {day}. {n} booking(s) already stand on that day: the kitchen can see them.",
       s_seats: "Seats", s_stay: "Table time", s_step: "Times every", s_party: "Largest online party", s_lead: "Earliest booking", s_window: "Booking window", s_online: "Online booking",
       min: "{n} min", days: "{n} days", on: "On", off: "Off", settingsNote: "These come from the database. Ask the developer to change them.",
-      empty_today: "No bookings today.", empty_upcoming: "No bookings in the next 30 days.", empty_history: "No past bookings in the last 60 days.",
-      loading: "Loading bookings…", loadError: "Bookings could not be loaded. Check the connection and try again.", error: "That did not save. Try again.",
-      e_bad_transition: "That step is not possible now.", e_not_allowed: "Your account cannot do this.", e_invalid_day: "Choose today or a later day." },
-    fr: { title: "Réservations", branch: "Succursale", today: "Aujourd’hui", upcoming: "À venir", history: "Historique", tonight: "CE SOIR · {day}", tablesGuests: "{t} tables · {g} personnes",
-      tablesGuests1: "1 table · {g} personnes", busiest: "Pic à {time} : {n} places sur {seats}", busiestShort: "Pic", seated: "Installés", noShow: "Absents", cancelled: "Annulées",
-      confirmed: "Confirmée", completed: "Terminée", seat: "Installer", done: "Terminé", late: "{n} min de retard", bookedAgo: "Réservé {when}", byGuest: "Annulée",
-      cancel: "Annuler", cancelAsk: "Annuler cette réservation ? Le client reçoit un courriel.", keep: "Garder", cancelBooking: "Annuler la réservation", cancelChanged: "Déjà modifié — rechargez la liste",
-      th_time: "Heure", th_guest: "Client", th_people: "Pers.", th_phone: "Téléphone", th_code: "Code", th_status: "Statut", th_day: "Jour",
+      empty: "No bookings in this period.", loading: "Loading the report…", loadError: "The report could not be loaded. Check the connection and try again.", error: "That did not save. Try again.",
+      e_not_allowed: "Your account cannot do this.", e_invalid_day: "Choose today or a later day.", e_invalid_range: "Choose a range of at most 92 days." },
+    fr: { title: "Rapport des réservations", branch: "Succursale", today: "Aujourd’hui", thisWeek: "Cette semaine", lastWeek: "Semaine dernière", thisMonth: "Ce mois", custom: "Période",
+      from: "Du", to: "Au", apply: "Afficher", csv: "Télécharger CSV", bookings: "Réservations", guests: "Personnes", seated: "Installés", noShows: "Absents", cancelled: "Annulées",
+      chart: "Personnes réservées par jour", th_day: "Jour", th_avg: "Moy. groupe", soFar: "(en cours)",
+      note: "Rapport seulement : des chiffres, sans noms ni téléphones. Les actions (installer, annuler, absent) se font en cuisine.",
       closeDay: "Fermer un jour aux réservations", closeShort: "Fermer un jour", settings: "Réglages", day: "Jour", reason: "Motif (facultatif)", close: "Fermer ce jour", reopen: "Rouvrir",
-      closedDays: "Fermé aux réservations en ligne", noneClosed: "Aucun jour fermé.", closedNote: "Fermé le {day}.", closedWith: "Fermé le {day}. {n} réservation(s) existent déjà ce jour-là : appelez-les.",
+      closedDays: "Fermé aux réservations en ligne", noneClosed: "Aucun jour fermé.", closedNote: "Fermé le {day}.", closedWith: "Fermé le {day}. {n} réservation(s) existent déjà ce jour-là : la cuisine les voit.",
       s_seats: "Places", s_stay: "Durée d’une table", s_step: "Heures toutes les", s_party: "Groupe max. en ligne", s_lead: "Délai minimum", s_window: "Fenêtre de réservation", s_online: "Réservation en ligne",
       min: "{n} min", days: "{n} jours", on: "Activée", off: "Désactivée", settingsNote: "Ces valeurs viennent de la base de données. Demandez au développeur pour les changer.",
-      empty_today: "Aucune réservation aujourd’hui.", empty_upcoming: "Aucune réservation dans les 30 prochains jours.", empty_history: "Aucune réservation passée sur 60 jours.",
-      loading: "Chargement des réservations…", loadError: "Impossible de charger les réservations. Vérifiez la connexion et réessayez.", error: "Rien n’a été enregistré. Réessayez.",
-      e_bad_transition: "Cette étape n’est pas possible maintenant.", e_not_allowed: "Votre compte ne peut pas faire ceci.", e_invalid_day: "Choisissez aujourd’hui ou un jour suivant." },
-    ar: { title: "الحجوزات", branch: "الفرع", today: "اليوم", upcoming: "القادمة", history: "السابقة", tonight: "الليلة · {day}", tablesGuests: "{t} طاولات · {g} ضيفاً",
-      tablesGuests1: "طاولة واحدة · {g} ضيوف", busiest: "الذروة {time}: {n} من {seats} مقعداً", busiestShort: "الذروة", seated: "جلسوا", noShow: "لم يحضروا", cancelled: "ملغاة",
-      confirmed: "مؤكَّد", completed: "انتهى", seat: "أجلِسهم", done: "انتهى", late: "متأخر {n} د", bookedAgo: "حُجز {when}", byGuest: "ملغى",
-      cancel: "إلغاء", cancelAsk: "إلغاء هذا الحجز؟ سيصل الضيفَ بريد.", keep: "إبقاء", cancelBooking: "إلغاء الحجز", cancelChanged: "تغيّر هذا الحجز بالفعل — أعد تحميل القائمة",
-      th_time: "الوقت", th_guest: "الضيف", th_people: "العدد", th_phone: "الهاتف", th_code: "الرمز", th_status: "الحالة", th_day: "اليوم",
+      empty: "Aucune réservation sur cette période.", loading: "Chargement du rapport…", loadError: "Impossible de charger le rapport. Vérifiez la connexion et réessayez.", error: "Rien n’a été enregistré. Réessayez.",
+      e_not_allowed: "Votre compte ne peut pas faire ceci.", e_invalid_day: "Choisissez aujourd’hui ou un jour suivant.", e_invalid_range: "Choisissez au plus 92 jours." },
+    ar: { title: "تقرير الحجوزات", branch: "الفرع", today: "اليوم", thisWeek: "هذا الأسبوع", lastWeek: "الأسبوع الماضي", thisMonth: "هذا الشهر", custom: "فترة مخصصة",
+      from: "من", to: "إلى", apply: "عرض", csv: "تنزيل CSV", bookings: "الحجوزات", guests: "الضيوف", seated: "جلسوا", noShows: "لم يحضروا", cancelled: "ملغاة",
+      chart: "الضيوف المحجوزون يومياً", th_day: "اليوم", th_avg: "متوسط العدد", soFar: "(حتى الآن)",
+      note: "تقرير فقط: أرقام بلا أسماء ضيوف ولا أرقام هواتف. إجراءات الحجز (الجلوس، الإلغاء، عدم الحضور) في المطبخ.",
       closeDay: "أغلق يوماً أمام الحجز", closeShort: "أغلق يوماً", settings: "إعدادات الحجز", day: "اليوم", reason: "السبب (اختياري)", close: "أغلق هذا اليوم", reopen: "افتحه من جديد",
-      closedDays: "أيام مغلقة أمام الحجز عبر الموقع", noneClosed: "لا يوجد يوم مغلق.", closedNote: "أُغلق يوم {day}.", closedWith: "أُغلق يوم {day}. يوجد {n} حجز في ذلك اليوم: اتصل بأصحابها.",
+      closedDays: "أيام مغلقة أمام الحجز عبر الموقع", noneClosed: "لا يوجد يوم مغلق.", closedNote: "أُغلق يوم {day}.", closedWith: "أُغلق يوم {day}. يوجد {n} حجز في ذلك اليوم: يراها المطبخ.",
       s_seats: "المقاعد", s_stay: "مدة الطاولة", s_step: "الأوقات كل", s_party: "أكبر عدد عبر الموقع", s_lead: "أقرب حجز", s_window: "مدى الحجز", s_online: "الحجز عبر الموقع",
       min: "{n} دقيقة", days: "{n} يوماً", on: "مفعّل", off: "متوقف", settingsNote: "هذه القيم من قاعدة البيانات. اطلب من المطوّر تغييرها.",
-      empty_today: "لا حجوزات اليوم.", empty_upcoming: "لا حجوزات في الأيام الثلاثين القادمة.", empty_history: "لا حجوزات سابقة خلال 60 يوماً.",
-      loading: "نحمّل الحجوزات…", loadError: "تعذّر تحميل الحجوزات. تحقّق من الاتصال وحاول مجدداً.", error: "لم يُحفظ شيء. حاول مجدداً.",
-      e_bad_transition: "هذه الخطوة غير ممكنة الآن.", e_not_allowed: "حسابك لا يملك هذه الصلاحية.", e_invalid_day: "اختر اليوم أو يوماً بعده." }
+      empty: "لا حجوزات في هذه الفترة.", loading: "نحمّل التقرير…", loadError: "تعذّر تحميل التقرير. تحقّق من الاتصال وحاول مجدداً.", error: "لم يُحفظ شيء. حاول مجدداً.",
+      e_not_allowed: "حسابك لا يملك هذه الصلاحية.", e_invalid_day: "اختر اليوم أو يوماً بعده.", e_invalid_range: "اختر فترة لا تزيد عن 92 يوماً." }
   };
   const lang = () => { const l = document.documentElement.lang; return l === "fr" || l === "ar" ? l : "en"; };
   const L = (k, v) => { let s = S[lang()][k] || S.en[k] || k; for (const x in v || {}) s = s.split("{" + x + "}").join(v[x]); return s; };
   const loc = () => ({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" })[lang()];
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
   const TZ = "America/Toronto";
-  const fmtTime = (iso, tz) => new Intl.DateTimeFormat(loc(), { hour: "numeric", minute: "2-digit", timeZone: tz || TZ }).format(new Date(iso));
-  const fmtDay = (iso, tz) => new Intl.DateTimeFormat(loc(), { weekday: "short", month: "short", day: "numeric", timeZone: tz || TZ }).format(new Date(iso));
   const dayOnly = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
   // "+13435550123" -> "+1 343 555 0123" (North American numbers); other numbers stay as stored.
   const fmtPhone = (p) => { const m = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(String(p || "")); return m ? `+1 ${m[1]} ${m[2]} ${m[3]}` : String(p || ""); };
   const ago = (iso) => { const days = Math.round((Date.now() - Date.parse(iso)) / 864e5);
     return new Intl.RelativeTimeFormat(loc(), { numeric: "auto" }).format(-Math.max(0, days), "day"); };
 
-  // What the host can do with one line, and what it shows. Pure, so the Node tests can pin it.
-  function lineState(b, nowMs) {
-    const start = Date.parse(b.starts_at), late = Math.floor((nowMs - start) / 60000);
-    if (b.status === "confirmed") {
-      if (late >= 15) return { tone: "late", label: "late", lateMin: late, action: "no_show", alt: "seated" };
-      return { tone: "confirmed", label: "confirmed", action: "seated", cancel: true };
-    }
-    if (b.status === "seated") return { tone: "seated", label: "seated", action: "completed" };
-    if (b.status === "completed") return { tone: "done", label: "completed" };
-    if (b.status === "no_show") return { tone: "no-show", label: "noShow" };
-    return { tone: "cancelled", label: "byGuest" };
+  // Ranges as Toronto calendar days. Weeks start on Monday. Pure, so the Node tests can pin it.
+  function addDays(d, n) { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function range(kind, today) {
+    const dow = (new Date(today + "T12:00:00Z").getUTCDay() + 6) % 7; // Monday 0
+    if (kind === "today") return [today, today];
+    if (kind === "thisWeek") return [addDays(today, -dow), addDays(today, 6 - dow)];
+    if (kind === "lastWeek") return [addDays(today, -dow - 7), addDays(today, -dow - 1)];
+    if (kind === "thisMonth") { const f = today.slice(0, 8) + "01"; const n = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7), 0)).getUTCDate(); return [f, today.slice(0, 8) + String(n).padStart(2, "0")]; }
+    return null;
   }
+  function totals(days) {
+    const t = { bookings: 0, guests: 0, seated: 0, no_show: 0, cancelled: 0 };
+    for (const d of days || []) for (const k in t) t[k] += Number(d[k]) || 0;
+    return t;
+  }
+  // CSV of the counts only (no names or phones exist in the report). A leading =,+,-,@ never starts a cell.
+  function csv(days) {
+    const cell = (v) => { let s = String(v == null ? "" : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const rows = [["day", "bookings", "guests", "seated", "no_shows", "cancelled"]].concat((days || []).map((d) => [d.day, d.bookings, d.guests, d.seated, d.no_show, d.cancelled]));
+    return rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
+  }
+  const todayIn = (tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz || TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
   function createApi(fetchFn, cfg, getToken) {
     const base = cfg && cfg.url ? String(cfg.url).replace(/\/+$/, "") : "";
@@ -81,8 +83,7 @@
     }
     return {
       branches: () => call("/rest/v1/branches?select=slug,name_en&active=eq.true&order=slug"),
-      list: (branch, view) => call("/rest/v1/rpc/azal_host_bookings", { p_branch: branch, p_view: view }),
-      setStatus: (id, status) => call("/rest/v1/rpc/staff_set_reservation_status", { p_reservation: id, p_status: status }),
+      report: (branch, from, to) => call("/rest/v1/rpc/azal_bookings_report", { p_branch: branch, p_from: from, p_to: to }),
       closeDay: (branch, day, reason) => call("/rest/v1/rpc/azal_host_close_day", { p_branch: branch, p_day: day, p_reason: reason || null }),
       reopenDay: (branch, day) => call("/rest/v1/rpc/azal_host_reopen_day", { p_branch: branch, p_day: day })
     };
@@ -90,11 +91,11 @@
 
   function live() { const c = root.AZAL_RESERVATION_CONFIG; return Boolean(c && c.bookingEnabled === true && c.goLiveAuthorized === true); }
 
-  function panel(role, assigned) {
+  function panel() {
     const cfg = root.AZAL_SUPABASE || {};
     const api = createApi(root.fetch.bind(root), cfg, async () => { const s = root.AZALAuth && await root.AZALAuth.session(); if (!s || !s.access_token) throw new Error("signed_out"); return s.access_token; });
-    const wrap = el("section", "admin-panel admin-bookings"); wrap.id = "adminBookings";
-    const ui = { branches: (assigned || []).slice(), branch: (assigned || [])[0] || "", view: "today", data: null, busy: new Set(), confirming: new Set(), message: "", bad: false, tool: null };
+    const wrap = el("section", "admin-panel admin-bookings ab-report"); wrap.id = "adminBookings";
+    const ui = { branches: [], branch: "", kind: "thisWeek", from: "", to: "", data: null, message: "", bad: false, tool: null };
     const status = el("p", "admin-note ab-status"); status.setAttribute("role", "status");
     const say = (t, bad) => { ui.message = t || ""; ui.bad = !!bad; };
     const errText = (e) => { const c = e && e.code; return S.en["e_" + c] ? L("e_" + c) : L("error"); };
@@ -103,56 +104,69 @@
       const kept = keep ? [ui.message, ui.bad] : null;
       say(L("loading")); render();
       try {
-        if (role === "admin" && !ui.branches.length) { const rows = await api.branches(); ui.branches = (rows || []).map((b) => b.slug); ui.branch = ui.branch || ui.branches[0] || ""; }
-        ui.data = ui.branch ? await api.list(ui.branch, ui.view) : null; if (kept) say(kept[0], kept[1]); else say("");
-      } catch (e) { ui.data = null; say(L("loadError"), true); }
+        if (!ui.branches.length) { const rows = await api.branches(); ui.branches = (rows || []).map((b) => b.slug); ui.branch = ui.branch || ui.branches[0] || ""; }
+        if (ui.kind !== "custom") { const r = range(ui.kind, todayIn(ui.data && ui.data.timezone)); ui.from = r[0]; ui.to = r[1]; }
+        ui.data = ui.branch ? await api.report(ui.branch, ui.from, ui.to) : null; if (kept) say(kept[0], kept[1]); else say("");
+      } catch (e) { ui.data = null; say(e && e.code === "invalid_range" ? L("e_invalid_range") : L("loadError"), true); }
       render();
     }
-    async function act(id, next) {
-      if (ui.busy.has(id)) return; ui.busy.add(id); render();
-      try { await api.setStatus(id, next); ui.busy.delete(id); await load(); }
-      catch (e) { ui.busy.delete(id); say(errText(e), true); render(); }
-    }
-    // Host cancel (owner-approved design, 2026-12-01): the first tap only opens the ask inside the row;
-    // nothing is sent until "Cancel booking". A row the server says already moved on stays as it is.
-    async function actCancel(id) {
-      if (ui.busy.has(id)) return; ui.busy.add(id); render();
-      try { await api.setStatus(id, "cancelled"); ui.busy.delete(id); ui.confirming.delete(id); await load(); }
-      catch (e) { ui.busy.delete(id); ui.confirming.delete(id); say(e && e.code === "bad_transition" ? L("cancelChanged") : errText(e), true); render(); }
-    }
-
-    function summary() {
-      const s = ui.data && ui.data.summary, st = ui.data && ui.data.settings; if (!s) return null;
-      const tz = ui.data.timezone || TZ;
-      const box = el("div", "ab-kpis");
-      const main = el("div", "ab-tonight");
-      main.append(el("div", "ab-kicker", L("tonight", { day: dayOnly(ui.data.today).toUpperCase() })),
-        el("strong", "ab-big", Number(s.tables) === 1 ? L("tablesGuests1", { g: s.guests }) : L("tablesGuests", { t: s.tables, g: s.guests })));
-      if (s.busiest_at && st) {
-        main.append(el("div", "ab-sub", L("busiest", { time: fmtTime(s.busiest_at, tz), n: s.busiest_seats, seats: st.seats })));
-        const meter = el("div", "ab-meter"); const fill = el("i"); fill.style.width = Math.min(100, Math.round(100 * s.busiest_seats / Math.max(1, st.seats))) + "%"; meter.append(fill); main.append(meter);
+    function pills() {
+      const row = el("div", "ab-tabs ab-ranges"); row.setAttribute("role", "group"); row.setAttribute("aria-label", L("title"));
+      for (const k of ["today", "thisWeek", "lastWeek", "thisMonth", "custom"]) {
+        const b = el("button", "ab-tab", L(k)); b.type = "button"; b.dataset.range = k; b.setAttribute("aria-pressed", String(ui.kind === k));
+        b.addEventListener("click", () => { if (ui.kind === k && k !== "custom") return; ui.kind = k; if (k === "custom") { render(); const f = wrap.querySelector("#abFrom"); if (f) f.focus(); } else load(); });
+        row.append(b);
       }
-      box.append(main);
-      for (const [k, v] of [["busiestShort", s.busiest_at && st ? fmtTime(s.busiest_at, tz) + " · " + s.busiest_seats + "/" + st.seats : "—"], ["seated", s.seated], ["noShow", s.no_show], ["cancelled", s.cancelled]]) {
-        const c = el("div", "ab-kpi"); c.append(el("span", null, L(k)), el("strong", null, v)); box.append(c);
+      const dl = el("button", "ab-pill ab-csv", L("csv")); dl.type = "button"; dl.id = "abCsv"; dl.disabled = !(ui.data && (ui.data.days || []).length);
+      dl.addEventListener("click", () => {
+        const blob = new Blob([csv(ui.data.days)], { type: "text/csv;charset=utf-8" }); const a = el("a"); a.href = URL.createObjectURL(blob);
+        a.download = "azal-bookings-" + ui.branch + "-" + ui.from + "-to-" + ui.to + ".csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      row.append(dl);
+      return row;
+    }
+    function customForm() {
+      if (ui.kind !== "custom") return null;
+      const f = el("form", "ab-custom"); f.noValidate = true;
+      const a = el("label", "admin-report-field", L("from")); const ai = el("input"); ai.type = "date"; ai.id = "abFrom"; ai.value = ui.from; a.append(ai);
+      const b = el("label", "admin-report-field", L("to")); const bi = el("input"); bi.type = "date"; bi.id = "abTo"; bi.value = ui.to; b.append(bi);
+      const go = el("button", "ab-action", L("apply")); go.type = "submit"; f.append(a, b, go);
+      f.addEventListener("submit", (e) => { e.preventDefault(); if (!ai.value || !bi.value) return; ui.from = ai.value; ui.to = bi.value; load(); });
+      return f;
+    }
+    function tiles() {
+      if (!ui.data) return null; const t = totals(ui.data.days); const box = el("div", "ab-kpis ab-report-kpis");
+      for (const [k, v] of [["bookings", t.bookings], ["guests", t.guests], ["seated", t.seated], ["noShows", t.no_show], ["cancelled", t.cancelled]]) {
+        const c = el("div", "ab-kpi"); c.dataset.k = k; c.append(el("strong", null, v), el("span", null, L(k))); box.append(c);
       }
       return box;
     }
-    function tabs() {
-      const row = el("div", "ab-tabs"); row.setAttribute("role", "group"); row.setAttribute("aria-label", L("title"));
-      for (const v of ["today", "upcoming", "history"]) {
-        const n = ui.data && ui.data.view === v ? (ui.data.bookings || []).filter((b) => b.status !== "cancelled").length : null;
-        const b = el("button", "ab-tab", L(v) + (n != null && v !== "history" ? " " + n : "")); b.type = "button"; b.dataset.view = v; b.setAttribute("aria-pressed", String(ui.view === v));
-        b.addEventListener("click", () => { if (ui.view === v) return; ui.view = v; ui.data = null; load(); }); row.append(b);
-      }
-      return row;
+    function chart() {
+      const days = (ui.data && ui.data.days) || []; if (!days.length) return null;
+      const max = Math.max(1, ...days.map((d) => Number(d.guests) || 0));
+      const box = el("figure", "ab-chart"); box.append(el("figcaption", null, L("chart")));
+      const bars = el("div", "ab-bars"); bars.setAttribute("role", "img"); bars.setAttribute("aria-label", L("chart") + ": " + days.map((d) => dayOnly(d.day) + " " + d.guests).join(", "));
+      for (const d of days) { const col = el("div", "ab-bar"); const fill = el("i"); fill.style.height = Math.round(100 * (Number(d.guests) || 0) / max) + "%"; col.title = dayOnly(d.day) + " · " + d.guests;
+        col.append(fill, el("span", null, days.length > 14 ? String(Number(d.day.slice(8))) : new Intl.DateTimeFormat(loc(), { weekday: "short", timeZone: "UTC" }).format(new Date(d.day + "T12:00:00Z")))); bars.append(col); }
+      box.append(bars); return box;
+    }
+    function table() {
+      if (!ui.data) return null; const days = ui.data.days || [];
+      if (!totals(days).bookings && !totals(days).cancelled) return el("p", "admin-note ab-empty", L("empty"));
+      const tb = el("table", "ab-table ab-report-table"); const head = el("tr");
+      for (const k of ["th_day", "bookings", "guests", "seated", "noShows", "cancelled", "th_avg"]) { const th = el("th", null, L(k)); th.scope = "col"; head.append(th); }
+      const thead = el("thead"); thead.append(head); const tbody = el("tbody");
+      for (const d of days) { const tr = el("tr", "ab-day-row"); const n = Number(d.bookings) || 0;
+        tr.append(el("td", "ab-rday", dayOnly(d.day) + (d.day === ui.data.today ? " " + L("soFar") : "")), el("td", null, d.bookings), el("td", null, d.guests), el("td", null, d.seated), el("td", null, d.no_show), el("td", null, d.cancelled), el("td", null, n ? (Number(d.guests) / n).toFixed(1) : "—"));
+        tbody.append(tr); }
+      tb.append(thead, tbody); const sc = el("div", "ab-table-wrap"); sc.append(tb); return sc;
     }
     function tools() {
       const bar = el("div", "ab-tools");
-      if (ui.data && ui.data.can_close) { const c = el("button", "ab-pill", L("closeShort")); c.type = "button"; c.id = "abCloseDay"; c.setAttribute("aria-expanded", String(ui.tool === "close"));
-        c.addEventListener("click", () => { ui.tool = ui.tool === "close" ? null : "close"; render(); }); bar.append(c); }
-      const s = el("button", "ab-pill", L("settings")); s.type = "button"; s.id = "abSettings"; s.setAttribute("aria-expanded", String(ui.tool === "settings"));
-      s.addEventListener("click", () => { ui.tool = ui.tool === "settings" ? null : "settings"; render(); }); bar.append(s);
+      const c = el("button", "ab-pill", L("closeShort")); c.type = "button"; c.id = "abCloseDay"; c.setAttribute("aria-expanded", String(ui.tool === "close"));
+      c.addEventListener("click", () => { ui.tool = ui.tool === "close" ? null : "close"; render(); }); bar.append(c);
+      const s2 = el("button", "ab-pill", L("settings")); s2.type = "button"; s2.id = "abSettings"; s2.setAttribute("aria-expanded", String(ui.tool === "settings"));
+      s2.addEventListener("click", () => { ui.tool = ui.tool === "settings" ? null : "settings"; render(); }); bar.append(s2);
       return bar;
     }
     function toolPanel() {
@@ -184,56 +198,6 @@
       box.append(form, list);
       return box;
     }
-    function cancelButton(b) {
-      const btn = el("button", "ab-action ab-cancel", L("cancel")); btn.type = "button"; btn.dataset.id = b.id;
-      btn.disabled = ui.busy.has(b.id); btn.setAttribute("aria-label", L("cancel") + " · " + b.name + " · " + fmtTime(b.starts_at, ui.data.timezone));
-      btn.addEventListener("click", () => { ui.confirming.add(b.id); render(); });
-      return btn;
-    }
-    function confirmStrip(b) {
-      const strip = el("div", "ab-confirm");
-      strip.append(el("span", null, L("cancelAsk")));
-      const keep = el("button", "ab-action ab-keep", L("keep")); keep.type = "button"; keep.disabled = ui.busy.has(b.id);
-      keep.addEventListener("click", () => { ui.confirming.delete(b.id); render(); });
-      const go = el("button", "ab-action ab-primary ab-do-cancel", L("cancelBooking")); go.type = "button"; go.disabled = ui.busy.has(b.id);
-      go.addEventListener("click", () => actCancel(b.id));
-      strip.append(keep, go);
-      return strip;
-    }
-    function actionButton(b, st) {
-      if (!st.action) return null;
-      const label = st.action === "seated" ? L("seat") : st.action === "completed" ? L("done") : L("noShow");
-      const btn = el("button", "ab-action" + (st.action === "seated" ? " ab-primary" : ""), label); btn.type = "button"; btn.dataset.id = b.id; btn.dataset.next = st.action;
-      btn.disabled = ui.busy.has(b.id); btn.setAttribute("aria-label", label + " · " + b.name + " · " + fmtTime(b.starts_at, ui.data.timezone));
-      btn.addEventListener("click", () => act(b.id, st.action));
-      return btn;
-    }
-    function list() {
-      const rows = (ui.data && ui.data.bookings) || []; const tz = ui.data && ui.data.timezone; const now = Date.now();
-      if (!ui.data) return null;
-      if (!rows.length) return el("p", "admin-note ab-empty", L("empty_" + ui.view));
-      const showDay = ui.view !== "today";
-      const table = el("table", "ab-table"); const head = el("tr");
-      for (const k of [...(showDay ? ["th_day"] : []), "th_time", "th_guest", "th_people", "th_phone", "th_code", "th_status", null]) { const th = el("th", null, k ? L(k) : ""); th.scope = "col"; head.append(th); }
-      const thead = el("thead"); thead.append(head); const tbody = el("tbody");
-      for (const b of rows) {
-        const st = lineState(b, now); const tr = el("tr", "ab-row ab-" + st.tone + (ui.confirming.has(b.id) ? " ab-confirming" : "")); tr.dataset.id = b.id;
-        const time = el("td", "ab-time", fmtTime(b.starts_at, tz));
-        const who = el("td", "ab-who"); const nm = el("b", null, b.name); nm.append(el("span", "ab-party-inline", " · " + b.party)); who.append(nm, el("small", "ab-meta", fmtPhone(b.phone)));
-        const sub = st.tone === "late" ? L("late", { n: st.lateMin }) : st.tone === "confirmed" && b.created_at ? L("bookedAgo", { when: ago(b.created_at) }) : null;
-        if (sub) who.append(el("small", "ab-hint", sub));
-        const pill = el("span", "ab-pill-status ab-s-" + st.tone, st.tone === "late" ? L("late", { n: st.lateMin }) : L(st.label));
-        const actCell = el("td", "ab-act"); const btn = actionButton(b, st);
-        if (btn) { if (st.alt === "seated") { const s2 = actionButton(b, { action: "seated" }); s2.classList.remove("ab-primary"); actCell.append(s2); } actCell.append(btn);
-          if (st.cancel) { actCell.append(cancelButton(b)); if (ui.confirming.has(b.id)) actCell.append(confirmStrip(b)); } }
-        else { const m = pill.cloneNode(true); m.classList.add("ab-phone-only"); actCell.append(m); }
-        const cells = [...(showDay ? [el("td", "ab-day", fmtDay(b.starts_at, tz))] : []), time, who, el("td", "ab-party", b.party), el("td", "ab-phone", fmtPhone(b.phone)), el("td", "ab-code", b.code)];
-        const stCell = el("td", "ab-status-cell"); stCell.append(pill);
-        tr.append(...cells, stCell, actCell); tbody.append(tr);
-      }
-      table.append(thead, tbody);
-      const scroller = el("div", "ab-table-wrap"); scroller.append(table); return scroller;
-    }
     function branchPicker() {
       if (ui.branches.length < 2) return null;
       const lab = el("label", "admin-report-field", L("branch")); const sel = el("select"); sel.id = "abBranch";
@@ -242,11 +206,11 @@
     }
     function render() {
       status.textContent = ui.message; status.classList.toggle("admin-error", ui.bad);
-      const card = el("div", "ab-card"); const top = el("div", "ab-top"); top.append(tabs(), tools()); card.append(top);
-      const tp = toolPanel(); if (tp) card.append(tp);
-      card.append(status); const l = list(); if (l) card.append(l);
-      const parts = [el("h2", "ab-title", L("title")), branchPicker(), ui.view === "today" ? summary() : null, card].filter(Boolean);
+      const focusId = document.activeElement && wrap.contains(document.activeElement) ? document.activeElement.id || document.activeElement.dataset.range || "" : "";
+      const top = el("div", "ab-top"); top.append(pills(), tools());
+      const parts = [el("h2", "ab-title", L("title")), branchPicker(), top, customForm(), toolPanel(), status, tiles(), chart(), table(), el("p", "ab-report-note", L("note"))].filter(Boolean);
       wrap.replaceChildren(...parts);
+      if (focusId) { const again = wrap.querySelector("#" + CSS.escape(focusId)) || wrap.querySelector('[data-range="' + focusId + '"]'); if (again) again.focus(); }
     }
     new MutationObserver(() => { if (wrap.isConnected) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     render();
@@ -254,7 +218,7 @@
     return wrap;
   }
 
-  const api = { panel, lineState, live, fmtPhone };
+  const api = { panel, live, range, totals, csv, fmtPhone };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.AZALAdminBookings = api;
 })(typeof window === "undefined" ? globalThis : window);
