@@ -60,3 +60,4 @@
 0045_team_password_audit.sql
 0046_print_jobs.sql
 0047_kitchen_sales_periods.sql
+0050_pickup_slots.sql
