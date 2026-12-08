@@ -58,6 +58,21 @@
     return null;
   }
 
+  // P1-2 (0050): the server's pickup plan, checked before the page shows it. Anything malformed returns null and the
+  // page keeps its preview rule; the server still checks the chosen time when the order is placed.
+  function pickupPlanFrom(p) {
+    if (!p || typeof p !== "object" || !Array.isArray(p.slots)) return null;
+    const okMin = (m) => Number.isInteger(m) && m >= 0 && m < 1440;
+    if (!p.slots.every(okMin)) return null;
+    if (p.status === "closed") return { status: "closed", day: "today", date: null, asap: null, slots: [], opens: null };
+    if (!["open", "before_open", "closed_today"].includes(p.status) || !["today", "tomorrow"].includes(p.day)) return null;
+    if (typeof p.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) return null;
+    const asap = p.asap == null ? null : p.asap;
+    if (asap !== null && !okMin(asap)) return null;
+    if (asap === null && !p.slots.length) return null;
+    return { status: p.status, day: p.day, date: p.date, asap, slots: p.slots.slice(), opens: okMin(p.opens) ? p.opens : null };
+  }
+
   // Kitchen note: up to 500 characters, as the server's place_order allows (0004 note_too_long). Never cut in silence
   // (defect ledger: silent loss at encode): a longer note is refused with the same code the server would give.
   const NOTE_MAX = 500;
@@ -83,13 +98,16 @@
     }
     return line;
   }
-  function buildOrder({ cart, choice, day, note, guest, branch, key, nowMs, redeem, phone, tipBps, tipCents }) {
+  function buildOrder({ cart, choice, day, date, note, guest, branch, key, nowMs, redeem, phone, tipBps, tipCents }) {
     const items = [];
     for (const [id, q] of cart) { const l = lineOf(id, q); if (!l) return null; items.push(l); }
     if (!items.length) return null;
     const body = { p_branch: branch || "ottawa", p_items: items, p_pickup_at: null, p_note: noteOf(note), p_idempotency_key: key };
     if (choice !== "asap") {
-      const at = torontoInstant(nowMs, day === "tomorrow" ? 1 : 0, Number(choice));
+      // 0050: the server's list names its date, so a list read at 23:59 still means that date after midnight.
+      const at = date && /^\d{4}-\d{2}-\d{2}$/.test(date)
+        ? torontoInstant(Date.parse(date + "T12:00:00Z"), 0, Number(choice))
+        : torontoInstant(nowMs, day === "tomorrow" ? 1 : 0, Number(choice));
       if (!at) return null;
       body.p_pickup_at = at;
     }
@@ -165,6 +183,8 @@
       async photoFailed(itemId, cause) { if (!enabled || !UUID.test(String(itemId))) return; try { await rpc("log_menu_photo_failure", { p_item: String(itemId), p_cause: cause === "offline" ? "offline" : "load_error" }); } catch {} },
       // T-30: which tips the owner offers. Null means "do not offer any": a rate the server would refuse
       // must never appear as a choice (defect ledger: dead controls styled as live).
+      // P1-2 (0050): which pickup times the server accepts right now. Null when off or the server has no 0050.
+      async pickupPlan(branch) { if (!enabled) return null; return pickupPlanFrom(await rpc("pickup_plan", { p_branch: branch || "ottawa" })); },
       async tipOptions() { if (!enabled) return null; return rpc("azal_tip_options", {}); },
       // T-30: the receipt, from the database. A guest must name the email the order was placed with.
       async receipt(orderId, guestEmail) {
@@ -227,7 +247,7 @@
 
   // The guest's join link: the email travels in the URL FRAGMENT (never sent to any server) to member.html.
   const joinHref = (email) => "member.html#join=" + encodeURIComponent(String(email || "").trim().toLowerCase());
-  const api = { NOTE_MAX, createCheckout, cardToToken, validateGuest, normalizePhone, buildOrder, lineOf, redeemView, tipAmount, torontoInstant, TEST_CARDS, joinHref };
+  const api = { NOTE_MAX, createCheckout, cardToToken, validateGuest, normalizePhone, buildOrder, pickupPlanFrom, lineOf, redeemView, tipAmount, torontoInstant, TEST_CARDS, joinHref };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   /* ---------- browser wiring ---------- */
@@ -238,6 +258,7 @@
   root.AZALRedeemView = redeemView; // T-23B: the member card states the next reward by the same rule
   if (co.enabled) root.AZAL_PHOTO_FAILED = (id, cause) => { co.photoFailed(id, cause); };
   if (!co.enabled) return; // inert: preview checkout unchanged
+  root.AZAL_PICKUP_SOURCE = () => co.pickupPlan();
 
   const S = {
     en: { kicker: "TEST MODE", title: "Your order", text: "Payment is in test mode: use a test card below. No real money moves.",
@@ -745,12 +766,13 @@
       // script.js keeps `cart` and `pickupState` as top-level bindings shared across classic scripts.
       const c = typeof cart !== "undefined" ? cart : null;
       const oc = typeof cartForOrder === "function" ? cartForOrder() : c;
+      if (typeof pickupState !== "undefined" && pickupState.pending) await pickupState.pending; // the list is still loading
       const ps = typeof pickupState !== "undefined" ? pickupState : { choice: "asap", plan: { day: "today" } };
       placedSig = sig();
       // D27(b): the amount on the button is the amount charged. If the server prices the order differently (a price
       // changed since the menu loaded), nothing is paid: the sheet shows the server's figures and asks again.
       const expected = co.order ? null : amountNow();
-      await co.place({ cart: oc, choice: ps.choice || "asap", day: ps.plan && ps.plan.day, note: $("coNote").value, guest, nowMs: Date.now(), redeem: guest ? 0 : redeem, phone, tipBps });
+      await co.place({ cart: oc, choice: ps.choice || "asap", day: ps.plan && ps.plan.day, date: ps.plan && ps.plan.date, note: $("coNote").value, guest, nowMs: Date.now(), redeem: guest ? 0 : redeem, phone, tipBps });
       $("coName").disabled = $("coEmail").disabled = $("coPhone").disabled = true; // the order is tied to these details now
       // 0023: a cart with options must come back at the price the guest saw. A server still on place_order v4
       // takes the same arguments but ignores options, so it would price a Half chicken as a Quarter: stop
