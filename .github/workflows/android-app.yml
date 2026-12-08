@@ -121,7 +121,17 @@ jobs:
             printf '%s' "$v" | base64 -d > android/app/live.keystore 2>/dev/null || continue
             if keytool -list -storetype pkcs12 -keystore android/app/live.keystore -storepass "$KEY_PASS" -alias azalkitchen >/dev/null 2>&1; then ok=1; break; fi
           done
-          if [ -z "$ok" ]; then echo "::error::the key secret does not open as a PKCS12 store with alias azalkitchen and the stored password"; exit 1; fi
+          if [ -z "$ok" ]; then
+            # Diagnose without revealing anything: hashes of the stored value, and whether the bytes are a whole
+            # DER structure (a cut or garbled paste is not) before blaming the password.
+            echo "sha256 of the stored base64 value: $(printf '%s' "$clean" | sha256sum | cut -c1-16)"
+            printf '%s' "$clean" | base64 -d > k.bin 2>/dev/null || true
+            echo "decoded bytes: $(wc -c < k.bin)"
+            if openssl asn1parse -inform DER -in k.bin >/dev/null 2>&1; then echo "structure: whole PKCS12 file -> the PASSWORD secret does not match this key"; else echo "structure: broken -> the KEY secret is cut or garbled (compare the sha256 above with: base64 -i FILE | tr -d '\\n' | shasum -a 256)"; fi
+            rm -f k.bin
+            echo "password secret length: ${#KEY_PASS}"
+            echo "::error::the key secret does not open as a PKCS12 store with alias azalkitchen and the stored password"; exit 1
+          fi
           ls -l android/app/live.keystore | awk '{print "key file bytes:", $5}'
           echo "key store opens with alias azalkitchen"
       - name: Build the LIVE APK
