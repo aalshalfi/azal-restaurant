@@ -1,8 +1,10 @@
-name: Kitchen tablet app (staging test build)
+name: Kitchen tablet app
 
-# PRINT-APP-1 step S2. Builds the Android kitchen app that opens the STAGING kitchen page. The APK is kept as a
-# run artifact. On a manual run with public_link=true (owner's request 2026-12-07 05:58 Toronto: a link the tablet
-# can open without an account) it is also attached to a GitHub PRE-release. Staging only. No secrets are used.
+# PRINT-APP-1. Job "apk": the STAGING test app (stagingDebug, committed test key, no secrets), on every push.
+# On a manual run with public_link=true (owner, 2026-12-07 05:58 Toronto) it is also attached to a GitHub
+# PRE-release. Job "live": the LIVE app (productionRelease), only on a manual run with live=true (owner's word
+# «انقل», 2026-12-07 19:00 Toronto). It is signed with the live key from the repository secrets
+# KITCHEN_KEYSTORE_B64 / KITCHEN_KEYSTORE_PASSWORD and published as kitchen-live-<run> plus the fixed kitchen-live.
 on:
   push:
     paths: ["android/**", ".github/workflows/android-app.yml"]
@@ -10,6 +12,10 @@ on:
     inputs:
       public_link:
         description: "Also publish the APK as a public pre-release download (owner asked, 2026-12-07)"
+        type: boolean
+        default: false
+      live:
+        description: "Build and publish the LIVE kitchen app (real orders). Needs the live key secrets."
         type: boolean
         default: false
 
@@ -31,24 +37,27 @@ jobs:
           gradle-version: "8.11.1"
       - name: Build the test APK (staging)
         working-directory: android
-        run: gradle --no-daemon assembleDebug
-      - name: "Guard - the app points at staging only"
+        run: gradle --no-daemon assembleStagingDebug
+      - name: "Guard - the staging app points at staging only"
         run: |
           set -e
-          grep -q 'staging.azalrestaurant.com' android/app/build.gradle.kts
-          if grep -rn 'nrnkhnmlgkjytyryinlj' android/; then echo "::error::production project ref found in the app"; exit 1; fi
-          ls -la android/app/build/outputs/apk/debug/
+          apk=android/app/build/outputs/apk/staging/debug/app-staging-debug.apk
+          unzip -p "$apk" 'classes*.dex' > dex.bin
+          grep -aq 'msvmrwxiatxnldqtxspw' dex.bin || { echo "::error::staging project ref missing from the staging app"; exit 1; }
+          if grep -aq 'nrnkhnmlgkjytyryinlj' dex.bin; then echo "::error::production project ref found in the staging app"; exit 1; fi
+          cp "$apk" android/app/build/outputs/app-debug.apk
+          ls -la android/app/build/outputs/
       - name: Check the APK with Android's own tools (signature, manifest)
         run: |
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$bt/apksigner" verify -v --print-certs android/app/build/outputs/apk/debug/app-debug.apk
-          "$bt/aapt2" dump badging android/app/build/outputs/apk/debug/app-debug.apk | head -40
+          "$bt/apksigner" verify -v --print-certs android/app/build/outputs/app-debug.apk
+          "$bt/aapt2" dump badging android/app/build/outputs/app-debug.apk | head -40
           curl -sL -o fixed.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/kitchen-staging/azal-kitchen-staging.apk"
           "$bt/apksigner" verify -v fixed.apk || echo "::error::the published APK does not verify"
       - uses: actions/upload-artifact@v4
         with:
           name: azal-kitchen-staging-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/app-debug.apk
           if-no-files-found: error
 
   public-link:
@@ -77,3 +86,57 @@ jobs:
               --notes "Always the newest staging test build for the restaurant's own kitchen tablet. Staging only, no real orders."
           gh release upload kitchen-staging azal-kitchen-staging.apk --repo "$GITHUB_REPOSITORY" --clobber
           echo "Fixed link: https://github.com/$GITHUB_REPOSITORY/releases/download/kitchen-staging/azal-kitchen-staging.apk" >> "$GITHUB_STEP_SUMMARY"
+
+  live:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.live }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Write the live signing key (from secrets; never printed, never committed)
+        env:
+          KEY_B64: ${{ secrets.KITCHEN_KEYSTORE_B64 }}
+        run: |
+          set -e
+          if [ -z "$KEY_B64" ]; then echo "::error::secret KITCHEN_KEYSTORE_B64 is not set (Muse request: live key)"; exit 1; fi
+          printf '%s' "$KEY_B64" | base64 -d > android/app/live.keystore
+      - name: Build the LIVE APK
+        working-directory: android
+        env:
+          KITCHEN_KEYSTORE_PASSWORD: ${{ secrets.KITCHEN_KEYSTORE_PASSWORD }}
+        run: gradle --no-daemon assembleProductionRelease
+      - name: "Guard - the live app points at production only, signed with the live key"
+        run: |
+          set -e
+          rm -f android/app/live.keystore
+          apk=android/app/build/outputs/apk/production/release/app-production-release.apk
+          unzip -p "$apk" 'classes*.dex' > dex.bin
+          grep -aq 'nrnkhnmlgkjytyryinlj' dex.bin || { echo "::error::production project ref missing from the live app"; exit 1; }
+          if grep -aq 'msvmrwxiatxnldqtxspw' dex.bin; then echo "::error::staging project ref found in the live app"; exit 1; fi
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify -v --print-certs "$apk" | tee certs.txt
+          if grep -qi 'azaltest\|Android Debug' certs.txt; then echo "::error::live app signed with a test key"; exit 1; fi
+          "$bt/aapt2" dump badging "$apk" | head -5
+          cp "$apk" azal-kitchen.apk
+      - name: Publish kitchen-live-<run> and the fixed kitchen-live link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="kitchen-live-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" azal-kitchen.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "AZAL Kitchen tablet app — LIVE build ${GITHUB_RUN_NUMBER}" \
+            --notes "Live kitchen app for the restaurant's own tablet. Talks to the live site (real orders). Staff sign-in required. Not for customers."
+          gh release view kitchen-live --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create kitchen-live --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "AZAL kitchen app (live) - latest" \
+              --notes "Always the newest live build for the restaurant's own kitchen tablet. Staff sign-in required."
+          gh release upload kitchen-live azal-kitchen.apk --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Fixed link: https://github.com/$GITHUB_REPOSITORY/releases/download/kitchen-live/azal-kitchen.apk" >> "$GITHUB_STEP_SUMMARY"
