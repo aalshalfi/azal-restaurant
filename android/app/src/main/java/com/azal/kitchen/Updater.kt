@@ -9,17 +9,18 @@ import java.net.URL
 
 /**
  * Self-update (owner, 2026-12-07: "ما ينفع يكون في تحديث تلقائي"). Each hour the app looks at the repository's
- * public test releases (kitchen-staging-<run>); when one is newer than this build it downloads the APK and hands it
+ * public releases (kitchen-staging-<run> or kitchen-live-<run>); when one is newer than this build it downloads the APK and hands it
  * offers it with one tap ("Update"), which opens the fixed download link. Android allows no silent install outside an app store.
  */
 object Updater {
     private const val RELEASES = "https://api.github.com/repos/aalshalfi/azal-restaurant/releases?per_page=20"
-    private const val PREFIX = "kitchen-staging-"
-    private const val ASSET = "azal-kitchen-staging.apk"
+    // Per flavor: staging looks at kitchen-staging-<run>, the live app at kitchen-live-<run>. Never each other's.
+    private val PREFIX = BuildConfig.UPDATE_PREFIX
+    private val ASSET = BuildConfig.UPDATE_ASSET
     const val ACTION_STATUS = "com.azal.kitchen.UPDATE_STATUS"
     @Volatile private var busy = false
     @Volatile private var offered = 0
-    private const val FIXED = "https://github.com/aalshalfi/azal-restaurant/releases/download/kitchen-staging/azal-kitchen-staging.apk"
+    private val FIXED = "https://github.com/aalshalfi/azal-restaurant/releases/download/" + PREFIX.trimEnd('-') + "/" + ASSET
 
     /** Off the main thread. */
     fun check(a: Activity) {
