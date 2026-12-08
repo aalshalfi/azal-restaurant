@@ -110,6 +110,8 @@ suite full-kitchen-admin-deny tests/sql/kitchen-admin-deny-behaviour.sql full
 # 0050: one rule for pickup times; the checkout's list comes from pickup_plan (launch plan P1-2, PR #192).
 suite full-pickup-slots  tests/sql/pickup-slots-behaviour.sql  full
 suite twice-pickup-slots tests/sql/pickup-slots-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0050 0050
+# 0049: a staff identity is never a Majlis member, checked at use; a staff role retires the membership (#44 item 1).
+suite full-staff-not-member tests/sql/staff-not-member-behaviour.sql full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -321,6 +323,18 @@ else
   echo "FAIL  race: A=$(cat "$ra") B=$(cat "$rb")"; fails=$((fails+1))
 fi
 rm -f "$ra" "$rb"; dropdb --if-exists "$db"
+
+echo "===== pinning: without 0049 the staff-not-member suite must FAIL (a kitchen account keeps its card and earns points)"
+db=azal_suite_pin49
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/staff-not-member-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the staff-not-member suite passed WITHOUT 0049, so it does not pin the change"; fails=$((fails+1))
+elif grep -q 'FAIL  no membership after the staff role' "$log" && grep -q 'FAIL  a points award to staff is skipped' "$log"; then
+  echo "PASS  without 0049, a kitchen account keeps its membership and earns points"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the staff-not-member suite failed without 0049, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
 
 echo "===== pinning: without 0048 the kitchen-admin suite must FAIL (Admin can still accept and pause in the Kitchen)"
 db=azal_suite_pin48
