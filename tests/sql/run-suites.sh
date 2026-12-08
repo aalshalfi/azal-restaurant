@@ -105,6 +105,8 @@ suite full-team-password tests/sql/team-password-behaviour.sql full
 suite full-print-jobs    tests/sql/print-jobs-behaviour.sql   full 0046
 # 0047: the kitchen's Sales section: today, this week and this month (owner, 2026-12-07).
 suite full-kitchen-sales tests/sql/kitchen-sales-behaviour.sql full 0047
+# 0048: the Kitchen's order actions refuse a Management-only (Admin) identity (Request #44 remainder).
+suite full-kitchen-admin-deny tests/sql/kitchen-admin-deny-behaviour.sql full
 suite full-pay-guard     tests/sql/test-payments-guard-behaviour.sql   full 0022
 suite full-pay-live-mode tests/sql/test-payments-guard-live-mode.sql   full
 suite pay-guard-on-live  tests/sql/test-payments-guard-apply.sql       "${PRE22[@]}"
@@ -304,6 +306,18 @@ else
   echo "FAIL  race: A=$(cat "$ra") B=$(cat "$rb")"; fails=$((fails+1))
 fi
 rm -f "$ra" "$rb"; dropdb --if-exists "$db"
+
+echo "===== pinning: without 0048 the kitchen-admin suite must FAIL (Admin can still accept and pause in the Kitchen)"
+db=azal_suite_pin48
+bash tests/sql/fresh-db.sh "$db" 0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/kitchen-admin-deny-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the kitchen-admin suite passed WITHOUT 0048, so it does not pin the change"; fails=$((fails+1))
+elif grep -q 'FAIL  Admin cannot accept an order' "$log" && grep -q 'FAIL  Admin cannot pause the branch' "$log"; then
+  echo "PASS  without 0048, an Admin token still accepts orders and pauses the kitchen"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the kitchen-admin suite failed without 0048, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
 
 echo "===== pinning: without 0044 the kitchen-bookings suite must FAIL (Admin can still host and phones are open)"
 db=azal_suite_pin44
