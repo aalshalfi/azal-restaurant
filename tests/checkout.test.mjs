@@ -194,3 +194,24 @@ test("the order carries the tip as a rate, never as money", () => {
   const payload = JSON.stringify(rate);
   assert.ok(!/subtotal|tax|total|price/i.test(payload), "no price, tax or total is ever sent with an order");
 });
+
+// P1-2 (0050): the server's pickup plan is checked before it is shown; the order uses the plan's date.
+test("pickupPlanFrom accepts the server's plan and refuses anything malformed", () => {
+  const good = { status: "closed_today", day: "tomorrow", date: "2026-12-12", asap: null, slots: [750, 765], opens: 720, tz: "America/Toronto" };
+  assert.deepEqual(C.pickupPlanFrom(good), { status: "closed_today", day: "tomorrow", date: "2026-12-12", asap: null, slots: [750, 765], opens: 720 });
+  assert.equal(C.pickupPlanFrom({ ...good, slots: ["750"] }), null, "a slot must be a whole minute");
+  assert.equal(C.pickupPlanFrom({ ...good, slots: [1440] }), null, "a slot must be inside the day");
+  assert.equal(C.pickupPlanFrom({ ...good, date: "12/12/2026" }), null, "the date must be ISO");
+  assert.equal(C.pickupPlanFrom({ ...good, status: "maybe" }), null);
+  assert.equal(C.pickupPlanFrom({ ...good, slots: [] }), null, "no time and no ASAP is only valid as 'closed'");
+  assert.equal(C.pickupPlanFrom(null), null);
+  assert.deepEqual(C.pickupPlanFrom({ status: "closed", slots: [] }).slots, []);
+});
+test("buildOrder: a plan's date fixes the day, whatever the clock says", () => {
+  const A = "a7a10000-0000-4000-8000-000000000007";
+  const afterMidnight = Date.parse("2026-12-12T05:01:00Z"); // 00:01 Saturday, Toronto
+  const b = C.buildOrder({ cart: new Map([[A, 1]]), choice: "750", day: "tomorrow", date: "2026-12-12", key: "k".repeat(20), nowMs: afterMidnight });
+  assert.equal(b.p_pickup_at, "2026-12-12T17:30:00.000Z");
+  const old = C.buildOrder({ cart: new Map([[A, 1]]), choice: "750", day: "tomorrow", key: "k".repeat(20), nowMs: afterMidnight });
+  assert.equal(old.p_pickup_at, "2026-12-13T17:30:00.000Z", "without a date the old day offset still applies");
+});

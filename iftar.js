@@ -117,7 +117,12 @@
     bar.replaceChildren(head, el("p", "iftar-line", line), st.before ? btn : el("span"), el("p", "iftar-note", L("note")));
   }
   // When the pickup step opens, pre-select the iftar slot (once per click on "Order for iftar").
+  // 0050: on the live site the list arrives from the server a moment after the sheet opens; wait for it.
   document.getElementById("checkoutButton")?.addEventListener("click", () => {
+    if (typeof pickupState !== "undefined" && pickupState.pending) { pickupState.pending.then(preselect); return; }
+    preselect();
+  });
+  function preselect() {
     let want = false; try { want = sessionStorage.getItem(KEY) === "1"; } catch {}
     if (!want || typeof pickupState === "undefined" || !pickupState.plan || pickupState.plan.day !== "today") return;
     const st = state(Date.now(), preview), slot = iftarSlot(pickupState.plan.slots, st.sunsetMin);
@@ -128,7 +133,7 @@
     if (typeof renderPickup === "function") renderPickup();
     const hm = new Date(Date.UTC(2026, 0, 1, Math.floor(slot / 60), slot % 60));
     if (live) live.textContent = L("picked", { time: new Intl.DateTimeFormat({ en: "en-CA", fr: "fr-CA", ar: "ar-CA-u-nu-latn" }[lang()], { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(hm).replace(/\s/g, "\u00a0") });
-  });
+  }
   new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   paint(); setInterval(paint, 30000);
 })(typeof window !== "undefined" ? window : globalThis);
