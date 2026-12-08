@@ -108,7 +108,13 @@ jobs:
         run: |
           set -e
           if [ -z "$KEY_B64" ]; then echo "::error::secret KITCHEN_KEYSTORE_B64 is not set (Muse request: live key)"; exit 1; fi
-          printf '%s' "$KEY_B64" | base64 -d > android/app/live.keystore
+          # Tolerate spaces/line breaks from copy-paste. Report only length and shape, never the content.
+          clean=$(printf '%s' "$KEY_B64" | tr -d ' \r\n\t')
+          bad=$(printf '%s' "$clean" | tr -d 'A-Za-z0-9+/=' | wc -c)
+          echo "secret length ${#clean}, characters outside base64: $bad"
+          if [ "$bad" -ne 0 ] || [ "${#clean}" -lt 1000 ]; then echo "::error::KITCHEN_KEYSTORE_B64 is not the base64 of the key file (expected several thousand base64 characters). Copy it again: base64 -i ~/Desktop/azal-kitchen-live.p12 | pbcopy"; exit 1; fi
+          printf '%s' "$clean" | base64 -d > android/app/live.keystore
+          ls -l android/app/live.keystore | awk '{print "key file bytes:", $5}'
       - name: Build the LIVE APK
         working-directory: android
         env:
