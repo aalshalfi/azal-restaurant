@@ -105,6 +105,7 @@ jobs:
       - name: Write the live signing key (from secrets; never printed, never committed)
         env:
           KEY_B64: ${{ secrets.KITCHEN_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.KITCHEN_KEYSTORE_PASSWORD }}
         run: |
           set -e
           if [ -z "$KEY_B64" ]; then echo "::error::secret KITCHEN_KEYSTORE_B64 is not set (Muse request: live key)"; exit 1; fi
@@ -112,9 +113,17 @@ jobs:
           clean=$(printf '%s' "$KEY_B64" | tr -d ' \r\n\t')
           bad=$(printf '%s' "$clean" | tr -d 'A-Za-z0-9+/=' | wc -c)
           echo "secret length ${#clean}, characters outside base64: $bad"
-          if [ "$bad" -ne 0 ] || [ "${#clean}" -lt 1000 ]; then echo "::error::KITCHEN_KEYSTORE_B64 is not the base64 of the key file (expected several thousand base64 characters). Copy it again: base64 -i ~/Desktop/azal-kitchen-live.p12 | pbcopy"; exit 1; fi
-          printf '%s' "$clean" | base64 -d > android/app/live.keystore
+          if [ "$bad" -ne 0 ] || [ "${#clean}" -lt 800 ]; then echo "::error::KITCHEN_KEYSTORE_B64 is not the base64 of the key file (expected several thousand base64 characters). Copy it again: base64 -i ~/Desktop/azal-kitchen-live.p12 | pbcopy"; exit 1; fi
+          # A pasted value can lose or gain one character at the edges. Try the value as is, then the small repairs,
+          # and keep the first one that opens as a key store with the stored password. Nothing secret is printed.
+          ok=""
+          for v in "$clean" "${clean%?}" "${clean:1}" "${clean}=" "${clean}=="; do
+            printf '%s' "$v" | base64 -d > android/app/live.keystore 2>/dev/null || continue
+            if keytool -list -storetype pkcs12 -keystore android/app/live.keystore -storepass "$KEY_PASS" -alias azalkitchen >/dev/null 2>&1; then ok=1; break; fi
+          done
+          if [ -z "$ok" ]; then echo "::error::the key secret does not open as a PKCS12 store with alias azalkitchen and the stored password"; exit 1; fi
           ls -l android/app/live.keystore | awk '{print "key file bytes:", $5}'
+          echo "key store opens with alias azalkitchen"
       - name: Build the LIVE APK
         working-directory: android
         env:
