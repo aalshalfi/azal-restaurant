@@ -104,6 +104,17 @@
 
     phoneLinks(profile.phone_e164);
 
+    if (typeof profile.city === "string" && profile.city.trim()) {
+      var intro = doc.querySelector(".menu-intro[data-i18n='menuIntro']");
+      if (intro) {
+        intro.textContent = lang === "fr"
+          ? "À emporter à " + profile.city.trim() + ". Prix en CAD, avant taxes."
+          : lang === "ar"
+            ? "استلام من المطعم في " + profile.city.trim() + ". الأسعار بالدولار الكندي قبل الضريبة."
+            : "Pickup in " + profile.city.trim() + ". Prices in CAD, before tax.";
+      }
+    }
+
     var addressParts = [profile.street_address, profile.city, profile.postal_code].filter(function (v) {
       return typeof v === "string" && v.trim();
     });
