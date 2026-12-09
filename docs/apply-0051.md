@@ -27,8 +27,8 @@
           tax_label, tax_registration, is_fixture
    from public.business_profile
    where branch_slug = 'ottawa';
-   -- Expected: DEMO RESTAURANT; TEST ADDRESS; TEST; +10000000000;
-   -- HST; TEST-ONLY-000000000; true.
+   -- Expected: one conspicuously labelled demo row, with a test-only phone,
+   -- postal code and tax registration; the fixture marker is set.
    ```
 5. Verify the guest-safe function (it must not reveal legal/tax registration fields):
    ```sql
