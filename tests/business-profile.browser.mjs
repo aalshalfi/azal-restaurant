@@ -59,16 +59,16 @@ async function open(mode, lang = "en") {
   check(await page.locator("#visitAddress").isVisible(), "configured address is shown");
   check(await page.locator("#visitDirections").getAttribute("href") === "https://www.google.com/maps/dir/?api=1&destination=123%20Test%20Street%2C%20Ottawa%2C%20K1A%200B1", "directions use the exact returned address");
   check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+16135550123", "phone links use the validated E.164 number");
-  const hoursBefore = await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent();
+  const hoursBefore = await page.locator(".footer-info span[data-i18n='hoursWeekFrom']").first().textContent();
   check(hoursBefore.includes("Mon") && hoursBefore.includes("11:00–21:00"), "weekly hours keep the existing 24-hour format and day grouping");
   check(await page.locator("#heroHours").isVisible() && (await page.locator("#heroHours").textContent()).includes("Hours today"), "home hero hours are sourced from the RPC");
 
   for (const lang of ["fr", "ar", "en"]) {
-    await page.locator("#languageToggle").click();
+    await page.locator("[data-lang-quick]").click();
     await page.waitForFunction((expected) => document.documentElement.lang === expected, lang);
     check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+16135550123", lang + " toggle retains the configured phone");
     check(await page.locator("#visitAddress").textContent() === "123 Test Street, Ottawa, K1A 0B1" && await page.locator("#visitAddress").isVisible(), lang + " toggle retains the configured address");
-    const hours = await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent();
+    const hours = await page.locator(".footer-info span[data-i18n='hoursWeekFrom']").first().textContent();
     check(hours.includes("11:00–21:00") && hours.includes("12:00–22:00"), lang + " toggle retains configured 24-hour schedule");
   }
   await page.close();
@@ -80,11 +80,11 @@ async function open(mode, lang = "en") {
   await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
   check(await page.locator(".menu-intro").textContent() === "Pickup in Ottawa. Prices in CAD, before tax.", "English menu intro remains the catalogue string");
   await page.locator(".menu-intro").evaluate(el => { el.dataset.i18n = "menuIntroTest"; });
-  await page.locator("#languageToggle").click();
+  await page.locator("[data-lang-quick]").click();
   await page.waitForFunction(() => document.documentElement.lang === "fr");
   check(await page.locator(".menu-intro").textContent() === "À emporter à Ottawa. Prix en dollars canadiens, taxes en sus. Mode test : payez avec une carte test ; aucun paiement réel n’est effectué.", "French test-mode notice remains the exact catalogue string");
-  await page.locator("#languageToggle").click();
-  await page.locator("#languageToggle").click();
+  await page.locator("[data-lang-quick]").click();
+  await page.locator("[data-lang-quick]").click();
   await page.waitForFunction(() => document.documentElement.lang === "en");
   check(await page.locator(".menu-intro").textContent() === "Pickup in Ottawa. Prices in CAD, before tax. Test mode: pay with a test card; no real money moves.", "English test-mode notice remains the exact catalogue string");
   await page.close();
@@ -95,7 +95,7 @@ for (const mode of ["null", "partial", "error"]) {
   await page.waitForTimeout(150);
   check(await page.locator("#visitAddress").isHidden(), mode + " profile leaves the address fallback untouched");
   check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+13439996199", mode + " profile leaves the phone unchanged");
-  check(await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent() === "Mon–Fri 11:00–21:00 · Sat 12:00–22:00 · Sun 12:00–21:00", mode + " profile leaves existing hours copy unchanged");
+  check(await page.locator(".footer-info span[data-i18n='hoursWeekFrom']").first().textContent() === "Mon–Fri 11:00–21:00 · Sat 12:00–22:00 · Sun 12:00–21:00", mode + " profile leaves existing hours copy unchanged");
   await page.close();
 }
 
