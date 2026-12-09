@@ -107,6 +107,8 @@ suite full-print-jobs    tests/sql/print-jobs-behaviour.sql   full 0046
 suite full-kitchen-sales tests/sql/kitchen-sales-behaviour.sql full 0047
 # 0048: the Kitchen's order actions refuse a Management-only (Admin) identity (Request #44 remainder).
 suite full-kitchen-admin-deny tests/sql/kitchen-admin-deny-behaviour.sql full
+# 0048 v2 on production's own apply order (supabase/production-applied.txt), run twice: it must guard and stay idempotent.
+suite prod-kitchen-admin-deny tests/sql/kitchen-admin-deny-behaviour.sql 0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0036 0021 0022 0023 0005 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0050 0048 0048
 # 0050: one rule for pickup times; the checkout's list comes from pickup_plan (launch plan P1-2, PR #192).
 suite full-pickup-slots  tests/sql/pickup-slots-behaviour.sql  full
 suite twice-pickup-slots tests/sql/pickup-slots-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0050 0050
