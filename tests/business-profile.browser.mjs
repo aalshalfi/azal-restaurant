@@ -30,9 +30,10 @@ const profile = {
   hours: Array.from({ length: 7 }, (_, dow) => ({ dow, opens: dow === 0 || dow === 6 ? "12:00" : "11:00", closes: dow === 6 ? "22:00" : "21:00", closed: false }))
 };
 
-async function open(mode) {
+async function open(mode, lang = "en") {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const calls = [];
+  await page.addInitScript((value) => localStorage.setItem("azal-language", value), lang);
   await page.route("**/supabase-config.js*", (route) => route.fulfill({
     contentType: "text/javascript",
     body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://profile.test",anonKey:"anon-test"});'
@@ -60,6 +61,15 @@ async function open(mode) {
   check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+16135550123", "phone links use the validated E.164 number");
   check((await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent()).includes("Mon"), "weekly hours are rendered from the RPC response");
   check(await page.locator("#heroHours").isVisible() && (await page.locator("#heroHours").textContent()).includes("Hours today"), "home hero hours are sourced from the RPC");
+  check(await page.locator(".menu-intro").textContent() === "Pickup in Ottawa. Prices in CAD, before tax.", "menu header city comes from the branch profile");
+  await page.close();
+}
+
+{
+  const { page } = await open("success", "fr");
+  await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
+  check((await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent()).toLowerCase().includes("lun"), "French footer hours use the same configured schedule");
+  check((await page.locator(".menu-intro").textContent()).includes("Ottawa") && (await page.locator(".menu-intro").textContent()).startsWith("À emporter"), "French menu header uses the configured city");
   await page.close();
 }
 
