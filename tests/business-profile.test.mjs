@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { join, relative } from "node:path";
 
 const root = new URL("../", import.meta.url);
 const source = readFileSync(new URL("../business-profile.js", import.meta.url), "utf8");
@@ -35,6 +36,26 @@ test("all public content pages load the profile adapter after their existing pag
     assert.ok(html.indexOf("business-profile.js") > html.lastIndexOf("<script src=") - 150, page + " profile adapter should be last");
   }
   assert.ok(existsSync(new URL("../business-profile.js", import.meta.url)));
+});
+
+test("staging-only fixture strings cannot enter production source files", () => {
+  const forbidden = ["DEMO RESTAURANT", "TEST ADDRESS", "000-000-0000"];
+  const textExtensions = new Set([".html", ".js", ".css", ".json", ".md", ".sql", ".txt", ".yml", ".yaml", ".svg", ".xml"]);
+  function walk(dir) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      const rel = relative(new URL("../", import.meta.url).pathname, path).replaceAll("\\", "/");
+      if (entry.isDirectory()) {
+        if (rel === "tests") continue;
+        walk(path);
+      } else if (textExtensions.has(path.slice(path.lastIndexOf(".")))) {
+        if (rel.startsWith("supabase/seed/staging-")) continue;
+        const content = readFileSync(path, "utf8");
+        for (const value of forbidden) assert.ok(!content.includes(value), rel + " contains staging-only fixture text: " + value);
+      }
+    }
+  }
+  walk(new URL("../", import.meta.url).pathname);
 });
 
 test("all root pages use the same release asset version", () => {
