@@ -4,7 +4,7 @@
 # Usage: PGHOST=127.0.0.1 PGUSER=postgres bash tests/sql/fresh-db.sh <dbname> [0002 0003 ... | admin | path.sql | full]
 #   "admin" inserts the info@ admin row that 0015 requires; a path ending in .sql is applied as a fixture.
 #   "full" = the whole chain in the order the owner's database ran it (0019 before 0018), with the
-#   admin row 0015 needs, then 0022, 0023 (owner order: 0022 first), 0024, 0025, 0026, 0027, 0028 and 0029, through 0048, then 0050 (0049 is on staging only).
+#   admin row 0015 needs, then 0022, 0023 (owner order: 0022 first), 0024, 0025, 0026, 0027, 0028 and 0029, through 0048, then 0050, 0049 and 0051 (0049 is staging-only).
 # Never point this at a real database: it drops and recreates <dbname>.
 set -Eeuo pipefail
 db="$1"; shift
