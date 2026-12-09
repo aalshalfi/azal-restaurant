@@ -16,9 +16,10 @@ run -f "$here/tests/sql/supabase-stub.sql"
 run -f "$here/docs/schema-reference/0001_azal_staging_baseline.sql"
 if [[ "${1:-}" == "full" || "${1:-}" == "full-before-0051" ]]; then
   mode="$1"
+  shift
   full_chain=(0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0050 0049 0051)
   if [[ "$mode" == "full-before-0051" ]]; then unset 'full_chain[${#full_chain[@]}-1]'; fi
-  set -- "${full_chain[@]}"
+  set -- "${full_chain[@]}" "$@"
 fi
 for m in "$@"; do
   if [[ "$m" == "admin" ]]; then
