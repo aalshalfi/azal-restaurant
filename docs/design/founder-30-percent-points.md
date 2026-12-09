@@ -1,22 +1,24 @@
 # P2-3 — Founder +30% points earning: design and spec (review before implementation)
 
-## Trace of current behavior
+## Trace of current behavior (verified against the current migration chain)
 
-- The member-facing promise exists in the EN/FR/AR translation catalogue in `script.js` as `authFounderNote`: founding members earn 30% extra points on every order, for life, with a note that the bonus begins when the full Majlis points program opens.
-- `auth.js` derives founder status from the immutable-looking member number range 10001–10100 (`isFounder`).
-- The promise is intentionally hidden today: `FOUNDER_BONUS_SHOWN = false`; the source comment says the +30% earning system is not built yet and the note must remain hidden until it is.
-- Current account points are read as the sum of `points_ledger.delta_points`. The visible founder badge is separate from the earning calculation.
-- I found no founder multiplier in the client-side points read path or in the order/points behavior evidence inspected for this task. This is not proof that no server-side rule exists anywhere: the authoritative server function that awards points and the full migration chain must be inspected by Claude before implementation.
+- The member-facing promise exists in the EN/FR/AR translation catalogue in `script.js` as `authFounderNote`. The earning multiplier is not implemented in the verified earning paths.
+- The immutable member number is stored in `public.profiles.member_number`. Migration `0013_member_number.sql` assigns it server-side, enforces uniqueness and a minimum of 10001, and rejects later changes through `azal_keep_member_number()`. The founder cohort is the member-number range **10001–10100**; eligibility must be derived server-side from this stored value, never from browser-supplied metadata.
+- The principal member earning path is `public.staff_update_order(uuid,text)` in migration `0004_ordering_functions.sql`: when a paid order reaches `handed_over`, it computes the base award and inserts `public.points_ledger(user_id, order_id, event_key, entry_type, delta_points, reason)` with `event_key = 'earn:' || order_id` and `entry_type = 'earn'`. Guest orders create `points_claims`; `claim_guest_points()` in `0004` / `0018_claim_links_orders.sql` transfers the claim into the same earn ledger event after verified-email claim.
+- The ledger's `event_key` is the idempotency key. The founder bonus must therefore use its own stable, unique event key and a distinct ledger row; it must not alter or duplicate the base earn row.
+- Refund reversal is in `azal_admin_refund_effects()` from migration `0025_admin_cancel_refund_points.sql`; it currently finds the order's `earn` row and writes `earn_reversal:<order_id>` for the base amount. Kitchen rejection in `0012_kitchen_reject.sql` returns redeemed points but does not create an earn reversal. These paths must be considered explicitly before bonus activation.
+- The owner/admin points adjustment path is `azal_admin_points_adjust()` in `0025`; it creates a separate `adjustment` row and is not an earning path.
+- No migration or SQL test for the founder multiplier is included in this design PR. This document does not claim the feature is implemented.
 
 ## Proposed rule — requires Claude approval
 
-1. **Eligibility:** a member is a founder only when the server-side membership/profile record has a permanent founder designation assigned by the owner (or an explicit immutable member-number range confirmed by Claude from the schema). Do not trust a browser-supplied member number or a client-side flag.
+1. **Eligibility:** founder eligibility is the server-side predicate `public.profiles.member_number between 10001 and 10100`, using the immutable number assigned by migration 0013. The predicate must query the profile row inside the trusted server function. Never trust a browser-supplied member number or client-side flag.
 2. **Rate:** apply a 1.30 multiplier to the base points earned on eligible paid orders. Calculate once on the server using integer arithmetic and a documented rounding rule: `floor(base_points * 130 / 100)`. No client calculation may determine ledger entries.
 3. **Timing:** create the base earning and founder bonus in the same server transaction as the normal order earning/settlement, at the same business event as the existing points award. Refund/reversal behavior must reverse the exact points actually granted, including the bonus, and remain idempotent.
-4. **Ledger:** prefer a separately identifiable ledger row for the bonus (e.g. `FOUNDER_BONUS`) rather than obscuring the base award. Each row must reference the order and be unique per order + earning component. If the existing ledger model cannot represent this safely, Claude must specify a schema extension.
+4. **Ledger:** use a separate `points_ledger` row with `entry_type='earn'`, a stable distinct event key such as `founder_bonus:<order_id>`, and a reason that identifies the founder bonus. The existing ledger already supports the required columns; preserve the unique `event_key` idempotency rule. Do not add a new entry type without a demonstrated need.
 5. **Receipt/history:** show the base points, founder bonus points, and total points separately on the order receipt/history. The bonus line appears only when a server response confirms that bonus was granted. No text promise is made to a non-founder.
 6. **Retroactivity:** no retroactive bonus unless the owner explicitly approves a separate backfill plan. The default is prospective only after the rule is enabled.
-7. **Eligibility changes:** founders retain lifetime eligibility once designated. A manager cannot remove founder status through ordinary staff permissions. Any exceptional correction is owner-only and audited.
+7. **Eligibility changes:** member numbers are immutable under migration 0013; the 10001–10100 cohort therefore remains stable. Do not add a mutable client flag or manager-editable founder setting.
 
 ## Required server behavior to implement later
 
@@ -26,7 +28,7 @@
 - Refund, cancellation, missing-item adjustment, and any points correction paths must reverse or adjust the actual ledger entries exactly once.
 - Owner-only designation and any change are audited.
 
-## SQL specification tests (intentionally NOT implemented yet)
+## SQL specification tests (required before implementation; not yet present)
 
 The following behavior is the contract Claude should approve. These tests are specifications, not passing implementation evidence:
 
