@@ -536,7 +536,7 @@ function applyLanguage(){
  [switcher,...document.querySelectorAll("[data-lang-quick]")].forEach(b=>{if(!b)return;const nx=NEXT_LANG[language];b.textContent=LANG_BTN[nx];b.setAttribute("aria-label",LANG_ARIA[nx]);b.setAttribute("lang",nx);b.removeAttribute("aria-pressed")})
  const active=tabs?.querySelector("button.active");
  renderProducts(active?.dataset.category||"All",search?.value||"");
- renderHomePicks();renderHeroHours();renderVisit();
+ renderHomePicks();renderHeroHours();renderVisit();renderFooterHours();
  if(typeof renderMenuHours==="function")renderMenuHours();
  renderCart();
 }
@@ -664,13 +664,49 @@ function markSection(slug,scroll){
 function syncHeaderHeight(){const h=document.querySelector(".site-header");if(h&&document.documentElement.style)document.documentElement.style.setProperty("--header-h",Math.round(h.getBoundingClientRect().height)+"px")}
 if(document.body&&document.body.classList&&document.body.classList.contains("page-menu")){syncHeaderHeight();try{addEventListener("resize",syncHeaderHeight);addEventListener("load",syncHeaderHeight)}catch{}}
 const WEEK_HOURS={0:[720,1260],1:[660,1260],2:[660,1260],3:[660,1260],4:[660,1260],5:[660,1260],6:[720,1320]};
+function profileHoursFor(day){const p=window.AZAL_BUSINESS_PROFILE;return p&&Array.isArray(p.hours)&&p.hours.length===7?p.hours[day]||null:null}
+function profileTime(value){return String(value).slice(0,5)}
 function renderMenuHours(now=new Date()){
  const box=$("menuHours");if(!box)return;
  let day=now.getDay(),min=now.getHours()*60+now.getMinutes();
  try{const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/Toronto",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(now);const g=k=>(parts.find(x=>x.type===k)||{}).value;day=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday"));min=Number(g("hour"))*60+Number(g("minute"))}catch{}
+ const configured=profileHoursFor(day);
+ if(configured){
+  if(configured.closed){box.classList.remove("is-open");box.textContent=t("menuHoursToday").replace("{open}","—").replace("{close}","—");return}
+  const [oh,om]=configured.opens.split(":").map(Number),[ch,cm]=configured.closes.split(":").map(Number);
+  const open=min>=oh*60+om&&min<ch*60+cm;
+  box.classList.toggle("is-open",open);
+  box.textContent=open?t("hoursOpen").replace("{time}",profileTime(configured.closes)):t("menuHoursToday").replace("{open}",profileTime(configured.opens)).replace("{close}",profileTime(configured.closes));
+  return;
+ }
  const [o,c]=WEEK_HOURS[day]||WEEK_HOURS[1];const open=min>=o&&min<c;
  box.classList.toggle("is-open",open);
  box.textContent=open?t("hoursOpen").replace("{time}",fmtMin(c)):t("menuHoursToday").replace("{open}",fmtMin(o)).replace("{close}",fmtMin(c));
+}
+function renderFooterHours(){
+ const p=window.AZAL_BUSINESS_PROFILE;if(!p||!Array.isArray(p.hours)||p.hours.length!==7)return;
+ const dayName=day=>new Intl.DateTimeFormat(locale(),{weekday:"short",timeZone:"UTC"}).format(new Date(Date.UTC(2026,11,6+day)));
+ const groups=[];
+ p.hours.forEach(row=>{
+  const signature=row.closed?"closed":row.opens+"-"+row.closes;
+  const last=groups[groups.length-1];
+  if(last&&last.signature===signature&&last.days[last.days.length-1]===row.dow-1)last.days.push(row.dow);
+  else groups.push({signature,days:[row.dow],row});
+ });
+ const label=groups.map(group=>{
+  const first=dayName(group.days[0]),last=dayName(group.days[group.days.length-1]);
+  const days=group.days.length>1?first+"–"+last:first;
+  return group.row.closed?days+" —":days+" "+profileTime(group.row.opens)+"–"+profileTime(group.row.closes);
+ }).join(" · ");
+ document.querySelectorAll("[data-i18n='hoursWeek']").forEach(node=>{node.textContent=label});
+}
+function renderProfilePhone(){
+ const phone=window.AZAL_BUSINESS_PROFILE&&window.AZAL_BUSINESS_PROFILE.phone_e164;
+ if(typeof phone!=="string"||!/^\\+[1-9]\\d{6,14}$/.test(phone))return;
+ document.querySelectorAll("a.phone-link").forEach(link=>{
+  link.href="tel:"+phone;
+  link.textContent=phone.replace(/^(\\+\\d)(\\d{3})(\\d{3})(\\d{4})$/,"$1 ($2) $3-$4");
+ });
 }
 // F-CHK-2 (owner 21:58): Ontario HST 13% as its own line. Same arithmetic as the server's place_order (0004):
 // cents, tax = (subtotal x 1300 + 5000) / 10000 rounded half-up, total = subtotal + tax. Sample prices are tax-exclusive.
@@ -984,11 +1020,20 @@ function renderHeroHours(){
 // one-line address the owner gives (e.g. number, street, city, province, postal code) and nothing else changes.
 function azalAddress(){return ""}
 function renderVisit(){
- const addr=azalAddress().trim(),line=document.getElementById("visitAddress"),card=document.querySelector(".visit-card[data-show-when='owner-facts']");
- if(!line||!card||!addr)return;
+ const p=window.AZAL_BUSINESS_PROFILE||{};
+ const parts=[p.street_address,p.city,p.postal_code].filter(v=>typeof v==="string"&&v.trim());
+ const addr=(parts.length&&typeof p.street_address==="string"&&p.street_address.trim()?parts.join(", "):azalAddress()).trim();
+ const line=document.getElementById("visitAddress"),card=document.querySelector(".visit-card[data-show-when='owner-facts']");
+ if(!line||!card)return;
+ if(!addr){line.hidden=true;card.hidden=true;return}
  line.textContent=addr;line.hidden=false;card.hidden=false;
  const txt=document.querySelector('#visit [data-i18n="visitText"],#visit [data-i18n="visitTextOpen"]');if(txt){txt.dataset.i18n="visitTextOpen";txt.textContent=t("visitTextOpen")}
  const dir=document.getElementById("visitDirections");if(dir)dir.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(addr);
+ renderProfilePhone();
+}
+function renderBusinessProfile(){
+ renderFooterHours();renderProfilePhone();renderHeroHours();renderVisit();
+ if(typeof renderMenuHours==="function")renderMenuHours();
 }
 // Real-menu slugs first (menu thread, 2026-12-01); the sample menu's slugs keep the row full until it lands.
 function renderHomePicks(){
@@ -1014,7 +1059,8 @@ function quickAdd(p,b){
  put(p.id);
 }
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pick]");if(!b)return;quickAdd(products.find(x=>x.id===b.dataset.pick),b)});
-renderHomePicks();renderHeroHours();renderVisit();
+renderHomePicks();renderHeroHours();renderVisit();renderFooterHours();renderProfilePhone();
+window.AZAL_PROFILE_READY=renderBusinessProfile;
 // Desktop menu: the bag is a panel that stays open (CSS, min-width 1180px), so screen readers must see it too.
 function syncBagPanel(){const d=document.getElementById("cartDrawer");if(!d||!document.body.classList.contains("page-menu"))return;const wide=window.matchMedia&&window.matchMedia("(min-width:1180px)").matches;if(wide)d.setAttribute("aria-hidden","false");else if(!d.classList.contains("open"))d.setAttribute("aria-hidden","true")}
 try{const mq=window.matchMedia("(min-width:1180px)");mq.addEventListener?.("change",syncBagPanel)}catch{}
