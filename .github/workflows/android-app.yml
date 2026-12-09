@@ -147,6 +147,8 @@ jobs:
           unzip -p "$apk" 'classes*.dex' > dex.bin
           grep -aq 'nrnkhnmlgkjytyryinlj' dex.bin || { echo "::error::production project ref missing from the live app"; exit 1; }
           if grep -aq 'msvmrwxiatxnldqtxspw' dex.bin; then echo "::error::staging project ref found in the live app"; exit 1; fi
+          # The live site is GitHub Pages; azalrestaurant.com still serves the old GoDaddy site (owner's tablet, 2026-12-09).
+          grep -aq 'https://aalshalfi.github.io/azal-restaurant/staff.html' dex.bin || { echo "::error::live app does not open the live kitchen page"; exit 1; }
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$bt/apksigner" verify -v --print-certs "$apk" | tee certs.txt
           if grep -qi 'azaltest\|Android Debug' certs.txt; then echo "::error::live app signed with a test key"; exit 1; fi
