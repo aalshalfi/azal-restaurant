@@ -8,7 +8,11 @@ const root = new URL("../", import.meta.url);
 const source = readFileSync(new URL("../business-profile.js", import.meta.url), "utf8");
 const pages = ["index.html", "menu.html", "story.html", "reserve.html", "member.html", "404.html"];
 
-test("guest profile adapter parses as valid JavaScript", () => {\n  assert.doesNotThrow(() => new vm.Script(source));\n});\n\ntest("guest profile uses only the documented public RPC and menu branch slug", () => {
+test("guest profile adapter parses as valid JavaScript", () => {
+  assert.doesNotThrow(() => new vm.Script(source));
+});
+
+test("guest profile uses only the documented public RPC and menu branch slug", () => {
   assert.match(source, /\/rest\/v1\/rpc\/guest_business_profile/);
   assert.match(source, /p_branch: branch/);
   assert.match(source, /AZAL_MENU_DOC && root\.AZAL_MENU_DOC\.branch/);
