@@ -44,7 +44,7 @@ async function open(mode, lang = "en") {
     calls.push({ method: route.request().method(), body: route.request().postDataJSON(), headers: route.request().headers() });
     if (mode === "timeout") return new Promise(() => {});
     if (mode === "error") return route.fulfill({ status: 500, json: { message: "test error" } });
-    return route.fulfill({ json: mode === "null" ? null : profile });
+    return route.fulfill({ json: mode === "null" ? null : mode === "partial" ? { city: null, phone_e164: null, hours: null, street_address: null } : profile });
   });
   await page.goto(base + "/index.html");
   return { page, calls };
@@ -73,7 +73,7 @@ async function open(mode, lang = "en") {
   await page.close();
 }
 
-for (const mode of ["null", "error"]) {
+for (const mode of ["null", "partial", "error"]) {
   const { page } = await open(mode);
   await page.waitForTimeout(150);
   check(await page.locator("#visitAddress").isHidden(), mode + " profile leaves the address fallback untouched");
