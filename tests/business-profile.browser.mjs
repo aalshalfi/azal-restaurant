@@ -55,25 +55,38 @@ async function open(mode, lang = "en") {
   await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
   check(calls.length === 1 && calls[0].method === "POST" && calls[0].body.p_branch === "ottawa", "one POST uses the actual menu branch slug");
   check(calls[0].headers.apikey === "anon-test", "RPC uses only the configured publishable key");
-  check(await page.locator("#visitAddress").textContent() === "123 Test Street, Ottawa, K1A 0B1", "configured address is rendered from guest fields");
+  check(await page.locator("#visitAddress").textContent() === "123 Test Street, Ottawa, K1A 0B1", "configured address is rendered by the page renderer");
   check(await page.locator("#visitAddress").isVisible(), "configured address is shown");
   check(await page.locator("#visitDirections").getAttribute("href") === "https://www.google.com/maps/dir/?api=1&destination=123%20Test%20Street%2C%20Ottawa%2C%20K1A%200B1", "directions use the exact returned address");
   check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+16135550123", "phone links use the validated E.164 number");
-  check((await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent()).includes("Mon"), "weekly hours are rendered from the RPC response");
+  const hoursBefore = await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent();
+  check(hoursBefore.includes("Mon") && hoursBefore.includes("11:00–21:00"), "weekly hours keep the existing 24-hour format and day grouping");
   check(await page.locator("#heroHours").isVisible() && (await page.locator("#heroHours").textContent()).includes("Hours today"), "home hero hours are sourced from the RPC");
-  await page.goto(base + "/menu.html");
-  await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
-  check(await page.locator(".menu-intro").textContent() === "Pickup in Ottawa. Prices in CAD, before tax.", "menu header city comes from the branch profile");
+
+  for (const lang of ["fr", "ar", "en"]) {
+    await page.locator("#languageToggle").click();
+    await page.waitForFunction((expected) => document.documentElement.lang === expected, lang);
+    check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+16135550123", lang + " toggle retains the configured phone");
+    check(await page.locator("#visitAddress").textContent() === "123 Test Street, Ottawa, K1A 0B1" && await page.locator("#visitAddress").isVisible(), lang + " toggle retains the configured address");
+    const hours = await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent();
+    check(hours.includes("11:00–21:00") && hours.includes("12:00–22:00"), lang + " toggle retains configured 24-hour schedule");
+  }
   await page.close();
 }
 
 {
-  const { page } = await open("success", "fr");
-  await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
-  check((await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent()).toLowerCase().includes("lun"), "French footer hours use the same configured schedule");
+  const { page } = await open("success");
   await page.goto(base + "/menu.html");
   await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
-  check((await page.locator(".menu-intro").textContent()).includes("Ottawa") && (await page.locator(".menu-intro").textContent()).startsWith("À emporter"), "French menu header uses the configured city");
+  check(await page.locator(".menu-intro").textContent() === "Pickup in Ottawa. Prices in CAD, before tax.", "English menu intro remains the catalogue string");
+  await page.locator(".menu-intro").evaluate(el => { el.dataset.i18n = "menuIntroTest"; });
+  await page.locator("#languageToggle").click();
+  await page.waitForFunction(() => document.documentElement.lang === "fr");
+  check(await page.locator(".menu-intro").textContent() === "À emporter à Ottawa. Prix en dollars canadiens, taxes en sus. Mode test : payez avec une carte test ; aucun paiement réel n’est effectué.", "French test-mode notice remains the exact catalogue string");
+  await page.locator("#languageToggle").click();
+  await page.locator("#languageToggle").click();
+  await page.waitForFunction(() => document.documentElement.lang === "en");
+  check(await page.locator(".menu-intro").textContent() === "Pickup in Ottawa. Prices in CAD, before tax. Test mode: pay with a test card; no real money moves.", "English test-mode notice remains the exact catalogue string");
   await page.close();
 }
 
