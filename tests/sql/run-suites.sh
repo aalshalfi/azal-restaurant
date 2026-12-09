@@ -105,6 +105,9 @@ suite full-team-password tests/sql/team-password-behaviour.sql full
 suite full-print-jobs    tests/sql/print-jobs-behaviour.sql   full 0046
 # 0047: the kitchen's Sales section: today, this week and this month (owner, 2026-12-07).
 suite full-kitchen-sales tests/sql/kitchen-sales-behaviour.sql full 0047
+# CONFIG-1a: business profile table/functions, plus a second application to prove migration idempotency.
+suite full-business-profile tests/sql/business-profile-behaviour.sql full
+suite full-business-profile-twice tests/sql/business-profile-behaviour.sql full 0051
 # 0048: the Kitchen's order actions refuse a Management-only (Admin) identity (Request #44 remainder).
 suite full-kitchen-admin-deny tests/sql/kitchen-admin-deny-behaviour.sql full
 # 0049: a staff identity is never a Majlis member, checked at use; a staff role retires the membership (#44 item 1).
@@ -417,6 +420,20 @@ elif grep -q 'FAIL  ready_by is the slot, not now + 20 min  (got false' "$log" &
   echo "PASS  without 0036, a tomorrow order promises now + 20 min and can be marked Ready tonight"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the scheduled-slot suite failed without 0036, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+# CONFIG-1a pin: without 0051 the behaviour suite must fail because business_profile does not exist.
+echo "===== pinning: without 0051 the business-profile suite must FAIL"
+db=azal_suite_pin51
+bash tests/sql/fresh-db.sh "$db" full-before-0051 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/business-profile-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the business-profile suite passed WITHOUT 0051, so it does not pin the migration"; fails=$((fails+1))
+elif grep -Fq 'relation "public.business_profile" does not exist' "$log"; then
+  echo "PASS  without 0051, the business-profile suite fails on the expected missing table"
+else
+  grep -E 'FAIL  |ERROR|relation .* does not exist' "$log" | head
+  echo "FAIL  the business-profile suite failed without 0051, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 
