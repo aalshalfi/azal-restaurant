@@ -20,7 +20,6 @@ const AUDIT = [{ id: 2, action: "team_invite_recorded", target_type: "email", ta
   { id: 1, action: "some_future_action", target_type: null, target_id: null, branch_slug: null, reason: null, created_at: PLACED, actor_name: null }];
 
 const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
-const pageErrors = []; p.on("pageerror", (error) => pageErrors.push(String(error)));
 await p.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
 await p.route("https://fake.supabase.co/**", (r) => {
   const u = decodeURIComponent(r.request().url());
@@ -50,15 +49,12 @@ const cust = await p.locator("#adminScreen-customers").textContent();
 ok(/10001/.test(cust) && !/10,001|10 001|10 001|10 001/.test(cust), "4. member number reads 10001, as on the member's card");
 
 await p.goto(`${base}/admin.html#more`); await p.reload();
-await p.waitForFunction(() => document.querySelector("#adminTeamInvites .admin-record") && document.querySelector("#adminTeamAudit .admin-audit-row"), null, { timeout: 5000 }).catch(() => {});
+await p.waitForFunction(() => {
+  const buttons = [...document.querySelectorAll("#adminTeamInvites .admin-record button")].map(b => b.textContent.trim());
+  return document.querySelector("#adminTeamAudit .admin-audit-row") &&
+    buttons.length >= 2 && buttons.every(Boolean) && buttons.some(t => /Renew invitation/.test(t));
+}, null, { timeout: 5000 }).catch(() => {});
 const buttons = await p.locator("#adminTeamInvites .admin-record button").allTextContents();
-const inviteDiagnostic = await p.evaluate(() => ({
-  lang: document.documentElement.lang,
-  inviteHtml: document.querySelector("#adminTeamInvites")?.innerHTML || null,
-  inviteButtons: [...document.querySelectorAll("#adminTeamInvites .admin-record button")].map(b => ({ text: b.textContent, outerHTML: b.outerHTML })),
-  scripts: [...document.scripts].map(s => s.getAttribute("src")).filter(Boolean)
-}));
-console.log("AZAL_INVITE_DIAGNOSTIC", JSON.stringify({ buttons, pageErrors, ...inviteDiagnostic }));
 ok(buttons.length >= 2 && buttons.every((t) => t.trim().length > 0) && buttons.some((t) => /Renew invitation/.test(t)), "2. every invitation button has a label, including 'Renew invitation'");
 const audit = (await p.locator("#adminTeamAudit").textContent()).replace(/\s+/g, " ");
 ok(/Invitation prepared/.test(audit) && /by Owner/.test(audit) && !/team_invite_recorded/.test(audit), "3. a known action reads as words with who did it, not the raw code");
