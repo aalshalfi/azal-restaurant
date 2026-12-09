@@ -58,44 +58,30 @@ Repeat B using the insufficient-funds card. Confirm the same invariants. Capture
 
 ## Database verification
 
-Run these read-only queries in the **staging** SQL editor after each scenario. Replace the literal session placeholder with the exact checkout/session ID observed in the browser/network trace. Do not paste customer email or personal data into the report.
+Run these read-only queries in the **staging** SQL editor. The repository schema uses `public.payment_sessions`, `public.payment_events`, and `orders.payment_status`; it does **not** use `public.payments` or `orders.checkout_session_id`. Record the observed `payment_sessions.session_id` and order ID. Do not paste customer email or personal data into the report.
 
-### 1. One order per checkout session
+### 1. Payment session and amount
 
 ```sql
-select checkout_session_id, count(*) as order_count,
-       array_agg(id order by created_at) as order_ids
-from public.orders
-where checkout_session_id = '<SESSION_ID>'
-group by checkout_session_id;
+select order_id, session_id, amount_cents
+from public.payment_sessions
+where session_id = '<SESSION_ID>';
 ```
 
-Expected after a successful retry: one row, `order_count = 1`. After a terminal decline with no successful retry: no order row. If the schema uses a different persisted idempotency/session column, stop and record the actual schema field; do not guess or change schema.
+Expected: the session is associated with the intended order and the expected amount. A missing row is not a pass; record the exact outcome and stop before assuming a session-to-order relationship.
 
-### 2. Payment rows for the order
-
-```sql
-select order_id, count(*) as payment_rows,
-       count(*) filter (where status in ('succeeded','paid')) as successful_rows
-from public.payments
-where order_id = '<ORDER_ID>'
-group by order_id;
-```
-
-Expected: at most one successful payment row for the order. If the deployed schema uses a different payment table/status vocabulary, inspect the existing schema and record the correct read-only equivalent; do not mutate it.
-
-### 3. Checkout and payment event audit
+### 2. Payment events and webhook idempotency
 
 ```sql
-select event_type, provider_event_id, created_at
+select order_id, provider, provider_event_id, event_type, amount_cents, received_at
 from public.payment_events
 where order_id = '<ORDER_ID>'
-order by created_at;
+order by received_at, provider_event_id;
 ```
 
-Expected: one effective success transition for the order; repeated webhook delivery must not create another order or another successful payment. If this table/column is absent in the staging schema, record that exact fact rather than treating the query failure as a pass.
+Expected: one effective payment-success transition. For a webhook replay, the same `provider_event_id` must be deduplicated by the database uniqueness rule; the replay must not create a second effective transition or change the order a second time. Compare the event rows before and after replay. Do not manufacture a new provider event ID when testing a replay.
 
-### 4. Order status and total
+### 3. Authoritative order state
 
 ```sql
 select id, payment_status, fulfilment_status, total_cents, placed_at
@@ -103,7 +89,35 @@ from public.orders
 where id = '<ORDER_ID>';
 ```
 
-Expected for success: paid status and the ordinary placed/accepted flow. For failed attempts: no paid order.
+Expected after a successful payment: `payment_status = 'paid'`. After a failed/declined attempt: the order must not become paid. The order state is authoritative; a browser return URL is not proof of payment.
+
+### 4. Session and event consistency
+
+```sql
+select ps.order_id, ps.session_id, ps.amount_cents,
+       o.payment_status,
+       count(pe.provider_event_id) as event_count,
+       count(distinct pe.provider_event_id) as distinct_provider_events
+from public.payment_sessions ps
+join public.orders o on o.id = ps.order_id
+left join public.payment_events pe on pe.order_id = o.id
+where ps.session_id = '<SESSION_ID>'
+group by ps.order_id, ps.session_id, ps.amount_cents, o.payment_status;
+```
+
+Expected: exactly one session row for the observed session; event counts reflect the actual attempts, while duplicate delivery of one provider event ID does not increase the distinct-event count or cause a second state transition. Investigate multiple sessions or conflicting amounts rather than declaring a pass.
+
+### Payment mode distinction
+
+- `test`: AZAL's in-site test-card flow. It is guarded by the application's `TEST_CARDS` allow-list and is not a Stripe-hosted 3DS checkout.
+- `stripe_test`: Stripe-hosted Checkout in Stripe test mode. Stripe 3DS test cards belong to this path only.
+- Read the configured mode using the existing `public.azal_payments_mode()` function in staging; do not infer it from the page label or card number:
+
+```sql
+select public.azal_payments_mode();
+```
+
+If the result is `test`, do not run Stripe-hosted 3DS cases through the in-site allow-list. If it is `stripe_test`, proceed only through the hosted Stripe Checkout integration. Never switch modes or alter secrets as part of this test.
 
 ## Cart and return-path checks
 
