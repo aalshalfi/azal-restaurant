@@ -67,44 +67,47 @@ Every worker writes exactly one run row:
 
 A run starts before claiming work. Heartbeat is updated after each bounded batch or meaningful checkpoint, not per individual row. Completion writes final counters and status in a transaction where possible.
 
-## 4. Heartbeat and missed-run detection
+## 4. Run health and missed-run detection
 
-A watchdog runs every minute:
-- **Stale running:** `status='running'` and `heartbeat_at < now() - allowed_runtime` → mark `timed_out`, finish timestamp, alert.
-- **Missing invocation:** expected schedule has no run whose `started_at` falls within schedule interval + grace → alert even though no row exists for the missing run.
-- **Repeated failures:** 3 consecutive failed/partial runs, or a failure ratio above the job-specific threshold → alert.
-- **Recovery:** next successful run closes the active incident with a recovery event; do not erase earlier failed rows.
+There is no database watchdog or in-database scheduler for missed runs. The independent watcher is **Healthchecks.io**, as directed by the owner in MUSE-REQUESTS #35–#36.
 
-Schedule expectations must be explicit configuration (job name, cadence, grace, max runtime, severity), not inferred from observed frequency. A run with zero items and status succeeded is healthy, not a missed run.
+- Each critical periodic worker writes its invocation to `job_runs`: start before claiming work, update `heartbeat_at` after a bounded batch or meaningful checkpoint, and write its final counters and status.
+- A worker sends its own Healthchecks success ping **only after the business work and the successful `job_runs` completion have committed**. Never ping before commit, from a finally block, or after a failed/partial run.
+- A crash, failed run, or missing scheduled invocation produces no success ping. Healthchecks applies the configured interval and grace period and alerts the owner directly when that check goes down.
+- A run with zero claimed items is healthy when the invocation completed successfully and committed; the worker still sends its success ping.
+- The Management status card reads the durable `job_runs` records. It displays a row still in `running` beyond its allowed runtime as stale, alongside its last heartbeat and run details; it does not mark the row timed out or send an alert.
+- Expected cadence, grace and max runtime are configured in the Healthchecks account for each critical worker, using the actual staging schedule inventory. Do not invent job names or add any Healthchecks ping URL or secret to this repository.
 
-## 5. Alert delivery to owner
+A subsequent committed successful run updates `job_runs` and sends the next success ping; Healthchecks then records recovery. Earlier failed/stale run rows remain available for audit.
+ 
+## 5. Owner alerts — Healthchecks.io only
 
-Use a separate durable `job_alerts` outbox or reuse a suitable existing notification outbox only after confirming its schema and retry guarantees. Alert lifecycle: `open → acknowledged → resolved`. Deduplicate by `(job_name, incident_type, time_bucket)`; include job, last success, last heartbeat, failure count, and a safe run link/ID.
+Healthchecks.io is the sole missed-run watcher and owner-alert path. Configure one check per critical periodic worker and let Healthchecks notify the owner directly when a success ping is missed. The app does not create a second alert outbox, alert lifecycle, acknowledgement workflow, or fallback alert sender.
 
-Delivery target is the owner's explicitly configured alert channel (email first, then an optional secondary channel). Address/phone/channel must come from protected settings, never hard-coded. Secrets live in Supabase Vault / Edge Function secrets. Never place alert destination values in logs. A failed alert delivery itself creates an alerting failure and is retried through the outbox.
+The Healthchecks account, check intervals, grace periods, notification destinations and delivery verification are owner-side configuration. This repository contains no ping URLs, notification URLs, destination addresses, tokens or secrets. A worker's ping is issued only after the corresponding successful database commit; the absence of that ping is the signal Healthchecks monitors.
 
 ## 6. RLS and privileges (for Claude's migration spec)
 
-- Enable RLS on `job_runs` and `job_alerts`; revoke anon/authenticated table access.
+- Enable RLS on `job_runs`; revoke anon/authenticated table access.
 - Worker writes only through narrow `security definer` functions granted to service_role, with fixed search_path and explicit validation.
 - Management can read operational health through an audited, branch/role-limited RPC; ordinary staff cannot read error summaries or global job health.
 - No client-side writes; no user-supplied `job_name` outside an allow-list.
-- Audit alert acknowledgement and configuration changes.
+- Audit any Management configuration changes to the operational status view or worker policy.
 
 ## 7. Staging failure drills and proof
 
 | Drill | Deliberate staging-only failure | Expected evidence |
 |---|---|---|
-| Worker crash | Cause a test worker invocation to exit after run start | Run remains running, watchdog marks timed_out, owner alert opens |
-| Missed cron | Disable one staging cron job for two intervals | No run appears in expected window; missed-run alert opens |
-| Provider failure | Configure a test-only invalid provider credential in staging secret store, run one test item | Failed item counter, sanitized error code, retry behavior and alert |
-| Partial batch | Force one item to fail while another succeeds | status partial; exact counters; no lost queue item |
-| Alert transport failure | Use a deliberately invalid staging-only alert destination | Alert remains queued/retrying; alert-delivery failure is visible |
-| Recovery | Restore the staging worker/secret/schedule | Next success is recorded; incident changes to resolved; history remains |
-| Duplicate invocation | Submit same run_key twice | One run row due to unique constraint; no duplicate business side effect |
-| Sensitive-data guard | Put a synthetic canary string in a deliberately rejected test payload | Canary absent from job_runs metadata, error_summary and logs |
+| Worker crash | Cause a test worker invocation to exit after run start | The `job_runs` row remains `running` with an aging heartbeat; the next expected Healthchecks ping is missed and the check goes down, alerting the owner directly |
+| Missed cron | Disable one staging cron job for two intervals | No new successful run/ping appears; the Healthchecks check goes down and alerts the owner |
+| Provider failure | Configure a test-only invalid provider credential in staging secret store, run one test item | Failed item counter and sanitized error code are committed; no success ping is sent; Healthchecks check goes down at its configured threshold |
+| Partial batch | Force one item to fail while another succeeds | `status='partial'`; exact counters; no lost queue item; no success ping for a run that did not fully succeed |
+| Recovery | Restore the staging worker/secret/schedule and let a complete run commit | New successful `job_runs` row and post-commit Healthchecks ping; Healthchecks records recovery; previous run history remains |
+| Duplicate invocation | Submit same `run_key` twice | One run row due to unique constraint; no duplicate business side effect |
+| Sensitive-data guard | Put a synthetic canary string in a deliberately rejected test payload | Canary absent from `job_runs` metadata, error summary and logs |
+| Healthchecks alert path | Use the Healthchecks test facility or a staging check with a deliberately missed ping | Owner confirms receipt through the configured Healthchecks destination; no ping URL or destination secret is added to the repository |
 
-All drills must use staging-only test data and secrets. Do not test by disabling production jobs or altering production alert destinations.
+All drills must use staging-only test data and secrets. Do not test by disabling production jobs or altering production alert destinations. Never deliberately invalidate the owner's real Healthchecks notification destination to test delivery.
 
 ## 9. Coordination and monitoring dependencies
 
@@ -123,10 +126,10 @@ The backup worker is in the critical monitoring set in #34–#37 as **backup exp
 2. Claude reviews this design and produces the migration/RPC spec.
 3. Build schema + security functions on a branch; SQL tests for RLS, run lifecycle, idempotency, stale detection and redaction.
 4. Instrument one worker at a time (email, refund, backup, monitoring); preserve existing queue semantics.
-5. Add watchdog and alert outbox; test deliberate failure and recovery on staging.
+5. Add the post-commit Healthchecks success ping to each critical worker; test a missed ping and recovery on staging. The Management card reads `job_runs` and highlights stale `running` rows.
 6. Muse verifies staging drills and attaches evidence.
 7. Production apply and alert routing remain separately owner-gated.
 
 ## NOT verified
 
-No live staging cron inventory was read; no worker code was changed; no migration was created or applied; no heartbeat or alert was executed. Exact backup/monitoring job names, cadence and current alert destinations remain to be confirmed from staging and the repository's complete schedule definitions.
+No live staging cron inventory was read; no worker code was changed; no migration was created or applied; no Healthchecks ping or owner alert was executed. Exact backup-export job name and cadence, and owner-side Healthchecks checks/destinations, remain to be confirmed. No ping URL or destination secret is stored here.
