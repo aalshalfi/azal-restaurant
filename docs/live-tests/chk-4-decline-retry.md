@@ -8,7 +8,7 @@
 - Never enter real card details. Stripe explicitly prohibits testing in live mode with real payment details.
 - Use a fresh guest email alias for each independent checkout and record the generated checkout/session identifier.
 - Use a valid future expiry (for example 12/34), any three-digit CVC, and any value for other fields unless the test case says otherwise.
-- The existing AZAL checkout currently maps only three test card numbers in the browser: 4242…4242, 4000…0002 and 4000…9995. Do not assume a Stripe 3DS card is accepted by this custom allow-list. The 3DS scenario is **blocked until the current staging checkout path is confirmed to accept a Stripe 3DS test PaymentMethod/card**; do not bypass the allow-list or alter code as part of this test.
+- First read `public.azal_payments_mode()` in staging. The in-page `test` mode uses AZAL's three-card client allow-list (4242…4242, 4000…0002 and 4000…9995). Stripe 3DS scenarios are run only in `stripe_test` mode through hosted Stripe Checkout. In `test` mode, 3DS cases are **not applicable**; they are not blocked tests. Do not switch modes, bypass the allow-list, or alter code as part of this runbook.
 
 ## Official Stripe test values
 
@@ -51,8 +51,8 @@ Repeat B using the insufficient-funds card. Confirm the same invariants. Capture
 
 ### D. 3DS success / decline / lookup error
 
-1. First verify that the checkout's current card entry path accepts a Stripe 3DS test card. The existing browser allow-list may reject it before Stripe; if so, record **BLOCKED BY CLIENT TEST-CARD ALLOW-LIST** and stop this section.
-2. If accepted, run three independent new sessions: 3DS-required-success, 3DS-required-declined, and 3DS-lookup-error.
+1. Read `select public.azal_payments_mode();` in staging. If the result is `test`, record this section as **NOT APPLICABLE — hosted Stripe 3DS is not part of the in-page test-card flow**, and do not enter 3DS cards there.
+2. If the result is `stripe_test`, run three independent new hosted Checkout sessions: 3DS-required-success, 3DS-required-declined, and 3DS-lookup-error. The custom in-page `TEST_CARDS` allow-list does not govern this hosted Stripe Checkout path.
 3. For success, complete the authentication challenge in the Stripe test UI. Confirm the user returns to the same checkout and receives one order only after the server confirms payment.
 4. For declined and lookup-error cases, confirm the user sees a safe failure state, no paid order is created, and retrying with the baseline card does not duplicate the order.
 
@@ -134,13 +134,13 @@ For each run, record: scenario, timestamp, session ID, order ID if any, payment 
 ## Completion criteria
 
 - All three decline/retry scenarios pass the order/payment idempotency checks.
-- The 3DS section passes only if the staging integration actually supports the test flow; otherwise it remains explicitly blocked by the current front-end allow-list and must not be reported as passed.
+- In `stripe_test`, all three hosted 3DS cases are executed and their outcomes recorded. In `test`, the 3DS section is reported as not applicable, not blocked and not passed.
 - No real card, live key, production database, or production endpoint is used.
 - Muse records staging results in the numbered MUSE-REQUESTS log.
 
 ## NOT verified by this document
 
-No staging checkout was executed; no SQL was run; no live Stripe test transaction was initiated; the schema names in the read-only SQL examples must be checked against the deployed staging schema before use. The existing client-side test-card allow-list was observed in `checkout.js`, and 3DS compatibility is not assumed.
+No staging checkout was executed; no SQL was run; no Stripe test transaction was initiated. The table and column names in the read-only SQL examples were checked against repository migrations, but the deployed staging schema and payment mode were not independently queried in this documentation-only change.
 
 ## References
 
