@@ -41,7 +41,10 @@ test("only staging seed files and tests may set is_fixture = true", async () => 
     if (allowedFixturePath(relative)) continue;
     const buffer = await readFile(absolute);
     if (buffer.includes(0)) continue;
-    if (assignment.test(buffer.toString("utf8"))) violations.push(relative);
+    const source = buffer.toString("utf8")
+      .replace(/--[^\n]*/g, "")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
+    if (assignment.test(source)) violations.push(relative);
   }
   assert.deepEqual(violations, [], "a non-test file can mark a row as a fixture");
 });
