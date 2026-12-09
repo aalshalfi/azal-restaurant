@@ -61,6 +61,8 @@ async function open(mode, lang = "en") {
   check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+16135550123", "phone links use the validated E.164 number");
   check((await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent()).includes("Mon"), "weekly hours are rendered from the RPC response");
   check(await page.locator("#heroHours").isVisible() && (await page.locator("#heroHours").textContent()).includes("Hours today"), "home hero hours are sourced from the RPC");
+  await page.goto(base + "/menu.html");
+  await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
   check(await page.locator(".menu-intro").textContent() === "Pickup in Ottawa. Prices in CAD, before tax.", "menu header city comes from the branch profile");
   await page.close();
 }
@@ -69,6 +71,8 @@ async function open(mode, lang = "en") {
   const { page } = await open("success", "fr");
   await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
   check((await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent()).toLowerCase().includes("lun"), "French footer hours use the same configured schedule");
+  await page.goto(base + "/menu.html");
+  await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
   check((await page.locator(".menu-intro").textContent()).includes("Ottawa") && (await page.locator(".menu-intro").textContent()).startsWith("À emporter"), "French menu header uses the configured city");
   await page.close();
 }
