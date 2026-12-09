@@ -61,3 +61,5 @@
 0046_print_jobs.sql
 0047_kitchen_sales_periods.sql
 0050_pickup_slots.sql
+0048_kitchen_admin_deny.sql
+0049_staff_not_member.sql
