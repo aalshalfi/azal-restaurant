@@ -141,4 +141,17 @@ for (const [flagOn, flagOff] of [["goLiveAuthorized", "bookingEnabled"], ["booki
     await page.close();
   }
 }
+{ // Review of PR #161: the sheet is modal. Tab stays inside, Escape closes from anywhere, the page behind does not scroll.
+  const { page } = await open();
+  for (const row of ["#rsRowParty", "#rsRowDay", "#rsRowTime"]) {
+    await openSheet(page, row);
+    let out = 0; for (let i = 0; i < 12; i++) { await page.keyboard.press(i % 3 ? "Tab" : "Shift+Tab"); if (!(await page.evaluate(() => document.getElementById("rsSheetWrap").contains(document.activeElement)))) out++; }
+    ok(out === 0, `${row} sheet: Tab and Shift+Tab stay inside the sheet`);
+    ok(await page.evaluate(() => getComputedStyle(document.body).overflow) === "hidden", `${row} sheet: the page behind does not scroll`);
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press("Escape");
+    ok(await page.evaluate(() => document.getElementById("rsSheetWrap").hidden && getComputedStyle(document.body).overflow !== "hidden"), `${row} sheet: Escape closes it even with focus outside, and scrolling returns`);
+  }
+  await page.close();
+}
 await b.close(); srv.close(); console.log(fails ? `${fails} failed` : "all passed"); process.exit(fails ? 1 : 0);
