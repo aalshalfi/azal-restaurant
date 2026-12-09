@@ -1,0 +1,10 @@
+Subject: AZAL table for 4 · Thursday, January 17, 7:30 PM
+
+AZAL · Your table is booked.
+Date: Thursday, January 17
+Time: 7:30 PM
+Guests: 4
+Booking code: AB12CD
+Manage your booking: https://example.invalid/azal/reserve.html#reserveCancel
+
+— AZAL
