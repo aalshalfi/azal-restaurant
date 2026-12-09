@@ -149,7 +149,7 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 test("script loads and renders the full menu in its seven sections", () => {
   boot();
   const grid = byId.get("productGrid").innerHTML;
-  assert.equal((grid.match(/class="product-card"/g) || []).length, 45, "expected the 45 dishes of the real menu");
+  assert.equal((grid.match(/class="product-card[ "]/g) || []).length, 45, "expected the 45 dishes of the real menu");
   assert.equal((grid.match(/<section class="menu-group/g) || []).length, 7, "expected 7 sections");
 });
 
@@ -211,14 +211,14 @@ test("search spans every section and clearing it brings the whole menu back", ()
   const grid = byId.get("productGrid");
   search.value = "burrito";
   fire(search, "input", { target: search });
-  assert.equal((grid.innerHTML.match(/class="product-card"/g) || []).length, 3, "the three burritos");
+  assert.equal((grid.innerHTML.match(/class="product-card[ "]/g) || []).length, 3, "the three burritos");
   assert.equal((grid.innerHTML.match(/<section class="menu-group/g) || []).length, 1, "only the section that has a match");
   search.value = "mandi";
   fire(search, "input", { target: search });
   assert.ok(grid.innerHTML.includes("Lamb Mandi") && grid.innerHTML.includes("Chicken Mandi Burrito"), "matches across sections");
   search.value = "";
   fire(search, "input", { target: search });
-  assert.equal((grid.innerHTML.match(/class="product-card"/g) || []).length, 45);
+  assert.equal((grid.innerHTML.match(/class="product-card[ "]/g) || []).length, 45);
 });
 
 test("every translation key used by menu.html exists in English and French", () => {

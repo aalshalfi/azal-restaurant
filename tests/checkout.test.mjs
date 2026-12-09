@@ -23,7 +23,8 @@ test("a non-test card sends nothing", async () => {
   assert.equal(calls.length, 1);
   await assert.rejects(co.pay("4111 1111 1111 1111"), { code: "not_test_card" });
   assert.equal(calls.length, 1);
-  for (const [, o] of calls) assert.doesNotMatch(o.body, /4111|4242|card/i);
+  // The idempotency key is a random UUID and can contain "4242" by chance (CI run 48209893312): check every other field.
+  for (const [, o] of calls) { const { p_idempotency_key, ...rest } = JSON.parse(o.body); assert.doesNotMatch(JSON.stringify(rest), /4111|4242|card/i); }
 });
 
 test("payload carries ids and quantities only: no price, tax or total (U2)", () => {
