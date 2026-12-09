@@ -19,7 +19,7 @@ test("Home hero: one Order pickup button to the menu and one Book a table button
 });
 
 test("visit card stays hidden while facts are 'coming soon'; hours line shown", () => {
-  assert.match(home, /<div class="visit-card" hidden data-show-when="owner-facts">/);
+  assert.match(home, /<div class="visit-card visit-map-wrap" hidden data-show-when="owner-facts">/);
   assert.match(home, /<p class="visit-hours"><span data-i18n="hoursLabel">Hours<\/span> <strong data-i18n="hoursWeek">/);
   assert.ok(!/data-i18n="hoursLabel">Hours<\/span><strong data-i18n="toAnnounce"/.test(home), "hours row must not say 'Address coming soon'");
 });

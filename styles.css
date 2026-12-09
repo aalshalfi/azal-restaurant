@@ -2614,3 +2614,41 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
  .is-kitchen-app .kapp-st{position:absolute;bottom:14px;inset-inline:0}
  .is-kitchen-app .kapp-host .member-card{padding:20px 46px}
 }
+/* POLISH 2026-12-09 (owner-approved concepts docs/design-concepts/2026-12-09-polish-*.png) */
+/* 1. Mobile menu: a sheet that covers the screen under the header, links in the serif, hours, phone and Order pickup at the foot. */
+.nav-foot{display:none}
+@media(max-width:800px){
+ body.nav-open{overflow:hidden}
+ .site-header .nav.open{position:fixed;top:64px;left:0;right:0;bottom:0;height:auto;z-index:40;display:flex;flex-direction:column;gap:0;padding:8px 24px calc(20px + env(safe-area-inset-bottom));background:var(--ivory);border-top:1px solid #E3D3BF;overflow-y:auto;overscroll-behavior:contain;font-size:inherit;letter-spacing:0;text-transform:none}
+ .site-header .nav.open>a{font-family:'Source Serif 4','Playfair Display',Georgia,serif;font-size:24px!important;font-weight:500;letter-spacing:0;text-transform:none;min-height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #EADCCB;padding:0;color:var(--brown)}
+ .site-header .nav.open>a::after{content:"›";color:var(--gold);font-size:26px;line-height:1}
+ html[dir="rtl"] .site-header .nav.open>a::after{content:"‹"}
+ .site-header .nav.open>a[aria-current="page"]{color:var(--clay);text-decoration:none;border-bottom:1px solid #EADCCB;padding-bottom:0}
+ .nav.open .nav-foot{display:grid;gap:8px;margin-top:auto;padding-top:28px}
+ .nav-foot .nav-hours{margin:0;font-size:14px!important;font-weight:700;color:var(--brown)}
+ .nav-foot .nav-phone{font-size:14px;color:var(--muted);justify-self:start}
+ html[dir="rtl"] .nav-foot .nav-phone{justify-self:end}
+ .nav-foot .nav-order{margin-top:10px;min-height:52px;border-radius:14px;background:var(--brown);color:var(--ivory);font-size:15px!important;letter-spacing:.04em}
+}
+/* 2. A dish with no photo: a text-only row with a gold edge and the + beside the price. Offer cards keep a quiet tile, no words. */
+.page-menu #productGrid .product-card.no-photo{border-inline-start:3px solid var(--gold);padding-inline-start:14px}
+.page-menu #productGrid .product-card.no-photo .product-info{flex:1 1 auto;min-width:0}
+.page-menu #productGrid .product-card.no-photo .product-bottom{align-items:center}
+.page-menu #productGrid .product-card.no-photo .dish-add{position:static;margin-inline-start:auto;flex:0 0 auto}
+.page-menu #productGrid .product-image.is-quiet .dish-photo-soon-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 3. Home: shorter gaps between Start here, The idea and Visit. */
+.page-home .picks-head+.picks-grid{margin-bottom:0}
+@media(max-width:800px){.page-home main>section.picks{padding-bottom:8px}.page-home main>section.welcome,.page-home main>section.visit{padding-top:36px;padding-bottom:40px}.page-home main>section.visit{margin-inline:25px;padding-inline:0;border-top:1px solid #E3D3BF}}
+@media(min-width:801px){.page-home main>section.welcome,.page-home main>section.visit{padding-top:64px;padding-bottom:64px}}
+/* 4. Visit: address and a drawn map card with Directions and Call, shown only once the owner's address is set (AZAL_ADDRESS). */
+.visit-address{font-size:16px!important;line-height:1.6!important;color:var(--brown)!important;font-weight:700}
+.visit-map{position:relative;border-radius:16px;overflow:hidden;height:220px;background:#EFE3D1;box-shadow:0 12px 34px rgba(66,34,14,.10);
+ background-image:linear-gradient(90deg,transparent 47%,#FFF8EE 47%,#FFF8EE 53%,transparent 53%),linear-gradient(0deg,transparent 46%,#FFF8EE 46%,#FFF8EE 50%,transparent 50%),linear-gradient(28deg,transparent 60%,#FFF8EE 60%,#FFF8EE 63%,transparent 63%),linear-gradient(90deg,rgba(66,34,14,.05) 1px,transparent 1px),linear-gradient(0deg,rgba(66,34,14,.05) 1px,transparent 1px);
+ background-size:100% 100%,100% 100%,100% 100%,28px 28px,28px 28px}
+.visit-map-river{position:absolute;left:-10%;right:-10%;top:12%;height:34px;background:#CFE0DC;transform:rotate(-8deg);opacity:.8}
+.visit-map-pin{position:absolute;left:50%;top:48%;width:44px;height:44px;margin:-44px 0 0 -22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brown);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.visit-map-pin::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--gold)}
+.visit-map-actions{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px}
+.visit-map-actions a{flex:1;display:inline-flex;justify-content:center;align-items:center;min-height:44px;border-radius:12px;font-weight:700;font-size:14px;background:var(--brown);color:var(--ivory)}
+.visit-map-actions a+a{background:#FFFAF3;color:var(--brown);border:1px solid #D8C4AB}
+.visit .visit-map-wrap{align-self:start}

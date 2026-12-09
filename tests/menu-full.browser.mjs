@@ -27,8 +27,15 @@ const open = async (w, h, lang) => {
   ok(JSON.stringify(tabs) === JSON.stringify(sections), "the section bar lists the same seven sections");
   const srcs = await p.$$eval("#productGrid img", (im) => im.map((x) => x.getAttribute("src")));
   ok(srcs.length === 38 && srcs.every((u) => /^assets\/dishes\/[a-z0-9-]+\.jpg$/.test(u)), `38 dishes show the restaurant's own photo from assets/dishes/, none from another host (${srcs.length})`);
+  // Polish 2026-12-09 (owner-approved concept): a dish without a photo is a text-only row with its + beside the price;
+  // only the Special Offers card keeps a quiet tile (no words) so the offers row stays even.
+  const textOnly = await p.$$eval(".product-card.no-photo", (e) => e.map((x) => x.dataset.slug).sort());
+  ok(JSON.stringify(textOnly) === JSON.stringify(["adeni-chai", "ayran-yogurt-drink", "knafeh", "shrimp-mandi-burrito", "soft-drinks", "tuna-salta"]), "six dishes without a photo are text-only rows: " + textOnly.join(", "));
+  ok(await p.$$eval(".product-card.no-photo", (e) => e.every((c) => !c.querySelector(".product-image") && c.querySelector(".product-bottom .dish-add"))), "a text-only row has no photo box and its + sits on the price line");
   const soon = await p.$$eval(".dish-photo-soon", (e) => e.map((x) => x.closest(".product-card").dataset.slug).sort());
-  ok(JSON.stringify(soon) === JSON.stringify(["adeni-chai", "ayran-yogurt-drink", "chicken-mandi-special-deal", "knafeh", "shrimp-mandi-burrito", "soft-drinks", "tuna-salta"]), "the seven dishes without a photo (three never had one, four hidden by the owner 2026-12-06) show a quiet placeholder: " + soon.join(", "));
+  ok(JSON.stringify(soon) === JSON.stringify(["chicken-mandi-special-deal"]), "only the offer card without a photo keeps a tile: " + soon.join(", "));
+  ok(await p.$eval('.product-card[data-slug="chicken-mandi-special-deal"] .dish-photo-soon-text', (x) => x.getBoundingClientRect().width <= 1), "the offer tile shows no 'Photo coming soon' words");
+  ok(!(await p.evaluate(() => [...document.querySelectorAll("#productGrid .product-card")].some((c) => c.getBoundingClientRect().right > innerWidth + 1 && !c.closest(".menu-group-offers")))), "no text-only row runs off the screen");
   ok(await p.evaluate(async () => { const im = [...document.querySelectorAll("#productGrid img")].slice(0, 6); await Promise.all(im.map((x) => x.decode().catch(() => {}))); return im.every((x) => x.naturalWidth === 1200); }), "the photos load (1200 px originals)");
   const mandi = await p.locator('.product-card[data-slug="chicken-mandi"]').textContent();
   ok(/from\s*\$15\.55/.test(mandi) && /quarter · half · whole/.test(mandi), "Chicken Mandi reads 'from $15.55 · quarter · half · whole'");
