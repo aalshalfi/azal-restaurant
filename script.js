@@ -702,10 +702,10 @@ function renderFooterHours(){
 }
 function renderProfilePhone(){
  const phone=window.AZAL_BUSINESS_PROFILE&&window.AZAL_BUSINESS_PROFILE.phone_e164;
- if(typeof phone!=="string"||!/^\\+[1-9]\\d{6,14}$/.test(phone))return;
+ if(typeof phone!=="string"||!/^\+[1-9]\d{6,14}$/.test(phone))return;
  document.querySelectorAll("a.phone-link").forEach(link=>{
   link.href="tel:"+phone;
-  link.textContent=phone.replace(/^(\\+\\d)(\\d{3})(\\d{3})(\\d{4})$/,"$1 ($2) $3-$4");
+  link.textContent=phone.replace(/^(\+\d)(\d{3})(\d{3})(\d{4})$/,"$1 ($2) $3-$4");
  });
 }
 // F-CHK-2 (owner 21:58): Ontario HST 13% as its own line. Same arithmetic as the server's place_order (0004):
@@ -1010,6 +1010,14 @@ function renderHeroHours(){
  const el=document.getElementById("heroHours"),navEl=document.getElementById("navHours");if(!el&&!navEl)return;
  let day=new Date().getDay();
  try{const w=new Intl.DateTimeFormat("en-US",{timeZone:"America/Toronto",weekday:"short"}).format(new Date());day=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(w)}catch{}
+ const configured=profileHoursFor(day);
+ if(configured){
+  for(const x of [el,navEl])if(x){
+   if(configured.closed){x.hidden=true;continue}
+   x.textContent=t("hoursToday").replace("{hours}",profileTime(configured.opens)+"–"+profileTime(configured.closes));x.hidden=false;
+  }
+  return;
+ }
  const [o,c]=hoursFor(day<0?1:day);
  const f=m=>new Intl.DateTimeFormat(locale(),{hour:"numeric",minute:"2-digit",timeZone:"UTC"}).format(new Date(Date.UTC(2026,0,1,Math.floor(m/60),m%60)));
  const span="\u2066"+f(o)+"–"+f(c)+"\u2069";
