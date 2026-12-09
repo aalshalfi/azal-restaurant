@@ -2652,3 +2652,6 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
 .visit-map-actions a{flex:1;display:inline-flex;justify-content:center;align-items:center;min-height:44px;border-radius:12px;font-weight:700;font-size:14px;background:var(--brown);color:var(--ivory)}
 .visit-map-actions a+a{background:#FFFAF3;color:var(--brown);border:1px solid #D8C4AB}
 .visit .visit-map-wrap{align-self:start}
+
+/* English only for now (owner 2026-12-09): the language buttons are hidden while FR/AR are frozen. */
+.language-toggle[hidden],.language-quick[hidden],.staff-lang[hidden]{display:none!important}
