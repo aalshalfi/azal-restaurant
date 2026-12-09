@@ -95,7 +95,7 @@ for (const mode of ["null", "partial", "error"]) {
   await page.waitForTimeout(150);
   check(await page.locator("#visitAddress").isHidden(), mode + " profile leaves the address fallback untouched");
   check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+13439996199", mode + " profile leaves the phone unchanged");
-  check(await page.locator(".footer-info span[data-i18n='hoursWeekFrom']").first().textContent() === "Mon–Fri 11:00–21:00 · Sat 12:00–22:00 · Sun 12:00–21:00", mode + " profile leaves existing hours copy unchanged");
+  check(await page.locator(".footer-info span[data-i18n='hoursWeek']").first().textContent() === "Mon–Fri 11:00–21:00 · Sat 12:00–22:00 · Sun 12:00–21:00", mode + " profile leaves existing hours copy unchanged");
   await page.close();
 }
 
