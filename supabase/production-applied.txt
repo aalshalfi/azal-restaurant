@@ -63,3 +63,4 @@
 0050_pickup_slots.sql
 0048_kitchen_admin_deny.sql
 0049_staff_not_member.sql
+0051_business_profile.sql
