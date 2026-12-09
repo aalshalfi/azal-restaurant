@@ -13,7 +13,14 @@ test("guest profile adapter parses as valid JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(source));
 });
 
-test("adapter is fetch-only and hands rendering to the page language renderer", () => {\n  assert.match(source, /AZAL_PROFILE_READY/);\n  assert.doesNotMatch(source, /function render|\.textContent|addEventListener\("click"/);\n  assert.match(appSource, /window\.AZAL_PROFILE_READY=renderBusinessProfile/);\n  assert.match(appSource, /function renderFooterHours/);\n});\n\ntest("guest profile uses only the documented public RPC and menu branch slug", () => {
+test("adapter is fetch-only and hands rendering to the page language renderer", () => {
+  assert.match(source, /AZAL_PROFILE_READY/);
+  assert.doesNotMatch(source, /function render|\.textContent|addEventListener\("click"/);
+  assert.match(appSource, /window\.AZAL_PROFILE_READY=renderBusinessProfile/);
+  assert.match(appSource, /function renderFooterHours/);
+});
+
+test("guest profile uses only the documented public RPC and menu branch slug", () => {
   assert.match(source, /\/rest\/v1\/rpc\/guest_business_profile/);
   assert.match(source, /p_branch: branch/);
   assert.match(source, /AZAL_MENU_DOC && root\.AZAL_MENU_DOC\.branch/);
