@@ -78,7 +78,9 @@ async function open(mode, lang = "en") {
   const { page } = await open("success");
   await page.goto(base + "/menu.html");
   await page.waitForFunction(() => !!window.AZAL_BUSINESS_PROFILE);
-  check(await page.locator(".menu-intro").textContent() === "Pickup in Ottawa. Prices in CAD, before tax.", "English menu intro remains the catalogue string");
+  const introDiagnostic = await page.locator(".menu-intro").evaluate(el => ({ text: el.textContent, key: el.dataset.i18n, lang: document.documentElement.lang }));
+  console.log("AZAL_MENU_INTRO_DIAGNOSTIC", JSON.stringify(introDiagnostic));
+  check(introDiagnostic.text === "Pickup in Ottawa. Prices in CAD, before tax.", "English menu intro remains the catalogue string");
   await page.locator(".menu-intro").evaluate(el => { el.dataset.i18n = "menuIntroTest"; });
   await page.locator("[data-lang-quick]").click();
   await page.waitForFunction(() => document.documentElement.lang === "fr");
