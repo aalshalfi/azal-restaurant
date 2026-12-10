@@ -108,7 +108,7 @@ for (const [flagOn, flagOff] of [["goLiveAuthorized", "bookingEnabled"], ["booki
   await page.route("https://fake.supabase.co/**", (r) => { calls.push(r.request().url()); r.fulfill({ json: [] }); });
   await page.route("**/reservation-config.js*", async (r) => { const body = (await (await r.fetch()).text()).replace(new RegExp(flagOn + ": (true|false)"), flagOn + ": true").replace(new RegExp(flagOff + ": (true|false)"), flagOff + ": false"); r.fulfill({ contentType: "text/javascript", body }); });
   await page.goto(`http://localhost:${port}/reserve.html`); await page.waitForTimeout(400);
-  ok(await page.locator("#reserveForm").count() === 0 && calls.length === 0 && await page.locator("[data-i18n='reserveNotice']").isVisible(), `valid Supabase config, ${flagOn}=true but ${flagOff}=false: no form, nothing called`);
+  ok(await page.locator("#reserveForm").count() === 0 && calls.filter((u) => !/\/rpc\/guest_business_profile$/.test(u)).length === 0 && await page.locator("[data-i18n='reserveNotice']").isVisible(), `valid Supabase config, ${flagOn}=true but ${flagOff}=false: no form, nothing called but the public business-profile read (CONFIG-1b)`);
   await page.close();
 }
 { // ChatGPT #32 UX blocker: a reservation is a table only; the reserve page exposes no food order/cart/checkout path
