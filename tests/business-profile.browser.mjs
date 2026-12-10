@@ -60,7 +60,7 @@ async function open(mode, lang = "en") {
   check(await page.locator("#visitDirections").getAttribute("href") === "https://www.google.com/maps/dir/?api=1&destination=123%20Test%20Street%2C%20Ottawa%2C%20K1A%200B1", "directions use the exact returned address");
   check(await page.locator("a.phone-link").first().getAttribute("href") === "tel:+16135550123", "phone links use the validated E.164 number");
   const hoursBefore = await page.locator(".footer-info span[data-i18n='hoursWeekFrom']").first().textContent();
-  check(hoursBefore.includes("Mon") && hoursBefore.includes("11:00–21:00"), "weekly hours keep the existing 24-hour format and day grouping");
+  check(hoursBefore === "Mon–Fri 11:00–21:00 · Sat 12:00–22:00 · Sun 12:00–21:00", "weekly hours from the profile read exactly like today's footer (Monday first, 24-hour, grouped); got: " + hoursBefore);
   check(await page.locator("#heroHours").isVisible() && (await page.locator("#heroHours").textContent()).includes("Hours today"), "home hero hours are sourced from the RPC");
 
   for (const lang of ["fr", "ar", "en"]) {
