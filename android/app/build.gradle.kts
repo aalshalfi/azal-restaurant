@@ -33,7 +33,7 @@ android {
             dimension = "env"
             applicationId = "com.azal.kitchen"
             resValue("string", "app_name", "AZAL Kitchen")
-            buildConfigField("String", "SITE_URL", "\"https://azalrestaurant.com/staff.html\"")
+            buildConfigField("String", "SITE_URL", "\"https://aalshalfi.github.io/azal-restaurant/staff.html\"")
             buildConfigField("String", "SUPABASE_URL", "\"https://nrnkhnmlgkjytyryinlj.supabase.co\"")
             buildConfigField("String", "SUPABASE_ANON", "\"sb_publishable_x6N1FfiEb5kSVvDxwE5Ilw_TJWNEwhv\"")
             buildConfigField("String", "ENV_LABEL", "\"LIVE\"")
