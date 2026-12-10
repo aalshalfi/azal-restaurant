@@ -19,7 +19,7 @@ async function open(page, { signedIn = true, lang = "en", w = 390 } = {}) {
     if (u.includes("/rest/v1/points_ledger")) return r.fulfill({ json: [{ delta_points: 2824 }] });
     if (u.includes("/rest/v1/user_roles") || u.includes("/rest/v1/orders")) return r.fulfill({ json: [] });
     return r.fulfill({ status: 404, json: {} }); });
-  await ctx.addInitScript(([l, s]) => { localStorage.setItem("azal-language", l); if (s && !sessionStorage.getItem("s")) { sessionStorage.setItem("s", "1"); localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "aziz@example.invalid" } })); } }, [lang, signedIn]);
+  await ctx.addInitScript(([l, s]) => { /* FR/AR frozen on the live site, kept in code (2026-12-09) */ window.AZAL_LANGUAGES_OPEN = true; localStorage.setItem("azal-language", l); if (s && !sessionStorage.getItem("s")) { sessionStorage.setItem("s", "1"); localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "aziz@example.invalid" } })); } }, [lang, signedIn]);
   const p = await ctx.newPage(); await p.goto(`${base}/${page}.html`); await p.waitForTimeout(700);
   return { ctx, p, sent };
 }
