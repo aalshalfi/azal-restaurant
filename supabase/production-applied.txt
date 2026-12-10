@@ -56,3 +56,11 @@
 0041_menu_photo_failures.sql
 0042_track_guest_points.sql
 0043_kitchen_pause_info.sql
+0044_kitchen_bookings.sql
+0045_team_password_audit.sql
+0046_print_jobs.sql
+0047_kitchen_sales_periods.sql
+0050_pickup_slots.sql
+0048_kitchen_admin_deny.sql
+0049_staff_not_member.sql
+0051_business_profile.sql

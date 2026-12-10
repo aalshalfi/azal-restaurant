@@ -105,10 +105,35 @@ jobs:
       - name: Write the live signing key (from secrets; never printed, never committed)
         env:
           KEY_B64: ${{ secrets.KITCHEN_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.KITCHEN_KEYSTORE_PASSWORD }}
         run: |
           set -e
           if [ -z "$KEY_B64" ]; then echo "::error::secret KITCHEN_KEYSTORE_B64 is not set (Muse request: live key)"; exit 1; fi
-          printf '%s' "$KEY_B64" | base64 -d > android/app/live.keystore
+          # Tolerate spaces/line breaks from copy-paste. Report only length and shape, never the content.
+          clean=$(printf '%s' "$KEY_B64" | tr -d ' \r\n\t')
+          bad=$(printf '%s' "$clean" | tr -d 'A-Za-z0-9+/=' | wc -c)
+          echo "secret length ${#clean}, characters outside base64: $bad"
+          if [ "$bad" -ne 0 ] || [ "${#clean}" -lt 800 ]; then echo "::error::KITCHEN_KEYSTORE_B64 is not the base64 of the key file (expected several thousand base64 characters). Copy it again: base64 -i ~/Desktop/azal-kitchen-live.p12 | pbcopy"; exit 1; fi
+          # A pasted value can lose or gain one character at the edges. Try the value as is, then the small repairs,
+          # and keep the first one that opens as a key store with the stored password. Nothing secret is printed.
+          ok=""
+          for v in "$clean" "${clean%?}" "${clean:1}" "${clean}=" "${clean}=="; do
+            printf '%s' "$v" | base64 -d > android/app/live.keystore 2>/dev/null || continue
+            if keytool -list -storetype pkcs12 -keystore android/app/live.keystore -storepass "$KEY_PASS" -alias azalkitchen >/dev/null 2>&1; then ok=1; break; fi
+          done
+          if [ -z "$ok" ]; then
+            # Diagnose without revealing anything: hashes of the stored value, and whether the bytes are a whole
+            # DER structure (a cut or garbled paste is not) before blaming the password.
+            echo "sha256 of the stored base64 value: $(printf '%s' "$clean" | sha256sum | cut -c1-16)"
+            printf '%s' "$clean" | base64 -d > k.bin 2>/dev/null || true
+            echo "decoded bytes: $(wc -c < k.bin)"
+            if openssl asn1parse -inform DER -in k.bin >/dev/null 2>&1; then echo "structure: whole PKCS12 file -> the PASSWORD secret does not match this key"; else echo "structure: broken -> the KEY secret is cut or garbled (compare the sha256 above with: base64 -i FILE | tr -d '\\n' | shasum -a 256)"; fi
+            rm -f k.bin
+            echo "password secret length: ${#KEY_PASS}"
+            echo "::error::the key secret does not open as a PKCS12 store with alias azalkitchen and the stored password"; exit 1
+          fi
+          ls -l android/app/live.keystore | awk '{print "key file bytes:", $5}'
+          echo "key store opens with alias azalkitchen"
       - name: Build the LIVE APK
         working-directory: android
         env:
@@ -122,6 +147,8 @@ jobs:
           unzip -p "$apk" 'classes*.dex' > dex.bin
           grep -aq 'nrnkhnmlgkjytyryinlj' dex.bin || { echo "::error::production project ref missing from the live app"; exit 1; }
           if grep -aq 'msvmrwxiatxnldqtxspw' dex.bin; then echo "::error::staging project ref found in the live app"; exit 1; fi
+          # The live site is GitHub Pages; azalrestaurant.com still serves the old GoDaddy site (owner's tablet, 2026-12-09).
+          grep -aq 'https://aalshalfi.github.io/azal-restaurant/staff.html' dex.bin || { echo "::error::live app does not open the live kitchen page"; exit 1; }
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$bt/apksigner" verify -v --print-certs "$apk" | tee certs.txt
           if grep -qi 'azaltest\|Android Debug' certs.txt; then echo "::error::live app signed with a test key"; exit 1; fi
