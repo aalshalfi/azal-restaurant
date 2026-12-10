@@ -506,7 +506,11 @@ const translations = {
 // A page may lock its language (management is English only, owner 2026-11-29): <html data-lang-lock="en">.
 // A locked page neither reads nor writes the guest's saved choice, so the public site keeps its own language.
 // The kitchen tablet app is English only (owner, 2026-12-07: «اللغة إنكليزي فقط»).
-const LANG_LOCK=document.documentElement.dataset.langLock||(typeof window.AzalPrintBridge==="object"&&window.AzalPrintBridge?"en":"");
+// English only for now (owner, 2026-12-09): French and Arabic are frozen, not deleted. Every page is held in English
+// and the language buttons stay hidden; the guest's saved choice is neither read nor overwritten, so it returns on unfreeze.
+// To bring FR/AR back, set LANGS_FROZEN to false. Tests that still exercise the dormant FR/AR set window.AZAL_LANGUAGES_OPEN.
+const LANGS_FROZEN=window.AZAL_LANGUAGES_OPEN!==true;
+const LANG_LOCK=document.documentElement.dataset.langLock||(typeof window.AzalPrintBridge==="object"&&window.AzalPrintBridge?"en":"")||(LANGS_FROZEN?"en":"");
 let language=LANG_LOCK||(()=>{try{const v=localStorage.getItem("azal-language");return v==="fr"||v==="ar"?v:"en"}catch{return "en"}})();
 const t=key=>translations[language][key]||translations.en[key]||key;
 // The menu's three languages now travel with the dish itself, from menu.json (generated from the
@@ -890,7 +894,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();
 })();
 
 
-[$("languageToggle"),...document.querySelectorAll("[data-lang-quick]")].forEach(b=>b?.addEventListener("click",()=>{language=NEXT_LANG[language]||"en";applyLanguage()}));
+[$("languageToggle"),...document.querySelectorAll("[data-lang-quick]")].forEach(b=>{if(!b)return;b.hidden=LANGS_FROZEN;b.addEventListener("click",()=>{language=NEXT_LANG[language]||"en";applyLanguage()})});
 applyLanguage();
 
 /* Sufra for N (Claude, prototype): suggest a shared spread for a table size. Illustrative only. */

@@ -16,7 +16,7 @@ const rows = () => ITEMS.map((d) => ({ menu_item_id: d.id, price_cents: d.priceC
 async function open(pauseFor, { lang = "en", cart } = {}) {
   const p = await b.newPage({ viewport: { width: 390, height: 844 } }); let n = 0;
   await p.route("**/supabase-config.js*", (r) => r.fulfill({ contentType: "text/javascript", body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://fake.supabase.co",anonKey:"anon"});' }));
-  await p.addInitScript((l) => { window.AZAL_MENU_LIVE = true; localStorage.setItem("azal-language", l); }, lang);
+  await p.addInitScript((l) => { /* FR/AR frozen on the live site, kept in code (2026-12-09) */ window.AZAL_LANGUAGES_OPEN = true; window.AZAL_MENU_LIVE = true; localStorage.setItem("azal-language", l); }, lang);
   if (cart) await p.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cart);
   await p.route("https://fake.supabase.co/**", (r) => {
     const u = decodeURIComponent(r.request().url());

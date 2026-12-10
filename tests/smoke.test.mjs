@@ -102,7 +102,7 @@ function find(sel) {
   );
 }
 
-function boot(storage = new Map()) {
+function boot(storage = new Map(), { languagesOpen = true } = {}) {
   const documentElement = new El("html", { lang: "en" });
   const body = new El("body");
   const documentStub = {
@@ -135,6 +135,8 @@ function boot(storage = new Map()) {
   // of a hardcoded array that could drift from it.
   // The menu must be on the context before the script runs, because script.js binds it once.
   context.AZAL_MENU = menuApi;
+  // FR/AR are frozen on the live site (owner 2026-12-09) but kept in the code; these tests keep exercising them.
+  if (languagesOpen) context.AZAL_LANGUAGES_OPEN = true;
   vm.runInContext(source, context, { filename: "script.js" });
   const evalIn = (code) => vm.runInContext(code, context);
   evalIn("applyMenu(AZAL_MENU.items)");
@@ -319,6 +321,15 @@ test("cart and language persist across page loads", () => {
   evalIn(`cart.set("${menuApi.items[1].id}", 1); renderCart();`);
   assert.equal(saved.get("azal-demo-cart-v1"), JSON.stringify([[menuApi.items[0].id, 2], [menuApi.items[1].id, 1]]));
   assert.equal(saved.get("azal-language"), "fr");
+});
+
+test("LNG-FREEZE: by default the page is English and a saved French or Arabic choice is kept, not overwritten", () => {
+  for (const saved of ["fr", "ar"]) {
+    const { evalIn, documentElement, storage } = boot(new Map([["azal-language", saved]]), { languagesOpen: false });
+    assert.equal(evalIn("language"), "en", saved);
+    assert.equal(documentElement.lang, "en", saved);
+    assert.equal(storage.get("azal-language"), saved, saved + ": saved choice untouched");
+  }
 });
 
 test("a cart saved before the menu moved into the database is dropped, not rendered broken", () => {
