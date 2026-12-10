@@ -49,7 +49,11 @@ const cust = await p.locator("#adminScreen-customers").textContent();
 ok(/10001/.test(cust) && !/10,001|10 001|10 001|10 001/.test(cust), "4. member number reads 10001, as on the member's card");
 
 await p.goto(`${base}/admin.html#more`); await p.reload();
-await p.waitForFunction(() => document.querySelector("#adminTeamInvites .admin-record") && document.querySelector("#adminTeamAudit .admin-audit-row"), null, { timeout: 5000 }).catch(() => {});
+await p.waitForFunction(() => {
+  const buttons = [...document.querySelectorAll("#adminTeamInvites .admin-record button")].map(b => b.textContent.trim());
+  return document.querySelector("#adminTeamAudit .admin-audit-row") &&
+    buttons.length >= 2 && buttons.every(Boolean) && buttons.some(t => /Renew invitation/.test(t));
+}, null, { timeout: 5000 }).catch(() => {});
 const buttons = await p.locator("#adminTeamInvites .admin-record button").allTextContents();
 ok(buttons.length >= 2 && buttons.every((t) => t.trim().length > 0) && buttons.some((t) => /Renew invitation/.test(t)), "2. every invitation button has a label, including 'Renew invitation'");
 const audit = (await p.locator("#adminTeamAudit").textContent()).replace(/\s+/g, " ");
