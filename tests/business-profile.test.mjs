@@ -45,7 +45,7 @@ test("Management-only fields are never copied into the guest page", () => {
 test("all public content pages load the profile adapter after their existing page scripts", () => {
   for (const page of pages) {
     const html = readFileSync(new URL("../" + page, import.meta.url), "utf8");
-    assert.match(html, /business-profile\.js\?v=20261209-config1b-r1/ , page);
+    assert.match(html, /business-profile\.js\?v=20261209-english1/ , page);
     assert.ok(html.indexOf("business-profile.js") > html.lastIndexOf("<script src=") - 150, page + " profile adapter should be last");
   }
   assert.ok(existsSync(new URL("../business-profile.js", import.meta.url)));
@@ -78,5 +78,5 @@ test("all root pages use the same release asset version", () => {
     const html = readFileSync(new URL("../" + page, import.meta.url), "utf8");
     for (const match of html.matchAll(/(?:src|href)="[^"]+\?v=([\w-]+)"/g)) versions.add(match[1]);
   }
-  assert.deepEqual([...versions], ["20261209-config1b-r1"]);
+  assert.deepEqual([...versions], ["20261209-english1"]);
 });

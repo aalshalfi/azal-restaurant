@@ -66,7 +66,7 @@ async function open({ lang = "en", rates = [0, 1000, 1500, 1800, 2000], hst = "1
     return r.fulfill({ status: 404, json: {} });
   });
   await page.addInitScript((c) => localStorage.setItem("azal-demo-cart-v1", c), cartJson([[MANDI, 2], [BREAD, 1]]));
-  await page.addInitScript((l) => localStorage.setItem("azal-language", l), lang);
+  await page.addInitScript((l) => { /* FR/AR frozen on the live site, kept in code (2026-12-09) */ window.AZAL_LANGUAGES_OPEN = true; localStorage.setItem("azal-language", l); }, lang);
   await page.goto(`http://localhost:${port}/menu.html`);
   await page.evaluate(() => document.getElementById("cartButton")?.click());
   await page.evaluate(() => document.getElementById("checkoutButton").click());

@@ -33,7 +33,7 @@ const profile = {
 async function open(mode, lang = "en") {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const calls = [];
-  await page.addInitScript((value) => localStorage.setItem("azal-language", value), lang);
+  await page.addInitScript((value) => { /* FR/AR frozen on the live site, kept in code (2026-12-09) */ window.AZAL_LANGUAGES_OPEN = true; localStorage.setItem("azal-language", value); }, lang);
   await page.route("**/supabase-config.js*", (route) => route.fulfill({
     contentType: "text/javascript",
     body: 'window.AZAL_SUPABASE=Object.freeze({url:"https://profile.test",anonKey:"anon-test"});'

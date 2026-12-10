@@ -30,7 +30,7 @@ async function open({ path = `order.html?o=${ID}&t=${TOKEN}`, lang = "en", width
     if (u.includes("/auth/v1/")) return r.fulfill({ status: 401, json: {} });
     return r.fulfill({ status: 404, json: {} });
   });
-  await page.addInitScript(([l, s]) => { localStorage.setItem("azal-language", l); if (s) localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "m@example.com" } })); }, [lang, signedIn]);
+  await page.addInitScript(([l, s]) => { /* FR/AR frozen on the live site, kept in code (2026-12-09) */ window.AZAL_LANGUAGES_OPEN = true; localStorage.setItem("azal-language", l); if (s) localStorage.setItem("azal-auth-v1", JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "m@example.com" } })); }, [lang, signedIn]);
   await page.goto(`http://localhost:${port}/${path}`);
   return { page, calls, o, ctx };
 }

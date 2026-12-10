@@ -30,7 +30,7 @@ async function ctxFor(role, lang = "en", w = 390) {
     if (u.includes("claim_guest_points")) return r.fulfill({ json: { points_added: 0 } });
     return r.fulfill({ status: 404, json: {} });
   });
-  await ctx.addInitScript(([l, k]) => { localStorage.setItem("azal-language", l); if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem(k, JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "info@example.invalid" } })); } }, [lang, KEY]);
+  await ctx.addInitScript(([l, k]) => { /* FR/AR frozen on the live site, kept in code (2026-12-09) */ window.AZAL_LANGUAGES_OPEN = true; localStorage.setItem("azal-language", l); if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); localStorage.setItem(k, JSON.stringify({ access_token: "T", refresh_token: "R", expires_at: 4e12, user: { id: "u1", email: "info@example.invalid" } })); } }, [lang, KEY]);
   return { ctx, sent };
 }
 
