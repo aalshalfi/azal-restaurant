@@ -80,8 +80,14 @@ select zz_eq('no cancellation email for a served order', coalesce(zz_ob(current_
 
 \echo ===== a cancellation never claims a refund that has not happened
 select zz_eq('the kitchen rejects the member order', zz_cook(format($q$select public.staff_update_order(%L,'reject','The oven failed tonight.')$q$, current_setting('zz.m'))), 'ok');
-select zz_eq('the cancellation email waits for the refund', zz_ob(current_setting('zz.m'), 'ORDER_CANCELLED', 'status'), 'held');
-select zz_eq('… and says why', zz_ob(current_setting('zz.m'), 'ORDER_CANCELLED', 'last_error'), 'awaiting_refund');
+-- Before 0052 a kitchen reject never refunded, so the email waited. From 0052 the reject refunds test money at once
+-- (as Management's cancel does), so the email is queued straight away, and still never before the refund.
+select zz_eq('the cancellation email waits for the refund (from 0052: the reject has already refunded it)', zz_ob(current_setting('zz.m'), 'ORDER_CANCELLED', 'status'),
+  case when to_regclass('public.refund_requests_extra_once') is null then 'held' else 'queued' end);
+select zz_eq('… and says why', coalesce(zz_ob(current_setting('zz.m'), 'ORDER_CANCELLED', 'last_error'), 'none'),
+  case when to_regclass('public.refund_requests_extra_once') is null then 'awaiting_refund' else 'none' end);
+select zz_eq('… never ahead of the money', (select payment_status from public.orders where id = current_setting('zz.m')::uuid),
+  case when to_regclass('public.refund_requests_extra_once') is null then 'paid' else 'refunded' end);
 select zz_eq('… carrying the kitchen''s reason', zz_ob(current_setting('zz.m'), 'ORDER_CANCELLED', $$payload->>'reason'$$), 'The oven failed tonight.');
 -- The refund becomes real (test provider), the way 0025's effects record it.
 insert into public.payment_events(order_id, provider, provider_event_id, event_type, amount_cents)

@@ -79,7 +79,9 @@ suite prod-scheduled-slot tests/sql/scheduled-slot-behaviour.sql  0002 0003 0004
 suite full-scheduled-slot tests/sql/scheduled-slot-behaviour.sql  0002 0003 0004 0005 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 tests/sql/scheduled-slot-seed.sql 0036
 suite prod-email-sender   tests/sql/email-sender-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0033
 suite full-email-sender   tests/sql/email-sender-behaviour.sql  full
-suite full-stripe-refunds tests/sql/stripe-refunds-behaviour.sql  full 0034
+suite full-stripe-refunds tests/sql/stripe-refunds-behaviour.sql  full 0034 0052
+# 0052: points re-checked under lock on a Stripe payment, kitchen reject refunds, extra payments refunded. Applied twice.
+suite full-payment-refund-fixes tests/sql/payment-refund-fixes-behaviour.sql full 0052
 suite prod-email-fixes    tests/sql/email-fixes-behaviour.sql  0002 0003 0004 0006 0007 0008 0009 0010 0012 0013 0014 admin 0015 0016 0017 0019 0018 0020 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0035 0035
 suite full-email-fixes    tests/sql/email-fixes-behaviour.sql  full
 # 0037: production gets 0005 and 0037 together; the seed books a table BEFORE 0037 so the backlog rule is tested.
@@ -264,6 +266,18 @@ elif grep -q 'FAIL  the cancel goes through (it used to stop at refund_requires_
   echo "PASS  without 0034, Management cannot cancel a Stripe-paid order (refund_requires_provider)"
 else
   grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the refunds suite failed without 0034, but not for the expected reason"; fails=$((fails+1))
+fi
+dropdb --if-exists "$db"
+
+echo "===== pinning: without 0052 the payment-fixes suite must FAIL (points spent twice, reject keeps the money)"
+db=azal_suite_pin52
+bash tests/sql/fresh-db.sh "$db" full-before-0052 >/dev/null 2>&1
+if DATABASE_URL="postgresql:///$db" bash tests/sql/run-one.sh tests/sql/payment-refund-fixes-behaviour.sql >"$log" 2>&1; then
+  echo "FAIL  the payment-fixes suite passed WITHOUT 0052, so it does not pin the fixes"; fails=$((fails+1))
+elif grep -q 'FAIL  the second card payment does not spend the same points again' "$log" && grep -q 'FAIL  the reject asks Stripe for the whole payment back' "$log"; then
+  echo "PASS  without 0052, the same points are spent twice and a kitchen reject keeps the customer's money"
+else
+  grep -E 'FAIL  |ERROR' "$log" | head; echo "FAIL  the payment-fixes suite failed without 0052, but not for the expected reason"; fails=$((fails+1))
 fi
 dropdb --if-exists "$db"
 
