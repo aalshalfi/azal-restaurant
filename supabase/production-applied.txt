@@ -15,8 +15,6 @@
 # confirmed in chat); email-sender redeployed from main in the same run; booking_enabled set true; BOTH notify addresses
 # (reservation_settings + order_notification_settings) set to order@azalrestaurant.com per the owner's routing directive
 # (restaurant notifications go to the kitchen inbox; info@ is the admin account only).
-# 0052 by Claude via the Supabase SQL connector on the owner's word in the project chat (2026-12-11 08:33 Toronto), after
-# staging (Staging migrations workflow) and PR #252 CI; function bodies checked identical to staging, payments_mode still 'test'.
 # NOT on production yet: 0034 (Stripe refunds — staging only, by the owner's ruling it is the last step).
 0002_p2_fixes.sql
 0003_membership_provisioning.sql
@@ -66,4 +64,8 @@
 0048_kitchen_admin_deny.sql
 0049_staff_not_member.sql
 0051_business_profile.sql
+0034_stripe_refunds.sql
+# 0052 by Claude via the Supabase SQL connector on the owner's word in the project chat (2026-12-11 08:33 Toronto), after
+# staging (Staging migrations workflow) and PR #252 CI; function bodies checked identical to staging, payments_mode still 'test'.
+# 0034 above is already on production (2026-12-11, recorded by PR #251); listed here so the staging twin can build 0052.
 0052_payment_refund_fixes.sql
