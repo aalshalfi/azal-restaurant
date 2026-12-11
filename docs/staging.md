@@ -73,9 +73,10 @@ staging page shows a small "STAGING · test data only" marker in the corner.
    order it was applied. That list is what the next staging bootstrap copies.
 
 Production is deliberately **not** automated. A production `db push` would need production's database password
-in GitHub, and production's history table was never written by the CLI (every apply so far was pasted in the
-dashboard), so the CLI would try to re-apply everything. Keeping production manual is the safer choice until the
-owner decides otherwise.
+in GitHub. Every production apply is pasted by hand; since 2026-12-11 production's history table lists the same
+versions as staging (written by hand, see `supabase/production-applied.txt`), so when an apply is recorded, also add
+its version to production's `supabase_migrations.schema_migrations`. Keeping production manual is the safer choice
+until the owner decides otherwise.
 
 ## 4. Rules
 

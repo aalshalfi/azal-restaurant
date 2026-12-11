@@ -15,7 +15,12 @@
 # confirmed in chat); email-sender redeployed from main in the same run; booking_enabled set true; BOTH notify addresses
 # (reservation_settings + order_notification_settings) set to order@azalrestaurant.com per the owner's routing directive
 # (restaurant notifications go to the kitchen inbox; info@ is the admin account only).
-# NOT on production yet: 0034 (Stripe refunds — staging only, by the owner's ruling it is the last step).
+# 2026-12-11 (owner's word in the Claude project chat, "with the refund system"): Claude, through the Supabase connector,
+# aligned production's functions with staging (docs/apply-2026-12-11-production-alignment.md: one real fix,
+# azal_admin_menu_set_active, whose audit insert failed on production; the rest identical code) and applied 0034's
+# refund system. payments_mode stays 'test'; the stripe-* Edge Functions are not deployed on production.
+# Since then production's supabase_migrations.schema_migrations lists exactly the 49 versions below, the same
+# history staging has. Production is still applied by hand, never by the CLI.
 0002_p2_fixes.sql
 0003_membership_provisioning.sql
 0004_ordering_functions.sql
@@ -64,3 +69,4 @@
 0048_kitchen_admin_deny.sql
 0049_staff_not_member.sql
 0051_business_profile.sql
+0034_stripe_refunds.sql
