@@ -1,6 +1,6 @@
 # Apply 0052 — payment and refund fixes
 
-**Status:** prepared 2026-12-11 for staging review. Production: only on the owner's word naming the release.
+**Status:** applied on staging and on production 2026-12-11 (owner's word in the project chat). Production payments_mode stays `test`.
 
 ## What it fixes
 
