@@ -193,10 +193,12 @@
         if (!s) throw Object.assign(new Error("signed_out"), { code: "signed_out" });
         return call("/rest/v1/rpc/azal_set_offers", { method: "POST", token: s.access_token, body: { p_email: email == null ? null : Boolean(email), p_sms: sms == null ? null : Boolean(sms), p_source: source || "profile" } });
       },
-      async signOut() {
+      // { scope: "local" } signs out this device only (the kitchen tablet); the default keeps the old behaviour.
+      async signOut(opts) {
         const s = read();
         write(null);
-        if (enabled && s) { try { await call("/auth/v1/logout", { method: "POST", token: s.access_token }); } catch {} }
+        const local = opts && opts.scope === "local";
+        if (enabled && s) { try { await call("/auth/v1/logout" + (local ? "?scope=local" : ""), { method: "POST", token: s.access_token }); } catch {} }
       },
       session,
       async state() {

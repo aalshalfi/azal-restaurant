@@ -155,7 +155,7 @@
       const pills = '<div class="kb-pills">' + [["today", "tonight"], ["tomorrow", "tomorrow"], ["week", "week"]].map(([v, k]) =>
         '<button type="button" class="kb-pill' + (st.view === v ? " is-on" : "") + '" data-kb-view="' + v + '" aria-pressed="' + (st.view === v) + '">' + esc(L(k)) + "</button>").join("") + "</div>";
       const tiles = '<div class="kb-sum"><div><b>' + esc(sum.bookings || 0) + "</b>" + esc(L("bookings")) + "</div><div><b>" + esc(sum.guests || 0) + "</b>" + esc(L("guests")) +
-        "</div><div><b>" + esc(sum.seated || 0) + "</b>" + esc(L("seated")) + '</div><div class="kb-late"><b>' + esc(sum.late || 0) + "</b>" + esc(L("late")) + "</div></div>";
+        "</div><div><b>" + esc(sum.seated || 0) + "</b>" + esc(L("seated")) + '</div><div class="kb-late' + (Number(sum.late) > 0 ? " is-on" : "") + '"><b>' + esc(sum.late || 0) + "</b>" + esc(L("late")) + "</div></div>";
       let body = "";
       if (st.loading && !st.data) body = '<p class="kb-note">' + esc(L("loading")) + "</p>";
       else if (st.error && !st.data) body = '<p class="kb-note is-error">' + esc(L(st.error)) + "</p>";

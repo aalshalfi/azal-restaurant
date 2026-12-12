@@ -29,7 +29,9 @@ for (const lang of ["en", "ar"]) {
   ok(st.locked === "hidden" && st.exp === "true", `${lang}: the page behind does not scroll; the toggle says expanded`);
   ok(await p.evaluate(() => { const e = document.elementFromPoint(195, 700); return !!(e && e.closest(".nav")); }), `${lang}: nothing of the page shows through below the links`);
   const foot = await p.evaluate(() => { const f = document.querySelector(".nav .nav-foot"); return f && { vis: getComputedStyle(f).display !== "none", hours: document.getElementById("navHours").textContent, order: f.querySelector(".nav-order").getAttribute("href"), tel: f.querySelector(".nav-phone").getAttribute("href") }; });
-  ok(foot && foot.vis && /11/.test(foot.hours) && foot.order === "menu.html" && foot.tel === "tel:+13439996199", `${lang}: hours, phone and Order pickup sit at the foot (${foot && foot.hours})`);
+  // Published hours (script.js, MENU-DATA.md): Mon–Fri open 11:00, Sat and Sun 12:00, Toronto time; a fixed "11" failed every weekend.
+  const opens = ["Sat", "Sun"].includes(new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", weekday: "short" }).format(new Date())) ? /12/ : /11/;
+  ok(foot && foot.vis && opens.test(foot.hours) && foot.order === "menu.html" && foot.tel === "tel:+13439996199", `${lang}: hours, phone and Order pickup sit at the foot (${foot && foot.hours})`);
   await p.keyboard.press("Escape");
   ok(await p.evaluate(() => !document.querySelector(".nav").classList.contains("open") && getComputedStyle(document.body).overflow !== "hidden"), `${lang}: Escape closes it and the page scrolls again`);
   await p.click(".menu-toggle"); await p.click('.nav a[href="story.html"]').catch(() => {}); await p.waitForURL(/story\.html/);

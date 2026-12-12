@@ -50,9 +50,10 @@ for (const [pg, role, btn, data] of [["admin", "admin", "#adminSignOut", /Collec
   }
   ok(await p.locator(btn).isVisible() && /Sign out/.test(await p.textContent(btn)) && /info@example\.invalid/.test(await p.textContent(pg === "staff" ? ".staff-profile-panel" : ".admin-me-pop")), `${pg}: identity line and a labelled Sign out control`);
   ok(data.test(await p.textContent("main")), `${pg}: shows its data before signing out`);
-  await p.click(btn); await p.waitForURL(/member\.html$/, { timeout: 5000 }).catch(() => {});
-  ok(/member\.html$/.test(p.url()), `${pg}: sign-out lands on the member page`);
+  await p.click(btn); await p.waitForURL(/member\.html(#signin)?$/, { timeout: 5000 }).catch(() => {});
+  ok(/member\.html(#signin)?$/.test(p.url()), `${pg}: sign-out lands on the member page`);
   ok(sent.some((u) => u.includes("/auth/v1/logout")), `${pg}: the server session is ended (logout call)`);
+  if (pg === "staff") ok(sent.some((u) => u.includes("/auth/v1/logout?scope=local")), "staff: Sign out ends this device's session only (scope=local), not the account's other devices");
   ok(await p.evaluate((k) => localStorage.getItem(k) === null, KEY), `${pg}: the local session key is gone`);
   await p.waitForTimeout(400);
   ok(await p.locator("#authForm").count() === 1, `${pg}: the member page shows the sign-in form (signed out)`);
@@ -101,8 +102,8 @@ for (const [lang, staffWord] of [["fr", /Se déconnecter/], ["ar", /تسجيل �
   const before = sent.filter((u) => u.includes("/rest/v1/orders")).length;
   await p.clock.runFor(65000); await p.waitForTimeout(200);              // three polling periods
   ok(sent.filter((u) => u.includes("/rest/v1/orders")).length === before, "race: polling stays stopped after sign-out");
-  releaseLogout(); await p.waitForURL(/member\.html$/, { timeout: 5000 }).catch(() => {});
-  ok(/member\.html$/.test(p.url()) && await p.evaluate((k) => localStorage.getItem(k) === null, KEY), "race: still lands signed out on the member page");
+  releaseLogout(); await p.waitForURL(/member\.html(#signin)?$/, { timeout: 5000 }).catch(() => {});
+  ok(/member\.html(#signin)?$/.test(p.url()) && await p.evaluate((k) => localStorage.getItem(k) === null, KEY), "race: still lands signed out on the member page");
   await ctx.close();
 }
 for (const [pg, btn, note] of [["admin", "#adminSignOut", /doesn’t have access/], ["staff", "#staffSignOut", /not set up as staff/]]) { // signed-in, no access
@@ -110,8 +111,8 @@ for (const [pg, btn, note] of [["admin", "#adminSignOut", /doesn’t have access
   await p.goto(`${base}/${pg}.html`); await p.waitForTimeout(600);
   if (pg === "staff") await p.locator(".staff-profile summary").click();
   ok(note.test(await p.textContent("main")) && await p.locator(btn).isVisible(), `${pg} as a signed-in account WITHOUT access: told so, and Sign out is there`);
-  await p.click(btn); await p.waitForURL(/member\.html$/, { timeout: 5000 }).catch(() => {});
-  ok(/member\.html$/.test(p.url()) && sent.some((u) => u.includes("/auth/v1/logout")) && await p.evaluate((k) => localStorage.getItem(k) === null, KEY), `${pg} without access: sign-out ends the session and lands signed out`);
+  await p.click(btn); await p.waitForURL(/member\.html(#signin)?$/, { timeout: 5000 }).catch(() => {});
+  ok(/member\.html(#signin)?$/.test(p.url()) && sent.some((u) => u.includes("/auth/v1/logout")) && await p.evaluate((k) => localStorage.getItem(k) === null, KEY), `${pg} without access: sign-out ends the session and lands signed out`);
   await ctx.close();
 }
 await b.close(); srv.close(); if (fails) { console.log(fails + " failed"); process.exit(1); } else console.log("all passed");

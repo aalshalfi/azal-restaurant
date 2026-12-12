@@ -2312,7 +2312,7 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
 .kb-pill.is-on{background:var(--brown);border-color:var(--brown);color:#fff}
 .kb-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .kb-sum div{background:#efe5d8;border-radius:14px;padding:8px 4px;text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
-.kb-sum b{display:block;font-size:22px;color:var(--brown)}.kb-sum .kb-late b{color:var(--kb-red)}
+.kb-sum b{display:block;font-size:22px;color:var(--brown)}.kb-sum .kb-late.is-on b{color:var(--kb-red)}
 .kb-sec{margin:14px 2px 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .kb-card{background:#fff;border:1px solid #e5d8ca;border-inline-start:6px solid #d8c8b8;border-radius:16px;padding:12px 14px;margin:0 0 10px;cursor:pointer}
 .kb-card.is-late{border-inline-start-color:var(--kb-red)}.kb-card.is-seated{border-inline-start-color:var(--kb-green)}.kb-card.is-next{border-inline-start-color:var(--gold)}.kb-card.is-done{opacity:.62}
@@ -2655,3 +2655,34 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
 
 /* English only for now (owner 2026-12-09): the language buttons are hidden while FR/AR are frozen. */
 .language-toggle[hidden],.language-quick[hidden],.staff-lang[hidden]{display:none!important}
+/* Kitchen design plan 2026-12-12, item 2: a problem that can cost an order is a full-width bar with its fix beside it
+   (printer offline: red with Pause orders; sound off: amber with Turn on sound), not a line of small text. */
+.staff-alertbar{flex-direction:row;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:8px 0;padding:10px 10px 10px 14px;border-radius:12px;font-size:14px;line-height:1.35}
+.staff-alertbar-text{display:flex;flex-direction:column;gap:2px;flex:1 1 220px;min-width:0}
+.staff-alertbar-btn{flex:none;min-height:44px;padding:8px 16px;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.staff-alertbar-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.staff-print-banner.is-offline{border-color:#8f2a23;background:#a8322a;color:#fff}
+.staff-print-banner.is-offline span{color:#fbe3e0}
+.staff-print-banner.is-offline .staff-alertbar-btn{background:#fff;color:#8f2a23}
+.staff-print-banner.is-paper .staff-alertbar-btn{background:var(--clay);color:#fff}
+.staff-sound-hint.staff-alertbar{border:1px solid #ecc98a;background:#fdf0d5;color:#6b4508;font-weight:600}
+.staff-sound-hint .staff-alertbar-btn{background:var(--brown);color:#fff}
+/* Item 3: timers are green before the promised time, amber once it passes, red 15 minutes after. */
+.staff-age.is-ok{background:#e3f0e4;color:#1f5f2c}
+.staff-age.is-warn{background:#fbe7c2;color:#7a4b06}
+/* Items 6 and 7 (portrait): the title comes first, the bottom bar has icons and is larger, and Test sound moves to the
+   account menu so the chips stay on as few lines as possible. Wide screens keep the text-only tabs. */
+html:not(.is-kitchen-app) .staff-shell-nav .staff-rail-ico{display:none}
+.staff-profile-test{width:100%}
+@media(max-width:800px){
+ html:not(.is-kitchen-app) #staffRoot .staff-topline .staff-service{order:1}
+ html:not(.is-kitchen-app) #staffRoot .staff-shell-nav a{flex-direction:column;gap:3px;min-height:60px;font-size:13px}
+ html:not(.is-kitchen-app) #staffRoot .staff-shell-nav .staff-rail-ico{display:block;width:24px;height:24px;flex:none}
+ html:not(.is-kitchen-app) #staffRoot .staff-shell-content{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ html:not(.is-kitchen-app) #staffTestSound{display:none}
+}
+@media(max-width:800px){
+ .staff-alertbar{flex-wrap:nowrap;padding:8px 8px 8px 12px;font-size:13px}
+ .staff-alertbar>span,.staff-alertbar-text{flex:1 1 0;min-width:0}
+ .staff-alertbar-btn{min-height:44px;padding:6px 12px;white-space:nowrap}
+}
