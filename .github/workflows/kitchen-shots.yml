@@ -1,0 +1,38 @@
+name: Kitchen pictures
+
+# Before/after pictures of the kitchen screen for the owner's review (fake Supabase, nothing deployed).
+on:
+  push:
+    branches: ["claude/kitchen-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright (Chromium only; not committed, no package.json)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Take before (main) and after (this branch) pictures
+        run: |
+          set -e
+          mkdir before && git archive origin/main | tar -x -C before
+          node tools/kitchen-shots.mjs before shots/before
+          node tools/kitchen-shots.mjs . shots/after
+      - name: Keep the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: kitchen-shots
+          path: shots
+          retention-days: 14
