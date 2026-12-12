@@ -86,7 +86,10 @@ const card = (p, c) => p.locator(".staff-order", { hasText: c });
   ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) === one, "and not again within 4.5 s: a steady cadence, no 5 s escalation");
   await page.waitForTimeout(3200);
   ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) === one + 1, "the same pattern repeats after about 4.5 s, with no timer that stops it");
-  const t0 = await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()); await page.click("#staffTestSound");
+  // Kitchen design plan item 7: on a phone Test sound lives in the account menu, so the chips take fewer lines.
+  ok(await page.locator("#staffTestSound").isHidden(), "on a phone the Test sound chip is not in the chip row");
+  await page.locator(".staff-profile summary").click();
+  const t0 = await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()); await page.click("#staffTestSoundMenu"); await page.keyboard.press("Escape");
   ok(await page.evaluate(() => window.AZAL_STAFF_TEST.beepCount()) === t0 + 1 && calls.filter((c) => c[0] === "act").length === 0, "Test sound plays one tone and changes no order");
 
   // Accept with a chosen ready time.
