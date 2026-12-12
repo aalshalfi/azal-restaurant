@@ -2681,3 +2681,8 @@ html:not(.is-kitchen-app) .staff-shell-nav .staff-rail-ico{display:none}
  html:not(.is-kitchen-app) #staffRoot .staff-shell-content{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
  html:not(.is-kitchen-app) #staffTestSound{display:none}
 }
+@media(max-width:800px){
+ .staff-alertbar{flex-wrap:nowrap;padding:8px 8px 8px 12px;font-size:13px}
+ .staff-alertbar>span,.staff-alertbar-text{flex:1 1 0;min-width:0}
+ .staff-alertbar-btn{min-height:44px;padding:6px 12px;white-space:nowrap}
+}
