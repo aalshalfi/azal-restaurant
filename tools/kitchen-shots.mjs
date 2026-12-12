@@ -57,7 +57,7 @@ async function open({ width, height, signedIn = true, hash = "" }) {
   await page.waitForTimeout(600);
   return page;
 }
-const shot = async (page, name) => { await page.screenshot({ path: join(out, name + ".png"), fullPage: true }); const sw = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); console.log(name + (sw > 0 ? "  (scrolls sideways by " + sw + "px)" : "")); };
+const shot = async (page, name) => { await page.screenshot({ path: join(out, name + ".jpg"), fullPage: true, type: "jpeg", quality: 82 }); const sw = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); console.log(name + (sw > 0 ? "  (scrolls sideways by " + sw + "px)" : "")); };
 for (const [name, w, h] of [["1-board-landscape", 1180, 800], ["2-board-600", 600, 900], ["3-board-portrait", 390, 844]]) { const p = await open({ width: w, height: h }); await shot(p, name); await p.close(); }
 { const p = await open({ width: 390, height: 844 }); await p.click('[data-staff-view="history"]'); await p.waitForTimeout(500); await shot(p, "4-history-portrait"); await p.close(); }
 { const p = await open({ width: 390, height: 844 }); await p.click('[data-staff-view="bookings"]'); await p.waitForTimeout(800); await shot(p, "5-bookings-portrait"); await p.close(); }

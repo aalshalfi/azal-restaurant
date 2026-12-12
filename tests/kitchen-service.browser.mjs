@@ -64,10 +64,11 @@ const card = (p, c) => p.locator(".staff-order", { hasText: c });
   ok(/Taking orders/.test(await page.locator(".staff-service-state").textContent()), "the screen says the branch is taking orders");
   ok(/111111 has waited 4 min/.test(await page.locator(".staff-alarm").textContent().catch(() => "")), "a new order waiting 3+ minutes raises a banner naming it");
   ok(await page.locator(".staff-alarm").textContent().then((t) => !t.includes("222222")), "an order waiting 1 minute is not in the banner yet");
-  ok(await page.locator(".staff-sound-hint").count() === 1, "with sound off and new orders waiting, the screen asks to turn sound on");
+  ok(await page.locator(".staff-sound-hint.staff-alertbar").count() === 1 && await page.locator("#staffSoundFix").isVisible(), "with sound off and new orders waiting, an alert bar with its own Turn on sound button asks to turn sound on");
   ok((await card(page, "111111").locator(".staff-age").getAttribute("class")).includes("is-late") && /4 min/.test(await card(page, "111111").locator(".staff-age").textContent()), "the 4-minute order's timer is marked late");
   ok(/promised \d/.test(await card(page, "333333").locator(".staff-meta").textContent()), "an accepted order shows the promised ready time");
-  ok((await card(page, "444444").locator(".staff-age").getAttribute("class")).includes("is-late") && /Late/.test(await card(page, "444444").locator(".staff-meta").textContent()), "an order past its ready time is marked Late");
+  ok((await card(page, "444444").locator(".staff-age").getAttribute("class")).includes("is-warn") && /Late 2 min/.test(await card(page, "444444").locator(".staff-age").textContent()) && /Late/.test(await card(page, "444444").locator(".staff-meta").textContent()), "an order 2 minutes past its ready time is amber (red only from 15 minutes) and marked Late");
+  ok((await card(page, "333333").locator(".staff-age").getAttribute("class")).includes("is-ok") && /1[12] min left/.test(await card(page, "333333").locator(".staff-age").textContent()), "an order before its ready time is green and shows the time left");
   ok(/444444 is past its promised time/.test(await page.locator(".staff-alarm").textContent()), "Request #41: an order past its promise is pinned in the attention strip");
   ok(await card(page, "111111").locator(".staff-prep-select").inputValue() === "20", "a new order offers ready-in times, 20 min chosen by default");
 

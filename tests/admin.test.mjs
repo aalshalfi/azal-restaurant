@@ -46,5 +46,5 @@ test("#62 review: staff/admin are sent to their own area; the customer view is h
   const rd = read("role-door.js");
   assert.match(rd, /classList\.add\("role-leaving"\);\s*try \{ root\.location\.replace\(r === "admin" \|\| r === "manager" \? "admin\.html" : "staff\.html"\)/);
   // The only way back to member.html is the user's own Sign out (T-01): never an automatic redirect (no loop).
-  for (const f of ["admin.js", "staff.js"]) { const src = read(f); for (const m of src.matchAll(/location\.(replace|assign|href\s*=)[^;]*member\.html/g)) assert.match(src.slice(Math.max(0, m.index - 400), m.index), /auth\.signOut\(\)/, f + ": a redirect to member.html outside sign-out"); }
+  for (const f of ["admin.js", "staff.js"]) { const src = read(f); for (const m of src.matchAll(/location\.(replace|assign|href\s*=)[^;]*member\.html/g)) assert.match(src.slice(Math.max(0, m.index - 400), m.index), /auth\.signOut\((\{ scope: "local" \})?\)/, f + ": a redirect to member.html outside sign-out"); }
 });
