@@ -310,7 +310,7 @@
     if (key === profileKey) return;
     profileKey = key;
     if (!show) { profileHost.innerHTML = ""; return; }
-    profileHost.innerHTML = '<details class="staff-profile"><summary aria-label="' + esc(L("signedAs", { email })) + '"><svg class="hq-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.2 4.4-6 8-6s6.5 1.8 8 6"/></svg></summary><div class="staff-profile-panel"><p class="staff-profile-email">' + esc(L("signedAs", { email })) + '</p><button type="button" class="button staff-signout" id="staffSignOut"' + (signingOut ? " disabled" : "") + '>' + esc(L(signingOut ? "signingOut" : "signOut")) + '</button></div></details>';
+    profileHost.innerHTML = '<details class="staff-profile"><summary aria-label="' + esc(L("signedAs", { email })) + '"><svg class="hq-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4.2 4.4-6 8-6s6.5 1.8 8 6"/></svg></summary><div class="staff-profile-panel"><p class="staff-profile-email">' + esc(L("signedAs", { email })) + '</p><button type="button" class="button staff-profile-test" id="staffTestSoundMenu">' + esc(L("testSound")) + '</button><button type="button" class="button staff-signout" id="staffSignOut"' + (signingOut ? " disabled" : "") + '>' + esc(L(signingOut ? "signingOut" : "signOut")) + '</button></div></details>';
   }
   async function signOut() {
     if (signingOut) return;
@@ -320,7 +320,7 @@
     try { root.location.replace("member.html#signin"); } catch {}
   }
   if (profileHost) {
-    profileHost.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#staffSignOut")) signOut(); });
+    profileHost.addEventListener("click", async (e) => { if (e.target.closest && e.target.closest("#staffSignOut")) signOut(); if (e.target.closest && e.target.closest("#staffTestSoundMenu")) { if (sound === "on") beep(); else await enableSound(); paint(); } });
     document.addEventListener("click", (e) => { const d = profileHost.querySelector("details[open]"); if (d && !d.contains(e.target)) d.open = false; });
     document.addEventListener("keydown", (e) => { const d = profileHost.querySelector("details[open]"); if (e.key === "Escape" && d) { d.open = false; d.querySelector("summary").focus(); } });
   }
@@ -406,7 +406,7 @@
     // upcoming strip (concept), which still opens their list.
     // Kitchen tablet app (owner-approved 2026-12-07, docs/design-concepts/2026-12-07-kitchen-pro.png): the bar becomes a
     // side rail with icons, a count on Orders, the day's sales under History, and Settings (the app's own setup screen).
-    const ico = (d) => appNow ? '<svg class="staff-rail-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>' : "";
+    const ico = (d) => '<svg class="staff-rail-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
     const activeN = queueRows.filter(r => ["placed","accepted","preparing","ready"].includes(r.fulfilment_status)).length;
     const nav = '<nav class="staff-shell-nav" aria-label="' + esc(L("title")) + '">' +
       '<a href="#queue" data-staff-view="queue"' + (activeView === "queue" || activeView === "scheduled" ? ' aria-current="page"' : "") + '>' + ico('<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h6"/>') + '<span>' + esc(L(appNow ? "orders" : "queue")) + '</span>' + (appNow && activeN ? '<b class="staff-rail-n">' + activeN + '</b>' : "") + '</a>' +

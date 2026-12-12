@@ -2670,3 +2670,14 @@ html[lang="ar"] .trk-points h3{font-family:"AZAL Arabic",'Source Serif 4',Georgi
 /* Item 3: timers are green before the promised time, amber once it passes, red 15 minutes after. */
 .staff-age.is-ok{background:#e3f0e4;color:#1f5f2c}
 .staff-age.is-warn{background:#fbe7c2;color:#7a4b06}
+/* Items 6 and 7 (portrait): the title comes first, the bottom bar has icons and is larger, and Test sound moves to the
+   account menu so the chips stay on as few lines as possible. Wide screens keep the text-only tabs. */
+html:not(.is-kitchen-app) .staff-shell-nav .staff-rail-ico{display:none}
+.staff-profile-test{width:100%}
+@media(max-width:800px){
+ html:not(.is-kitchen-app) #staffRoot .staff-topline .staff-service{order:1}
+ html:not(.is-kitchen-app) #staffRoot .staff-shell-nav a{flex-direction:column;gap:3px;min-height:60px;font-size:13px}
+ html:not(.is-kitchen-app) #staffRoot .staff-shell-nav .staff-rail-ico{display:block;width:24px;height:24px;flex:none}
+ html:not(.is-kitchen-app) #staffRoot .staff-shell-content{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ html:not(.is-kitchen-app) #staffTestSound{display:none}
+}
