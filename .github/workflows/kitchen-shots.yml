@@ -30,6 +30,9 @@ jobs:
           mkdir before && git archive origin/main | tar -x -C before
           node tools/kitchen-shots.mjs before shots/before
           node tools/kitchen-shots.mjs . shots/after
+      - name: Print the pictures into the log (base64), for sessions that cannot download artifacts
+        run: |
+          for f in shots/*/*.jpg; do echo "IMG $f"; base64 -w 4000 "$f" | sed 's/^/B64 /'; echo "END $f"; done
       - name: Keep the pictures
         uses: actions/upload-artifact@v4
         with:

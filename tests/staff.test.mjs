@@ -197,3 +197,29 @@ test("0036: a refused early Ready/Hand over surfaces as before_slot with its own
   const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
   assert.equal((src.match(/e_before_slot:"/g) || []).length, 3, "one message per language, never the generic 'That did not work'");
 });
+
+// Kitchen design plan 2026-12-12, item 3 (the 2,984-minute order that stayed green).
+test("timer colour: green before the promised time, amber once it passes, red from 15 minutes after", () => {
+  const due = Date.parse("2026-12-12T18:00:00Z"), m = 60000;
+  assert.equal(T.timerTone(due, due - 5 * m), "ok");
+  assert.equal(T.timerTone(due, due), "warn");
+  assert.equal(T.timerTone(due, due + 14 * m), "warn");
+  assert.equal(T.timerTone(due, due + 15 * m), "late");
+  assert.equal(T.timerTone(due, due + 2984 * m), "late");
+  assert.equal(T.timerTone(NaN, due), "ok");
+});
+test("long waits read in hours or days, never thousands of minutes", () => {
+  assert.deepEqual(T.durParts(12), ["age", { min: 12 }]);
+  assert.deepEqual(T.durParts(59), ["age", { min: 59 }]);
+  assert.deepEqual(T.durParts(75), ["hm", { h: 1, m: 15 }]);
+  assert.deepEqual(T.durParts(2984), ["dh", { d: 2, h: 1 }]);
+  assert.deepEqual(T.durParts(-3), ["age", { min: 0 }]);
+});
+test("kitchen sign-in and sign-out: the link opens the sign-in form; sign-out is this device only", () => {
+  const src = readFileSync(new URL("../staff.js", import.meta.url), "utf8");
+  assert.match(src, /href="member\.html#signin"/);
+  assert.match(src, /auth\.signOut\(\{ scope: "local" \}\)/);
+  const a = readFileSync(new URL("../auth.js", import.meta.url), "utf8");
+  assert.match(a, /"\/auth\/v1\/logout" \+ \(local \? "\?scope=local" : ""\)/);
+  assert.doesNotMatch(src, /reporting gate/);
+});
